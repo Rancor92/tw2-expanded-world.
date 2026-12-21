@@ -13,6 +13,9 @@ defaults:
     shell: pwsh
     working-directory: C:\
 
+permissions:
+  contents: write   # lets a v* tag publish a release
+
 jobs:
   windows-exe:
     runs-on: windows-latest
@@ -43,3 +46,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: C:\twx\dist\TW2-ExpandedWorld-Installer.exe
+          name: Expanded World ${{ github.ref_name }}
+          body: |
+            Test build. You need Two Worlds II HD with Pirates of the Flying Fortress and Vendetta - Curse of Raven's Cry (Steam).
+            Download TW2-ExpandedWorld-Installer.exe, run it and press Install (or Update). Windows/Chrome may warn because the installer is not signed.
