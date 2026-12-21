@@ -6,33 +6,40 @@ on:
     tags: ['v*']
   workflow_dispatch:
 
+# The repo name ends with a dot, which Windows cannot use as a folder name, so the code is fetched into C:\twx
+# instead of the default workspace folder.
+defaults:
+  run:
+    shell: pwsh
+    working-directory: C:\
+
 jobs:
   windows-exe:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Get the code
+        run: |
+          git clone --depth 1 --branch "${{ github.ref_name }}" "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" C:\twx
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
       - name: Install tools
+        working-directory: C:\twx
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt pyinstaller
       - name: Self-test (no game files needed)
+        working-directory: C:\twx
         run: python tests/selftest.py
       - name: Build exe
-        run: >
-          pyinstaller --noconfirm --onefile --windowed
-          --name "TW2-ExpandedWorld-Installer"
-          --add-data "data;data"
-          --collect-data soundfile
-          installer.py
+        working-directory: C:\twx
+        run: pyinstaller --noconfirm --onefile --windowed --name "TW2-ExpandedWorld-Installer" --add-data "data;data" --collect-data soundfile installer.py
       - uses: actions/upload-artifact@v4
         with:
           name: TW2-ExpandedWorld-Installer
-          path: dist/TW2-ExpandedWorld-Installer.exe
+          path: C:\twx\dist\TW2-ExpandedWorld-Installer.exe
       - name: Release (tags only)
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/TW2-ExpandedWorld-Installer.exe
+          files: C:\twx\dist\TW2-ExpandedWorld-Installer.exe
