@@ -1,0 +1,440 @@
+{
+ "files": {
+  "rc.bullet_inv_dds": {
+   "game": "rc",
+   "path": "Textures/Inv/MODELS/EQ/WEAPONS/PISTOL/WP_BULLET_01.dds",
+   "sha256": "2c461514ef47ee88d6345ac9dec430e61c2197e2958a7d21a3e8ae8865778973",
+   "size": 87536
+  },
+  "rc.dialogs_dds": {
+   "game": "rc",
+   "path": "Textures/PARTICLES/INTERFACE/DIALOGS.dds",
+   "sha256": "3b2ac649d21e9613e5382af7611949a4aee8e8f2f6c64e19757cae64b9a712f3",
+   "size": 4194432
+  },
+  "rc.hero_act": {
+   "game": "rc",
+   "path": "ActionSets/HERO.act",
+   "sha256": "1614da69f4e12614e8b358edd6fcd64b3773d6e31a357815eb161725effb0823",
+   "size": 1095802
+  },
+  "rc.mocap.PISTOL_IDLE": {
+   "game": "rc",
+   "path": "Models/MOCAP/RAVENSCRY/PISTOL/PISTOL_IDLE.chm",
+   "sha256": "822fdaee2583e85f9c881fa4f7cf6e7b76d541651caa764fcbb9fc671a02bb89",
+   "size": 15816
+  },
+  "rc.mocap.PISTOL_SHOOT_RELOAD_1": {
+   "game": "rc",
+   "path": "Models/MOCAP/RAVENSCRY/PISTOL/PISTOL_SHOOT_RELOAD_1.chm",
+   "sha256": "b2d28b008ea5ef6e1485e0b513a9dd7aa511a443913f4ac29db749e22324a0ed",
+   "size": 31316
+  },
+  "rc.mocap.PISTOL_WALK": {
+   "game": "rc",
+   "path": "Models/MOCAP/RAVENSCRY/PISTOL/PISTOL_WALK.chm",
+   "sha256": "7b65f7acfd7b62e035fb39c11b8e18ef96c4a7e5d4fe9dace062474c9499f806",
+   "size": 26096
+  },
+  "rc.mocap.PISTOL_WALK_RIGHT": {
+   "game": "rc",
+   "path": "Models/MOCAP/RAVENSCRY/PISTOL/PISTOL_WALK_RIGHT.chm",
+   "sha256": "701967ef0c28a91f2dc1115c511432a391b090987a8910ce98d4c4c6e53586d5",
+   "size": 24556
+  },
+  "rc.musket_01_vdf": {
+   "game": "rc",
+   "path": "Models/EQ/WEAPONS/MUSKET/WP_MUSKET_01.vdf",
+   "sha256": "71fc2bbfa0ef6dfb2c735f937cb73c9439a94692b61562001ce71070b3ab0825",
+   "size": 91410
+  },
+  "rc.musket_02_vdf": {
+   "game": "rc",
+   "path": "Models/EQ/WEAPONS/MUSKET/WP_MUSKET_02.vdf",
+   "sha256": "a62a79d804e2b8278a9baecc08dc245844358c47257f9c451fb11c1f5ee479c2",
+   "size": 90990
+  },
+  "rc.musket_04_vdf": {
+   "game": "rc",
+   "path": "Models/EQ/WEAPONS/MUSKET/WP_MUSKET_04.vdf",
+   "sha256": "ccd086d401d70d30c4be84feb32e33f3f430db02f04b122d252855cdfcae4eaa",
+   "size": 239205
+  },
+  "rc.musket_ball_prt": {
+   "game": "rc",
+   "path": "Particles/Weapons/musket_ball.prt",
+   "sha256": "c6613f2ca25034191ec9638fa6f3650b647643e2b9b6a00707aed9454d984c19",
+   "size": 19438
+  },
+  "rc.pistol_01_vdf": {
+   "game": "rc",
+   "path": "Models/EQ/WEAPONS/PISTOL/WP_PISTOL_01_1.vdf",
+   "sha256": "ccd3abb8b639cb49b30d0986e3cd7e86a1c337765a44ae986659aae8b65191e9",
+   "size": 139869
+  },
+  "rc.pistol_05_vdf": {
+   "game": "rc",
+   "path": "Models/EQ/WEAPONS/PISTOL_05/WP_PISTOL_05_1.vdf",
+   "sha256": "c72f5a2d6e852dce17f817fd9cfb7ecdffd71a6b2321edad29a10e49c1799677",
+   "size": 146378
+  },
+  "rc.pistol_shoot_prt": {
+   "game": "rc",
+   "path": "Particles/Weapons/pistol_shoot.prt",
+   "sha256": "8e43715ba76751100a275c638c1d1122786cfc4909a2586348d486455b18543e",
+   "size": 66604
+  },
+  "rc.ptex.RC/EX4.DDS": {
+   "game": "rc",
+   "path": "Textures/PARTICLES/RC/EX4.DDS",
+   "sha256": "1025ee508b64974c0c3c2f416a5651bca89b5150d3aea2de23621bfc6a16613a",
+   "size": 2796344
+  },
+  "rc.ptex.RC/ZNISZCZENIA.DDS": {
+   "game": "rc",
+   "path": "Textures/PARTICLES/RC/ZNISZCZENIA.DDS",
+   "sha256": "abdab812d7e95c780eb7333e5eb46912aecdd74802976db43621590bd3b25143",
+   "size": 1398256
+  },
+  "rc.ptex.RC/heavy_smoke_new2.dds": {
+   "game": "rc",
+   "path": "Textures/PARTICLES/RC/heavy_smoke_new2.dds",
+   "sha256": "f66ba54b38aa331ce3bf6e4c0fa7bc789f3ad92d23be5f52acfd21806f9f8c22",
+   "size": 1398256
+  },
+  "rc.ptex.RC/parts.dds": {
+   "game": "rc",
+   "path": "Textures/PARTICLES/RC/parts.dds",
+   "sha256": "4cbd425532ed17a4253d064252c53bc7aaca9408c541a53be9458e64f68abf6d",
+   "size": 1398256
+  },
+  "rc.ptex.RC/smoke_01.dds": {
+   "game": "rc",
+   "path": "Textures/PARTICLES/RC/smoke_01.dds",
+   "sha256": "d4668b720fda0727b9f48b2729148cfef5d411a23314b977b1ef75bbe94efbfc",
+   "size": 1398256
+  },
+  "rc.ptex.SL_FIRE_01.DDS": {
+   "game": "rc",
+   "path": "Textures/PARTICLES/SL_FIRE_01.DDS",
+   "sha256": "4fa35ae858fda419e5b62fffb0cb7111cd9738fc43021d60c2009bcbd2c9edff",
+   "size": 43832
+  },
+  "rc.tex.WP_PISTOL_01.DDS": {
+   "game": "rc",
+   "path": "Textures/WP_PISTOL_01.DDS",
+   "sha256": "f714fc14b1e73e21c092c6eba887cb1ffc069bb25a903f5683b591ea90e24af8",
+   "size": 699216
+  },
+  "rc.tex.WP_PISTOL_05.dds": {
+   "game": "rc",
+   "path": "Textures/WP_PISTOL_05.dds",
+   "sha256": "9822db04f3d1480fe0dab4c4b34ed03d88c4adaf443430704c26205f81034a6e",
+   "size": 699216
+  },
+  "rc.tex.WP_SET_01_002.dds": {
+   "game": "rc",
+   "path": "Textures/WP_SET_01_002.dds",
+   "sha256": "db38ef86f6fca47c1f00990860d99740c9b9cb67355e25932de890f1b5de164e",
+   "size": 174928
+  },
+  "rc.tex.WP_SET_01_003.dds": {
+   "game": "rc",
+   "path": "Textures/WP_SET_01_003.dds",
+   "sha256": "f693cb2004d3cb4d9240ad7c9379e04d6532e54d398a709369fdb690e8e45047",
+   "size": 174928
+  },
+  "rc.tex.WP_SET_01_musket_004.dds": {
+   "game": "rc",
+   "path": "Textures/WP_SET_01_musket_004.dds",
+   "sha256": "211f063fe6fae419f6b40d768080b03e93224f51becf98e3b821ed9cfb8d2248",
+   "size": 2796344
+  },
+  "rc.tex.WP_SET_02_001.DDS": {
+   "game": "rc",
+   "path": "Textures/WP_SET_02_001.DDS",
+   "sha256": "9365fe6fde2b4b981d5e31e075a51f3c552e0b14ee95033ae8cef950fbd8416a",
+   "size": 174928
+  },
+  "rcsnd.DRY_SHOT_PISTOL_1": {
+   "game": "rcsnd",
+   "path": "\\DRY_SHOT_PISTOL\\DRY_SHOT_PISTOL_1.OGG",
+   "sha256": "7f461c5a4e3c0220a7e6ef9e04876e509e3d3a9bd1d7b19bf505e82d1afd2351",
+   "size": 6842
+  },
+  "rcsnd.KNOK_LOAD_MUSKET_1": {
+   "game": "rcsnd",
+   "path": "\\KNOK_LOAD_MUSKET\\KNOK_LOAD_MUSKET_1.OGG",
+   "sha256": "55318d2bb2f1739396d936914b701ab9c5263d3bb6e41e8cbf56dd6f4a7799f7",
+   "size": 12052
+  },
+  "rcsnd.KNOK_LOAD_MUSKET_2": {
+   "game": "rcsnd",
+   "path": "\\KNOK_LOAD_MUSKET\\KNOK_LOAD_MUSKET_2.OGG",
+   "sha256": "a127df0ee2c6f9bc7a97404cabdf25f316df084908ae34a4179bd60e630f8363",
+   "size": 12755
+  },
+  "rcsnd.KNOK_LOAD_MUSKET_3": {
+   "game": "rcsnd",
+   "path": "\\KNOK_LOAD_MUSKET\\KNOK_LOAD_MUSKET_3.OGG",
+   "sha256": "37a6cfadd65b5343a7cc8eeb42abffe8765d801f4315d2f95a2777aec781408c",
+   "size": 11391
+  },
+  "rcsnd.KNOK_LOAD_MUSKET_4": {
+   "game": "rcsnd",
+   "path": "\\KNOK_LOAD_MUSKET\\KNOK_LOAD_MUSKET_4.OGG",
+   "sha256": "341b37d15b5af70cc1fc8c81f6a427a6f073f3866ad69ca97eab7e8c074a1cd7",
+   "size": 9826
+  },
+  "rcsnd.KNOK_LOAD_MUSKET_5": {
+   "game": "rcsnd",
+   "path": "\\KNOK_LOAD_MUSKET\\KNOK_LOAD_MUSKET_5.OGG",
+   "sha256": "0bc08c3bdf112c43dd806c61a376801ac9dbf544bfe2e0206386d1c6bbe76057",
+   "size": 10952
+  },
+  "rcsnd.KNOK_LOAD_MUSKET_6": {
+   "game": "rcsnd",
+   "path": "\\KNOK_LOAD_MUSKET\\KNOK_LOAD_MUSKET_6.OGG",
+   "sha256": "cee3c468cd4d77b52d3895205024fa9810df05eae5f476ca11e8ba6b81516d07",
+   "size": 14501
+  },
+  "rcsnd.KNOK_LOAD_MUSKET_7": {
+   "game": "rcsnd",
+   "path": "\\KNOK_LOAD_MUSKET\\KNOK_LOAD_MUSKET_7.OGG",
+   "sha256": "082db1a4150e28bce959b196046e84a734884cacfb91c86ed6c4ca8c39393df5",
+   "size": 10263
+  },
+  "rcsnd.SHOT_CANNONS_1": {
+   "game": "rcsnd",
+   "path": "\\SHOT_CANNONS\\SHOT_CANNONS_1.OGG",
+   "sha256": "c81f4a0e45b317ed021b32a1f1569c082b6c927ee20809143fa71107212ef3c5",
+   "size": 40192
+  },
+  "rcsnd.SHOT_CANNONS_10": {
+   "game": "rcsnd",
+   "path": "\\SHOT_CANNONS\\SHOT_CANNONS_10.OGG",
+   "sha256": "300c8eedcd636a94841b414b2c3d80eb9a32953f7279f3403a3cc15aba6a4c46",
+   "size": 28282
+  },
+  "rcsnd.SHOT_CANNONS_11": {
+   "game": "rcsnd",
+   "path": "\\SHOT_CANNONS\\SHOT_CANNONS_11.OGG",
+   "sha256": "ff00830efa9ce5cad35a7d89eddb92069b26a80bc9d9d2cde04fad45714f417f",
+   "size": 27080
+  },
+  "rcsnd.SHOT_CANNONS_12": {
+   "game": "rcsnd",
+   "path": "\\SHOT_CANNONS\\SHOT_CANNONS_12.OGG",
+   "sha256": "93e3592ba21b434c91bc0bfd4111235892d9a99f88d9a4a9c5aacb5629961d2c",
+   "size": 31290
+  },
+  "rcsnd.SHOT_CANNONS_2": {
+   "game": "rcsnd",
+   "path": "\\SHOT_CANNONS\\SHOT_CANNONS_2.OGG",
+   "sha256": "988b0ee631713aeee34f83e98f30aa371c01f4b6fe17e141ba4d680e4581ac89",
+   "size": 40075
+  },
+  "rcsnd.SHOT_CANNONS_3": {
+   "game": "rcsnd",
+   "path": "\\SHOT_CANNONS\\SHOT_CANNONS_3.OGG",
+   "sha256": "ac4407c46d7609a6002300fe441337170e5455c5bbc23dcff02cd924254b12f9",
+   "size": 39202
+  },
+  "rcsnd.SHOT_CANNONS_4": {
+   "game": "rcsnd",
+   "path": "\\SHOT_CANNONS\\SHOT_CANNONS_4.OGG",
+   "sha256": "8d63a3ee64d075a0b61fdf618e7b64e8f83c024c2984e771aa9e0d1ff7a63694",
+   "size": 40655
+  },
+  "rcsnd.SHOT_CANNONS_5": {
+   "game": "rcsnd",
+   "path": "\\SHOT_CANNONS\\SHOT_CANNONS_5.OGG",
+   "sha256": "d3410f0d4bd09108db8d75564ad38113a76f89797aa66cee89f4c38c05ea5a57",
+   "size": 38339
+  },
+  "rcsnd.SHOT_CANNONS_6": {
+   "game": "rcsnd",
+   "path": "\\SHOT_CANNONS\\SHOT_CANNONS_6.OGG",
+   "sha256": "bd0a8743254f2dd72a4904838bf3a41b69f5b893729c91ebbc7149254f9bdb5c",
+   "size": 35176
+  },
+  "rcsnd.SHOT_CANNONS_7": {
+   "game": "rcsnd",
+   "path": "\\SHOT_CANNONS\\SHOT_CANNONS_7.OGG",
+   "sha256": "ee9607d8bab465b043edcef94427a8038a64b585cf97ffc865437ff53155e4b6",
+   "size": 32994
+  },
+  "rcsnd.SHOT_CANNONS_8": {
+   "game": "rcsnd",
+   "path": "\\SHOT_CANNONS\\SHOT_CANNONS_8.OGG",
+   "sha256": "4d0864c3327da56c694425be84d0eaaf58dd67130bfe1db9513a5b9f8c8d5a89",
+   "size": 30868
+  },
+  "rcsnd.SHOT_CANNONS_9": {
+   "game": "rcsnd",
+   "path": "\\SHOT_CANNONS\\SHOT_CANNONS_9.OGG",
+   "sha256": "f0ca5872a0ec7efeda07ebba4e4367757afa897d31247ccef619f0f387238a14",
+   "size": 27808
+  },
+  "rcsnd.SHOT_PISTOL_1": {
+   "game": "rcsnd",
+   "path": "\\SHOT_PISTOL\\SHOT_PISTOL_1.OGG",
+   "sha256": "4fa8b34556e280ff6afec5345324ab83b13e30bc61c8a5429ca8b6f1d119d121",
+   "size": 18935
+  },
+  "rcsnd.SHOT_PISTOL_2": {
+   "game": "rcsnd",
+   "path": "\\SHOT_PISTOL\\SHOT_PISTOL_2.OGG",
+   "sha256": "cdec860ab75b8f2a07698501a27b74a1131e5f650a33e2c48ad940ba38300b80",
+   "size": 18013
+  },
+  "rcsnd.SHOT_PISTOL_3": {
+   "game": "rcsnd",
+   "path": "\\SHOT_PISTOL\\SHOT_PISTOL_3.OGG",
+   "sha256": "281b283633600a95f6651442de6808c044d89a3c37d9fa898f05d149cc39a1a4",
+   "size": 17974
+  },
+  "rcsnd.SHOT_PISTOL_4": {
+   "game": "rcsnd",
+   "path": "\\SHOT_PISTOL\\SHOT_PISTOL_4.OGG",
+   "sha256": "fc5849a56cbd1adfc698bbb9d0430679d08661e300086617ccfc4cdfb8cd8205",
+   "size": 18442
+  },
+  "rcsnd.SHOT_PISTOL_5": {
+   "game": "rcsnd",
+   "path": "\\SHOT_PISTOL\\SHOT_PISTOL_5.OGG",
+   "sha256": "63a184d37c1c239e022e78b0d88d93d014c0bc6a1261f4cfe1d84199381e2a0f",
+   "size": 17275
+  },
+  "rcsnd.SHOT_PISTOL_6": {
+   "game": "rcsnd",
+   "path": "\\SHOT_PISTOL\\SHOT_PISTOL_6.OGG",
+   "sha256": "6395c776318c96fb6a466175f9de214a54424f40594e47996e0d91518bebf049",
+   "size": 18494
+  },
+  "rcsnd.TRIGGER_MUSKET_1": {
+   "game": "rcsnd",
+   "path": "\\TRIGGER_MUSKET\\TRIGGER_MUSKET_1.OGG",
+   "sha256": "7836e7368fb1ccecd55257687234ff42b4573ba4d12ed7732b87c394cbcfb234",
+   "size": 6708
+  },
+  "tw2.arrow_vdf": {
+   "game": "tw2",
+   "path": "Models/DLC/EQ/MISSILE/DLC_MI_ARROW_01.vdf",
+   "sha256": "42d1017396933577be32162976cad0a8b3de53a8645e413b6ebe410f3869ed40",
+   "size": 5545
+  },
+  "tw2.crit.Blood-Critical1": {
+   "game": "tw2",
+   "path": "Particles/TT/FX-Hit/Blood-Critical1.prt",
+   "sha256": "3d12f89242acc0e09b5e36b035ad5da4072e58391d9c185eea36dea36976f024",
+   "size": 36467
+  },
+  "tw2.crit.Blood-Critical2": {
+   "game": "tw2",
+   "path": "Particles/TT/FX-Hit/Blood-Critical2.prt",
+   "sha256": "55b3590fc2cd561361b83c982bdaf628fdef595b89433fbb759e8f904c3e67ba",
+   "size": 42036
+  },
+  "tw2.crit.Blood-Green-Critical": {
+   "game": "tw2",
+   "path": "Particles/TT/FX-Hit/Blood-Green-Critical.prt",
+   "sha256": "eb16aa743a5d870312a8dd98ede27770915f0994936e1e461ac9a06d3df56cb0",
+   "size": 23408
+  },
+  "tw2.crit.Bones-Critical": {
+   "game": "tw2",
+   "path": "Particles/TT/FX-Hit/Bones-Critical.prt",
+   "sha256": "ac63f67bdf1ede9b7606935b7ace3a224bebdf1634a34319a8bcb704276752e2",
+   "size": 6929
+  },
+  "tw2.crit.Crystal-Critical": {
+   "game": "tw2",
+   "path": "Particles/TT/FX-Hit/Crystal-Critical.prt",
+   "sha256": "19ec847be6af4daa6deca4ce77a28c42809827a45f5a974585b7cccee44d0122",
+   "size": 6987
+  },
+  "tw2.crit.HitGhost-Critical": {
+   "game": "tw2",
+   "path": "Particles/TT/FX-Hit/HitGhost-Critical.prt",
+   "sha256": "28eaf6e9f20e28545516fa3326e1c8a12b6ac942ec96e210cc62f3485d097187",
+   "size": 13195
+  },
+  "tw2.crossbow_chv": {
+   "archive": "DLC_PIRATES_PC.wd",
+   "game": "tw2",
+   "path": "Models/DLC/EQ/WEAPON/CROSSBOW/DLC_CROSSBOW_01_1.chv",
+   "sha256": null,
+   "size": 335389
+  },
+  "tw2.game_data_lan": {
+   "game": "tw2",
+   "path": "Language/GAME_DATA.lan",
+   "sha256": "72218f4207cf77787ef8485d10b550a90ab338faa7ecf2be97815e5337e6b6f4",
+   "size": 634382
+  },
+  "tw2.hero_act": {
+   "game": "tw2",
+   "path": "ActionSets/HERO.act",
+   "sha256": "302fc3f82aa4f255dbf21a76a4e1bfaa2653af8df6a7fb6a647f3a2990fe3c80",
+   "size": 980781
+  },
+  "tw2.hero_smt": {
+   "game": "tw2",
+   "path": "Machines/hero.smt",
+   "sha256": "dedd6c6a90120914c2db92f0e9ba138a5f28e579f69d9eef662efc5131db9d97",
+   "size": 309716
+  },
+  "tw2.meshparams": {
+   "game": "tw2",
+   "path": "Parameters/MeshParams-DLC1.dat",
+   "sha256": "4d9181f0e93f3582b288417cc7538b9de8f691fe8a45c6d22dc57bb524b2bc16",
+   "size": 395393
+  },
+  "tw2.par_base": {
+   "game": "tw2",
+   "path": "Parameters/TwoWorlds.par",
+   "sha256": "cc4c028eafb876e45b177f74a3dce48f0836aed03cbf6c0044f9874efc730819",
+   "size": 979700
+  },
+  "tw2.par_potff": {
+   "game": "tw2",
+   "path": "Parameters/TwoWorldsDLC_PotFF.par",
+   "sha256": "348d43a001a28e255550ed5e0e915631e0aab4229ddf739cb661c628773be825",
+   "size": 301659
+  },
+  "tw2.skill_poison.Dialog": {
+   "game": "tw2",
+   "path": "Particles/Interface/Skills/Dialog/Skill_PoisonArrow.prt",
+   "sha256": "9482b1b7d05663c5228d09329ea98496dccf02a14a120674d0a1ce0ad4168b9d",
+   "size": 12272
+  },
+  "tw2.skill_poison.Small": {
+   "game": "tw2",
+   "path": "Particles/Interface/Skills/Small/Skill_PoisonArrow.prt",
+   "sha256": "635b1e4204ee7c3d8053eecf2901b33745e4e5a02d98e9a9cd80ab95469bd6bf",
+   "size": 12265
+  },
+  "tw2.skill_poison.Small_ActiveInactive": {
+   "game": "tw2",
+   "path": "Particles/Interface/Skills/Small_ActiveInactive/Skill_PoisonArrow.prt",
+   "sha256": "7791f90e0cc03d0ddc960a68669858eb727d72781d1474a790437e8827cd0288",
+   "size": 12265
+  },
+  "tw2.skill_poison.Small_Inactive": {
+   "game": "tw2",
+   "path": "Particles/Interface/Skills/Small_Inactive/Skill_PoisonArrow.prt",
+   "sha256": "666791f8b1d69c6b968fdb0b76fcc63a7b7fb1b645e996743ea440a41b0ad462",
+   "size": 12265
+  }
+ },
+ "key": {
+  "exe": "TwoWorlds2_DX10.exe",
+  "offset": 9195400,
+  "sha256": "6aa9cdfcf0269dbd9cbeefd0b4ada205167aecb5921091710d320a335d37e939"
+ },
+ "tw2_exe": {
+  "name": "TwoWorlds2_DX10.exe",
+  "sha256": "c49ca138d6d0ec09fe77ad57cf4246798367f688a63ae5e108dbb937e03e7e57"
+ }
+}

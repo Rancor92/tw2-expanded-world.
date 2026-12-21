@@ -1,0 +1,125 @@
+"""Builds every mod file from the user's own Two Worlds II and Raven's Cry installs.
+
+build(gamefiles, data_dir) -> {path relative to the TW2 folder: bytes}
+Everything taken from the games is listed with its SHA-256 in data/sources.json; the mod's own data (exe code
+changes, a few changed values) is in data/. No game content is part of the installer.
+"""
+import json, os, time
+from .recipes import models, icon, par, hero_sm, small, sounds
+from . import exepatch, wd
+
+WD_PATH = 'WDFiles\\Mods\\ZZ_RCMusket.wd'
+EXE_NAME = 'TwoWorlds2_RCMusket.exe'
+
+# files copied unchanged from the games: archive path in the mod wd <- sources.json key
+VERBATIM = {
+    'Models/MOD/EQ/WEAPON/PISTOL/MOD_FLINTLOCK_01.vdf': 'rc.pistol_01_vdf',
+    'Models/MOD/EQ/WEAPON/PISTOL/MOD_FLINTLOCK_02.vdf': 'rc.pistol_05_vdf',
+    'Particles/MOD/RC/CRIT/Bones-Critical.prt': 'tw2.crit.Bones-Critical',
+    'Textures/INV/MODELS/MOD/EQ/AMMO/MOD_AR_BULLETS_01.dds': 'rc.bullet_inv_dds',
+}
+for _m in ('PISTOL_IDLE', 'PISTOL_SHOOT_RELOAD_1', 'PISTOL_WALK', 'PISTOL_WALK_RIGHT'):
+    VERBATIM['Models/MOD/MOCAP/%s.chm' % _m] = 'rc.mocap.' + _m
+for _t in ('WP_PISTOL_01.DDS', 'WP_PISTOL_05.dds', 'WP_SET_01_musket_004.dds', 'WP_SET_01_002.dds', 'WP_SET_01_003.dds', 'WP_SET_02_001.DDS'):
+    VERBATIM['Textures/' + _t] = 'rc.tex.' + _t
+for _t in ('RC/EX4.DDS', 'RC/ZNISZCZENIA.DDS', 'RC/heavy_smoke_new2.dds', 'RC/parts.dds', 'RC/smoke_01.dds', 'SL_FIRE_01.DDS'):
+    VERBATIM['Textures/PARTICLES/' + _t] = 'rc.ptex.' + _t
+
+# models made from RC meshes: (mod path, RC mesh key, shorten?, texture name, inventory icon path, texture key)
+MODELS = [
+    ('MUSKET/MOD_MUSKET_01.chv', 'rc.musket_04_vdf', False, 'WP_SET_01_musket_004.dds', 'rc.tex.WP_SET_01_musket_004.dds'),
+    ('MUSKET/MOD_MUSKET_02.chv', 'rc.musket_01_vdf', True, 'WP_SET_02_001.DDS', 'rc.tex.WP_SET_02_001.DDS'),
+    ('MUSKET/MOD_MUSKET_03.chv', 'rc.musket_02_vdf', True, 'WP_SET_01_002.dds', 'rc.tex.WP_SET_01_002.dds'),
+    ('MUSKET/MOD_MUSKET_04.chv', 'rc.musket_02_vdf', True, 'WP_SET_01_003.dds', 'rc.tex.WP_SET_01_003.dds'),
+    ('PISTOL/MOD_PISTOL_01.chv', 'rc.pistol_01_vdf', False, 'WP_PISTOL_01.DDS', 'rc.tex.WP_PISTOL_01.DDS'),
+    ('PISTOL/MOD_PISTOL_02.chv', 'rc.pistol_05_vdf', False, 'WP_PISTOL_05.dds', 'rc.tex.WP_PISTOL_05.dds'),
+]
+# inventory icons: (icon path under Textures/INV/MODELS/MOD/EQ/WEAPON/, model path, texture key)
+ICONS = [
+    ('MUSKET/MOD_MUSKET_01.dds', 'MUSKET/MOD_MUSKET_01.chv', 'rc.tex.WP_SET_01_musket_004.dds'),
+    ('MUSKET/MOD_MUSKET_02.dds', 'MUSKET/MOD_MUSKET_02.chv', 'rc.tex.WP_SET_02_001.DDS'),
+    ('MUSKET/MOD_MUSKET_03.dds', 'MUSKET/MOD_MUSKET_03.chv', 'rc.tex.WP_SET_01_002.dds'),
+    ('MUSKET/MOD_MUSKET_04.dds', 'MUSKET/MOD_MUSKET_04.chv', 'rc.tex.WP_SET_01_003.dds'),
+    ('PISTOL/MOD_PISTOL_01.dds', 'PISTOL/MOD_PISTOL_01.chv', 'rc.tex.WP_PISTOL_01.DDS'),
+    ('PISTOL/MOD_PISTOL_02.dds', 'PISTOL/MOD_PISTOL_02.chv', 'rc.tex.WP_PISTOL_05.dds'),
+    ('PISTOL/MOD_FLINTLOCK_01.dds', 'PISTOL/MOD_FLINTLOCK_01.vdf', 'rc.tex.WP_PISTOL_01.DDS'),
+    ('PISTOL/MOD_FLINTLOCK_02.dds', 'PISTOL/MOD_FLINTLOCK_02.vdf', 'rc.tex.WP_PISTOL_05.dds'),
+]
+
+
+def _data(data_dir, name):
+    return open(os.path.join(data_dir, name), 'rb').read()
+
+
+def build(gf, data_dir, log=print, progress=lambda f: None):
+    get = gf.get
+    root = {}
+    steps = 9
+    step = [0]
+
+    def done(msg):
+        step[0] += 1
+        log(msg)
+        progress(step[0] / steps)
+
+    log('Copying files from the games...')
+    for path, key in VERBATIM.items():
+        root[path] = get(key)
+    done('  %d files copied' % len(VERBATIM))
+
+    tmpl = get('tw2.crossbow_chv')
+    W = 'Models/MOD/EQ/WEAPON/'
+    for path, key, short, tex, _ in MODELS:
+        mesh = get(key)
+        if short:
+            mesh = models.shorten_musket(mesh)
+        root[W + path] = models.to_crossbow_chv(mesh, tmpl, tex)
+    root['Models/MOD/EQ/MISSILE/MOD_MI_BULLET_01.vdf'] = models.bullet(get('tw2.arrow_vdf'), _data(data_dir, 'bullet_mesh.bin'))
+    done('  weapon models made')
+
+    for ip, mp, tk in ICONS:
+        root['Textures/INV/MODELS/MOD/EQ/WEAPON/' + ip] = icon.render(root[W + mp], get(tk))
+    done('  inventory icons drawn')
+
+    root['Parameters/ZZ_RCMusket.par'] = par.make(get('tw2.par_base'), get('tw2.par_potff'))
+    root['Parameters/MeshParams-RCMusket.dat'] = small.meshparams(get('tw2.meshparams'))
+    root['Parameters/autoexecGameZZ_RCMusket.con'] = _data(data_dir, 'static/autoexecGameZZ_RCMusket.con')
+    root['Language/GAME_DATA_RCMUSKET.lan'] = small.item_names()
+    root['Language/GAME_DATA.lan'] = small.skill_names(get('tw2.game_data_lan'))
+    done('  parameters and names')
+
+    smt, act = hero_sm.make(get('tw2.hero_smt'), get('tw2.hero_act'), get('rc.hero_act'))
+    root['Machines/hero.smt'] = smt
+    root['ActionSets/HERO.act'] = act
+    done('  hero animations')
+
+    root['Particles/MOD/RC/musket_shot.prt'] = small.musket_shot_prt(get('rc.pistol_shoot_prt'), get('rc.musket_ball_prt'))
+    patches = json.loads(_data(data_dir, 'crit_patches.json'))
+    for name, runs in patches.items():
+        if runs:
+            root['Particles/MOD/RC/CRIT/%s.prt' % name] = small.patched(get('tw2.crit.' + name), runs)
+    ic = small.broadside_icon(get('rc.dialogs_dds'))
+    for v in small.SKILL_JOBS:
+        root['Particles/MOD/Skills/%s/Skill_Broadside.prt' % v] = small.skill_prt(v, get('tw2.skill_poison.' + v))
+    root.update(small.skill_textures(ic))
+    done('  effects and skill icon')
+
+    out = {}
+    out['SOUNDDATA\\'] = None  # folder marker (not written)
+    for fn, blob in sounds.make(get, log).items():
+        out['SOUNDDATA\\' + fn] = blob
+    out['RCMusket\\ready.wav'] = small.ogg_to_wav(get('rcsnd.TRIGGER_MUSKET_1'))
+    out['RCMusket\\dry.wav'] = small.ogg_to_wav(get('rcsnd.DRY_SHOT_PISTOL_1'))
+    del out['SOUNDDATA\\']
+    done('  sounds')
+
+    orig_exe = open(os.path.join(gf.tw2, 'TwoWorlds2_DX10.exe'), 'rb').read()
+    out[EXE_NAME] = exepatch.apply(orig_exe, _data(data_dir, 'exe_patch.bin'))
+    done('  game exe')
+
+    stamp = time.strftime('build %Y-%m-%d %H:%M:%S\n').encode()
+    root['RCMusket_build.txt'] = stamp + os.urandom(1500)
+    files = sorted((p.replace('/', '\\'), b) for p, b in root.items())
+    out[WD_PATH] = files   # packed by the installer straight to disk
+    done('  %d files for the mod archive' % len(files))
+    return out

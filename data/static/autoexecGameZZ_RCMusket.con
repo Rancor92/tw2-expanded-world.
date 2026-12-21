@@ -1,0 +1,14 @@
+// RC Musket mod: snappy camera recoil (needs the exe add-on)
+g_fTestG21RecoilUpSpeed 300
+g_fTestG21RecoilDownSpeed 20
+
+// Sniper Mode (X) keeps the normal bow camera until the bow/musket is drawn; aiming in Sniper Mode, and a musket
+// sneak-aim (exe add-on), zoom in with the game's own sniper values (tighten.xoff 3, tighten.fov 20)
+cam.sniperbow.zoom 35
+cam.sniperbow.xoff 5
+cam.sniperbow.zoff 0
+cam.sniperbow.tighten.xoff 3
+cam.sniperbow.tighten.fov 20
+cam.sniperbow.damping 0.45
+cam.sniperbow.StepMulX 1.0
+cam.sniperbow.StepMulY 1.0
