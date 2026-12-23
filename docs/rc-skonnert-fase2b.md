@@ -730,3 +730,48 @@ Filene ligger i `tools/rc_ship/fase2b_tex/` (se README der). Ingenting er kopier
   - Alle pakkes ut med zlib til riktig størrelse, og alle har et gyldig DDS-hode.
 - **Formater:** 17 DXT1, 17 DXT5, 2 RGB24 og 1 RGB32A. Alle har mip-kart.
 - **Ikke-kvadratiske og ikke-2^n bredder:** `CANNON_01`/`cannon_01_BUMP` er 4608×2048 og `SHIP_SQSAIL_1_2_3` er 1408×2048. Om TW2 tegner dem riktig er UKJENT, og det vil vises i første visuelle test. Ved feil kan de skaleres til 4096/2048 og 1024/2048 i en egen kopi.
+
+## 21. Testpakke: skonnerten statisk på RC-øya (fase 2c, klar, ikke installert, 23.12)
+Skript og resultater ligger i `tools/rc_ship/fase2c_test/`. Selve wd-ene ligger i arbeidsområdet (`rc_ship_2a/pkg/out/`) og ikke i repoet, fordi de inneholder spillfiler. Spillmappa og live-modden er urørt.
+
+**Innhold** (`build_test_2c.py` → `build_test_2c_result.txt`, `pakke_2c.json`): `ZZ_RCIsland_test9_skonnert_1/2/3.wd`, til sammen 105 filer og 56,6 MB:
+
+| wd | Størrelse | sha256 |
+|---|---|---|
+| `_1` | 12 894 208 B | bc2823cefc70a35c… |
+| `_2` | 22 571 008 B | 91dcae52224af525… |
+| `_3` | 21 168 128 B | 270e6d182add79ed… |
+
+- **Modellene:** 50 modeller. 46 er fra `conv/`, og de 4 seilene er fra `cand_seil/`. Alle 116/117 blend-shape-mål er beholdt.
+- **Materialfilene:** de 17 `.mtr` fra 2a-uttrekket.
+- **Teksturene:** de 37 RC-teksturene fra 2b, pakket ut. `Eq_boat_sail_bump.dds` hentes fra TW2 `Graphics.wd` ved navn.
+- **Sektoren:** `Levels\MOD\Map_RC_37_B02.lnd`, laget av øyas aktive sektor (fra `ZZ_RCIsland_test5_crabs.wd`, den siste i sorteringsrekkefølgen) med **83 nye `MID_W`-objekter**: skrog + 82 parter.
+  - Matrisen er Rᵀ, posisjonen ligger i rad 3, og skala-feltet er s. Det er samme form som øyas egne objekter.
+  - Skipets origo står på (3820, 2160) og cfg z = 0 ligger i havflaten (7,5). Baugen peker mot +y.
+  - Plassen ligger 142 enheter øst for land, bunnen er ≤ −31 under hele skroget, og det står ingen øy-objekter i nærheten.
+- **Tilbakerulling:** `fjern_test9_skonnert.bat` flytter de 3 wd-ene og test-exe-kopien til `RCMusket_backup\fjernet_test9` og overskriver ingenting.
+
+**Kontroll** (`check_test_2c.py` → `check_test_2c_result.txt`), **0 avvik**:
+- **wd-ene:** alle tre leses tilbake, og ingen fil ligger i to av dem.
+- **Sektoren:** alt annet er byte-likt med øyas aktive sektor. De 53 typene og 163 objektene er uendret, de 83 nye ligger bakerst, og id-ene er unike.
+- **Referanser:** alle 50 modellene finnes i pakken, og alle 38 teksturnavnene finnes i pakken (37) eller i TW2 (1).
+- **Plassering:** utstrekningen i verden, regnet fra objektpostene, er lik den kontrollerte sammensettingen (§14.3) pluss posisjonen. Matriseformen gir altså samme skip.
+- **Overstyring:** pakken overstyrer 14 stier i de installerte modsene. Bare sektoren er ulik. De 13 andre er byte-like RC-teksturer som allerede ligger i øya-pakkene.
+- **Sortering:** alle pakke-wd-ene sorterer etter `ZZ_RCIsland_test5_crabs.wd`.
+
+**Exe:** release-exe-en (installert, 40b1e162…) har verken fillogg eller øy-koblingen. RF14 (`RCMusket_backup\skuddskill_ok\TwoWorlds2_RCMusket_RF14.exe`, 7d710961…, sjekket nå) har begge, og er ellers byte-lik med release (§ exe-kjeden). Testen trenger derfor RF14.
+
+**Bevist statisk:**
+- TW2 leser modellene (§17).
+- Formater og shadere finnes i TW2 (§14–15).
+- Teksturene er komplette og gyldige (§20).
+- Sektoren er en byte-lik utvidelse av øyas.
+- Plasseringen gir samme skip som sammensettingen.
+
+**Krever den ene visuelle testen:**
+1. Om TW2 faktisk tegner skonnerten med riktige teksturer, inkludert de to bredde-teksturene som ikke er 2^n.
+2. Om seilene står i grunnform med `lightmap` og `Eq_boat_sail_bump`, og om blend-shapes gir noe synlig.
+3. Om speil og orientering ser riktige ut (§15.3).
+4. Om vannlinja ved cfg z = 0 ser rimelig ut. Den er ANTATT.
+5. Hva reserve-kollisjonen gjør, siden delene ikke har noen `.phx`.
+6. Om filloggen viser at modellene og teksturene leses uten «Required key not found» eller «Error inside».

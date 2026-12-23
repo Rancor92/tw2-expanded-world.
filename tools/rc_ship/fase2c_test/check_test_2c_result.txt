@@ -1,0 +1,15 @@
+OK    ZZ_RCIsland_test9_skonnert_1.wd leses tilbake: 72 filer
+OK    ZZ_RCIsland_test9_skonnert_2.wd leses tilbake: 13 filer
+OK    ZZ_RCIsland_test9_skonnert_3.wd leses tilbake: 20 filer
+OK    ingen fil i to wd-er i pakken
+OK    sektor: alt foer og mellom typeliste/objekter er byte-likt med oeyas aktive sektor
+OK    sektor: oeyas 53 typer uendret, 50 nye lagt til bakerst
+OK    sektor: oeyas 163 objekter byte-like, 83 nye
+OK    objekt-id-er unike
+OK    alle 50 modeller de nye objektene viser til finnes i pakken
+OK    alle 38 teksturnavn finnes i pakken (37) eller i TW2 Graphics.wd (['eq_boat_sail_bump.dds'])
+OK    verdensutstrekning fra objektpostene = den kontrollerte sammensettingen + skipets posisjon ([3742.2, 1958.6, -25.1] .. [3898.0, 2447.3, 297.1])
+OK    overstyrer installerte mods: 14 stier, bare sektoren er ulik (de 13 andre er byte-like teksturer)
+OK    alle pakke-wd-ene sorterer etter ZZ_RCIsland_test5_crabs.wd
+
+AVVIK: 0

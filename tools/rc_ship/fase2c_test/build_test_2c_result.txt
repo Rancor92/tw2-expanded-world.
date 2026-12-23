@@ -1,0 +1,4 @@
+filer: 105 (50 modeller, 17 mtr, 37 teksturer, 1 sektor); objekter 163 + 83
+  ZZ_RCIsland_test9_skonnert_1.wd  12894208 B  sha256 bc2823cefc70a35c  72 filer
+  ZZ_RCIsland_test9_skonnert_2.wd  22571008 B  sha256 91dcae52224af525  13 filer
+  ZZ_RCIsland_test9_skonnert_3.wd  21168128 B  sha256 270e6d182add79ed  20 filer
