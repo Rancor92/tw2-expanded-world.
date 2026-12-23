@@ -82,7 +82,7 @@ Full liste per nivå med antall og skademodeller står i `tools/rc_ship/schooner
 ---
 
 ## 2. Kontroll og input i RC (det TW2 ikke har)
-**BEVIST** (strenger i RC `game.exe`, alt i `tools/rc_ship/rc_exe_ship_strings.txt`):
+**BEVIST** (strenger i RC `game.exe`, full liste lokalt i `/home/claude/ship/rc_exe_ship_strings.txt`, ikke i repoet):
 - **Tastene:** `ShipMoveForward/Back/Left/Right`, `ShipFireLeft/Right/Front`, `ShipCannonAngleUp/Down`, `ShipSelectAmmo0–3`, `ShipCamera0–3`, `ShipAim*`, `ShipStatus` (`0xdfa50c`–`0xdfa8ac`).
 - **Hendelser:** `SHIP_TURN`, `SHIP_SAIL`, `SHIP_START`, `SHIP_FIRE_CANNONS`, `SHIP_FIRE_FORWARD_CANNONS`, `SHIP_AMMO_*`, `SHIP_CAMERA_CHANGE/TURN`, `SHIP_BOARDING`, `BOARD_SHIP` (`0xe020c8`–`0xe02dfc`).
 - **Seil og styring:** `SetShipSailsWindAngle`, `SetShipSailsBend`, `Ship.SteerMul`, `Ship.MinTurnSpeed`, `shipDragMul`, `shipSterPhiMul`, `ship.SailTurnMod`, `shipMaxVel`.
