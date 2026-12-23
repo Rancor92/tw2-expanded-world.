@@ -391,3 +391,68 @@ Ingen teksturer, ingen filer utenfor manifestet og ingen spillfiler endret. RC-T
 4. Svar på 13.4 (1) hvis det trengs før vi velger referanse.
 
 Ingen spillmappe-endring, ingen mod-bygging og ingen spilltest i noen av disse.
+
+## 14. Statisk modellarbeid: shadere, punktformat, sammensetting av nivå 1 (23.12)
+Alt er gjort i arbeidsområdet (`/home/claude/rc_ship_2a`) og repoet. Ingenting er skrevet til PC-en. Det er ikke hentet ut teksturer, ikke sporet i exe-en og ikke bygget noe mod.
+
+### 14.1 Shaderkartlegging (`shadermap_2a.py` → `shadermap_2a_result.txt`)
+Kilden for TW2s shadere er `Startup.wd\Shaders` (`*.efo`). RC-skipets shadere, antall mesh-noder og om de finnes i TW2:
+
+| RC-shader | Noder | Brukes til | TW2 | Tiltak |
+|---|---|---|---|---|
+| metal | 176 | det meste av treverk og metall | finnes | ingen |
+| diffonly | 78 | tau, tønner, luker, seilduk-kanter | finnes | ingen |
+| lightmap_sss | 12 | alle seil (SAIL_01_A, SQSAIL_01/02, STAYSAIL_01) | **mangler** | → `lightmap` |
+| diffonly_hs | 4 | tau (LINES), ratt | finnes | ingen |
+| Chrome_window | 4 | lanterneglass | **mangler** | → `chrome` (øya-regelen) |
+| lightmap_hs | 3 | kanon | finnes | ingen |
+| Chrome_glass | 2 | lanterneglass | **mangler** | → `chrome` |
+| lightmap | 1 | galionsfigur | finnes | ingen |
+| metal_alpha | 1 | – | finnes | ingen |
+
+Begrunnelse:
+- `lightmap_sss` og `lightmap` har samme tre teksturplasser (diffus, plass 1, lysmap), og begge er skyggevarianter.
+- **BEVIST** i TW2s egne data: `lightmap.efx` bruker punktformat 1 på 36 B (`mainmenu_01_1.vdf`).
+- `Chrome_glass` → `chrome` er ANTATT. Det følger samme mønster som `Chrome_window` → `chrome` fra øya.
+
+### 14.2 Punktformat (`convert_2a.py`, `check_convert_2a.py` → `*_result.txt`)
+- De 12 fmt-2-nodene er nøyaktig de 12 `lightmap_sss`-seilnodene.
+- Fmt 2 (44 B) er fmt 1 (36 B) med en tredje UV bakerst. Det samme mønsteret har TW2-båten (52 → 60 B).
+- Konverteringen kutter derfor byte 36–44 og setter formatbyten til 1. Øya kuttet i stedet UV 2, men det gjaldt `multimetal`→`metal` og er en annen shader.
+
+**Kontroll av alle 397 mesh-noder, 0 avvik:**
+- 50 filer leses og skrives tilbake byte-likt etter konverteringen.
+- 281 tegnbare noder er nå fmt 1: 274 × 36 B og 7 × 52 B (`_hs`). Alle bruker en shader som finnes i TW2, og alle flateindekser er gyldige.
+- I de 12 konverterte nodene er de første 36 byte av hvert punkt uendret. Alt annet enn shadernavn, format og tredje UV er byte-likt.
+- 116 noder er **blend-shape-mål** for seilformer (for eksempel `FLAT1`/`SHRINK`). De har 16 B per punkt og ingen materiale, og er ikke tegnet. De er urørt.
+
+### 14.3 Sammensetting av nivå 1 (`assemble_2a.py` → `assemble_2a_level1.json/.png`)
+**Transform per part:** `world = t + R·s·A(p)`, med `A(x,y,z) = (−x, z, y)` og `R = Rz(−rx)·Rx(ry)·Ry(−rz)`. Forelderkjeden brukes først.
+- cfg-rammen: x er tvers, y er forover, z er opp.
+- **BEVIST** fra data: i modellrommet er y opp og z forover. Bovsprydet går 0→150 i +z, og seilene henger i −y.
+- Rotasjonsfortegnene er tilpasset slik at vantenes nedre ender treffer vantbenkene. Snittavviket er ≈10 enheter (`conv_search_2a_result.txt`), som tilsvarer festet på selve benken.
+- Speilfortegnet på x (−x, som TW2/RP-regelen) og rekkefølgen på rotasjonene er **ANTATT**. Testen skiller dem ikke, og forskjellen er liten fordi nesten alle parter bare har én vinkel.
+
+Resultat: 82 parter, 50 modeller, 359 610 punkter. Tre ortografiske visninger viser et sammenhengende skip:
+- vantene går til benkene
+- rærne står tvers på formasten
+- gaffelseilet går akterover
+- klyveren går fra formasten til bovsprydet
+- galionsfiguren sitter i baugen
+
+| Mål | Fase 2b-tall | Sammensatt modell | Kommentar |
+|---|---|---|---|
+| Skrog lengde | 351 (RC-kollisjonsbokser) | 345,6 (y −197,9…147,7) | Stemmer innen 1,6 %. |
+| Skrog bredde | 105 (bokser) | 97,8 | Boksene er romsligere enn den synlige modellen. |
+| Skrog høyde | 53 kjøl–rekke (bokser) | 77,5 (z −32,6…44,9) | Ikke samme mål. Den synlige modellen har akterkastell og kjøl med. |
+| Rigg | ≈252 | 289,6 | 252 var **sokkelhøyden** til mastetoppen (cfg z 249,9). Selve mastetopp-modellen er 39,6 høy. |
+| Hele skipet | – | 155,8 × 488,7 × 322,2 | Bredde med rær, lengde med bovspryd og akter, høyde fra kjøl til topp. |
+
+z = 0 er cfg-origo, **ikke** vannlinja. Vannlinja bestemmes av flytepunktene (§8/§11).
+
+### 14.4 Uløst før neste steg
+1. **Plass 1 i seilene:** `lightmap` leser plass 1 som bump, men RC-seilene har `SHIP_SAIL_DEST.dds` der (skademaske). Det trenger en nøytral bump-tekstur eller en annen shader. Tas i teksturrunden.
+2. **UV-valg i seilene:** det er UKJENT om lysmap-UV-en er UV 2 (beholdt) eller UV 3 (kuttet). UV 3 er konstant i noen noder, så UV 2 er valgt. Begge varianter kan lages.
+3. **Speil og rotasjonsrekkefølge** (14.3) er ANTATT. Det synes bare på asymmetriske deler (anker på +x-siden, kanonene).
+4. **Blend-shapes:** det er ANTATT at TW2 ignorerer dem. De kan fjernes fra kopien hvis det skulle bli nødvendig.
+5. **Kollisjon** er ikke laget ennå: spor A (båt-.phs) og spor B (§0-koking) står igjen. Det samme gjelder teksturer og lasterekkefølgen (13.4).

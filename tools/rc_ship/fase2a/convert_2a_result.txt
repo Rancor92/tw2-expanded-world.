@@ -1,0 +1,6 @@
+rc/graphics.wd/Models/SHIPS/PARTS/LAMP_01.vdf	shader Chrome_glass.efx->chrome.efx; shader Chrome_window.efx->chrome.efx
+rc/graphics.wd/Models/SHIPS/PARTS/LAMP_02.vdf	shader Chrome_glass.efx->chrome.efx; shader Chrome_window.efx->chrome.efx
+rc/graphics.wd/Models/SHIPS/SAIL_01/SAIL_01_A.vdf	shader lightmap_sss.efx->lightmap.efx; vf2->vf1 289 points; vf2->vf1 45 points
+rc/graphics.wd/Models/SHIPS/SQSAIL_01/SQSAIL_01.vdf	shader lightmap_sss.efx->lightmap.efx; vf2->vf1 1024 points; vf2->vf1 302 points; vf2->vf1 480 points; vf2->vf1 80 points
+rc/graphics.wd/Models/SHIPS/SQSAIL_02/SQSAIL_02.vdf	shader lightmap_sss.efx->lightmap.efx; vf2->vf1 2081 points; vf2->vf1 406 points; vf2->vf1 544 points; vf2->vf1 80 points
+rc/graphics.wd/Models/SHIPS/STAYSAIL_01/STAYSAIL_01.vdf	shader lightmap_sss.efx->lightmap.efx; vf2->vf1 276 points; vf2->vf1 28 points

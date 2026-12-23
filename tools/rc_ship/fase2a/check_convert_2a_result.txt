@@ -1,0 +1,8 @@
+filer: 50 (round-trip byte-lik etter konvertering: 50)
+mesh                                             397
+tegnbar, fmt 1, 52 B, shader finnes i TW2        7
+tegnbar, fmt 1, 36 B, shader finnes i TW2        274
+uten materiale (16 B/punkt, ikke tegnet)         116
+konvertert fmt2->fmt1                            12
+shadere etter konvertering: ['chrome.efx', 'diffonly.efx', 'diffonly_hs.efx', 'lightmap.efx', 'lightmap_hs.efx', 'metal.efx', 'metal_alpha.efx']
+AVVIK: 0
