@@ -1014,3 +1014,40 @@ Kjente konsekvenser:
   skipet stopper brått. Om PhysX beholder farten mens det er frosset, og gir den tilbake når skipet slippes løs ved neste
   ombordstigning, er UKJENT.
 - Frysen slår først inn etter første førerbytte. Et skip som akkurat er spawnet eller lastet, er dynamisk til det.
+
+## 34. Test med parkert frys, og årsaken til fallsonene (statisk)
+
+Observert av Rancor (06 med `exit40_park`, skipet stoppet før utgang):
+- Han kan gå ut av styringen, og han blir ikke drept når han står på skipet.
+- Han faller fortsatt i to faste soner, begge nær rekka:
+  - (1) stripen langs ripa på mellomdekket ved kanonen
+  - (2) akterdekket mellom trappekanten og rattet, ved rekka
+- Han kan svømme inn under akteren.
+
+Bevegelse er dermed utelukket som årsak til fallene.
+
+Statisk (BEVIST):
+- Heltens `NxController::move` (0xa05abc) bruker gruppemasken `[char+0xf0]`. Den inkluderer gruppe 3 i alle karaktertyper
+  unntatt 0x4002, så .phs bærer helten.
+- Bakke- og helningsstrålen 0xa03fc0 bruker NX_STATIC_SHAPES med gruppemaske 2, og ser derfor ikke skipet.
+- `physX.maxshapes` brukes bare i områdespørringer (0x53b3a0, 0x6599f0, 0x7b29f0).
+- Rotasjonen leses som rader. Det er kontrollert mot TW2-båtens asymmetriske bokser: 82–173 treff som rader mot 20–71
+  transponert.
+- RC-skrogveggboksene stikker inn over gangflaten: #14 og #16 med 6,3, #18 med 5,1 og #24 med 3,1 enheter innenfor den
+  synlige ripa.
+
+Hovedskroget i RC (SHIP_01.vdf) slutter i akterspeilet SIDE1 på y −157. Akterdekket er et åpent overheng i RC sitt
+design, og RC har ingen `SHIP_01.phx`.
+
+## 35. RC_SKONNERT_07: skrogveggene flyttet ut (kandidat, ikke installert)
+
+Bygd med `build_var.py rc_ship_2a <ut> vegg` og kontrollert med `check_vegg.py`; resultatet står i `check_vegg_result.txt`.
+Pakken er `ZZ_RCIsland_test9zu_vegg.wd` (sha 85b42ef5…).
+- .phs (sha c7f72fb4…): bare `pos` er endret, og bare for #14, #16, #18 og #24, med 6,41 / 6,43 / 5,30 / 3,16 vannrett
+  utover. .chv er byte-lik 06.
+- Tyngdepunktet flyttes 0,569. Tregheten endres +0,30 / +15,96 / +1,88 %. Begge er ANTATT ut fra PhysX.
+- Kontrollen «ingen veggflate over gangflaten» FEILER strengt. Det gjenstår 4 punkter i sone 1 (y −41, 0,1–0,6 innenfor
+  ripa) og 8 punkter i sone 2 (y −170, 0,5 innenfor ripa). Det er på samme nivå som prøvesteget på 0,5, mens heltens
+  SkinWidth er 1,0. Før endringen var det 1149 og 385 punkter, med inntil 7,1 og 6,5 innenfor ripa.
+- Utstikk utenfor den synlige skrogsiden: #14 og #16 øker fra 6,8 til 13,3 og fra 6,3 til 12,8. #18 og #24 øker fra 26,3 til
+  31,8 og fra 29,1 til 32,4; de stakk allerede langt ut under akteroverhenget i 06.

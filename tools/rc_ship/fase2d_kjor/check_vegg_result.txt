@@ -1,0 +1,28 @@
+PASS wd inneholder bare par + chv + phs for 07 
+PASS .chv 07 byte-lik .chv 06 sha b498f021a2dedf06
+PASS .phs 07 round-trip byte-likt sha c7f72fb4ff8c2a4c
+PASS .phs-hode (masse, demping, sleep, solver, aktoer, flytepunkter, ...) identisk med 06 
+PASS 148 former 
+PASS bare formene #14, #16, #18, #24 er endret [14, 16, 18, 24]
+PASS i de endrede formene er bare pos endret (rot, dims, felt uendret) 
+DIFF (lokal .phs-ramme = cfg - O):
+  #14 pos [-44.306, 127.949, -17.713] -> [-50.702, 127.485, -17.713]  (flytt [-6.396, -0.464, 0.0], lengde 6.413)
+  #16 pos [40.996, 127.82, -16.197] -> [47.412, 127.352, -16.197]  (flytt [6.416, -0.468, 0.0], lengde 6.434)
+  #18 pos [-30.987, 18.204, -8.507] -> [-36.182, 17.137, -8.507]  (flytt [-5.195, -1.066, 0.0], lengde 5.303)
+  #24 pos [29.75, 17.642, -6.602] -> [32.862, 17.124, -6.602]  (flytt [3.112, -0.518, 0.0], lengde 3.155)
+PASS tyngdepunkt flyttet <= 0,6 mot 06 (ANTATT, PhysX) flytt [-0.493, -0.285, 0.0] = 0.569
+INFO treghet Ixx / Iyy / Izz endret +0.30 / +15.96 / +1.88 % mot 06 (Iyy = rulling om lengdeaksen)
+INFO sone 1 (rekka ved kanonen, y -85..-40): 06 har 1149 proevepunkter i vegg (dypest 7.1 fra ripa)
+FAIL ingen veggflate over gangflaten innenfor synlig ripe, sone 1 (rekka ved kanonen, y -85..-40) 07: 4 punkter
+INFO sone 2 (akterdekket ved rekka, y -170..-150): 06 har 385 proevepunkter i vegg (dypest 6.5 fra ripa)
+FAIL ingen veggflate over gangflaten innenfor synlig ripe, sone 2 (akterdekket ved rekka, y -170..-150) 07: 8 punkter
+UTSTIKK utenfor synlig skrogside (veggens ytterflate minus synlig ytterkant, maalt i snitt med 4 enheters steg):
+  #14 06: maks 6.8 enheter utenfor synlig skrog (ved cfg y,z (20, 8))
+  #14 07: maks 13.3 enheter utenfor synlig skrog (ved cfg y,z (20, 8))
+  #16 06: maks 6.3 enheter utenfor synlig skrog (ved cfg y,z (20, 8))
+  #16 07: maks 12.8 enheter utenfor synlig skrog (ved cfg y,z (20, 8))
+  #18 06: maks 26.3 enheter utenfor synlig skrog (ved cfg y,z (-156, 14))
+  #18 07: maks 31.8 enheter utenfor synlig skrog (ved cfg y,z (-156, 14))
+  #24 06: maks 29.1 enheter utenfor synlig skrog (ved cfg y,z (-152, 8))
+  #24 07: maks 32.4 enheter utenfor synlig skrog (ved cfg y,z (-152, 8))
+RESULTAT FEIL 8/10
