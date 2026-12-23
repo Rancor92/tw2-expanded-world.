@@ -889,3 +889,19 @@ Feil:
 
 Tolkning: mindre hull eller ikke noe hull på 02 betyr at boksene styrer hullet. Et mye mindre hull på 03 enn på 01 betyr
 at modellens ytre ramme styrer det. Fjernes med `fjern_test9zy_varianter.bat`.
+
+## 27. Resultat av variant 02, og variant 04 med dekksplater (test9zx)
+
+BEVIST (Rancor, 17:00): med `RC_SKONNERT_02` (ingen Box-noder) ser havet normalt ut rundt skroget, og helten kan gå ut av
+styringen. Det var altså de 28 store skrogboksene i .chv som både skjulte vannet og stengte utgangen. Når helten går ut,
+faller han rett gjennom dekket og ned i vannet.
+
+Tauavstand målt fra den nedre enden til nærmeste annen del: de fleste ligger på 0,2–3,5, LINES_01/02 har median 6–7,
+SHROUD_10 har 8, STAY_01 har 12,8 og fokkseilet (STAYSAIL_01) 23,6. Årsaken er fortsatt UKJENT.
+
+`build_var.py … dekk` lager `RC_SKONNERT_04` (`ZZ_RCIsland_test9zx_dekk.wd`, sha 5440195b…). Den har hele modellen og bare
+de 14 RC-boksene der den loddrette aksen er tynn (halv tykkelse < 5): hoveddekket z 9–20, overgangene z 14–28 og
+akterdekket z 28–37. Boksene lagres som Box-noder med en orientert barn-node 0xffffff04, slik TW2-båten har dem. Fysikken er
+uendret. Spørsmålet testen skal svare på: blir helten stående på dekket når han går ut av styringen?
+
+Merk: wd-hashen endres ved hver ombygging fordi `wd.pack` legger inn klokkeslettet. Innholdet er det samme.

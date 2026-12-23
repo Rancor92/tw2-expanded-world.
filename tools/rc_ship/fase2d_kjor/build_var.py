@@ -7,7 +7,10 @@ Fysikk (.phs) er lik RC_SKONNERT_01 for begge, saa skipet flyter likt. Teksturen
 Hvordan hullet i havet endrer seg mellom 01, 02 og 03 viser om det styres av boksene eller av modellens ytre ramme:
   02 uten hull / mindre hull        -> boksene styrer vannhullet
   03 med mye mindre hull enn 01     -> modellens ytre ramme (rigg, rær, baugspryd) styrer vannhullet
-usage: build_var.py <rc_ship_2a dir> <out dir>"""
+Med 'dekk' som 3. argument lages i stedet RC_SKONNERT_04: hele modellen + bare RCs 14 tynne dekksplater som Box-noder,
+med orientert barn-node (0xffffff04: lokal TMin/TMax, SelfMatrix, ParentMatrix, SelfID 2) slik TW2-baaten har dem
+(test9zx_dekk.wd). Svar: staar helten paa dekket naar han gaar ut av styringen?
+usage: build_var.py <rc_ship_2a dir> <out dir> [dekk]"""
 import sys, os, struct, zlib, hashlib, json, copy, numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 for p in (HERE, os.path.join(HERE, '..'), os.path.join(HERE, '..', 'fase2a'), os.path.join(HERE, '..', '2b'), '/home/claude/twx'):
@@ -15,7 +18,7 @@ for p in (HERE, os.path.join(HERE, '..'), os.path.join(HERE, '..', 'fase2a'), os
 import assemble_2a as asm, phsfile, phxprim
 from twx import wd, parfmt
 from twx.tree import load, dump
-W, OUT = sys.argv[1:3]
+W, OUT = sys.argv[1:3]; MODE = sys.argv[3] if len(sys.argv) > 3 else ''
 if os.path.exists(OUT): sys.exit('STOPP: finnes fra foer: ' + OUT)
 O = np.array([1.6, -152.0, 28.5])                                   # samme origo som RC_SKONNERT_01 (doc 23.1)
 AM = np.array([[-1, 0, 0], [0, 0, 1], [0, 1, 0]], float)
@@ -23,6 +26,7 @@ HS = {'metal.efx': 'metal_hs.efx', 'diffonly.efx': 'diffonly_hs.efx', 'lightmap.
       'metal_alpha.efx': 'metal_alpha_hs.efx', 'metal_hs.efx': 'metal_hs.efx', 'diffonly_hs.efx': 'diffonly_hs.efx', 'lightmap_hs.efx': 'lightmap_hs.efx'}
 TW2BOAT = os.path.join(W, 'u', 'tw2', 'DLC_PIRATES_PC.wd', 'Models', 'EQ', 'BOAT_01', 'EQ_BOAT_01.chv')
 VARIANTS = [('RC_SKONNERT_02', lambda r: True, False), ('RC_SKONNERT_03', lambda r: r[3].upper().startswith('SHIPS\\SHIP_01\\'), True)]
+if MODE == 'dekk': VARIANTS = [('RC_SKONNERT_04', lambda r: True, 'dekk')]
 rows = [l.rstrip('\n').split('\t') for l in open(os.path.join(HERE, '..', 'fase2a', 'kandidat_skonnert_2a.tsv'))][1:]
 lines = {r[1]: r for r in rows if r[1] != '-'}
 def frame(r):
@@ -93,9 +97,23 @@ for k in range(1, 7):
         hull_boxes.append((c, Rz, e))
 def box_pts(c, R, e): return np.array([c + np.array([sx, sy, sz]) * e @ R for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)])
 
+# dekksplater: RC-boksene der den mest loddrette aksen er tynn (halv tykkelse < 5), dvs. ikke skrogvegger
+deck_plates = [(c, R, e) for c, R, e in hull_boxes if e[int(np.argmax(np.abs(R[:, 2])))] < 5]
 def build_chv(meshes, with_boxes):
     sid = 1000; nid = 0; kids = []
-    if with_boxes:
+    if with_boxes == 'dekk':
+        for i, (c, R, e) in enumerate(deck_plates):
+            q = box_pts(c, R, e) @ AM
+            Rm = R @ AM
+            if np.linalg.det(Rm) < 0: Rm[0] *= -1                                  # ren rotasjon (boksen er symmetrisk)
+            S = np.eye(4); S[:3, :3] = Rm; S[3, :3] = c @ AM
+            child = ['N', 0xffffff04, [P('TMin', 20, struct.pack('<4f', *(-e), 0)), P('TMax', 20, struct.pack('<4f', *e, 0)),
+                                       P('SelfMatrix', 21, struct.pack('<16f', *S.ravel())), P('ParentMatrix', 21, struct.pack('<16f', *np.eye(4).ravel())),
+                                       P('SelfID', 18, i32(2))]]
+            kids.append(['N', nid, [P('Type', 18, i32(2)), P('SelfID', 18, i32(sid)), P('Name', 22, ('Box%d' % (i + 1)).encode()),
+                                   P('TMin', 20, struct.pack('<4f', *q.min(0), 0)), P('TMax', 20, struct.pack('<4f', *q.max(0), 0)), P('BarrelBase', 18, i32(8388608)), child]])
+            nid += 1; sid += 1
+    elif with_boxes:
         for i, (c, R, e) in enumerate(hull_boxes):
             q = box_pts(c, R, e) @ AM
             kids.append(['N', nid, [P('Type', 18, i32(2)), P('SelfID', 18, i32(sid)), P('Name', 22, ('Box%d' % (i + 1)).encode()),
@@ -132,7 +150,7 @@ phs = phsfile.write(ph2); assert phsfile.write(phsfile.read(phs)) == phs
 base = parfmt.parse_full(open('/home/claude/wm/x_ASTER_MALE_1./parameters/TwoWorlds.par', 'rb').read())
 pot = parfmt.parse_full(open('/home/claude/wm/x_ASTER_MALE_1./parameters/TwoWorldsDLC_PotFF.par', 'rb').read())
 B = {o['name']: o for o in base['objs']}
-nul = copy.deepcopy({q['name']: q for q in pot['objs']}['--NULL--extDLC_PotFF']); nul['name'] = '--NULL--extRC_SkonnertVar'
+nul = copy.deepcopy({q['name']: q for q in pot['objs']}['--NULL--extDLC_PotFF']); nul['name'] = '--NULL--extRC_SkonnertDekk' if MODE == 'dekk' else '--NULL--extRC_SkonnertVar'
 objs = [nul]
 for cls, _, _ in VARIANTS:
     o = copy.deepcopy(B['EQ_BOAT_01']); o['name'] = cls; vals = []
@@ -158,19 +176,19 @@ def ridx(nm):
 for o in objs[1:]:
     o['vals'] = [(sidx(v[1]) if v[0] == 'S' else ridx(v[1]) if v[0] == 'R' else [ridx(x) for x in v[1]]) if isinstance(v, tuple) else v for v in o['vals']]
 for q in objs: q['reuse'] = 0
-par = parfmt.build(dict(h=(0, 8), guid=b'RCSKONN\x02tw2mod1\x00', pool=bytes(pool), counts=(len(objs), len(objs), 0), objs=objs, tail=tail, tailz=0))
+par = parfmt.build(dict(h=(0, 8), guid=(b'RCSKONN\x04tw2mod1\x00' if MODE == 'dekk' else b'RCSKONN\x02tw2mod1\x00'), pool=bytes(pool), counts=(len(objs), len(objs), 0), objs=objs, tail=tail, tailz=0))
 chk = parfmt.parse_full(par); assert parfmt.build(chk) == par
 
 rep = {'par': dict(klasser=[q['name'] for q in chk['objs'][1:]], modeller=[parfmt.pstr(chk['pool'], q['vals'][2]) for q in chk['objs'][1:]], referanser=tail)}
-files = [('Parameters\\ZZ_RCSkonnertVar.par', par)]
+files = [('Parameters\\ZZ_RCSkonnertDekk.par' if MODE == 'dekk' else 'Parameters\\ZZ_RCSkonnertVar.par', par)]
 for cls, keep, with_boxes in VARIANTS:
     meshes, pts = build_meshes(keep)
     chv = build_chv(meshes, with_boxes)
     files += [('Models\\EQ\\%s\\%s.chv' % (cls, cls), chv), ('Models\\EQ\\%s\\%s.phs' % (cls, cls), phs)]
-    rep[cls] = dict(mesh_noder=len(meshes), punkter=int(sum(m['n'] for m in meshes)), treffbokser=len(hull_boxes) if with_boxes else 0,
+    rep[cls] = dict(mesh_noder=len(meshes), punkter=int(sum(m['n'] for m in meshes)), treffbokser=len(deck_plates) if with_boxes == 'dekk' else len(hull_boxes) if with_boxes else 0,
                     min=pts.min(0).round(1).tolist(), max=pts.max(0).round(1).tolist(), chv_bytes=len(chv))
 os.makedirs(OUT)
-p = os.path.join(OUT, 'ZZ_RCIsland_test9zy_varianter.wd'); wd.pack(files, p)
+p = os.path.join(OUT, 'ZZ_RCIsland_test9zx_dekk.wd' if MODE == 'dekk' else 'ZZ_RCIsland_test9zy_varianter.wd'); wd.pack(files, p)
 rep['wd'] = dict(wd=os.path.basename(p), bytes=os.path.getsize(p), sha256=hashlib.sha256(open(p, 'rb').read()).hexdigest(), filer=[n for n, _ in files])
-json.dump(rep, open(os.path.join(OUT, 'pakke_var.json'), 'w'), indent=1)
+json.dump(rep, open(os.path.join(OUT, 'pakke_dekk.json' if MODE == 'dekk' else 'pakke_var.json'), 'w'), indent=1)
 for k, v in rep.items(): print(k, v)

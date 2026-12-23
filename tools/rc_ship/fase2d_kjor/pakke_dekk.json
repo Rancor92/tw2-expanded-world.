@@ -1,0 +1,42 @@
+{
+ "par": {
+  "klasser": [
+   "RC_SKONNERT_04"
+  ],
+  "modeller": [
+   "EQ\\RC_SKONNERT_04\\RC_SKONNERT_04.chv?EQ\\BOAT_01\\ANI_EQ_BOAT_01.chm"
+  ],
+  "referanser": [
+   "BOAT_FRONT_SLOW",
+   "BOAT_FRONT_FAST",
+   "BOAT_BACK_SLOW",
+   "BOAT_BACK_FAST"
+  ]
+ },
+ "RC_SKONNERT_04": {
+  "mesh_noder": 177,
+  "punkter": 359610,
+  "treffbokser": 14,
+  "min": [
+   -76.4,
+   -61.1,
+   -49.4
+  ],
+  "max": [
+   79.4,
+   261.1,
+   439.3
+  ],
+  "chv_bytes": 21413048
+ },
+ "wd": {
+  "wd": "ZZ_RCIsland_test9zx_dekk.wd",
+  "bytes": 7387136,
+  "sha256": "5440195b191a1a82814b2592baec3f52f11ebf64c37b0ff62b2f01a6b911408a",
+  "filer": [
+   "Parameters\\ZZ_RCSkonnertDekk.par",
+   "Models\\EQ\\RC_SKONNERT_04\\RC_SKONNERT_04.chv",
+   "Models\\EQ\\RC_SKONNERT_04\\RC_SKONNERT_04.phs"
+  ]
+ }
+}
