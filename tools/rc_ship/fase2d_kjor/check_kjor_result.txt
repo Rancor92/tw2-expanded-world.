@@ -1,0 +1,12 @@
+OK    ZZ_RCIsland_test9z_kjorbar_1.wd leses tilbake (9 filer)
+OK    ZZ_RCIsland_test9z_kjorbar_2.wd leses tilbake (13 filer)
+OK    ZZ_RCIsland_test9z_kjorbar_3.wd leses tilbake (19 filer)
+OK    .chv tilbake i cfg = kontrollert sammensetting ([-77.8, -201.4, -32.6]..[78.0, 287.3, 289.6])
+OK    177 meshnoder: 52 B/punkt (skinnet), shadere ['chrome_hs.efx', 'diffonly_hs.efx', 'lightmap_hs.efx', 'metal_alpha_hs.efx', 'metal_hs.efx'] finnes i TW2
+OK    .phs: 28 bokser, 2 flytepunkter paa lokal z -28.5 (= cfg-vannlinje)
+OK    heltens plass cfg [-1.4, -178.0, 33.5] (bak rattet), rorpunkt cfg y -192 (akter)
+OK    klasse RC_SKONNERT_01 peker paa den nye modellen
+OK    sektor = oeyas aktive + 1 objekt (RC_SKONNERT_01)
+OK    nye stier: modell, fysikk, klasse; ellers bare sektoren og RC-teksturer
+OK    sorterer etter test9_skonnert (sektoren herfra vinner)
+AVVIK: 0

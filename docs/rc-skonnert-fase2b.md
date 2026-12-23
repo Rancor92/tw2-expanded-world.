@@ -829,3 +829,35 @@ Valget mellom Teals skip og skonnerten: Teals skip (`DLC_5_SHIP_03_1/3/4/5/8/14/
 
 ### 23.3 Status
 Punkt 1 er løst statisk uten exe-endring: origo O = cfg (1,6, −152, 28,5), ståplass H, og rorpunktet akter. Neste er punkt 2: skonnertens `.phs` med RC-kollisjonsbokser og flytepunkter i O-rammen, laget med `phsfile.py`.
+
+## 24. Styrbar skonnert – første testpakke (fase 2d, installert 23.12)
+Bygget med `tools/rc_ship/fase2d_kjor/build_kjor.py` og kontrollert med `check_kjor.py` → `check_kjor_result.txt` (**0 avvik**). Installert som nye filer, og ingenting er overskrevet:
+- `WDFiles\Mods\ZZ_RCIsland_test9z_kjorbar_1/2/3.wd` (0308bcb7…, 0fe3e128…, 052fd35c…)
+- `fjern_test9z_kjorbar.bat`
+
+Hashene er sjekket ved tilbakelesing.
+
+**Innhold:**
+- **Modell** `Models\EQ\RC_SKONNERT_01\RC_SKONNERT_01.chv`:
+  - Skroget og alle 82 parter er bakt inn i én modell: 177 meshnoder (LOD 0) og 359 610 punkter.
+  - Punkter, normaler og tangenter er transformert til båtens modellrom med origo O (§23). Normalene er pakket BGRA med (b − 127,5)/127,5, kontrollert mot geometrien med prikkprodukt 0,95–0,99.
+  - Alle noder er skinnet til TW2-båtens ben `Hull` med vekt 1 (52 B/punkt, samme oppsett som TW2s og RCs `_hs`-noder). Shaderne er gjort om til `_hs`-variantene, som alle finnes i TW2.
+  - De 28 RC-skrogboksene ligger med som treffbokser (`Box1…28`, slik TW2-båten har dem).
+  - **Blend-shape-målene er ikke med i `.chv`:** målpunktene ligger i en annen ramme enn grunnpunktene (y −1…79 mot −95…−13), og kan ikke transformeres sikkert. Den statiske kandidaten beholder dem.
+  - Animasjonen er TW2s egen `ANI_EQ_BOAT_01.chm`.
+- **Fysikk** `RC_SKONNERT_01.phs`:
+  - TW2-båtens `.phs` som mal, med RCs 28 skrogbokser fra `SHIP_01_1…6.phx` omregnet til lokal z-opp-ramme minus O.
+  - Massen er 5 851 (250 × volumforhold).
+  - 2 flytepunkter etter TW2-båtens proporsjoner, på cfg (−43, −40, 0) og (0, 121,5, 0), lokal z −28,5 = vannlinja.
+  - Boksene stemmer med det synlige skroget i lengde og bredde. Bunnen er grunnere (cfg −7,7 mot kjølen −32,6), slik RCs egen kollisjon er.
+- **Klasse** `Parameters\ZZ_RCSkonnert.par`: `RC_SKONNERT_01` er en klon av `EQ_BOAT_01` med ny modell. Benfeltene Helm/SailMain/Flag og partiklene (`BOAT_FRONT_*`/`BOAT_BACK_*`) er beholdt.
+- **Sektor:** øyas aktive sektor pluss ett `RC_SKONNERT_01`-objekt (flagg 1, tom modell, slik kistene er lagt inn) med origo på (3821,6, 2008, 36), på samme plass som den statiske testen. Pakken sorterer etter `test9_skonnert`, så den statiske skonnerten vises ikke.
+- **Teksturer:** de 37 RC-teksturene.
+
+**Ventes avklart av testen:**
+1. Om TW2 godtar en `.chv` uten de andre benene i meshnodene, og om skonnerten tegnes.
+2. Om helten kan gå om bord, og står ved rattet.
+3. Om skipet flyter i riktig høyde og står stabilt med 2 punkter når origo ligger akter.
+4. Styring og fart. Kraften er uavhengig av masse.
+5. Kameraet.
+6. Om det oppstår krasj. Hvis det krasjer, ligger årsaken trolig i punkt 1 eller 3.

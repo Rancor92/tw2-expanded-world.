@@ -1,0 +1,133 @@
+{
+ "chv": {
+  "mesh_noder": 177,
+  "punkter": 359610,
+  "treffbokser": 28,
+  "utelatt": {
+   "blendshape-maal": 8,
+   "LOD>0": 258
+  },
+  "bytes": 21411522,
+  "min": [
+   -76.4,
+   -61.1,
+   -49.4
+  ],
+  "max": [
+   79.4,
+   261.1,
+   439.3
+  ]
+ },
+ "phs": {
+  "former": 28,
+  "masse": 5851.2,
+  "masse_tw2": 250.0,
+  "flytepunkter": [
+   [
+    -44.7,
+    112.2,
+    -28.5
+   ],
+   [
+    -1.6,
+    273.5,
+    -28.5
+   ]
+  ],
+  "bokser_min": [
+   -54.2,
+   -49.1,
+   -36.2
+  ],
+  "bokser_max": [
+   50.8,
+   301.5,
+   16.8
+  ],
+  "bytes": 2769
+ },
+ "par": {
+  "klasse": "RC_SKONNERT_01",
+  "modell": "EQ\\RC_SKONNERT_01\\RC_SKONNERT_01.chv?EQ\\BOAT_01\\ANI_EQ_BOAT_01.chm",
+  "referanser_til_TwoWorlds_par": [
+   "BOAT_FRONT_SLOW",
+   "BOAT_FRONT_FAST",
+   "BOAT_BACK_SLOW",
+   "BOAT_BACK_FAST"
+  ]
+ },
+ "sektor": {
+  "objekter_foer": 163,
+  "ny": 1,
+  "posisjon": [
+   3821.6,
+   2008.0,
+   36.0
+  ]
+ },
+ "wd": [
+  {
+   "wd": "ZZ_RCIsland_test9z_kjorbar_1.wd",
+   "bytes": 12437504,
+   "sha256": "0308bcb74129c6555b6aaa759d94d9d5226a68d87cc460fa2c04242055195b97",
+   "filer": [
+    "Models\\EQ\\RC_SKONNERT_01\\RC_SKONNERT_01.chv",
+    "Models\\EQ\\RC_SKONNERT_01\\RC_SKONNERT_01.phs",
+    "Parameters\\ZZ_RCSkonnert.par",
+    "Levels\\MOD\\Map_RC_37_B02.lnd",
+    "Textures\\BUILDING_GEN_WINDOWS_GLASS_01.DDS",
+    "Textures\\BUILDING_GEN_WINDOWS_GLASS_01_BUMP.DDS",
+    "Textures\\BUILDING_GEN_WINDOWS_GLASS_02.DDS",
+    "Textures\\BUILDING_GEN_WINDOWS_NIGHT_ILLUMINATION_01.dds",
+    "Textures\\CANNON_01.DDS"
+   ]
+  },
+  {
+   "wd": "ZZ_RCIsland_test9z_kjorbar_2.wd",
+   "bytes": 22571008,
+   "sha256": "0fe3e12829b7cd040643aedd9b64318d220c4587abe902e5114da97455e8227a",
+   "filer": [
+    "Textures\\cannon_01_BUMP.dds",
+    "Textures\\CANNON_02.DDS",
+    "Textures\\CANNON_02_BUMP.DDS",
+    "Textures\\cannon_AO1.dds",
+    "Textures\\CUBE_METAL_02.dds",
+    "Textures\\HOUSE_FUR_GLASS.DDS",
+    "Textures\\PORT_BARREL.DDS",
+    "Textures\\SHIP_DECK_00.DDS",
+    "Textures\\SHIP_DECK_00_BUMP.DDS",
+    "Textures\\SHIP_FLAG_01.DDS",
+    "Textures\\SHIP_FLAG_01_BUMP.DDS",
+    "Textures\\SHIP_GALION_01.DDS",
+    "Textures\\SHIP_GALION_01_BUMP.DDS"
+   ]
+  },
+  {
+   "wd": "ZZ_RCIsland_test9z_kjorbar_3.wd",
+   "bytes": 21075968,
+   "sha256": "052fd35c13bf57e017f176d10787f587932a4a17d860925f791ad16b2784fe30",
+   "filer": [
+    "Textures\\SHIP_GALION_01_LM.DDS",
+    "Textures\\SHIP_GEN_BLACK.DDS",
+    "Textures\\SHIP_GEN_PLANKS_03.DDS",
+    "Textures\\SHIP_GEN_PLANKS_03_BUMP.DDS",
+    "Textures\\SHIP_GEN_ROPE_01.DDS",
+    "Textures\\SHIP_GEN_WOOD_01.DDS",
+    "Textures\\SHIP_GEN_WOOD_01_BUMP.DDS",
+    "Textures\\SHIP_GEN_WOOD_02.DDS",
+    "Textures\\SHIP_GEN_WOOD_02_BUMP.DDS",
+    "Textures\\SHIP_ROPE_03.DDS",
+    "Textures\\SHIP_SAIL_1_2_3DOL.DDS",
+    "Textures\\SHIP_SAIL_LM_00.DDS",
+    "Textures\\SHIP_SIDE_00.DDS",
+    "Textures\\SHIP_SIDE_00_BUMP.DDS",
+    "Textures\\SHIP_SIDE_01.DDS",
+    "Textures\\SHIP_SIDE_01_BUMP.DDS",
+    "Textures\\SHIP_SQSAIL_1_2_3.DDS",
+    "Textures\\SHIP_STAYSAIL_1_2.DDS",
+    "Textures\\Zzzz_bump.dds"
+   ]
+  }
+ ]
+}
