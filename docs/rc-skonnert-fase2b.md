@@ -933,3 +933,22 @@ skroget treffer ham, eller i det han går ut). Mulige innstillinger: `PhysX.char
 kanoner, gangspill, pumpe, luke og tauholdere. To bokser er utelatt fordi de dekker utgangspunktet (cfg −1.4, −138, 33.5):
 RACK_02 #32 og PILE_02 #145. Rekkverket har ennå ingen kollisjon, fordi de store skrogboksene skjulte havet (§25–27).
 Variant 04 gjenbygd med det nye skriptet gir samme innhold.
+
+## 30. Statisk sporing: PushBoat.Mul (23.12.2026, 20:00)
+
+Disse fire kontaktinnstillingene ligger i .data på 0xd957a0–0xd957ac, med disse standardverdiene:
+
+| Innstilling | Adresse | Standard |
+|---|---|---|
+| `physX.char.contact.Mul` | 0xd957a0 | 0.15 |
+| (navn ikke sporet) | 0xd957a4 | 1.0 |
+| `PhysX.char.contact.Push.Mul` | 0xd957a8 | 16 |
+| `PhysX.char.contact.PushBoat.Mul` | 0xd957ac | 25 |
+
+0xd957b0 er 0.4, 0xd957b4 er 15.
+
+BEVIST: de brukes i heltens treffrapport (rundt 0xa04fb9–0xa05112). Den kjører bare når treffnormalens z er under 0.8, altså
+ved sidekontakt og ikke når helten står oppå noe. Den legger da til en kraft på objektet helten treffer (0x9f6470), og for
+båter ganges kraften med 25. Det betyr at helten dytter båten. Innstillingen skader ikke helten og forklarer ikke
+dødsfallene. Hvordan helten faktisk dør er fortsatt UKJENT. Mulige forklaringer: skade fra fysikkobjekter som treffer ham,
+der skipets masse er 5851 mot 250 for TW2-båten, eller at fysikkboksene i bevegelse klemmer heltens kollisjonskapsel.
