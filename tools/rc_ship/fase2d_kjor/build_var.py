@@ -10,7 +10,10 @@ Hvordan hullet i havet endrer seg mellom 01, 02 og 03 viser om det styres av bok
 Med 'dekk' som 3. argument lages i stedet RC_SKONNERT_04: hele modellen + bare RCs 14 tynne dekksplater som Box-noder,
 med orientert barn-node (0xffffff04: lokal TMin/TMax, SelfMatrix, ParentMatrix, SelfID 2) slik TW2-baaten har dem
 (test9zx_dekk.wd). Svar: staar helten paa dekket naar han gaar ut av styringen?
-usage: build_var.py <rc_ship_2a dir> <out dir> [dekk]"""
+Med 'dekk2' lages RC_SKONNERT_05 (test9zw_dekk2.wd): som 04 + akseparallelle Box-noder rundt faste ting paa dekket
+(master nederst, ratt, tonner, kasser, hauger, kanoner, gangspill, pumpe, luker, tauholdere). Bokser som dekker
+utgangspunktet (cfg x -1.4, y -138, z 33.5; exe exit40) eller ligger under z 9 tas ikke med.
+usage: build_var.py <rc_ship_2a dir> <out dir> [dekk|dekk2]"""
 import sys, os, struct, zlib, hashlib, json, copy, numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 for p in (HERE, os.path.join(HERE, '..'), os.path.join(HERE, '..', 'fase2a'), os.path.join(HERE, '..', '2b'), '/home/claude/twx'):
@@ -27,6 +30,10 @@ HS = {'metal.efx': 'metal_hs.efx', 'diffonly.efx': 'diffonly_hs.efx', 'lightmap.
 TW2BOAT = os.path.join(W, 'u', 'tw2', 'DLC_PIRATES_PC.wd', 'Models', 'EQ', 'BOAT_01', 'EQ_BOAT_01.chv')
 VARIANTS = [('RC_SKONNERT_02', lambda r: True, False), ('RC_SKONNERT_03', lambda r: r[3].upper().startswith('SHIPS\\SHIP_01\\'), True)]
 if MODE == 'dekk': VARIANTS = [('RC_SKONNERT_04', lambda r: True, 'dekk')]
+if MODE == 'dekk2': VARIANTS = [('RC_SKONNERT_05', lambda r: True, 'dekk2')]
+TAG = {'dekk': ('04', 'test9zx_dekk', 'Dekk'), 'dekk2': ('05', 'test9zw_dekk2', 'Dekk2')}.get(MODE)
+OBST = ('MAST_01_A', 'MAST_02_A', 'WHEEL_01', 'BARREL_', 'CRATE_', 'PILE_', 'CANNON_', 'CABSTAN_', 'PUMP_', 'HATCH_01', 'RACK_', 'MAST_HOLDER_', 'ANCHOR_HOLDER_')
+EXITP = np.array([-1.4, -138.0, 33.5])
 rows = [l.rstrip('\n').split('\t') for l in open(os.path.join(HERE, '..', 'fase2a', 'kandidat_skonnert_2a.tsv'))][1:]
 lines = {r[1]: r for r in rows if r[1] != '-'}
 def frame(r):
@@ -99,10 +106,21 @@ def box_pts(c, R, e): return np.array([c + np.array([sx, sy, sz]) * e @ R for sx
 
 # dekksplater: RC-boksene der den mest loddrette aksen er tynn (halv tykkelse < 5), dvs. ikke skrogvegger
 deck_plates = [(c, R, e) for c, R, e in hull_boxes if e[int(np.argmax(np.abs(R[:, 2])))] < 5]
+obstacles = []; obst_rep = []
+if MODE == 'dekk2':
+    for r in rows:
+        if not r[0].startswith(OBST): continue
+        _, pts = build_meshes(lambda q, rid=r[1], nm=r[0]: q[1] == rid and q[0] == nm)
+        c3 = pts @ AM + O                                                   # cfg
+        lo, hi = c3.min(0), c3.max(0)
+        if r[0].startswith('MAST_0'): hi[2] = min(hi[2], lo[2] + 60)        # bare nederste del av masta
+        if np.all(EXITP > lo - 3) and np.all(EXITP < hi + 3): obst_rep.append((r[1], r[0], 'utelatt: dekker utgangspunktet')); continue
+        cen = (lo + hi) / 2 - O; e = (hi - lo) / 2
+        obstacles.append((cen, np.eye(3), e)); obst_rep.append((r[1], r[0], lo.round(1).tolist(), hi.round(1).tolist()))
 def build_chv(meshes, with_boxes):
     sid = 1000; nid = 0; kids = []
-    if with_boxes == 'dekk':
-        for i, (c, R, e) in enumerate(deck_plates):
+    if with_boxes in ('dekk', 'dekk2'):
+        for i, (c, R, e) in enumerate(deck_plates + (obstacles if with_boxes == 'dekk2' else [])):
             q = box_pts(c, R, e) @ AM
             Rm = R @ AM
             if np.linalg.det(Rm) < 0: Rm[0] *= -1                                  # ren rotasjon (boksen er symmetrisk)
@@ -150,7 +168,7 @@ phs = phsfile.write(ph2); assert phsfile.write(phsfile.read(phs)) == phs
 base = parfmt.parse_full(open('/home/claude/wm/x_ASTER_MALE_1./parameters/TwoWorlds.par', 'rb').read())
 pot = parfmt.parse_full(open('/home/claude/wm/x_ASTER_MALE_1./parameters/TwoWorldsDLC_PotFF.par', 'rb').read())
 B = {o['name']: o for o in base['objs']}
-nul = copy.deepcopy({q['name']: q for q in pot['objs']}['--NULL--extDLC_PotFF']); nul['name'] = '--NULL--extRC_SkonnertDekk' if MODE == 'dekk' else '--NULL--extRC_SkonnertVar'
+nul = copy.deepcopy({q['name']: q for q in pot['objs']}['--NULL--extDLC_PotFF']); nul['name'] = '--NULL--extRC_Skonnert' + TAG[2] if TAG else '--NULL--extRC_SkonnertVar'
 objs = [nul]
 for cls, _, _ in VARIANTS:
     o = copy.deepcopy(B['EQ_BOAT_01']); o['name'] = cls; vals = []
@@ -176,19 +194,21 @@ def ridx(nm):
 for o in objs[1:]:
     o['vals'] = [(sidx(v[1]) if v[0] == 'S' else ridx(v[1]) if v[0] == 'R' else [ridx(x) for x in v[1]]) if isinstance(v, tuple) else v for v in o['vals']]
 for q in objs: q['reuse'] = 0
-par = parfmt.build(dict(h=(0, 8), guid=(b'RCSKONN\x04tw2mod1\x00' if MODE == 'dekk' else b'RCSKONN\x02tw2mod1\x00'), pool=bytes(pool), counts=(len(objs), len(objs), 0), objs=objs, tail=tail, tailz=0))
+par = parfmt.build(dict(h=(0, 8), guid=(b'RCSKONN' + bytes([int(TAG[0])]) + b'tw2mod1\x00' if TAG else b'RCSKONN\x02tw2mod1\x00'), pool=bytes(pool), counts=(len(objs), len(objs), 0), objs=objs, tail=tail, tailz=0))
 chk = parfmt.parse_full(par); assert parfmt.build(chk) == par
 
 rep = {'par': dict(klasser=[q['name'] for q in chk['objs'][1:]], modeller=[parfmt.pstr(chk['pool'], q['vals'][2]) for q in chk['objs'][1:]], referanser=tail)}
-files = [('Parameters\\ZZ_RCSkonnertDekk.par' if MODE == 'dekk' else 'Parameters\\ZZ_RCSkonnertVar.par', par)]
+files = [('Parameters\\ZZ_RCSkonnert%s.par' % TAG[2] if TAG else 'Parameters\\ZZ_RCSkonnertVar.par', par)]
 for cls, keep, with_boxes in VARIANTS:
     meshes, pts = build_meshes(keep)
     chv = build_chv(meshes, with_boxes)
     files += [('Models\\EQ\\%s\\%s.chv' % (cls, cls), chv), ('Models\\EQ\\%s\\%s.phs' % (cls, cls), phs)]
-    rep[cls] = dict(mesh_noder=len(meshes), punkter=int(sum(m['n'] for m in meshes)), treffbokser=len(deck_plates) if with_boxes == 'dekk' else len(hull_boxes) if with_boxes else 0,
+    rep[cls] = dict(mesh_noder=len(meshes), punkter=int(sum(m['n'] for m in meshes)), treffbokser=len(deck_plates) + (len(obstacles) if with_boxes == 'dekk2' else 0) if with_boxes in ('dekk', 'dekk2') else len(hull_boxes) if with_boxes else 0,
                     min=pts.min(0).round(1).tolist(), max=pts.max(0).round(1).tolist(), chv_bytes=len(chv))
 os.makedirs(OUT)
-p = os.path.join(OUT, 'ZZ_RCIsland_test9zx_dekk.wd' if MODE == 'dekk' else 'ZZ_RCIsland_test9zy_varianter.wd'); wd.pack(files, p)
+p = os.path.join(OUT, 'ZZ_RCIsland_%s.wd' % TAG[1] if TAG else 'ZZ_RCIsland_test9zy_varianter.wd')
+wd.pack(files, p)
+if obst_rep: rep['hindringer'] = obst_rep
 rep['wd'] = dict(wd=os.path.basename(p), bytes=os.path.getsize(p), sha256=hashlib.sha256(open(p, 'rb').read()).hexdigest(), filer=[n for n, _ in files])
-json.dump(rep, open(os.path.join(OUT, 'pakke_dekk.json' if MODE == 'dekk' else 'pakke_var.json'), 'w'), indent=1)
+json.dump(rep, open(os.path.join(OUT, 'pakke_%s.json' % MODE if TAG else 'pakke_var.json'), 'w'), indent=1)
 for k, v in rep.items(): print(k, v)

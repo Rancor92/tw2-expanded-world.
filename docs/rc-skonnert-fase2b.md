@@ -920,3 +920,16 @@ bokser modellen har.
 Instruksjonen peker nå på en eksisterende −40.0 (0xc95e7c i .rdata), slik at helten settes 40 enheter fram, til cfg y −138
 på mellomdekket. 50.0-konstanten selv brukes 44 steder og er ikke endret. Endringen gjelder alle båter, også TW2s egne.
 UKJENT: om helten blir stående på dekket (fysikkboksene eller dekksplatene i variant 04) når han settes ut ovenfor det.
+
+## 29. Helten står på dekket; variant 05 får kollisjon rundt dekksutstyret (test9zw)
+
+BEVIST (Rancor, 19:36, exit40-exe): helten settes ut på dekket og kan gå der. Tingene på dekket har ingen kollisjon. Helten
+blir ofte drept av fysikken til skipet. UKJENT: i hvilken situasjon det skjer (på dekk mens skipet beveger seg, i vannet når
+skroget treffer ham, eller i det han går ut). Mulige innstillinger: `PhysX.char.contact.PushBoat.Mul`,
+`PhysX.char.contact.Push.Mul` og `physX.char.contact.Mul` finnes i exe-en; standardverdiene er ikke sporet.
+
+`build_var.py … dekk2` lager `RC_SKONNERT_05` (`ZZ_RCIsland_test9zw_dekk2.wd`, sha 50ee1db5…). Den har de 14 dekksplatene fra
+04 og i tillegg 34 akseparallelle bokser rundt fast dekksutstyr: master (nederste 60 enheter), ratt, tønner, kasser, hauger,
+kanoner, gangspill, pumpe, luke og tauholdere. To bokser er utelatt fordi de dekker utgangspunktet (cfg −1.4, −138, 33.5):
+RACK_02 #32 og PILE_02 #145. Rekkverket har ennå ingen kollisjon, fordi de store skrogboksene skjulte havet (§25–27).
+Variant 04 gjenbygd med det nye skriptet gir samme innhold.
