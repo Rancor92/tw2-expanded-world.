@@ -1,0 +1,62 @@
+{
+ "par": {
+  "klasser": [
+   "RC_SKONNERT_02",
+   "RC_SKONNERT_03"
+  ],
+  "modeller": [
+   "EQ\\RC_SKONNERT_02\\RC_SKONNERT_02.chv?EQ\\BOAT_01\\ANI_EQ_BOAT_01.chm",
+   "EQ\\RC_SKONNERT_03\\RC_SKONNERT_03.chv?EQ\\BOAT_01\\ANI_EQ_BOAT_01.chm"
+  ],
+  "referanser": [
+   "BOAT_FRONT_SLOW",
+   "BOAT_FRONT_FAST",
+   "BOAT_BACK_SLOW",
+   "BOAT_BACK_FAST"
+  ]
+ },
+ "RC_SKONNERT_02": {
+  "mesh_noder": 177,
+  "punkter": 359610,
+  "treffbokser": 0,
+  "min": [
+   -76.4,
+   -61.1,
+   -49.4
+  ],
+  "max": [
+   79.4,
+   261.1,
+   439.3
+  ],
+  "chv_bytes": 21407331
+ },
+ "RC_SKONNERT_03": {
+  "mesh_noder": 22,
+  "punkter": 14840,
+  "treffbokser": 28,
+  "min": [
+   -47.3,
+   -61.1,
+   -45.9
+  ],
+  "max": [
+   50.5,
+   16.4,
+   299.7
+  ],
+  "chv_bytes": 882445
+ },
+ "wd": {
+  "wd": "ZZ_RCIsland_test9zy_varianter.wd",
+  "bytes": 7673856,
+  "sha256": "07fe717a84c5775113448b4aaa52e37e4aaa330c25ca0def912d10b8bef9260b",
+  "filer": [
+   "Parameters\\ZZ_RCSkonnertVar.par",
+   "Models\\EQ\\RC_SKONNERT_02\\RC_SKONNERT_02.chv",
+   "Models\\EQ\\RC_SKONNERT_02\\RC_SKONNERT_02.phs",
+   "Models\\EQ\\RC_SKONNERT_03\\RC_SKONNERT_03.chv",
+   "Models\\EQ\\RC_SKONNERT_03\\RC_SKONNERT_03.phs"
+  ]
+ }
+}

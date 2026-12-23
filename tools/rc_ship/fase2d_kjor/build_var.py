@@ -1,0 +1,176 @@
+"""Skonnert, diagnosepakke for vannhullet (fase 2d, variant B og C). Lager kun i en NY mappe EN wd med to nye klasser:
+
+  RC_SKONNERT_02  hele modellen som RC_SKONNERT_01, men UTEN Box-noder (treffbokser) i .chv
+  RC_SKONNERT_03  bare skroget (SHIPS\\SHIP_01\\*), MED de samme 28 Box-nodene som RC_SKONNERT_01
+
+Fysikk (.phs) er lik RC_SKONNERT_01 for begge, saa skipet flyter likt. Teksturene ligger allerede i test9z-pakken.
+Hvordan hullet i havet endrer seg mellom 01, 02 og 03 viser om det styres av boksene eller av modellens ytre ramme:
+  02 uten hull / mindre hull        -> boksene styrer vannhullet
+  03 med mye mindre hull enn 01     -> modellens ytre ramme (rigg, rær, baugspryd) styrer vannhullet
+usage: build_var.py <rc_ship_2a dir> <out dir>"""
+import sys, os, struct, zlib, hashlib, json, copy, numpy as np
+HERE = os.path.dirname(os.path.abspath(__file__))
+for p in (HERE, os.path.join(HERE, '..'), os.path.join(HERE, '..', 'fase2a'), os.path.join(HERE, '..', '2b'), '/home/claude/twx'):
+    sys.path.insert(0, p)
+import assemble_2a as asm, phsfile, phxprim
+from twx import wd, parfmt
+from twx.tree import load, dump
+W, OUT = sys.argv[1:3]
+if os.path.exists(OUT): sys.exit('STOPP: finnes fra foer: ' + OUT)
+O = np.array([1.6, -152.0, 28.5])                                   # samme origo som RC_SKONNERT_01 (doc 23.1)
+AM = np.array([[-1, 0, 0], [0, 0, 1], [0, 1, 0]], float)
+HS = {'metal.efx': 'metal_hs.efx', 'diffonly.efx': 'diffonly_hs.efx', 'lightmap.efx': 'lightmap_hs.efx', 'chrome.efx': 'chrome_hs.efx',
+      'metal_alpha.efx': 'metal_alpha_hs.efx', 'metal_hs.efx': 'metal_hs.efx', 'diffonly_hs.efx': 'diffonly_hs.efx', 'lightmap_hs.efx': 'lightmap_hs.efx'}
+TW2BOAT = os.path.join(W, 'u', 'tw2', 'DLC_PIRATES_PC.wd', 'Models', 'EQ', 'BOAT_01', 'EQ_BOAT_01.chv')
+VARIANTS = [('RC_SKONNERT_02', lambda r: True, False), ('RC_SKONNERT_03', lambda r: r[3].upper().startswith('SHIPS\\SHIP_01\\'), True)]
+rows = [l.rstrip('\n').split('\t') for l in open(os.path.join(HERE, '..', 'fase2a', 'kandidat_skonnert_2a.tsv'))][1:]
+lines = {r[1]: r for r in rows if r[1] != '-'}
+def frame(r):
+    tr = np.array(list(map(float, r[6:9]))); a = list(map(float, r[9:12])); s = float(r[12])
+    F = np.eye(4); F[:3, :3] = asm.Rz(-a[0]) @ asm.Rx(a[1]) @ asm.Ry(-a[2]) * s; F[:3, 3] = tr
+    return F if r[2] in ('0', '-') else frame(lines[r[2]]) @ F
+def mat(v): return np.frombuffer(v[:64], np.float32).reshape(4, 4).astype(np.float64)
+def dec(b): return (b[:, [2, 1, 0]].astype(np.float64) - 127.5) / 127.5
+def enc(v, w): v = v / (np.linalg.norm(v, axis=1, keepdims=True) + 1e-12); out = np.empty((len(v), 4), np.uint8); out[:, [2, 1, 0]] = np.clip(np.round(v * 127.5 + 127.5), 0, 255); out[:, 3] = w; return out
+P = lambda name, vt, val: ['P', vt, name.encode('latin1'), val]
+i32 = lambda v: struct.pack('<i', v)
+boat = load(open(TW2BOAT, 'rb').read()); broot = [x for x in boat[1] if x[0] == 'N'][0]
+bm = [x for x in broot[2] if x[0] == 'N' and any(p[0] == 'P' and p[2] == b'Name' and p[3] == b'Boat_msh' for p in x[2])][0]
+bprops = {p[2]: p for p in bm[2] if p[0] == 'P'}
+lods = [p for p in broot[2] if p[0] == 'P' and p[2] == b'LODScaler'][0][3]
+
+def build_meshes(keep):
+    meshes = []; allpos = []
+    for r in rows:
+        if not keep(r): continue
+        F = np.eye(4) if r[1] == '-' else frame(r)
+        rel = r[3].split('\\', 1)[1].replace('\\', '/')
+        src = os.path.join(W, 'cand_seil', 'Models', 'SHIPS', rel) if r[4] == 'cand' else os.path.join(W, 'conv', 'rc', 'graphics.wd', 'Models', 'SHIPS', rel)
+        s = float(np.cbrt(np.linalg.det(F[:3, :3]))); Rw = F[:3, :3] / s
+        Lrot = AM @ (s * Rw.T) @ AM; Ltr = (F[:3, 3] - O) @ AM
+        def walk(items):
+            for x in items:
+                if x[0] != 'N': continue
+                Pp = {p[2]: p[3] for p in x[2] if p[0] == 'P'}
+                if b'VertexFormat' in Pp and b'Vertexes' in Pp:
+                    if struct.unpack('<i', Pp.get(b'LODLevel', b'\0' * 4)[:4])[0] != 0: continue
+                    n = struct.unpack('<i', Pp[b'NumVertexes'][:4])[0]; st = len(Pp[b'Vertexes']) // n
+                    V = np.frombuffer(Pp[b'Vertexes'], np.uint8).reshape(n, st)
+                    pos = V[:, :12].copy().view(np.float32).reshape(n, 3).astype(np.float64)
+                    N = np.eye(4)
+                    if b'SelfMatrix' in Pp: N = N @ mat(Pp[b'SelfMatrix'])
+                    if b'ParentMatrix' in Pp: N = N @ np.linalg.inv(mat(Pp[b'ParentMatrix']))
+                    M3 = N[:3, :3] @ Lrot; t3 = N[3, :3] @ Lrot + Ltr
+                    newpos = pos @ M3 + t3
+                    R3 = M3 / np.cbrt(abs(np.linalg.det(M3)))
+                    nb = 12 if st == 36 else 28
+                    body = V[:, nb:]
+                    nrm = enc(dec(body[:, 0:4]) @ R3, body[:, 3]); tan = enc(dec(body[:, 4:8]) @ R3, body[:, 7])
+                    skin = np.zeros((n, 16), np.uint8); skin[:, 0:4] = np.frombuffer(struct.pack('<f', 1.0), np.uint8)
+                    Vn = np.concatenate([newpos.astype(np.float32).view(np.uint8).reshape(n, 12), skin, nrm, tan, body[:, 8:]], axis=1)
+                    assert Vn.shape[1] == 52
+                    mt = copy.deepcopy([c for c in x[2] if c[0] == 'N' and c[1] == 0xffffff03][0])
+                    for p in mt[2]:
+                        if p[0] == 'P' and p[2] == b'ShaderName':
+                            cur = p[3].split(b'\0')[0].decode(); new = HS[cur.lower()]; p[3] = new.encode() + p[3][len(cur):]
+                    name = Pp.get(b'Name', b'mesh').split(b'\0')[0]
+                    meshes.append(dict(name=(r[0] + '_' + name.decode('latin1'))[:60], faces=Pp[b'Faces'], nf=Pp[b'NumFaces'], n=n, V=Vn.tobytes(),
+                                       floor=Pp.get(b'Floor', bprops[b'Floor'][3]), mat=mt))
+                    allpos.append(newpos)
+                walk(x[2])
+        walk(load(open(src, 'rb').read())[1])
+    return meshes, np.vstack(allpos)
+
+hull_boxes = []
+for k in range(1, 7):
+    for pr in phxprim.prims(open('/home/claude/rc/x_physic/Physic/SHIPS/SHIP_01/SHIP_01_%d.phx' % k, 'rb').read()):
+        if pr['self'] is None or pr['ctmax'] is None: continue
+        L = np.array(pr['self']) @ np.linalg.inv(np.array(pr['parent']))
+        sc = np.linalg.norm(L[:3, :3], axis=1); R = L[:3, :3] / sc[:, None]; e = np.array(pr['ctmax']) * sc
+        c = L[3, :3] @ AM - O
+        Rz = R @ AM
+        if np.linalg.det(Rz) < 0: Rz[0] *= -1
+        hull_boxes.append((c, Rz, e))
+def box_pts(c, R, e): return np.array([c + np.array([sx, sy, sz]) * e @ R for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)])
+
+def build_chv(meshes, with_boxes):
+    sid = 1000; nid = 0; kids = []
+    if with_boxes:
+        for i, (c, R, e) in enumerate(hull_boxes):
+            q = box_pts(c, R, e) @ AM
+            kids.append(['N', nid, [P('Type', 18, i32(2)), P('SelfID', 18, i32(sid)), P('Name', 22, ('Box%d' % (i + 1)).encode()),
+                                   P('TMin', 20, struct.pack('<4f', *q.min(0), 0)), P('TMax', 20, struct.pack('<4f', *q.max(0), 0)), P('BarrelBase', 18, i32(8388608))]])
+            nid += 1; sid += 1
+    ident = struct.pack('<16f', *np.eye(4).ravel()); bone = b'Hull'.ljust(512, b'\0')
+    for m in meshes:
+        kids.append(['N', nid, [P('Type', 18, i32(1)), P('SubName', 22, b''), P('CloakMesh', 22, b''), P('Name', 22, m['name'].encode('latin1')),
+                               P('SelfID', 18, i32(sid)), P('Floor', 17, m['floor']), P('LODLevel', 18, i32(0)), P('Faces', 23, m['faces']),
+                               P('VertexFormat', 18, i32(1)), P('NumVertexes', 18, i32(m['n'])), P('Vertexes', 23, m['V']), P('NumFaces', 18, m['nf']),
+                               P('Skinned', 17, i32(1)), P('SelfMatrix', 21, ident), P('PAffected', 17, bprops[b'PAffected'][3]),
+                               P('NumBones', 18, i32(1)), P('BoneIDS', 23, bone), P('BonesByName', 18, i32(1)), P('BindMatrix', 23, ident),
+                               P('NotWalkable', 17, bprops[b'NotWalkable'][3]), m['mat']]])
+        nid += 1; sid += 1
+    chv = dump(boat[0], [['N', 0xffffffff, [P('LODScaler', 19, lods)] + kids]])
+    assert dump(*load(chv)) == chv
+    return chv
+
+# fysikk: identisk oppskrift som build_kjor (samme bokser, masse og flytepunkter)
+ph = phsfile.read(open('/home/claude/x/all_Physx/Models/EQ/Boat_01/EQ_BOAT_01.phs', 'rb').read())
+tpl = [s for s in ph['shapes'] if s['type'] == 0][0]
+shapes = []
+for c, R, e in hull_boxes:
+    s = dict(tpl); s['pos'] = tuple(map(float, c)); s['rot'] = tuple(map(float, R.ravel())); s['dims'] = tuple(map(float, e)); shapes.append(s)
+vol_tw2 = sum(8 * np.prod(s['dims']) for s in ph['shapes'] if s['type'] == 0); vol_new = sum(8 * np.prod(e) for _, _, e in hull_boxes)
+ph2 = copy.deepcopy(ph); ph2['shapes'] = shapes; ph2['mass'] = float(ph['mass'] * vol_new / vol_tw2)
+hb = np.vstack([box_pts(c, R, e) for c, R, e in hull_boxes])
+y0, y1 = hb[:, 1].min(), hb[:, 1].max(); xh = max(abs(hb[:, 0].min() + O[0]), abs(hb[:, 0].max() + O[0])); zwl = -O[2]
+p1 = (float(-0.82 * xh - O[0]), float(y0 + 0.46 * (y1 - y0)), float(zwl)); p2 = (float(-O[0]), float(y0 + 0.92 * (y1 - y0)), float(zwl))
+ph2['points'] = [dict(pos=p1, rot=ph['points'][0]['rot'], weight=1.0), dict(pos=p2, rot=ph['points'][1]['rot'], weight=1.0)]
+phs = phsfile.write(ph2); assert phsfile.write(phsfile.read(phs)) == phs
+
+# klasser: kloner av EQ_BOAT_01 med hver sin modell
+base = parfmt.parse_full(open('/home/claude/wm/x_ASTER_MALE_1./parameters/TwoWorlds.par', 'rb').read())
+pot = parfmt.parse_full(open('/home/claude/wm/x_ASTER_MALE_1./parameters/TwoWorldsDLC_PotFF.par', 'rb').read())
+B = {o['name']: o for o in base['objs']}
+nul = copy.deepcopy({q['name']: q for q in pot['objs']}['--NULL--extDLC_PotFF']); nul['name'] = '--NULL--extRC_SkonnertVar'
+objs = [nul]
+for cls, _, _ in VARIANTS:
+    o = copy.deepcopy(B['EQ_BOAT_01']); o['name'] = cls; vals = []
+    model = 'EQ\\%s\\%s' % (cls, cls)
+    for i, (t, v) in enumerate(zip(o['types'], o['vals'])):
+        if t == 5: v = ('S', model + '.chv?EQ\\BOAT_01\\ANI_EQ_BOAT_01.chm' if i == 2 else parfmt.pstr(base['pool'], v))
+        elif t == 4: v = ('R', base['objs'][v]['name'] if v > 0 else None)
+        elif t == 11 and v is not None: v = ('RA', [base['objs'][x]['name'] if x > 0 else None for x in v])
+        vals.append(v)
+    o['vals'] = vals; objs.append(o)
+local = {q['name']: i for i, q in enumerate(objs)}; tail = []; pool = bytearray(b'\0')
+def sidx(s):
+    global pool
+    if s is None: return -1
+    b = s.encode('latin1') + b'\0'; k = pool.find(b)
+    if k >= 0 and (k == 0 or pool[k - 1] == 0): return k
+    k = len(pool); pool += b; return k
+def ridx(nm):
+    if nm is None: return 0
+    if nm in local: return local[nm]
+    if nm not in tail: tail.append(nm)
+    return len(objs) + tail.index(nm)
+for o in objs[1:]:
+    o['vals'] = [(sidx(v[1]) if v[0] == 'S' else ridx(v[1]) if v[0] == 'R' else [ridx(x) for x in v[1]]) if isinstance(v, tuple) else v for v in o['vals']]
+for q in objs: q['reuse'] = 0
+par = parfmt.build(dict(h=(0, 8), guid=b'RCSKONN\x02tw2mod1\x00', pool=bytes(pool), counts=(len(objs), len(objs), 0), objs=objs, tail=tail, tailz=0))
+chk = parfmt.parse_full(par); assert parfmt.build(chk) == par
+
+rep = {'par': dict(klasser=[q['name'] for q in chk['objs'][1:]], modeller=[parfmt.pstr(chk['pool'], q['vals'][2]) for q in chk['objs'][1:]], referanser=tail)}
+files = [('Parameters\\ZZ_RCSkonnertVar.par', par)]
+for cls, keep, with_boxes in VARIANTS:
+    meshes, pts = build_meshes(keep)
+    chv = build_chv(meshes, with_boxes)
+    files += [('Models\\EQ\\%s\\%s.chv' % (cls, cls), chv), ('Models\\EQ\\%s\\%s.phs' % (cls, cls), phs)]
+    rep[cls] = dict(mesh_noder=len(meshes), punkter=int(sum(m['n'] for m in meshes)), treffbokser=len(hull_boxes) if with_boxes else 0,
+                    min=pts.min(0).round(1).tolist(), max=pts.max(0).round(1).tolist(), chv_bytes=len(chv))
+os.makedirs(OUT)
+p = os.path.join(OUT, 'ZZ_RCIsland_test9zy_varianter.wd'); wd.pack(files, p)
+rep['wd'] = dict(wd=os.path.basename(p), bytes=os.path.getsize(p), sha256=hashlib.sha256(open(p, 'rb').read()).hexdigest(), filer=[n for n, _ in files])
+json.dump(rep, open(os.path.join(OUT, 'pakke_var.json'), 'w'), indent=1)
+for k, v in rep.items(): print(k, v)

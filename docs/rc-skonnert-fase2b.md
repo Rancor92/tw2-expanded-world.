@@ -879,3 +879,13 @@ Feil:
    exe-en). UKJENT: hvilken av dem, før vi har et skjermbilde av hele hullet på avstand.
 2. Helten kommer seg ikke ut av seilemodus. UKJENT: hvilken tast som ble prøvd, og om skipet var nær land.
 3. Tauene henger fortsatt løst (SHROUD_10, STAY_01, se §22).
+
+## 26. Diagnosepakke for vannhullet (test9zy)
+
+`tools/rc_ship/fase2d_kjor/build_var.py` lager `ZZ_RCIsland_test9zy_varianter.wd` (sha 07fe717a…) med to nye klasser i
+`Parameters\ZZ_RCSkonnertVar.par`, begge med samme fysikk som RC_SKONNERT_01:
+- `RC_SKONNERT_02`: hele modellen, men uten Box-noder (177 meshnoder, 359 610 punkter, lik 01 minus 28 bokser).
+- `RC_SKONNERT_03`: bare skroget (22 meshnoder), med de samme 28 Box-nodene.
+
+Tolkning: mindre hull eller ikke noe hull på 02 betyr at boksene styrer hullet. Et mye mindre hull på 03 enn på 01 betyr
+at modellens ytre ramme styrer det. Fjernes med `fjern_test9zy_varianter.bat`.
