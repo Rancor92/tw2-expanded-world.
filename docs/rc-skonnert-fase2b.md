@@ -796,3 +796,36 @@ Skript og resultater ligger i `tools/rc_ship/fase2c_test/`. Selve wd-ene ligger 
 - `STAY_01` (stagen ned mot bovsprydet): nedre ende **12 enheter** fra bovsprydet.
 - Til sammenligning ligger `SHROUD_03`/`SHROUD_01` (undervantene) 1 enhet fra vantbenkene og er riktige.
 - Årsak: UKJENT. Det kan være rotasjonsrekkefølgen eller fortegnene (§15.3), sokkel-semantikken (cfg-feltet `sokkel`), eller at RC strekker disse tauene i kode. Avvikene gjelder 3 av 83 parter.
+
+## 23. Styrbar skonnert, punkt 1: heltens plass og kameraet (statisk, 23.12)
+Valget mellom Teals skip og skonnerten: Teals skip (`DLC_5_SHIP_03_1/3/4/5/8/14/20` i `7_B02`, filloggen 23.12) gir ikke noe enklere. Det vanskelige (helt, kamera, styring, flyting) sitter i båtsystemet og avhenger av størrelsen, ikke av modellen. Rancor valgte å fortsette med RC-skonnerten.
+
+### 23.1 Heltens plass – løses uten exe-endring
+- **BEVIST (§8.1):** helten settes hver frame i båtens matrise + lokal (−3, −26, +5), der baugen er +y og z er opp. Konstantene er globale og skal ikke endres.
+- **Kalibrering på TW2-båten** (`EQ_BOAT_01.chv`, DLC):
+  - Rorpinnen (`Helm_msh`) går fra y −39,8 til −23,1, med senter (0, −34,8).
+  - Helten står ved pinnens fremre ende.
+  - Skrogpunktene ved (−3, −26) har bunn −9…−2,6, dørk ≈ 3,3 og tofte ≈ 6–6,8.
+  - Heltens origo (+5) ligger altså mellom dørk og tofte. Om båtanimasjonen viser helten stående eller sittende, er UKJENT.
+- **Skonnerten** (cfg-rammen fra §14.3):
+  - Rattet (`WHEEL_01`) går fra y −172 til −160, x −10,6…7,8 og z 32,8–65. Hjulet står på tvers og vender langs skipet.
+  - Akterdekket ved rattet ligger på z ≈ 33–35 og stiger mot akter (kasser og tønner står på 35,5).
+  - Ståplassen settes til **H = (−1,4, −178, 33,5)**: midt bak rattet, 6 enheter akter for hjulet, med føttene på dekk.
+- **Båtens origo blir O = H − (−3, −26, +5) = (1,6, −152, 28,5)** i cfg. Modellen og `.phs`-en bygges med origo der. Ingen andre båter påvirkes.
+- **Ekstra gevinst:** rorpunktet er hardkodet til lokal (0, −40, 0) (§3.2). Det havner da på cfg y −192, altså helt akter ved roret (akterenden er −198). Styrekraften virker dermed der et ror sitter.
+- **Flytepunktene** (punkt 2): med vannlinja ved cfg z = 0 (bildene i §22 så rimelige ut) får punktene lokal z = **−28,5**, siden likevekten er der punktene ligger i vannflaten (§8.2).
+- **ANTATT / UKJENT:**
+  - Dekkhøyden 33,5 ± 1,5. Den er målt fra glisne skrogpunkter.
+  - Heltens positur fra båtanimasjonen (`BOAT_HELM.chm`, laget for rorpinne) ved et ratt. Det er bare kosmetisk.
+
+### 23.2 Kameraet – trolig ingen endring nødvendig
+- **BEVIST** (navn og verdier fra registreringen i `tw2.exe`): båtkameraet bruker `cam.mount.*`, som er felles med hest, pluss `interface.Camera.BoatZoomMax`.
+  - `cam.mount.zoom.min/max` = 30 / 68
+  - `cam.mount.FOV` = 55
+  - `cam.mount.xoff` = −20
+  - `interface.Camera.BoatZoomMax` = 100
+- **Vurdering (ANTATT):** helten står ved rattet helt akter. Et tredjepersonskamera 30–100 enheter bak helten ligger da bak eller over akterspeilet og ser skipet forover, slik RC gjør det. Det trengs derfor ingen exe-endring for å kunne styre.
+- **Valgfritt:** en linje `interface.Camera.BoatZoomMax 450` i modens `.con` gir mulighet til å zoome ut og se hele skipet. Den hever bare grensen og endrer ikke TW2-båtens standardvisning. Avgjøres etter første kjøretest.
+
+### 23.3 Status
+Punkt 1 er løst statisk uten exe-endring: origo O = cfg (1,6, −152, 28,5), ståplass H, og rorpunktet akter. Neste er punkt 2: skonnertens `.phs` med RC-kollisjonsbokser og flytepunkter i O-rammen, laget med `phsfile.py`.
