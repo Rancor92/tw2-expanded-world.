@@ -379,6 +379,12 @@
    "sha256": "302fc3f82aa4f255dbf21a76a4e1bfaa2653af8df6a7fb6a647f3a2990fe3c80",
    "size": 980781
   },
+  "tw2.hero_skills_hd": {
+   "game": "tw2",
+   "path": "Textures/Interface/DIALOGS/DLGHERO_SKILLS_HD.DDS",
+   "sha256": "52621a30e824d2665bd87758e411dd6f23e4e246b509493265c060e8c5c50fac",
+   "size": 1398256
+  },
   "tw2.hero_smt": {
    "game": "tw2",
    "path": "Machines/hero.smt",
@@ -402,6 +408,78 @@
    "path": "Parameters/TwoWorldsDLC_PotFF.par",
    "sha256": "348d43a001a28e255550ed5e0e915631e0aab4229ddf739cb661c628773be825",
    "size": 301659
+  },
+  "tw2.skill_fire.Dialog": {
+   "game": "tw2",
+   "path": "Particles/Interface/Skills/Dialog/Skill_FireArrow.prt",
+   "sha256": "73bc38bef22c827ac1863ce5ba099d59616bf39fb787e1c24d8381532f871961",
+   "size": 12272
+  },
+  "tw2.skill_fire.Small": {
+   "game": "tw2",
+   "path": "Particles/Interface/Skills/Small/Skill_FireArrow.prt",
+   "sha256": "563cb4f3a9abe74a0aadea70c86decebe8385997cce90d5824a3535aa0873c22",
+   "size": 12265
+  },
+  "tw2.skill_fire.Small_ActiveInactive": {
+   "game": "tw2",
+   "path": "Particles/Interface/Skills/Small_ActiveInactive/Skill_FireArrow.prt",
+   "sha256": "bce047903810c0f761e4316cd004883ad1e7d06fd70e55f5e1f1251f290cc6a9",
+   "size": 12265
+  },
+  "tw2.skill_fire.Small_Inactive": {
+   "game": "tw2",
+   "path": "Particles/Interface/Skills/Small_Inactive/Skill_FireArrow.prt",
+   "sha256": "0bb4d23d3866d6b090c02d9571c4ca73ca120439109c207758a4a298388874d9",
+   "size": 12265
+  },
+  "tw2.skill_frozen.Dialog": {
+   "game": "tw2",
+   "path": "Particles/Interface/Skills/Dialog/Skill_FrozenArrow.prt",
+   "sha256": "8962f5ab7c53edb0cd6a58aff8f1d4a479c8fb953762c3ef5fdf89e989d8a170",
+   "size": 12272
+  },
+  "tw2.skill_frozen.Small": {
+   "game": "tw2",
+   "path": "Particles/Interface/Skills/Small/Skill_FrozenArrow.prt",
+   "sha256": "f8fb2bc1f65bd801af35df6088fa5e870c87d426bde07345b4f582011bd3efa6",
+   "size": 12265
+  },
+  "tw2.skill_frozen.Small_ActiveInactive": {
+   "game": "tw2",
+   "path": "Particles/Interface/Skills/Small_ActiveInactive/Skill_FrozenArrow.prt",
+   "sha256": "6f25d63ceb6ebb3c234d358d4821d88cedfbf2cc87a8ef5162c3aa0322e6a5ba",
+   "size": 12265
+  },
+  "tw2.skill_frozen.Small_Inactive": {
+   "game": "tw2",
+   "path": "Particles/Interface/Skills/Small_Inactive/Skill_FrozenArrow.prt",
+   "sha256": "6cb01eda877c3a2c527e4c0dd7ea830eea27ba1dcc91781f35e053172d041e69",
+   "size": 12265
+  },
+  "tw2.skill_multi.Dialog": {
+   "game": "tw2",
+   "path": "Particles/Interface/Skills/Dialog/Skill_MultiArrows.prt",
+   "sha256": "d25194b33e160e6155a9f7471a60243a7e67f956ce08ed877cdea9a0a9768df1",
+   "size": 12272
+  },
+  "tw2.skill_multi.Small": {
+   "game": "tw2",
+   "path": "Particles/Interface/Skills/Small/Skill_MultiArrows.prt",
+   "sha256": "eedd79fc9e11f4c975288c0c8976ab8a048ad0a6ad136d12778cd8905f3cfd63",
+   "size": 12217
+  },
+  "tw2.skill_multi.Small_ActiveInactive": {
+   "game": "tw2",
+   "path": "Particles/Interface/Skills/Small_ActiveInactive/Skill_MultiArrows.prt",
+   "sha256": "b3ae91fe4625b2c0d128bfaa749b7f6d5e3c7245a0cea3fd21e214db9c8059b2",
+   "size": 12217
+  },
+  "tw2.skill_multi.Small_Inactive": {
+   "game": "tw2",
+   "path": "Particles/Interface/Skills/Small_Inactive/Skill_MultiArrows.prt",
+   "sha256": "9d4aa8ff747cceab4d3bba360fbcb541d824e96193a9d6427b002866ee31ae0c",
+   "size": 12217
   },
   "tw2.skill_poison.Dialog": {
    "game": "tw2",

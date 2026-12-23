@@ -17,6 +17,10 @@ TW = {
 }
 for v in ('Small', 'Small_Inactive', 'Small_ActiveInactive', 'Dialog'):
     TW['tw2.skill_poison.' + v] = ('Particles/Interface/Skills/%s/Skill_PoisonArrow.prt' % v, H + 'src_base/skill_prt/%s/Skill_PoisonArrow.prt' % v)
+    for k, n in (('multi', 'MultiArrows'), ('fire', 'FireArrow'), ('frozen', 'FrozenArrow')):
+        TW['tw2.skill_%s.%s' % (k, v)] = ('Particles/Interface/Skills/%s/Skill_%s.prt' % (v, n), H + 'src_base/skill_prt/%s/Skill_%s.prt' % (v, n))
+# Powder Keg icon: TW2's own Multi Arrow icon cell (HD hero skills sheet, Update20.wd)
+TW['tw2.hero_skills_hd'] = ('Textures/Interface/DIALOGS/DLGHERO_SKILLS_HD.DDS', H + 'ab/keg/tw2_hero_hd.dds')
 for c in ('Blood-Critical1', 'Blood-Critical2', 'Blood-Green-Critical', 'Bones-Critical', 'Crystal-Critical', 'HitGhost-Critical'):
     TW['tw2.crit.' + c] = ('Particles/TT/FX-Hit/%s.prt' % c, H + 'g3/x_Graphics_utdrag/Particles/TT/FX-Hit/%s.prt' % c)
 
@@ -63,5 +67,5 @@ for game, table in (('tw2', TW), ('rc', RC), ('rcsnd', SND)):
 # The PotFF crossbow is only used as a skeleton/template (its mesh is replaced), and no copy straight from the
 # user's DLC_PIRATES_PC.wd has been checked yet: any version found in that archive is accepted.
 out['files']['tw2.crossbow_chv'].update(sha256=None, archive='DLC_PIRATES_PC.wd')
-json.dump(out, open('/home/claude/twx/data/sources.json', 'w'), indent=1, sort_keys=True)
+json.dump(out, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'sources.json'), 'w'), indent=1, sort_keys=True)
 print(len(out['files']), 'sources')

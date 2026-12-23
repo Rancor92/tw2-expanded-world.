@@ -11,7 +11,9 @@ shutil.rmtree(T, ignore_errors=True)
 tw2 = T + '/Two Worlds II'; rc = T + "/Vendetta - curse of Raven's Cry"
 os.makedirs(tw2 + '/WDFiles/Mods'); os.makedirs(rc + '/wdfiles'); os.makedirs(rc + '/sounddata')
 shutil.copyfile('/home/claude/exe/tw2.exe', tw2 + '/TwoWorlds2_DX10.exe')
-wd.pack([(p.replace('/', '\\'), open(l, 'rb').read()) for p, l in ns['TW'].values()], tw2 + '/WDFiles/Graphics.wd')
+wd.pack([(p.replace('/', '\\'), open(l, 'rb').read()) for k, (p, l) in ns['TW'].items() if k != 'tw2.crossbow_chv'], tw2 + '/WDFiles/Graphics.wd')
+p, l = ns['TW']['tw2.crossbow_chv']   # sources.json names its archive
+wd.pack([(p.replace('/', '\\'), open(l, 'rb').read())], tw2 + '/WDFiles/DLC_PIRATES_PC.wd')
 wd.pack([(p.replace('/', '\\'), open(l, 'rb').read()) for p, l in ns['RC'].values()], rc + '/wdfiles/graphics.wd')
 dat = bytearray(); idx = bytearray(b'DW2F' + struct.pack('<I', 15) + b'SFX.idx.asncdat\0' + struct.pack('<I', len(ns['SND'])))
 for p, l in ns['SND'].values():

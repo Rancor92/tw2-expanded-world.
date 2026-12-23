@@ -165,3 +165,34 @@ def make(smt, act_src, rc_act):
     a=a[:m.end()]+fades([(f,6) for f in [TD7]+AIMW])+a[m.end():]
     return out_smt,_bin(a)
 
+
+
+# Flintlock upper-body aim (approved 22.12, "AIM7"/"AIM10" data): scaler set 2 = TW2's own 5 head/spine bones with the
+# spine bending with the camera (RC's side-stance axis mix, 30 degrees per spine bone), used by the 6 flintlock actions.
+# The exe code picks set 2 up/down from the camera pitch.
+AIM_BONES_AXIS = {'Spine': (-18.0, -24.0), 'Spine1': (-18.0, -24.0), 'Spine2': (-18.0, -24.0)}
+PISTOL_ACTIONS = ['STATE_MOD_PistolArmed', 'STATE_MOD_PistolShoot', 'STATE_MOD_PistolWalkFwd', 'STATE_MOD_PistolWalkBack',
+                  'STATE_MOD_PistolWalkLeft', 'STATE_MOD_PistolWalkRight']
+
+
+def flintlock_aim(act):
+    a = act.decode('latin1')
+    bones = [m.group(1) for m in re.finditer(r'<SCALLER def="1" name="([^"]+)"', a)]
+    assert bones == ['Neck', 'Head', 'Spine1', 'Spine2', 'Spine'], bones
+    old2 = re.findall(r'[ \t]*<SCALLER def="2" [^>]*/>\r\n', a)
+    assert len(old2) == 1 and 'head="2"' not in a
+
+    def line(b):
+        x, z = AIM_BONES_AXIS.get(b, (0.0, 0.0))
+        return f'        <SCALLER def="2" name="{b}" axisX="{x:.2f}" axisY="0.00" axisZ="{z:.2f}" />\r\n'
+    a = a.replace(old2[0], ''.join(line(b) for b in bones), 1)
+    for st in PISTOL_ACTIONS:
+        m = re.search(r'<ACTION stateNodeId="%s"[^>]*>.*?</ACTION>' % st, a, re.S)
+        blk = m.group(0)
+        if '<SCALLERS headUp="5" headDown="10" />' in blk:
+            nb = blk.replace('<SCALLERS headUp="5" headDown="10" />', '<SCALLERS head="2" />')
+        else:
+            assert '<SCALLERS' not in blk
+            nb = blk.replace('\r\n    </ACTION>', '\r\n        <SCALLERS head="2" />\r\n    </ACTION>')
+        a = a[:m.start()] + nb + a[m.end():]
+    return a.encode('latin1')

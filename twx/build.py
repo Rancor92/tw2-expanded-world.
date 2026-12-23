@@ -90,7 +90,7 @@ def build(gf, data_dir, log=print, progress=lambda f: None):
 
     smt, act = hero_sm.make(get('tw2.hero_smt'), get('tw2.hero_act'), get('rc.hero_act'))
     root['Machines/hero.smt'] = smt
-    root['ActionSets/HERO.act'] = act
+    root['ActionSets/HERO.act'] = hero_sm.flintlock_aim(act)
     done('  hero animations')
 
     root['Particles/MOD/RC/musket_shot.prt'] = small.musket_shot_prt(get('rc.pistol_shoot_prt'), get('rc.musket_ball_prt'))
@@ -102,7 +102,18 @@ def build(gf, data_dir, log=print, progress=lambda f: None):
     for v in small.SKILL_JOBS:
         root['Particles/MOD/Skills/%s/Skill_Broadside.prt' % v] = small.skill_prt(v, get('tw2.skill_poison.' + v))
     root.update(small.skill_textures(ic))
-    done('  effects and skill icon')
+    # musket skills: Multi Arrow -> Powder Keg, Fire/Frozen Arrow -> Fire/Ice Bomb (icons; the exe redirects to them)
+    dlg = get('rc.dialogs_dds')
+    pk = small.powderkeg_icon(dlg, get('tw2.hero_skills_hd'))
+    fire, ice = small.bomb_icons(dlg)
+    for v in small.PK_JOBS:
+        root['Particles/MOD/Skills/%s/Skill_PowderKeg.prt' % v] = small.powderkeg_prt(v, get('tw2.skill_multi.' + v))
+        root['Particles/MOD/Skills/%s/Skill_FireBomb.prt' % v] = small.bomb_prt('FireBomb', v, get('tw2.skill_fire.' + v))
+        root['Particles/MOD/Skills/%s/Skill_IceBomb.prt' % v] = small.bomb_prt('IceBomb', v, get('tw2.skill_frozen.' + v))
+    root.update(small.powderkeg_textures(pk))
+    root.update(small.bomb_textures('FireBomb', fire))
+    root.update(small.bomb_textures('IceBomb', ice))
+    done('  effects and skill icons')
 
     out = {}
     out['SOUNDDATA\\'] = None  # folder marker (not written)

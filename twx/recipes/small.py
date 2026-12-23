@@ -14,7 +14,8 @@ ITEM_NAMES = [('WP_BOW_01-WP_MUSKET_01', 'Brown Bess Musket'), ('WP_BOW_01-WP_MU
               ('WP_BOW_01-WP_PISTOL_01', 'Pistol (old)'), ('WP_BOW_01-WP_PISTOL_02', 'Pistol (old) II'),
               ('WP_SABER_50-WP_DUELPISTOL_01', 'Dueling Pistol'), ('WP_SABER_50-WP_DUELPISTOL_03', 'Dueling Pistol (test)'),
               ('WP_SABER_50-WP_DUELPISTOL_04', 'Dueling Pistol (test)'), ('WP_SABER_50-WP_DUELPISTOL_05', 'Dueling Pistol (test)')]
-SKILL_NAMES = {'SkillPoisonArrow': 'Poison Arrow / Broadside'}
+SKILL_NAMES = {'SkillPoisonArrow': 'Poison Arrow / Broadside', 'SkillMultiArrows': 'Multi Arrow / Powder Keg',
+               'SkillFireArrow': 'Fire Arrow / Fire Bomb', 'SkillFrozenArrow': 'Ice Arrow / Ice Bomb'}
 
 
 def item_names():
@@ -98,6 +99,77 @@ def broadside_icon(rc_dialogs_dds):
     return Image.fromarray(np.dstack([np.clip(col, 0, 255), alpha * 255]).astype(np.uint8), 'RGBA').resize((128, 128), Image.LANCZOS)
 
 
+def powderkeg_icon(rc_dialogs_dds, tw2_hero_skills_hd):
+    """Raven's Cry's barrel icon (cell (140,0)-(210,70) of RC DIALOGS.dds) with TW2's own Multi Arrow icon (three
+    arrows, cell (400,0)-(448,48)/512 of DLGHERO_SKILLS_HD.DDS) small above it, in TW2's gold skill-icon look, as the
+    Broadside icon. Returns a 128x128 RGBA image."""
+    from scipy import ndimage as ndi
+    S = 512
+
+    def sil(img, box, size, lum0):
+        c = np.asarray(img.crop(box).resize((size, size), Image.BICUBIC)).astype(np.float32) / 255
+        return np.clip(c[..., 3] * np.clip((c[..., :3].mean(-1) - lum0) / 0.35, 0, 1), 0, 1)
+    rc = Image.open(io.BytesIO(rc_dialogs_dds)).convert('RGBA')
+    tw = Image.open(io.BytesIO(tw2_hero_skills_hd)).convert('RGBA'); k = tw.size[0] / 512
+    B = np.zeros((S, S), np.float32); B[132:502, 6:376] = ndi.gaussian_filter(sil(rc, (140, 0, 210, 70), 370, 0.15), 1.0)
+    A = np.zeros((S, S), np.float32)
+    A[4:244, 268:508] = ndi.gaussian_filter(ndi.grey_dilation(sil(tw, tuple(int(v * k) for v in (400, 0, 448, 48)), 240, 0.18), size=(9, 9)), 1.2)   # thickened: thin shafts vanish at skill-bar size
+    gap = ndi.gaussian_filter(ndi.binary_dilation(A > 0.5, iterations=12).astype(np.float32), 2)
+    alpha = np.clip(np.maximum(B * (1 - gap), A), 0, 1)
+    h = ndi.gaussian_filter(ndi.distance_transform_edt(alpha > 0.5).clip(0, 12), 2.5)
+    gy, gx = np.gradient(h); nz = 0.9; nl = np.sqrt(gx ** 2 + gy ** 2 + nz ** 2)
+    shade = np.clip(((0.55 * gx) + (0.55 * gy) + nz * 0.63) / nl, 0, 1)
+    shade = np.clip((shade - 0.2) / 0.8, 0, 1)[..., None]
+    dark, mid, light = map(np.array, ([92, 62, 18], [206, 166, 62], [255, 240, 170]))
+    col = np.where(shade < 0.5, dark + (mid - dark) * (shade * 2), mid + (light - mid) * ((shade - 0.5) * 2))
+    edge = alpha - ndi.binary_erosion(alpha > 0.5, iterations=3)
+    col = col * (1 - 0.35 * np.clip(edge, 0, 1)[..., None])
+    return Image.fromarray(np.dstack([np.clip(col, 0, 255), alpha * 255]).astype(np.uint8), 'RGBA').resize((128, 128), Image.LANCZOS)
+
+
+def _gold(alpha):
+    """TW2's gold skill-icon look for a 512x512 alpha mask (as Broadside / Powder Keg). Returns 128x128 RGBA."""
+    from scipy import ndimage as ndi
+    h = ndi.gaussian_filter(ndi.distance_transform_edt(alpha > 0.5).clip(0, 12), 2.5)
+    gy, gx = np.gradient(h); nz = 0.9; nl = np.sqrt(gx ** 2 + gy ** 2 + nz ** 2)
+    shade = np.clip(((0.55 * gx) + (0.55 * gy) + nz * 0.63) / nl, 0, 1)
+    shade = np.clip((shade - 0.2) / 0.8, 0, 1)[..., None]
+    dark, mid, light = map(np.array, ([92, 62, 18], [206, 166, 62], [255, 240, 170]))
+    col = np.where(shade < 0.5, dark + (mid - dark) * (shade * 2), mid + (light - mid) * ((shade - 0.5) * 2))
+    edge = alpha - ndi.binary_erosion(alpha > 0.5, iterations=3)
+    col = col * (1 - 0.35 * np.clip(edge, 0, 1)[..., None])
+    return Image.fromarray(np.dstack([np.clip(col, 0, 255), alpha * 255]).astype(np.uint8), 'RGBA').resize((128, 128), Image.LANCZOS)
+
+
+def bomb_icons(rc_dialogs_dds):
+    """Fire / Ice Bomb (musket skills in Fire / Frozen Arrow's place): Raven's Cry's flask with a flame (cell
+    (770,0)-(840,70) of RC DIALOGS.dds) in TW2's gold look; the ice bomb is the same flask with the flame filled in
+    and an ice crystal cut into the middle. Returns (fire, ice) 128x128 RGBA images."""
+    from scipy import ndimage as ndi
+    S, K = 512, 440 / 70
+    im = Image.open(io.BytesIO(rc_dialogs_dds)).convert('RGBA').crop((770, 0, 840, 70))
+    a = np.asarray(im.resize((440, 440), Image.BICUBIC)).astype(np.float32)[..., 3] / 255
+    m = np.clip((a - 0.12) / 0.45, 0, 1)
+    fire = np.zeros((S, S), np.float32); fire[36:476, 36:476] = ndi.gaussian_filter(m, 1.0)
+    # ice: flame lines filled (holes inside the flame's box), then a six-armed crystal cut out at the body's centre
+    body = m > 0.5
+    filled = ndi.binary_fill_holes(body)
+    fb = np.zeros_like(body); y0, y1, x0, x1 = (int(v * K) for v in (33, 57, 22, 50)); fb[y0:y1, x0:x1] = True
+    ice_m = np.where(fb, ndi.binary_fill_holes(ndi.binary_closing(np.pad(body, 40), iterations=22))[40:-40, 40:-40] | filled, body).astype(np.float32)
+    cm = Image.new('L', (440, 440), 0); d = ImageDraw.Draw(cm); cx, cy, R = 36 * K, 45 * K, 13 * K
+    for k in range(6):
+        t = math.radians(90 + 60 * k); ux, uy = math.cos(t), -math.sin(t)
+        d.line([(cx, cy), (cx + ux * R, cy + uy * R)], fill=255, width=int(1.9 * K))
+        for f, L in ((0.5, 0.36), (0.78, 0.24)):          # two side twigs per arm
+            bx, by = cx + ux * R * f, cy + uy * R * f
+            for s_ in (1, -1):
+                t2 = t + s_ * math.radians(45); d.line([(bx, by), (bx + math.cos(t2) * R * L, by - math.sin(t2) * R * L)], fill=255, width=int(1.3 * K))
+    d.ellipse([cx - 1.6 * K, cy - 1.6 * K, cx + 1.6 * K, cy + 1.6 * K], fill=255)
+    C = np.asarray(cm).astype(np.float32) / 255
+    ice = np.zeros((S, S), np.float32); ice[36:476, 36:476] = ndi.gaussian_filter(ice_m * (1 - C), 1.0)
+    return _gold(fire), _gold(ice)
+
+
 _D = b'Textures\\Interface\\Dialogs\\'
 _SMALL_UV = (204 / 512, 153 / 512, 254 / 512, 203 / 512)
 SKILL_JOBS = {'Small': (_D + b'DLGSKILLS_BKG.DDS', _D + b'RC_BROADSIDE1.DDS', _SMALL_UV),
@@ -107,8 +179,50 @@ SKILL_JOBS = {'Small': (_D + b'DLGSKILLS_BKG.DDS', _D + b'RC_BROADSIDE1.DDS', _S
 _HERO = (_D + b'DLGHERO_SKILLS.DDS', _D + b'RC_BROADSIDE_3.DDS', (0, 50 / 512, 48 / 512, 98 / 512))
 
 
-def skill_prt(variant, poison_prt):
+# Powder Keg (musket skill in Multi Arrow's place): same texture swap, Multi Arrow's own icon cells
+_PK = b'RC_POWDERKEG'
+PK_JOBS = {'Small': (_D + b'DLGSKILLS_BKG.DDS', _D + _PK + b'1.DDS', (102 / 512, 153 / 512, 152 / 512, 203 / 512)),
+           'Small_Inactive': (_D + b'DLGSKILLS_BKG.DDS', _D + _PK + b'1.DDS', (102 / 512, 153 / 512, 152 / 512, 203 / 512)),
+           'Small_ActiveInactive': (_D + b'DLGSKILLS_BKG.DDS', _D + _PK + b'1.DDS', (102 / 512, 153 / 512, 152 / 512, 203 / 512)),
+           'Dialog': (_D + b'DLGSKILLS_BKG2.DDS', _D + _PK + b'_2.DDS', (0.0, 0.0, 0.25, 0.25))}
+_PK_HERO = (_D + b'DLGHERO_SKILLS.DDS', _D + _PK + b'_3.DDS', (400 / 512, 0, 448 / 512, 48 / 512))
+
+
+def powderkeg_prt(variant, multi_prt):
+    """TW2's own Skill_MultiArrows.prt with the icon emitter pointed at the Powder Keg texture."""
+    return skill_prt(variant, multi_prt, PK_JOBS, _PK_HERO)
+
+
+def powderkeg_textures(icon_rgba):
+    dds = save_dxt5(icon_rgba)
+    return {'Textures/Interface/Dialogs/' + n: dds for n in ('RC_POWDERKEG1.DDS', 'RC_POWDERKEG_2.DDS', 'RC_POWDERKEG_3.DDS')}
+
+
+# Fire / Ice Bomb (musket skills in Fire / Frozen Arrow's place): texture names keep the original names' lengths
+def _bomb_jobs(t1, t2, t3, hero_uv, dialog_uv):
+    small = (_D + b'DLGSKILLS_BKG.DDS', _D + t1, (204 / 512, 153 / 512, 254 / 512, 203 / 512))
+    return ({'Small': small, 'Small_Inactive': small, 'Small_ActiveInactive': small,
+             'Dialog': (_D + b'DLGSKILLS_BKG2.DDS', _D + t2, tuple(v / 512 for v in dialog_uv))},
+            (_D + b'DLGHERO_SKILLS.DDS', _D + t3, tuple(v / 512 for v in hero_uv)))
+BOMB_SKILLS = {'FireBomb': ('FireArrow', (b'RC_FIREBOMB01.DDS', b'RC_FIREBOMB_02.DDS', b'RC_FIREBOMB_03.DDS'), (150, 0, 198, 48), (384, 128, 512, 256)),
+               'IceBomb': ('FrozenArrow', (b'RC_ICE_BOMB01.DDS', b'RC_ICE_BOMB_02.DDS', b'RC_ICE_BOMB_03.DDS'), (250, 0, 298, 48), (0, 256, 128, 384))}
+
+
+def bomb_prt(name, variant, arrow_prt):
+    """TW2's own Skill_FireArrow / Skill_FrozenArrow.prt with the icon emitter pointed at the bomb's texture."""
+    _, tex, hero_uv, dialog_uv = BOMB_SKILLS[name]
+    jobs, hero = _bomb_jobs(*tex, hero_uv, dialog_uv)
+    return skill_prt(variant, arrow_prt, jobs, hero)
+
+
+def bomb_textures(name, icon_rgba):
+    dds = save_dxt5(icon_rgba)
+    return {'Textures/Interface/Dialogs/' + t.decode(): dds for t in BOMB_SKILLS[name][1]}
+
+
+def skill_prt(variant, poison_prt, jobs=None, hero=None):
     """TW2's own Skill_PoisonArrow.prt with the icon emitter pointed at the mod's texture (whole texture as UV)."""
+    jobs = jobs or SKILL_JOBS; hero = hero or _HERO
     d = bytearray(poison_prt)
 
     def swap(old, new, uv):
@@ -117,9 +231,9 @@ def skill_prt(variant, poison_prt):
         u = struct.pack('<4f', *uv)
         assert d.count(u) == 1 and d.find(u) > i, variant
         j = d.find(u); d[j:j + 16] = struct.pack('<4f', 0, 0, 1, 1)
-    swap(*SKILL_JOBS[variant])
+    swap(*jobs[variant])
     if variant.startswith('Small'):
-        swap(*_HERO)
+        swap(*hero)
     return bytes(d)
 
 

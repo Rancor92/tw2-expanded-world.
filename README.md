@@ -46,7 +46,7 @@ a tag `v*` also attaches the exe to a GitHub release.
 Developer tools (not part of the installer):
 
 - `tools/make_sources.py` writes `data/sources.json`.
-- `tools/make_exe_patch.py` writes `data/exe_patch.bin`.
+- `tools/make_exe_patch.py` writes `data/exe_patch.bin`. `tools/exe_chain/make_release.py` makes the release exe it is made from (the approved test exe without the file log and test redirects).
 - `tests/` holds the tests:
   - `selftest.py` needs no game files.
   - `make_fake_games.py` + `run_build.py` + `run_install.py` run the whole chain end to end.
