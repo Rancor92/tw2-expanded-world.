@@ -775,3 +775,24 @@ Skript og resultater ligger i `tools/rc_ship/fase2c_test/`. Selve wd-ene ligger 
 4. Om vannlinja ved cfg z = 0 ser rimelig ut. Den er ANTATT.
 5. Hva reserve-kollisjonen gjør, siden delene ikke har noen `.phx`.
 6. Om filloggen viser at modellene og teksturene leses uten «Required key not found» eller «Error inside».
+
+## 22. Første visuelle test (23.12 kl. 13:37, RF14, `jump 7_D03`)
+**Rancor:** «ikke kollisjon, flyter ikke i vannet og tau etc flyr i luften». Han sendte 4 skjermbilder: fra siden, fra baugen, fra akter og fra dekket.
+
+**BEVIST i spillet (skjermbilder + `RCMusket\filelog.txt`):**
+- **Sektoren:** `Levels\MOD\Map_RC_37_B02.lnd` lastes, og testpakken vinner over `_test5_crabs`.
+- **Modellene:** alle 50 skonnertmodeller slås opp og tegnes. Det gjelder skrog, master, mers, rær, vant med jomfruer, seil, bovspryd, galionsfigur, kanoner i portene, lanterner, tønner, kasser, tau og ratt.
+- **Teksturene:** 36 av 37 RC-teksturer slås opp, og alle ser riktige ut, også bredde-teksturene som ikke er 2^n (kanon, råseil). `BUILDING_GEN_WINDOWS_NIGHT_ILLUMINATION_01.dds` (plass 3 i lanterneglasset) ble ikke slått opp i denne økta, trolig fordi den bare brukes om natten.
+- **`Eq_boat_sail_bump.dds`** slås opp fra TW2, og seilene tegnes med tekstur i grunnform.
+- **Orienteringen:** rigg, seil og dekksgods står riktig i forhold til hverandre og skroget, og vantene sprer seg utover mot rekka. Ingenting tyder på speilfeil.
+- **Ingen krasj.** Filloggen viser ingen lesestopp.
+
+**Forventet med en statisk testpakke (ikke feil i modellen):**
+- **Ingen kollisjon:** det finnes ingen `.phs`/`.phx` for delene. Spillet slo opp 132 kollisjonsfiler forgjeves og falt tilbake til reserve, som ikke ga noen kollisjon. Kollisjon er spor A/B.
+- **Flyter ikke:** delene er faste `MID_W`-objekter. Flyting krever båtverten (`CBoat`) og flytepunktene i `.phs` (spor A, §8/§9/§11).
+
+**Tau som henger i lufta – kandidater fra den statiske sammensettingen** (nedre ende og avstand til nærmeste annen geometri):
+- `SHROUD_10` (id 33/34, toppvantene ved mersen): nedre ender ved z ≈ 114, **8 enheter** fra alt annet. De henger fritt under mersen, og det passer med bildene fra dekket og siden.
+- `STAY_01` (stagen ned mot bovsprydet): nedre ende **12 enheter** fra bovsprydet.
+- Til sammenligning ligger `SHROUD_03`/`SHROUD_01` (undervantene) 1 enhet fra vantbenkene og er riktige.
+- Årsak: UKJENT. Det kan være rotasjonsrekkefølgen eller fortegnene (§15.3), sokkel-semantikken (cfg-feltet `sokkel`), eller at RC strekker disse tauene i kode. Avvikene gjelder 3 av 83 parter.
