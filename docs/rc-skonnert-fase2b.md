@@ -721,3 +721,12 @@ Filene ligger i `tools/rc_ship/fase2b_tex/` (se README der). Ingenting er kopier
   - riktige hasher
   - ingenting skrevet utenfor staging, og 2a-mappa er urørt
   - skriptet nekter ved ny kjøring, feil antall, rad som ikke er tekstur, feil arkivstørrelse og endret TOC
+
+## 20. Teksturuttrekket – kjørt og kontrollert (23.12)
+- Rancor kjørte `hent_teksturer_2b.bat` én gang kl. 13:19, uten STOPP. Det ble kopiert 37 av 37 oppføringer, 46,6 MiB (= 48,9 MB), til `RCMusket_staging\skonnert_2b_teksturer`. Ingen spillfiler er endret.
+- **Kontroll** (`fase2b_tex/verify_tex_2b.py` → `verify_tex_2b_result.txt`), **0 avvik**:
+  - Staging har nøyaktig de 37 filene, resultatfil og logg.
+  - Størrelse og SHA-256 er som i `resultat_2b.tsv`, og feltene er som i manifestet.
+  - Alle pakkes ut med zlib til riktig størrelse, og alle har et gyldig DDS-hode.
+- **Formater:** 17 DXT1, 17 DXT5, 2 RGB24 og 1 RGB32A. Alle har mip-kart.
+- **Ikke-kvadratiske og ikke-2^n bredder:** `CANNON_01`/`cannon_01_BUMP` er 4608×2048 og `SHIP_SQSAIL_1_2_3` er 1408×2048. Om TW2 tegner dem riktig er UKJENT, og det vil vises i første visuelle test. Ved feil kan de skaleres til 4096/2048 og 1024/2048 i en egen kopi.

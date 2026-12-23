@@ -1,0 +1,45 @@
+OK    filer i staging = 37 rader i resultatet + 2
+OK    resultatet har nøyaktig de 37 manifestradene
+OK    alle 37: storrelse og SHA-256 som i resultatet, felt som i manifestet, pakkes ut til riktig storrelse, gyldig DDS-hode 
+
+DDS-format:
+   Textures\BUILDING_GEN_WINDOWS_GLASS_01.DDS                  1024x1024  mip 11  DXT5
+   Textures\BUILDING_GEN_WINDOWS_GLASS_01_BUMP.DDS              512x512   mip 10  DXT5
+   Textures\BUILDING_GEN_WINDOWS_GLASS_02.DDS                   512x512   mip 10  DXT5
+   Textures\BUILDING_GEN_WINDOWS_NIGHT_ILLUMINATION_01.dds      512x1     mip 10  RGB24
+   Textures\CANNON_01.DDS                                      4608x2048  mip 13  DXT1
+   Textures\CANNON_02.DDS                                      2048x2048  mip 12  DXT1
+   Textures\CANNON_02_BUMP.DDS                                 2048x2048  mip 12  DXT5
+   Textures\CUBE_METAL_02.dds                                   128x128   mip  8  RGB24
+   Textures\HOUSE_FUR_GLASS.DDS                                  64x64    mip  7  DXT5
+   Textures\PORT_BARREL.DDS                                    1024x1024  mip 11  DXT1
+   Textures\SHIP_DECK_00.DDS                                   1024x2048  mip 12  DXT1
+   Textures\SHIP_DECK_00_BUMP.DDS                              1024x2048  mip 12  DXT5
+   Textures\SHIP_FLAG_01.DDS                                   1024x512   mip 11  DXT1
+   Textures\SHIP_FLAG_01_BUMP.DDS                              1024x512   mip 11  DXT5
+   Textures\SHIP_GALION_01.DDS                                 1024x1024  mip 11  DXT1
+   Textures\SHIP_GALION_01_BUMP.DDS                            1024x1024  mip 11  DXT5
+   Textures\SHIP_GALION_01_LM.DDS                              1024x1024  mip 11  DXT1
+   Textures\SHIP_GEN_BLACK.DDS                                   16x16    mip  5  DXT1
+   Textures\SHIP_GEN_PLANKS_03.DDS                             1024x1024  mip 11  DXT1
+   Textures\SHIP_GEN_PLANKS_03_BUMP.DDS                        1024x1024  mip 11  DXT5
+   Textures\SHIP_GEN_ROPE_01.DDS                                256x256   mip  9  DXT1
+   Textures\SHIP_GEN_WOOD_01.DDS                               2048x2048  mip 12  DXT1
+   Textures\SHIP_GEN_WOOD_01_BUMP.DDS                          2048x2048  mip 12  DXT5
+   Textures\SHIP_GEN_WOOD_02.DDS                               2048x2048  mip 12  DXT1
+   Textures\SHIP_GEN_WOOD_02_BUMP.DDS                          1024x1024  mip 11  DXT5
+   Textures\SHIP_ROPE_03.DDS                                    256x256   mip  9  DXT1
+   Textures\SHIP_SAIL_1_2_3DOL.DDS                             2048x2048  mip 12  DXT5
+   Textures\SHIP_SAIL_LM_00.DDS                                 512x512   mip 10  DXT1
+   Textures\SHIP_SIDE_00.DDS                                   2048x512   mip 12  DXT1
+   Textures\SHIP_SIDE_00_BUMP.DDS                              2048x512   mip 12  DXT5
+   Textures\SHIP_SIDE_01.DDS                                   2048x512   mip 12  DXT1
+   Textures\SHIP_SIDE_01_BUMP.DDS                              2048x512   mip 12  DXT5
+   Textures\SHIP_SQSAIL_1_2_3.DDS                              1408x2048  mip 12  DXT5
+   Textures\SHIP_STAYSAIL_1_2.DDS                              1024x2048  mip 12  DXT5
+   Textures\Zzzz_bump.dds                                        16x16    mip  5  RGB32A
+   Textures\cannon_01_BUMP.dds                                 4608x2048  mip 13  DXT5
+   Textures\cannon_AO1.dds                                      512x1024  mip 11  DXT1
+   formater: {'DXT5': 17, 'RGB24': 2, 'DXT1': 17, 'RGB32A': 1}
+
+AVVIK: 0
