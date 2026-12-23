@@ -654,3 +654,70 @@ Alle henger der de skal i forhold til master og rær.
 - **Vei:** RC-seilmesh + TW2 `lightmap` + `Eq_boat_sail_bump.dds` på plass 1. Blend-shapes og `BlendTangent` beholdes (§17).
 - **Ett neste steg:** et teksturuttrekk med samme metode som 2a. Det er de RC-teksturene kandidaten refererer til, og bare de. Skript og manifest gjøres statisk først, og Rancor kjører én gang etter godkjenning.
 - **Isolert test nå:** ikke nødvendig og lite nyttig. Uten teksturer ville den bare vise flate, utekstrerte flater. Den første isolerte visuelle testen (skonnerten som statisk modell på RC-øya, med FILELOG) bør komme etter teksturuttrekket. Da får vi svar på lesing, tegning, seilshader og blend-shapes i én kjøring.
+
+## 19. Teksturuttrekk for kandidaten – avgrensning og skript (forberedt, ikke kjørt, 23.12)
+Filene ligger i `tools/rc_ship/fase2b_tex/` (se README der). Ingenting er kopiert til spillmappa eller kjørt.
+
+### 19.1 Avgrensning (`tex_scope_2b.py`)
+- Kandidaten refererer til **38 teksturnavn** (uten skille på store/små bokstaver): **37 fra RC** og **1 fra TW2** (`Eq_boat_sail_bump.dds`, gjenbrukes ved navn).
+- Avstemming mot «39» i §14.1: originalene hadde 39 navn med store/små, som er 38 uten, fordi `SHIP_GEN_WOOD_02_BUMP`/`_bump` er samme fil. `SHIP_SAIL_DEST.dds` er tatt ut av kandidaten, og TW2-bumpen er lagt til. Det gir 38.
+- **Ingen navnekollisjon:** ingen av de 37 RC-navnene finnes i noen TW2-arkiver (Graphics, Update11/12/13/20, DLC). De kan derfor ikke overstyre TW2-teksturer.
+- Ingen av dem finnes i RCs `update0.wd`, så RC har ingen nyere utgave. Alle har flagg 1 og ingen er kryptert. Til sammen er det 48,9 MB lagret og 70,2 MB utpakket, og den største er 10,2 MB.
+- `Eq_boat_sail_bump.dds` ligger i TW2 `Graphics.wd` (125 kB lagret).
+
+| Tekstur | Kilde | Brukes i | Lagret B |
+|---|---|---|---|
+| `BUILDING_GEN_WINDOWS_GLASS_01.DDS` | RC | LAMP_01, LAMP_02 | 640571 |
+| `building_gen_windows_glass_01_bump.dds` | RC | LAMP_01, LAMP_02 | 173942 |
+| `BUILDING_GEN_WINDOWS_GLASS_02.dds` | RC | LAMP_01, LAMP_02 | 131392 |
+| `BUILDING_GEN_WINDOWS_NIGHT_ILLUMINATION_01.dds` | RC | LAMP_01, LAMP_02 | 818 |
+| `cannon_01.dds` | RC | CANNON_01 | 4092578 |
+| `cannon_01_BUMP.dds` | RC | CANNON_01 | 10197176 |
+| `cannon_02.dds` | RC | CAPSTAN_01, PUMP_01 | 1648817 |
+| `cannon_02_bump.dds` | RC | CAPSTAN_01, PUMP_01 | 4506441 |
+| `cannon_AO1.dds` | RC | CANNON_01 | 178615 |
+| `CUBE_METAL_02.dds` | RC | LAMP_01, LAMP_02 | 101307 |
+| `Eq_boat_sail_bump.dds` | TW2 (gjenbruk, valgt) | SAIL_01_A, SQSAIL_01, SQSAIL_02, STAYSAIL_01 | – |
+| `HOUSE_FUR_GLASS.dds` | RC | LAMP_01, LAMP_02 | 93 |
+| `PORT_barrel.dds` | RC | BARREL_01, BARREL_02, CRATE_01, PILE_01, PILE_02, PILE_03 | 522457 |
+| `SHIP_DECK_00.dds` | RC | SHIP_01_1, SHIP_01_2, SHIP_01_3, SHIP_01_4, SHIP_01_5, SHIP_01_6 | 1014838 |
+| `SHIP_DECK_00_BUMP.dds` | RC | SHIP_01_1, SHIP_01_2, SHIP_01_3, SHIP_01_4, SHIP_01_5, SHIP_01_6 | 2448025 |
+| `SHIP_FLAG_01.dds` | RC | FLAG_01 | 206752 |
+| `SHIP_FLAG_01_BUMP.dds` | RC | FLAG_01 | 593405 |
+| `SHIP_GALION_01.dds` | RC | GALION_01 | 282338 |
+| `SHIP_GALION_01_bump.dds` | RC | GALION_01 | 973905 |
+| `SHIP_GALION_01_lm.dds` | RC | GALION_01 | 524585 |
+| `SHIP_GEN_BLACK.dds` | RC | HATCH_01, HATCH_03 | 64 |
+| `SHIP_GEN_PLANKS_03.dds` | RC | MAST_01_A, MAST_02_A, MAST_02_B | 350761 |
+| `SHIP_GEN_PLANKS_03_BUMP.dds` | RC | MAST_01_A, MAST_02_A, MAST_02_B | 950555 |
+| `SHIP_GEN_ROPE_01.dds` | RC | BOWSPRIT_01_A, FLAG_01, LINES_01, LINES_02, LINES_03, MAST_01_A, MAST_02_A, MAST_02_B, STEERING_WHEEL_01 | 36901 |
+| `SHIP_GEN_WOOD_01.dds` | RC | ANCHOR_01, ANCHOR_HOLDER_01, BOWSPRIT_01_A, CAPSTAN_01, CRATE_01, CRATE_02, HATCH_01, HATCH_03, LAMP_01, LAMP_02, LINE_01, MASTTOP_05, MAST_01_A, MAST_02_A, MAST_02_B, MAST_HOLDER_02, PILE_01, PILE_02, PILE_03, PUMP_01, ROPE_01, ROPE_02, ROPE_03, ROPE_HOLDER, ROPE_HOLDER_02, SAIL_01_A, SHIP_01, SHIP_01_1, SHIP_01_2, SHIP_01_3, SHIP_01_4, SHIP_01_5, SHIP_01_6, SHROUD_SHELF_02, SHROUD_SHELF_03, SQSAIL_01, SQSAIL_02, STEERING_WHEEL_01 | 1779814 |
+| `SHIP_GEN_WOOD_01_bump.dds` | RC | ANCHOR_01, ANCHOR_HOLDER_01, BOWSPRIT_01_A, CAPSTAN_01, CRATE_01, CRATE_02, HATCH_01, HATCH_03, LAMP_01, LAMP_02, LINE_01, MASTTOP_05, MAST_01_A, MAST_02_A, MAST_02_B, MAST_HOLDER_02, PILE_01, PILE_02, PILE_03, PUMP_01, ROPE_01, ROPE_02, ROPE_03, ROPE_HOLDER, ROPE_HOLDER_02, SHIP_01, SHIP_01_1, SHIP_01_2, SHIP_01_3, SHIP_01_4, SHIP_01_5, SHIP_01_6, SHROUD_SHELF_02, SHROUD_SHELF_03 | 4584816 |
+| `SHIP_GEN_WOOD_02.dds` | RC | BOWSPRIT_01_A, HATCH_01, HATCH_03, MAST_HOLDER_02, PILE_01, PILE_02, PILE_03, ROPE_HOLDER, ROPE_HOLDER_02, SHIP_01, SHROUD_01, SHROUD_03, SHROUD_10, STEERING_WHEEL_01 | 1924618 |
+| `SHIP_GEN_WOOD_02_BUMP.dds,SHIP_GEN_WOOD_02_bump.dds` | RC | BOWSPRIT_01_A, HATCH_01, HATCH_03, MAST_HOLDER_02, PILE_01, PILE_02, PILE_03, ROPE_HOLDER, ROPE_HOLDER_02, SHIP_01 | 1175973 |
+| `SHIP_rope_03.dds` | RC | SHROUD_01, SHROUD_03, SHROUD_10 | 36901 |
+| `SHIP_Sail_1_2_3dol.dds` | RC | SAIL_01_A | 1672426 |
+| `SHIP_SAIL_LM_00.dds` | RC | SAIL_01_A, SQSAIL_01, SQSAIL_02, STAYSAIL_01 | 111385 |
+| `SHIP_SIDE_00.dds` | RC | SHIP_01, SHIP_01_1, SHIP_01_2, SHIP_01_3, SHIP_01_4, SHIP_01_5, SHIP_01_6 | 448816 |
+| `SHIP_SIDE_00_BUMP.dds` | RC | SHIP_01, SHIP_01_1, SHIP_01_2, SHIP_01_3, SHIP_01_4, SHIP_01_5, SHIP_01_6 | 1267239 |
+| `SHIP_SIDE_01.dds` | RC | SHIP_01 | 537264 |
+| `SHIP_SIDE_01_BUMP.dds` | RC | SHIP_01 | 1293006 |
+| `SHIP_Sqsail_1_2_3.dds` | RC | SQSAIL_01, SQSAIL_02 | 2453050 |
+| `SHIP_Staysail_1_2.dds` | RC | STAYSAIL_01 | 2019608 |
+| `Zzzz_bump.dds` | RC | LAMP_01, LAMP_02 | 214 |
+
+### 19.2 Skript og kontroller
+- `hent_teksturer_2b.ps1` er avledet fra det gjennomgåtte og kjørte 2a-skriptet. Lesing, `CreateNew`, stigardene og PS 5.1-rettelsene er de samme. TW2-delen er fjernet.
+- Nytt:
+  - antallskontroll (37)
+  - kontroll av at hver rad er `Textures\*.dds`
+  - kontroll av at det er minst 2 × 48,9 MB ledig
+  - egen staging-mappe `RCMusket_staging\skonnert_2b_teksturer`
+- **Statisk:** PSScriptAnalyzer med 5.1-profilen gir 0 funn. `.ps1` er UTF-8 med BOM, og `.bat`/manifestet er ASCII/CRLF.
+- **Mot arkivmetadata:** alle 37 manifestradene stemmer med den ekte RC-innholdsfortegnelsen (offset, lagret, utpakket, flagg, nøkkel), alle ligger innenfor arkivet, og RC-størrelsen og TOC-hashen er de samme som i 2a.
+- **Stand-in-test** (`test_tex_2b.py`), 11/11 består:
+  - byte-lik kopi av alle 37
+  - ingen ekstra filer (ikke `SHIP_SAIL_DEST`, ikke modeller)
+  - riktige hasher
+  - ingenting skrevet utenfor staging, og 2a-mappa er urørt
+  - skriptet nekter ved ny kjøring, feil antall, rad som ikke er tekstur, feil arkivstørrelse og endret TOC

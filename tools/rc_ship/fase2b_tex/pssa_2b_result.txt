@@ -1,0 +1,4 @@
+PS 5.1-kompatibilitetsfunn: 0
+
+manifest mot ekte RC-arkivmetadata (TOC fra 2a, sha 782047a9...): 37 rader, alt stemmer: True; storste tekstur 10197176 B lagret
+rad-navn unike: True; alle Textures\*.dds: True

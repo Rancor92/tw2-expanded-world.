@@ -1,0 +1,3 @@
+RC-teksturer i manifestet: 37 (av 38 navn i kandidaten; 1 gjenbrukes fra TW2)
+lagret 48881466 B, utpakket 70226683 B; flagg [1]; krypterte 0; alle innenfor arkivet: True
+RC-TOC: 262090 B, sha256 782047a921f5599c20e2a30df6b189f44c4913433a8721538b886bf0f3606344

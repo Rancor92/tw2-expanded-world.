@@ -1,0 +1,14 @@
+Ferdig. Ingen spillfiler er endret.
+ 
+PASS exit 0 og staging laget
+PASS alle 37 teksturer kopiert byte-likt (lagrede byte)
+PASS pakkes ut til stand-in-innholdet
+PASS ingen fil utenfor manifestet (ikke SHIP_SAIL_DEST, ikke modeller)
+PASS resultatfil: 37 rader med riktig SHA-256
+PASS ingenting utenfor staging skrevet eller endret (2a-mappa urørt)
+PASS ny kjøring nekter: staging finnes
+PASS feil antall i manifestet: nekter før staging
+PASS rad som ikke er tekstur: nekter
+PASS feil RC-størrelse: nekter
+PASS endret RC-innholdsfortegnelse: nekter (SHA-256)
+ALL PASS (11/11)

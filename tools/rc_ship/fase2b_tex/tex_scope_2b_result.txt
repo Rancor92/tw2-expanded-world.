@@ -1,0 +1,7 @@
+teksturnavn i kandidaten: 38 (uten skille paa store/smaa)
+   RC                                         37
+   TW2 (gjenbruk, valgt)                      1
+   i RC update0.wd (RC-overstyring): 0
+   krypterte RC-oppfoeringer: 0; flagg: [1]
+   sum lagret/utpakket for RC-uttrekk: 48881466 / 70226683 B
+   eq_boat_sail_bump.dds                    TW2 (gjenbruk, valgt)                      brukt i SAIL_01_A.vdf,SQSAIL_01.vdf,SQSAIL_02.vdf,STAYSAIL_01.vdf  RC:nei  TW2:Graphics.wd 124967B
