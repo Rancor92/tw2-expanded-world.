@@ -7,7 +7,7 @@ Bare analyse. Ingen spillfiler er endret eller installert.
 **Kilder:**
 - RC: utpakkede arkiver i arbeidsområdet (`/home/claude/rc/x_startup`, `x_update0`, `x_physic`), `game.exe`, og innholdslista for `graphics.wd` (`rc_graphics_liste.txt`, 18 655 filer).
 - TW2: `TwoWorlds.par`, `TwoWorldsDLC_PotFF.par`, `x/all_Physx` og `tw2.exe` (c49ca138…, disassembly i `diag/tw2_ins.pkl`).
-- Uttrekkene lages med `ship/`-skriptene (se §11). Tabeller: `ship/rc_ship_classes.tsv`, `ship/schooner_parts_by_level.tsv`, `ship/extract_all_parts.txt`, `ship/rc_exe_ship_strings.txt`.
+- Uttrekkene lages med `tools/rc_ship/`-skriptene (se §11). Tabeller: `tools/rc_ship/rc_ship_classes.tsv`, `tools/rc_ship/schooner_parts_by_level.tsv`, `tools/rc_ship/extract_all_parts.txt`.
 
 ---
 
@@ -61,10 +61,10 @@ Deltyper (felt 36 i `Main.par`, **BEVIST** verdier, **ANTATT** betydning):
 | 10 | LINES_01–03, RACK_01/02 (`ROPE_HOLDER*.vdf`) | tau | dekor. Ingen kollisjon |
 | 12 | WHEEL_01 | `SHIPS\STEERING_WHEEL\STEERING_WHEEL_01.vdf` (717 678 B) | dekor eller liten boks. Kan animeres som TW2s `Helm` |
 
-Full liste per nivå med antall og skademodeller står i `ship/schooner_parts_by_level.tsv`.
+Full liste per nivå med antall og skademodeller står i `tools/rc_ship/schooner_parts_by_level.tsv`.
 
 ### 1.3 Filer som trengs fra RC
-- **BEVIST:** 103 modell- og materialfiler, 31 182 875 byte, alle finnes i `graphics.wd` (`ship/extract_all_parts.txt`). Det er skrog, seksjoner, skadevarianter, master, seil, tau, kanoner, dekor og alle `.mtr`.
+- **BEVIST:** 103 modell- og materialfiler, 31 182 875 byte, alle finnes i `graphics.wd` (`tools/rc_ship/extract_all_parts.txt`). Det er skrog, seksjoner, skadevarianter, master, seil, tau, kanoner, dekor og alle `.mtr`.
 - **UKJENT:** teksturene. Navnene står i vdf/mtr og kan først leses når filene er hentet ut (andre runde, samme metode som øya).
 - **ANTATT:** dynamiske tekstursett (`SHIP_SIDE_%02d`, `SHIP_DECK_%02d`, `SHIP_SAIL_LM_%02d`, `SHIP_RIG_%02d`, `SHIP_FLAG_%02d`, exe `0xe19608`–`0xe19bb0`) settes av RC-koden ved kjøring. Da må vi velge og bake ett fast sett.
 - **LOD:** ingen egne LOD-filer for skip i `_LOD`-mappa. **ANTATT:** LOD ligger inne i vdf-ene (`Ship.LOD1MaxDist`, `Ship.ForcedLOD` i exe `0xe0b2e4`/`0xe0b234`). Kollisjon og bake-steget skal bruke LOD-0.
@@ -82,7 +82,7 @@ Full liste per nivå med antall og skademodeller står i `ship/schooner_parts_by
 ---
 
 ## 2. Kontroll og input i RC (det TW2 ikke har)
-**BEVIST** (strenger i RC `game.exe`, alt i `ship/rc_exe_ship_strings.txt`):
+**BEVIST** (strenger i RC `game.exe`, alt i `tools/rc_ship/rc_exe_ship_strings.txt`):
 - **Tastene:** `ShipMoveForward/Back/Left/Right`, `ShipFireLeft/Right/Front`, `ShipCannonAngleUp/Down`, `ShipSelectAmmo0–3`, `ShipCamera0–3`, `ShipAim*`, `ShipStatus` (`0xdfa50c`–`0xdfa8ac`).
 - **Hendelser:** `SHIP_TURN`, `SHIP_SAIL`, `SHIP_START`, `SHIP_FIRE_CANNONS`, `SHIP_FIRE_FORWARD_CANNONS`, `SHIP_AMMO_*`, `SHIP_CAMERA_CHANGE/TURN`, `SHIP_BOARDING`, `BOARD_SHIP` (`0xe020c8`–`0xe02dfc`).
 - **Seil og styring:** `SetShipSailsWindAngle`, `SetShipSailsBend`, `Ship.SteerMul`, `Ship.MinTurnSpeed`, `shipDragMul`, `shipSterPhiMul`, `ship.SailTurnMod`, `shipMaxVel`.
@@ -200,6 +200,6 @@ Full liste per nivå med antall og skademodeller står i `ship/schooner_parts_by
 | **5** | kanoner (§8) | egen design og godkjenning |
 
 ## 11. Det jeg trenger (ingenting av dette er gjort ennå)
-- **RC:** de 103 filene i `ship/extract_all_parts.txt` fra `Vendetta - curse of Raven's Cry\wdfiles\graphics.wd`. Samme metode som `hent_rc` (bat + ps1 som kopierer byteområder). Deretter en andre runde for teksturene som vdf/mtr peker på.
+- **RC:** de 103 filene i `tools/rc_ship/extract_all_parts.txt` fra `Vendetta - curse of Raven's Cry\wdfiles\graphics.wd`. Samme metode som `hent_rc` (bat + ps1 som kopierer byteområder). Deretter en andre runde for teksturene som vdf/mtr peker på.
 - **TW2:** `Models\EQ\BOAT_01\EQ_BOAT_01.chv`, `ANI_EQ_BOAT_01.chm` og teksturene deres fra TW2s arkiver. `EQ_BOAT_01.phs` har vi allerede.
 - **Rancors valg:** størrelse (full/nedskalert), hvilket riggnivå (1, 2 eller 3) som skal vises, og hvilken båtplassering i PotFF som skal byttes ut.
