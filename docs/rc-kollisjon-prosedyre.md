@@ -16,7 +16,7 @@ Alle skript ligger i repoet under `tools/rc_island/` (samme mappestruktur som i 
 
 **B. Modeller og teksturer**
 1. `island/assets.py` finner hvilke RC-filer øya trenger (modeller med områdeangivelser utvidet, teksturene deres, terreng- og grasteksturer).
-2. `fix_shaders`: RC-skyggeleggere byttes til TW2-varianter. Gjennomsiktige (`SEE_THROUGH`) får ingen kollisjon. Gress/bakkedekor/busker = `NO_COLLISION`.
+2. `fix_shaders` bytter RC-skyggeleggere som TW2 ikke har (`SHADER_MAP`), ellers tegner TW2 modellen flat og uten tekstur. Deler med gjennomsiktige skyggeleggere (`SEE_THROUGH`: blader, gress, alfa, blend) får ingen kollisjon. Gress, bakkedekor og busker (`NO_COLLISION`) og `shipwreck_02_1` (`NO_COLLISION_MESHES`) får ingen kollisjon.
 3. `island/pack_island.py` pakker alt i wd-er under 23 MB hver (grensen for overføring til PC-en). Full bygging med galeonen tar ~6 min.
 
 **C. Kollisjon – reglene som MÅ holde (ellers må alt testes på nytt i spillet)**
