@@ -477,3 +477,52 @@ z = 0 er cfg-origo, **ikke** vannlinja. Vannlinja bestemmes av flytepunktene (§
 3. **Speil og rotasjonsrekkefølge** (14.3) er ANTATT. Det synes bare på asymmetriske deler (anker på +x-siden, kanonene).
 4. **Blend-shapes:** det er ANTATT at TW2 ignorerer dem. De kan fjernes fra kopien hvis det skulle bli nødvendig.
 5. **Kollisjon** er ikke laget ennå: spor A (båt-.phs) og spor B (§0-koking) står igjen. Det samme gjelder teksturer og lasterekkefølgen (13.4).
+
+## 15. Kontrollrunde på sammensettingen (23.12)
+Statisk, i repoet og arbeidsområdet. Ingenting er skrevet til PC-en, og exe-en er ikke sporet.
+
+### 15.1 Koordinatsettet i seilene – **BEVIST i shaderkoden**
+`.efo`-filene har shaderprogrammene som tekst. Hvilket koordinatsett som leser hvilken teksturplass (hovedpasset, `VertexShaderMain`/`PixelShaderMain`):
+
+| Shader | Plass 0 (diffus) | Plass 1 | Plass 2 (lysmap) |
+|---|---|---|---|
+| RC `lightmap_sss` | TEXCOORD1 (`IN.UV`) | **TEXCOORD5** (`IN.UVBM`), som er `SHIP_SAIL_DEST.dds` (skademaske) | **TEXCOORD2** (`IN.UVLM`) |
+| TW2 `lightmap` | TEXCOORD1 | TEXCOORD1 (bump, samme UV som diffus) | TEXCOORD2 |
+
+Kilder: `rc/x_startup/Shaders/lightmap_sss.efo` (`_UV5.xy = gl_MultiTexCoord1`, `_UV5.zw = gl_MultiTexCoord2`, `gl_TexCoord[1].xy = gl_MultiTexCoord5`, `texture2D(Slot_2, gl_TexCoord[0].zw)`) og `Startup.wd/Shaders/lightmap.efo` (TEXCOORD1/2, plass 2 på `.zw`).
+
+- **Lysmapet bruker altså UV 2 i begge spillene.** Den tredje UV-en (TEXCOORD5) brukes bare til skademasken.
+- Konverteringen i §14.2 beholder diffus-UV og lysmap-UV og kutter bare skademaske-UV-en. Valget er riktig.
+- Det stemmer også med dataene: den tredje UV-en er konstant i noen noder, altså uskadet område.
+- Hvilke byte i punktet som gir hvilken TEXCOORD, er satt av punkt-deklarasjonen i exe-en. At UV 1 ligger i byte 20–27, UV 2 i 28–35 og UV 3 i 36–43, er **ANTATT**. Det støttes av at fmt 1 har nøyaktig to UV-er og at TW2s `lightmap` på fmt 1/36 B bruker TEXCOORD1 og 2 (`mainmenu_01_1.vdf`).
+- Følge for teksturrunden (uendret): plass 1 i seilene må få en nøytral bump. Skademasken kan ikke brukes der, siden TW2 leser plass 1 som bump med diffus-UV.
+
+### 15.2 Seilvariantene (116 blend-shape-mål) – TW2 **ignorerer dem trolig ikke**
+- TW2-exe-en har feltnavnene `BlendShape`, `FirstFrame` og `LastFrame` som egne strenger, og har kode for `MeshManager/BlendShapeMesh.cpp`. TW2 har altså blend-shape-støtte og vil trolig lese nodene.
+- `BlendTangent` finnes **ikke** i TW2-exe-en. Den finnes i RC sin, og det gjør også målnavnene `FLAT1` og `SHRINK`, som RC-koden styrer seilene med.
+- Den lokale søket fant ingen TW2-modell med blend-shapes å sammenligne formatet med.
+- **Konklusjon:** «TW2 ignorerer dem» er ikke støttet. Hvordan TW2 leser RCs blend-shape-format (16 B per punkt, med `BlendTangent`), og om noe vekter dem, er **UKJENT**.
+- **Forslag, ikke utført:** fjern de 116 nodene fra byggekopien. Seilene får da grunnformen sin, som er de tegnbare punktene. Det fjerner en ukjent uten å endre noe som tegnes. Dette er reversibelt fordi originalene står urørt.
+
+### 15.3 Speiling og rotasjonsrekkefølge – fortsatt **UKJENT**, men avgrenset
+Fra `mirrorcheck_2a.py` og `rotcheck_2a.py` (→ `*_result.txt`):
+- **Skroget er speilsymmetrisk.** De 7 skrogmodellene avviker fra speilbildet sitt med median 0,00, 99 % ≤ 0,43 og maks 1,75 enheter. Skrogformen kan derfor ikke avgjøre speilet.
+- **Ensidige parter** (rekker, tønner, hauger, tau, anker, pumpe; 34 stk): `(−x,z,y)` passer best for 10, `(x,z,y)` for 16, og 8 er like. Summen av avstandene er 197,8 mot 190,7. Det er ingen entydig forskjell, og ingen part krever ett av speilene.
+- **Rotasjonsrekkefølgen** betyr lite:
+  - 32 parter har mer enn én vinkel. 11 flytter seg mer enn 1 enhet mellom de 6 rekkefølgene, og maks er 6,4 enheter (vantene, som er 144 lange).
+  - Testen med vant mot vantbenk gir snitt 2,3–3,5 enheter for alle rekkefølgene (PYR 2,27, YPR 3,08). Det er ikke et entydig valg.
+  - YPR beholdes. Feilen er høyst 6,4 enheter i riggen og under 3 på dekket.
+- **Hva speilet betyr:** hele skipet blir speilvendt eller ikke, for eksempel hvilken side ankeret og pumpa står på, og hvilken vei galionsfiguren vender. Sammenhengen mellom delene er den samme i begge.
+- **Trygge statiske måter å avgjøre det på:**
+  1. Spor i RC `game.exe` funksjonen som leser `part`-linjene og bygger matrisen.
+  2. Se på en asymmetrisk tekstur, for eksempel flagget eller en med tekst, når teksturene hentes. Speilvendt tekst avslører valget.
+- Ingen av delene er gjort nå.
+
+### 15.4 Status for §14.4
+| Punkt | Status |
+|---|---|
+| UV-valg i seilene | **Avklart** (15.1): UV 2 er lysmapet. |
+| Plass 1 i seilene | Uendret. Trenger nøytral bump i teksturrunden. |
+| Speil og rotasjonsrekkefølge | **UKJENT**, men avgrenset (15.3). |
+| Blend-shapes | Antakelsen er **omgjort**. TW2 har blend-shape-kode, så formatet er UKJENT. Forslag: fjern dem fra byggekopien. |
+| Kollisjon, teksturer, lasterekkefølge | Ikke startet. |

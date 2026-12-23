@@ -1,0 +1,46 @@
+1) Skrog (7 modeller, 14840 punkter) mot eget speilbilde: median 0.00, 99 % 0.43, maks 1.75 enheter
+
+2) Ensidige parter: avstand til skroget (median av partens 10 %% naermeste punkter)
+   RACK_01          id15   x=  32.7   A=(-x,z,y):  4.39   A=(x,z,y):  8.10
+   RACK_02          id18   x=  26.9   A=(-x,z,y):  5.96   A=(x,z,y):  6.35
+   RACK_01          id21   x= -27.0   A=(-x,z,y): 12.60   A=(x,z,y):  9.23
+   RACK_02          id24   x= -32.1   A=(-x,z,y):  2.05   A=(x,z,y):  1.93
+   RACK_02          id28   x=  18.1   A=(-x,z,y):  3.72   A=(x,z,y):  3.10
+   RACK_02          id29   x=  11.0   A=(-x,z,y):  4.46   A=(x,z,y):  5.07
+   RACK_02          id30   x= -20.0   A=(-x,z,y):  4.52   A=(x,z,y):  4.46
+   RACK_02          id31   x= -12.2   A=(-x,z,y):  5.99   A=(x,z,y):  5.29
+   BARREL_01        id137  x= -11.5   A=(-x,z,y):  9.00   A=(x,z,y):  9.00
+   BARREL_02        id138  x= -33.9   A=(-x,z,y):  4.24   A=(x,z,y):  4.22
+   ANCHOR_01        id142  x=  50.2   A=(-x,z,y):  6.11   A=(x,z,y):  6.13
+   ANCHOR_HOLDER_01 id143  x=  45.8   A=(-x,z,y):  1.39   A=(x,z,y):  1.48
+   PILE_02          id145  x= -14.8   A=(-x,z,y):  2.01   A=(x,z,y):  2.51
+   PILE_03          id146  x=  10.2   A=(-x,z,y):  2.86   A=(x,z,y):  3.36
+   PILE_02          id147  x=  32.5   A=(-x,z,y):  3.27   A=(x,z,y):  2.66
+   PILE_01          id148  x=  -5.4   A=(-x,z,y):  2.72   A=(x,z,y):  3.88
+   PILE_02          id149  x= -34.8   A=(-x,z,y):  1.34   A=(x,z,y):  1.86
+   PILE_03          id150  x= -18.5   A=(-x,z,y): 10.85   A=(x,z,y): 10.28
+   BARREL_02        id153  x= -12.3   A=(-x,z,y):  9.19   A=(x,z,y):  8.54
+   BARREL_02        id154  x=  33.2   A=(-x,z,y):  4.17   A=(x,z,y):  2.22
+   ROPE_02          id155  x=  11.6   A=(-x,z,y):  9.07   A=(x,z,y):  9.43
+   ROPE_02          id157  x=  37.1   A=(-x,z,y):  3.83   A=(x,z,y):  1.96
+   ROPE_03          id158  x= -38.4   A=(-x,z,y):  6.07   A=(x,z,y):  4.82
+   ROPE_03          id159  x= -11.9   A=(-x,z,y): 14.07   A=(x,z,y): 14.87
+   ROPE_03          id160  x=  16.7   A=(-x,z,y): 15.99   A=(x,z,y): 14.32
+   ROPE_02          id161  x=   9.3   A=(-x,z,y):  6.66   A=(x,z,y):  7.44
+   ROPE_03          id162  x= -12.2   A=(-x,z,y): 11.41   A=(x,z,y): 10.89
+   BARREL_01        id165  x= -17.4   A=(-x,z,y):  1.50   A=(x,z,y):  1.39
+   BARREL_02        id166  x=  13.8   A=(-x,z,y):  1.55   A=(x,z,y):  1.12
+   CRATE_02         id167  x=  -7.8   A=(-x,z,y):  4.13   A=(x,z,y):  4.11
+   CRATE_01         id168  x= -15.4   A=(-x,z,y):  0.70   A=(x,z,y):  0.70
+   ROPE_01          id169  x= -13.5   A=(-x,z,y):  5.87   A=(x,z,y):  5.25
+   ROPE_03          id170  x= -16.5   A=(-x,z,y):  3.77   A=(x,z,y):  2.35
+   PUMP_01          id173  x= -12.5   A=(-x,z,y): 12.32   A=(x,z,y): 12.40
+   Sum: (-x,z,y) naermest for 10 parter, (x,z,y) for 16, likt (< 0,1) for 8; sum av avstander 197.8 mot 190.7
+
+3) Vantenes nedre ende mot naermeste punkt paa sammensatte vantbenker, per rekkefolge
+   YPR  snitt 3.08  maks 4.70  (1.5 1.5 4.7 4.7)
+   YRP  snitt 3.49  maks 4.69  (2.2 2.4 4.7 4.7)
+   PYR  snitt 2.27  maks 4.50  (1.7 1.8 4.5 1.1)
+   PRY  snitt 2.85  maks 5.82  (1.3 1.6 5.8 2.6)
+   RYP  snitt 3.34  maks 6.01  (0.7 0.7 6.0 6.0)
+   RPY  snitt 2.73  maks 5.82  (1.2 1.3 5.8 2.6)
