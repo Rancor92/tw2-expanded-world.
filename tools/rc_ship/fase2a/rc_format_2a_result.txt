@@ -1,0 +1,13 @@
+RC vdf: 50 filer, 397 mesh-noder, 462356 punkter
+RC punkt-stride ((len-4)/n, len/n): [((15.996078431372549, 16.0), 20), ((15.998754282155092, 16.0), 13), ((15.986159169550174, 16.0), 13), ((15.985507246376812, 16.0), 13), ((15.99609375, 16.0), 10), ((15.991666666666667, 16.0), 10)]
+TW2 FAKE.vdf mesh: [(2574, 51.998445998446, 52.0, 7470), (287, 51.98606271777003, 52.0, 1479), (242, 59.98347107438016, 60.0, 1080), (86, 59.95348837209303, 60.0, 282), (1531, 51.99738732854343, 52.0, 2478)]
+param (navn,type) i RC men ikke TW2: [('BlendShape', 17), ('BlendTangent', 23), ('CShadow', 17), ('ChildCount', 18), ('FirstFrame', 18), ('GameName', 22), ('LPos', 20), ('LastFrame', 18), ('LocLimX', 23), ('LocLimY', 23), ('LocLimZ', 23), ('PColor0', 20), ('PColor1', 20), ('PColor2', 20), ('PColor3', 20), ('ParentMatrix', 21), ('TexS3', 22), ('TexS4', 22)]
+param i TW2 men ikke RC: [('BarrelBase', 18), ('TMax', 20), ('TMin', 20)]
+felles: 32
+
+RC VertexFormat (fmt, byte/punkt, rest): {('01', 52, 0): 7, ('01', 36, 0): 262, ('02', 44, 0): 12}
+  shadere: {'lightmap_hs.efx': 3, 'diffonly.efx': 78, 'metal_alpha.efx': 1, 'lightmap.efx': 1, 'diffonly_hs.efx': 4, 'metal.efx': 176, 'Chrome_window.efx': 4, 'Chrome_glass.efx': 2, 'lightmap_sss.efx': 12}
+  teksturer: 39 ['BUILDING_GEN_WINDOWS_GLASS_01.DDS', 'BUILDING_GEN_WINDOWS_GLASS_02.dds', 'BUILDING_GEN_WINDOWS_NIGHT_ILLUMINATION_01.dds', 'CUBE_METAL_02.dds', 'HOUSE_FUR_GLASS.dds', 'PORT_barrel.dds', 'SHIP_DECK_00.dds', 'SHIP_DECK_00_BUMP.dds']
+TW2 FAKE VertexFormat (fmt, byte/punkt, rest): {('01', 52, 0): 8, ('02', 60, 0): 2}
+  shadere: {'lightmap_hs.efx': 3, 'lightmap_3uv_hs.efx': 2, 'metal_hs.efx': 5}
+  teksturer: 13 ['EQ_BOAT_LIGHT1.dds', 'EQ_BOAT_wood.dds', 'EQ_BOAT_wood_bump.dds', 'EQ_boat_ROPE.dds', 'EQ_boat_ROPE_BUMP.dds', 'T_1_Wood_03.dds', 'T_1_Wood_03_bump.dds', 'T_1_metal.dds']

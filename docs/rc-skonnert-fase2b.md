@@ -335,3 +335,59 @@ Ingenting av dette er startet. Det gjøres bare med din godkjenning. Metoden er 
 - Etter hver runde: jeg sjekker hashene, og du kjører et slette-script for mellommappa når innholdet er overført.
 
 **Ingen spilltest** før steg 2–8 i §9 har bestått de statiske kontrollene.
+
+## 13. Fase 2a – faktisk uttrekk og statiske sjekker (23.12)
+
+### 13.1 Faktisk omfang (godkjent: 79 filer, 0 avvik)
+Kjørt én gang av Rancor 23.12 kl. 11:12 i Windows PowerShell 5.1, uten STOPP. Staging: `Two Worlds II\RCMusket_staging\skonnert_2a`. Kontroll: `tools/rc_ship/fase2a/verify_2a.py` → `verify_2a_result.txt`.
+
+| Del | Planlagt | Faktisk | Hvorfor |
+|---|---|---|---|
+| RC-filer | 67 | 67 (50 vdf + 17 mtr) | Som manifestet. Offset, størrelse, flagg og nøkkel er like, og alle pakkes ut til riktig størrelse. |
+| TW2-båtfiler | 3 (testen antok chv, chm og en EQ_BOAT_01.mtr i Update20) | 5 | Manifestet sier «alle .chv/.chm/.mtr/.vdf i `Models\EQ\BOAT_01\`». Graphics.wd har også `EQ_BOAT_01_FAKE.vdf` og `EQ_BOAT_01_FAKE.mtr`. DLC_PIRATES_PC.wd har sin egen `EQ_BOAT_01.chv`. **`EQ_BOAT_01.mtr` finnes ikke i noe arkiv.** Update20-antakelsen fantes bare i stand-in-testen. |
+| Innholdsfortegnelser | 4 (stand-in-testen hadde bare 3 TW2-arkiver) | 7 | Én per arkiv som leses: RC graphics.wd + 6 TW2-arkiver. |
+
+Ingen teksturer, ingen filer utenfor manifestet og ingen spillfiler endret. RC-TOC er lik hodet fra `hent_rc` (sha256 782047a9…).
+
+### 13.2 RC-modellformatet (BEVIST statisk, `rc_format_2a.py` → `rc_format_2a_result.txt`)
+- Alle 72 filene (67 RC + 5 TW2) har samme trefformat (magic `9F 99 66 F6`) som TW2. `twx.tree` leser og skriver dem tilbake **byte for byte**.
+- 50 RC-vdf: 397 mesh-noder, 462 356 punkter.
+- Punktformat (VertexFormat, byte per punkt):
+  - RC: fmt 1/36 B (262 noder), fmt 1/52 B (7), fmt 2/44 B (12).
+  - TW2-båten: fmt 1/52 B og fmt 2/60 B. Lightmap-shadere ser ut til å legge til 16 B (ANTATT ut fra 36→52 og 44→60).
+  - **fmt 2/44 B tegnes ikke av TW2.** Dette er kjent fra øya: `assets.fix_shaders` gjør det om til fmt 1/36 B. Det gjelder 12 noder her.
+- Shadere i RC-skipet: `metal` 176, `diffonly` 78, `lightmap_sss` 12, `diffonly_hs` 4, `Chrome_window` 4, `lightmap_hs` 3, `Chrome_glass` 2, `metal_alpha` 1, `lightmap` 1.
+  - `Chrome_window` byttes allerede av `fix_shaders`.
+  - Om TW2 har `lightmap_sss`, `Chrome_glass`, `diffonly(_hs)` og `metal_alpha`: **UKJENT**. TW2 tegner ukjent shader flatt og uten tekstur.
+- Parametre bare i RC: BlendShape/BlendTangent, CShadow, ChildCount, First/LastFrame, GameName, LPos, LocLimX/Y/Z, PColor0–3, ParentMatrix, TexS3/TexS4. Bare i TW2-båten: BarrelBase, TMin/TMax. 32 er felles.
+  - Hvordan TW2 håndterer de RC-egne: ANTATT ignorert. Det holdt for øya, men øyas modeller hadde ikke alle disse.
+- Teksturer: 39 navn er referert. Noen er lånt fra bygninger (`BUILDING_GEN_WINDOWS_*`, `HOUSE_FUR_GLASS`, `CUBE_METAL_02`). Teksturene er utsatt.
+
+### 13.3 De to `EQ_BOAT_01.chv` (`chv_compare_2a.py` → `chv_compare_2a_result.txt`)
+| | Graphics.wd | DLC_PIRATES_PC.wd |
+|---|---|---|
+| Utpakket | 1 038 766 B, sha 7c74f8a5… | 1 036 840 B, sha d10338d0… |
+| Mesh-noder / punkter | 15 / 14 371 | 14 / 14 371 |
+
+- **12 av 15 mesh-noder er identiske**: samme punkter, flater, shader og teksturer. Det gjelder skrog, ror, flagg og seil.
+- Forskjellen er bare i `Sail_Maszt_msh`:
+  - Graphics har en del på 380 punkter med `debug_hs.efx` og materialnavn `!UnknownShader!`, uten tekstur. Den er ødelagt.
+  - I DLC er de 380 punktene slått sammen med metalldelen (1531 → 1919). Tredelen har 8 punkter færre (127 → 119).
+- Resten av forskjellene er SelfID-nummerering og materialfeltene til den fjernede debug-delen.
+- **Konklusjon: DLC-utgaven er en rettet utgave av samme modell. Begge bruker samme `ANI_EQ_BOAT_01.chm` (bare i Graphics.wd).**
+
+### 13.4 Hvilken `.chv` som lastes – **UKJENT**
+- Arkivdata viser at DLC_PIRATES_PC.wd har 209 stier som også finnes i Graphics.wd (82 vdf, 48 dds, 46 chv …). Update11/12/13/20 har 65/11/8/23. Dette er typisk for overstyrende pakker, så **ANTATT: DLC vinner**. Det er ikke bevis, fordi arkivene ikke sier noe om rekkefølgen.
+- Den bevist regelen («den som sorterer sist i `Mods` vinner», `rc-kollisjon-prosedyre.md` C.9) gjelder `Mods`-mappa, ikke `WDFiles`.
+- **Trygge statiske måter å avgjøre det på:**
+  1. Spore i `TwoWorlds2_DX10.exe` (statisk) funksjonen som lister `WDFiles\*.wd`, i hvilken rekkefølge den monterer dem, og hva oppslaget gjør med lik sti (første eller siste treff).
+  2. Alternativt, senere og bare med godkjenning: FILELOG-test-exe-en viser hvilket arkiv fila leses fra. Det er en spilltest og gjøres ikke nå.
+- **Betydning for skonnerten: liten.** Vår modell får eget navn og blir aldri en overstyring av `EQ_BOAT_01`. Spørsmålet gjelder bare hvilken referanse vi sammenligner med. Til da brukes DLC-utgaven som referanse, fordi den ikke har debug-delen. De 12 identiske nodene gir uansett samme mål.
+
+### 13.5 Neste stoppkontroll (statisk, før noe bygges)
+1. **Shadere:** sjekk de fem RC-shaderne mot TW2s egen shaderliste. Utvid `SHADER_MAP` der de mangler.
+2. **Punktformat:** gjør om de 12 fmt-2/44 B-nodene med `fix_shaders`. Kontroller at alle 397 mesh-noder er fmt 1 (36/52 B) og byte-like ellers.
+3. **Delplassering:** sett sammen riggnivå 1 (82 deler) offline fra `Ship_11_2.cfg`-transformene til én modell. Sjekk mål (351×105×53 skrog, rigghøyde ≈252) mot fase 2b §4.
+4. Svar på 13.4 (1) hvis det trengs før vi velger referanse.
+
+Ingen spillmappe-endring, ingen mod-bygging og ingen spilltest i noen av disse.

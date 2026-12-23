@@ -1,0 +1,41 @@
+Graphics.wd: 1038766 byte sha 7c74f8a54ad35f12, 67 noder, 15 mesh-noder, 14371 punkter
+DLC:         1036840 byte sha d10338d04e1cad38, 65 noder, 14 mesh-noder, 14371 punkter
+knokler like: False ['\x01']
+
+mesh (navn, LOD): bare Graphics []
+mesh (navn, LOD): bare DLC []
+  ('Sail_Maszt_msh', 0) {'vh': ('bc232cca', '84c7a633'), 'nv': (127, 119), 'nf': (288, 270), 'fh': ('4b93ced5', '336ad4bd')}
+mesh-noder helt like (punkter, flater, matrise, shader, teksturer): 4
+
+Alle mesh-noder i rekkefølge (navn | LOD | punkter | flater | shader | teksturer | punkt-hash):
+Graphics
+   Boat_msh               0  2581  7470 lightmap_hs.efx    EQ_BOAT_wood.dds,EQ_BOAT_wood_bump.dds,EQ_BOAT_LIGHT1.dds    6aff0f59
+   Boat_msh               0   287  1479 lightmap_hs.efx    eq_boat_rag.dds,eq_boat_rag_bump.dds,EQ_BOAT_LIGHT1.dds      9e56df0b
+   Boat_msh               0   676  1146 metal_hs.efx       T_1_metal.dds,T_1_metal_bump.dds                             d59cce1c
+   Boat_msh               0  2749  9774 metal_hs.efx       EQ_boat_ROPE.dds,EQ_boat_ROPE_BUMP.dds                       1dc0920d
+   Boat_msh               0  2676  8745 lightmap_hs.efx    T_1_Wood_03.dds,T_1_Wood_03_bump.dds,EQ_BOAT_LIGHT1.dds      d7f1fccd
+   Helm_msh               0  1166  1800 lightmap_hs.efx    T_1_Wood_03.dds,T_1_Wood_03_bump.dds,EQ_BOAT_LIGHT1.dds      40ec1a99
+   Flag_smooth_msh        0   154   642 lightmap_3uv_hs.efx eq_boat_sail.dds,eq_boat_sail_bump.dds,EQ_BOAT_LIGHT1.dds    aabca07d
+   Flag_smooth_msh        0    26    60 lightmap_hs.efx    T_1_Wood_03.dds,T_1_Wood_03_bump.dds,EQ_BOAT_LIGHT1.dds      b063c5d7
+   Flag_smooth_msh        0    18    36 metal_hs.efx       EQ_boat_ROPE.dds,EQ_boat_ROPE_BUMP.dds                       6f4ec8fb
+   Flag_smooth_msh        0   144   672 metal_hs.efx       T_1_metal.dds,T_1_metal_bump.dds                             1907c4c3
+   Sail_Maszt_msh         0   380   546 debug_hs.efx                                                                    92bf8383
+   Sail_Maszt_msh         0  1531  2370 metal_hs.efx       T_1_metal.dds,T_1_metal_bump.dds                             71f21386
+   Sail_Maszt_msh         0  1570  2766 metal_hs.efx       EQ_boat_ROPE.dds,EQ_boat_ROPE_BUMP.dds                       bb8e9a50
+   Sail_Maszt_msh         0   127   288 lightmap_hs.efx    T_1_Wood_03.dds,T_1_Wood_03_bump.dds,EQ_BOAT_LIGHT1.dds      bc232cca
+   Sail_Bones_smooth_msh  0   286  1440 lightmap_3uv_hs.efx eq_boat_sail.dds,eq_boat_sail_bump.dds,EQ_BOAT_LIGHT1.dds    ad66dc1b
+DLC
+   Boat_msh               0  2581  7470 lightmap_hs.efx    EQ_BOAT_wood.dds,EQ_BOAT_wood_bump.dds,EQ_BOAT_LIGHT1.dds    6aff0f59
+   Boat_msh               0   287  1479 lightmap_hs.efx    eq_boat_rag.dds,eq_boat_rag_bump.dds,EQ_BOAT_LIGHT1.dds      9e56df0b
+   Boat_msh               0   676  1146 metal_hs.efx       T_1_metal.dds,T_1_metal_bump.dds                             d59cce1c
+   Boat_msh               0  2749  9774 metal_hs.efx       EQ_boat_ROPE.dds,EQ_boat_ROPE_BUMP.dds                       1dc0920d
+   Boat_msh               0  2676  8745 lightmap_hs.efx    T_1_Wood_03.dds,T_1_Wood_03_bump.dds,EQ_BOAT_LIGHT1.dds      d7f1fccd
+   Helm_msh               0  1166  1800 lightmap_hs.efx    T_1_Wood_03.dds,T_1_Wood_03_bump.dds,EQ_BOAT_LIGHT1.dds      40ec1a99
+   Flag_smooth_msh        0   154   642 lightmap_3uv_hs.efx eq_boat_sail.dds,eq_boat_sail_bump.dds,EQ_BOAT_LIGHT1.dds    aabca07d
+   Flag_smooth_msh        0    26    60 lightmap_hs.efx    T_1_Wood_03.dds,T_1_Wood_03_bump.dds,EQ_BOAT_LIGHT1.dds      b063c5d7
+   Flag_smooth_msh        0    18    36 metal_hs.efx       EQ_boat_ROPE.dds,EQ_boat_ROPE_BUMP.dds                       6f4ec8fb
+   Flag_smooth_msh        0   144   672 metal_hs.efx       T_1_metal.dds,T_1_metal_bump.dds                             1907c4c3
+   Sail_Maszt_msh         0  1919  2934 metal_hs.efx       T_1_metal.dds,T_1_metal_bump.dds                             a431775e
+   Sail_Maszt_msh         0  1570  2766 metal_hs.efx       EQ_boat_ROPE.dds,EQ_boat_ROPE_BUMP.dds                       bb8e9a50
+   Sail_Maszt_msh         0   119   270 lightmap_hs.efx    T_1_Wood_03.dds,T_1_Wood_03_bump.dds,EQ_BOAT_LIGHT1.dds      84c7a633
+   Sail_Bones_smooth_msh  0   286  1440 lightmap_3uv_hs.efx eq_boat_sail.dds,eq_boat_sail_bump.dds,EQ_BOAT_LIGHT1.dds    ad66dc1b
