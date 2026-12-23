@@ -526,3 +526,42 @@ Fra `mirrorcheck_2a.py` og `rotcheck_2a.py` (→ `*_result.txt`):
 | Speil og rotasjonsrekkefølge | **UKJENT**, men avgrenset (15.3). |
 | Blend-shapes | Antakelsen er **omgjort**. TW2 har blend-shape-kode, så formatet er UKJENT. Forslag: fjern dem fra byggekopien. |
 | Kollisjon, teksturer, lasterekkefølge | Ikke startet. |
+
+## 16. Seilvariantene (blend-shapes): RC-format mot det TW2 kan lese (23.12)
+Byggekopien (`conv/`) er **urørt**. Ingen varianter er fjernet. Kilde: `tools/rc_ship/fase2a/blendshape_2a.py` → `blendshape_2a_result.txt`. Analysen er statisk, på `tw2.exe` og RC `game.exe` og de uttrukne vdf-ene.
+
+### 16.1 Feltnavn → id (BEVIST)
+- Begge exe-ene har en tabell med feltnavn i poster på 0x208 B. Id-en er indeksen (`Vertexes` = 0x0c).
+- At id-ene stemmer, er bekreftet ved at TW2-koden ber om 0x0e/0x0c/0x1e/0x1f, som er NumVertexes/Vertexes/FirstFrame/LastFrame.
+- **Id 0–240 har samme navn i begge spillene.** Blant dem er `BlendShape` (0xaa), `Name` (0x1), `ChildCount` (0x4), `Type` (0x1c), `NumVertexes`, `Vertexes`, `FirstFrame` og `LastFrame`.
+- **`BlendTangent` (RC-id 0xfd) finnes ikke i TW2.** Det samme gjelder 31 andre RC-navn, men ingen av dem forekommer i skonnertens filer.
+
+### 16.2 RC-seilenes struktur (BEVIST fra dataene)
+- Hver mesh-node med `BlendShape`-flagg har en beholder `0xFFFF0010`.
+- Under den ligger ett barn per mål med `Name` og `ChildCount`. Under det igjen ligger en node med `FirstFrame`, `LastFrame`, `Type` (= 2), `NumVertexes`, `Vertexes` (16 B per punkt) og `BlendTangent` (4 B per punkt).
+- 116 mål til sammen: FLAG_01 20, SAIL_01_A 32, SQSAIL_01 24, SQSAIL_02 24 og STAYSAIL_01 16.
+- Målnavnene er SHRINK, FLAT1–3, BEND1–3 og DEST_001–004. **Flagget har også blend-shapes**, ikke bare seilene.
+- 4. dword i hvert målpunkt er ikke 0. Det er pakkede data, trolig en normalendring.
+
+### 16.3 Det TW2-koden leser (BEVIST statisk, `BlendShapeMesh.cpp`)
+- `0xb84d57`: mesh-lesingen går inn i barnet `0xFFFF0010`. Det er **samme beholder-id som RC bruker**.
+- Leseren for ett mål (`0xb81cf0`):
+  - Den leser `NumVertexes` (0x0e) og `Vertexes` (0x0c) som **NumVertexes × 16 B**. Det er **samme bredde som RC**.
+  - Deretter leser den `FirstFrame` (0x1e) og `LastFrame` (0x1f), og LastFrame begrenses til NumVertexes.
+  - Til slutt setter den **4. dword i hvert punkt til 0**.
+- Den ber ikke om `Type`, og det finnes **ingen lesing av `BlendTangent`**.
+- **Konklusjon om formatet:**
+  - Posisjonsdelen av RCs mål har nøyaktig det oppsettet TW2s leser forventer.
+  - RCs 4. dword og `BlendTangent` blir ikke brukt av TW2.
+  - Seilene ville trolig få riktige formendringer, men uten RCs tangent- og normalkorrigering. Det betyr litt feil lys på bøyde seil.
+  - Dette er ANTATT. Det følger av koden, men er ikke kjørt.
+
+### 16.4 Fortsatt UKJENT
+1. **Ukjent feltnavn:** hva TW2s tre-leser gjør når den møter `BlendTangent`, et navn den ikke har id for. Den kan hoppe over feltet, gi id −1 eller stoppe. Øyas 56 RC-modeller, som er bevist i spillet, hadde ingen ukjente feltnavn og ingen blend-shapes, så det finnes ingen bevis fra spillet.
+2. **Ytre lag:** at mål-nivået (`Name`/`ChildCount` → node 0) leses slik RC har det, er ANTATT. Det ytre laget (`0xb836d0`) er ikke sporet til bunns.
+3. **Hva som styrer vektene:** RC-koden styrer målene etter navn (`FLAT1`, `SHRINK` …, som finnes i RC-exe-en). Ingen av navnene finnes i TW2-exe-en. Om noe i TW2 gir dem vekt, for eksempel via FirstFrame/LastFrame eller animasjon, er UKJENT. Det er derfor ikke vist at sletting ville fjerne bevegelse i TW2, og heller ikke at variantene gir bevegelse der.
+
+### 16.5 Minste trygge neste kontroll (statisk, foreslått, ikke utført)
+- Spor én funksjon i `tw2.exe`: oppslaget fra feltnavn til id, altså sammenligningen mot 0x208-tabellen når en vdf leses, og se hva som skjer når navnet ikke finnes. Det avgjør punkt 1.
+- Er svaret «hoppes over», er kopien som den er lesbar for TW2. Er svaret «feil eller stopp», er det minste inngrepet å fjerne **bare `BlendTangent`-feltet** (116 felt, 4 B per punkt). Alle mål beholdes da, og TW2 bruker uansett ikke feltet.
+- Ingen av variantene lages før du sier ja.

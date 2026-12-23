@@ -1,0 +1,28 @@
+1) Feltnavn-tabeller (id = indeks i 0x208-B-poster, Vertexes = 0x0c i begge)
+   TW2: 268 navn, RC: 272 navn; id 0..240 har samme navn i begge: True
+   Vertexes      TW2 id 0xc    RC id 0xc
+   NumVertexes   TW2 id 0xe    RC id 0xe
+   FirstFrame    TW2 id 0x1e   RC id 0x1e
+   LastFrame     TW2 id 0x1f   RC id 0x1f
+   ChildCount    TW2 id 0x4    RC id 0x4
+   Name          TW2 id 0x1    RC id 0x1
+   Type          TW2 id 0x1c   RC id 0x1c
+   BlendShape    TW2 id 0xaa   RC id 0xaa
+   BlendTangent  TW2 id MANGLER RC id 0xfd
+   bare i RC: ['Align', 'AnimEvent', 'BVCMaterial', 'BlendTangent', 'EditorLockedArea', 'EnvSndMask', 'EnvSndMaskHi', 'I3DL2_DecayHFRatio', 'I3DL2_DecayTime', 'I3DL2_Density', 'I3DL2_Diffusion', 'I3DL2_HFReference', 'I3DL2_Reflections', 'I3DL2_ReflectionsDelay', 'I3DL2_Reverb', 'I3DL2_ReverbDelay', 'I3DL2_RolloffFactor', 'I3DL2_Room', 'I3DL2_RoomHF', 'I3DL2_WetDryMix', 'NightLight', 'ReflectionCubeMap', 'SpinnFastLoadSaveBkgColor', 'SpinnFastLoadSaveFadeOutProgressLimit', 'SpinnFastLoadSaveFadeOutTimeMs', 'SpinnFastLoadSaveTimeMs', 'SpinnFastLoadTitle', 'SpinnFastLoadTitleAlign', 'SpinnFastLoadTitlePX', 'SpinnFastLoadTitlePY', 'TalkArea', 'TexSpecInfo']
+
+2) RC-seilenes blend-shape-struktur
+   FLAG_01.vdf      20 maal, felt ['BlendTangent', 'FirstFrame', 'LastFrame', 'NumVertexes', 'Type', 'Vertexes'], Vertexes 16 B/punkt, BlendTangent 4 B/punkt, i beholder 0xffff0010
+   SAIL_01_A.vdf    32 maal, felt ['BlendTangent', 'FirstFrame', 'LastFrame', 'NumVertexes', 'Type', 'Vertexes'], Vertexes 16 B/punkt, BlendTangent 4 B/punkt, i beholder 0xffff0010
+   SQSAIL_01.vdf    24 maal, felt ['BlendTangent', 'FirstFrame', 'LastFrame', 'NumVertexes', 'Type', 'Vertexes'], Vertexes 16 B/punkt, BlendTangent 4 B/punkt, i beholder 0xffff0010
+   SQSAIL_02.vdf    24 maal, felt ['BlendTangent', 'FirstFrame', 'LastFrame', 'NumVertexes', 'Type', 'Vertexes'], Vertexes 16 B/punkt, BlendTangent 4 B/punkt, i beholder 0xffff0010
+   STAYSAIL_01.vdf  16 maal, felt ['BlendTangent', 'FirstFrame', 'LastFrame', 'NumVertexes', 'Type', 'Vertexes'], Vertexes 16 B/punkt, BlendTangent 4 B/punkt, i beholder 0xffff0010
+   sum maal: 116; 4. dword i maalpunktene er ikke 0 (eksempel ['0xa7cb88', '0xa3e38e', '0xa9cf8b'])
+
+3) TW2 BlendShapeMesh.cpp: leseren for ett maal (0xb81cf0), kall med felt-id
+   00b81d32 les tall felt-id 0xe = NumVertexes
+   00b81d77 les blokk felt-id 0xc = Vertexes
+   00b81d86 les tall felt-id 0x1e = FirstFrame
+   00b81d92 les tall felt-id 0x1f = LastFrame
+   blokken leses som NumVertexes x 16 B (shl eax,4), og 4. dword i hvert punkt settes til 0 (0xb81db3).
+   Det finnes intet kall for BlendTangent (navnet finnes ikke i TW2-tabellen).
