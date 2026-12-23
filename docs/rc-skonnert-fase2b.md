@@ -970,3 +970,47 @@ Godkjent av Rancor/ChatGPT 23.12.2026 20:25. Bygd med `build_var.py rc_ship_2a <
   feltet `one` er tetthet er ikke bevist og brukes ikke.
 - Om de 0,2 enhet tykke platene stopper helten, særlig når skipet er i fart, er UKJENT og må bekreftes i spill.
 - Pakken inneholder ingen exe-endringer og ingen tau-endringer. Fjernes med `fjern_test9zv_skall.bat`.
+
+## 32. Testresultat for 06 (23.12.2026, 21:00–21:37)
+
+Observert av Rancor med exit40-exe-en:
+- Utgang var først mulig etter at han tvang skipet til å stoppe.
+- Mye av dekksutstyret hadde kollisjon, men ikke alt.
+- **Han gikk på skroget og falt rett ned bak roret (rattet). Det skjedde på samme sted hver gang han prøvde.**
+- Han døde senere enn før, men døde etter en stor vertikal dipp i skipet.
+
+Statisk kontroll av .phs i 06 mot den synlige skrogmeshen, gjort med strålesporing av triangler:
+- Rutenett på 4 enheter over hele skipet: alt synlig dekk har fysikk innenfor ±0,6.
+- Midtlinja bak rattet, målt med 0,25 enheters steg: #20 og #27 overlapper uten sprekk, og gulvet ligger på z 35,1–36,4
+  mot synlig 34,9–36,2.
+- Transformasjonen er kontrollert mot TW2-båten: lengde og høyde stemmer, og de deler origo.
+
+Konklusjon: det mangler ikke geometri i .phs der han falt. At bevegelse er årsaken, er en HYPOTESE: rattet står om lag
+140 enheter bak det bakerste flytepunktet, der dekket beveger seg vertikalt raskest ved stamping.
+
+## 33. Parkert frys, kun for RC_SKONNERT_06 (exe-kandidat, ikke installert)
+
+Flaggene er BEVIST statisk:
+- `0x7079c0(1)` kalles ved hvert førerbytte fra SetDriver (0x7aa9c0), og telleren +0x3e4 settes da til 5. For hver
+  dynamisk aktør gjøres `raiseActorFlag(1)` (NX_AF_DISABLE_COLLISION) og `raiseBodyFlag(0x7e)` (FROZEN_POS_XYZ og
+  FROZEN_ROT_XYZ).
+- Når telleren når 0 i båtens tick (0x7abd38), gjør `0x7079c0(0)` dette: `clearActorFlag(1)`, `clearBodyFlag(0x7e)` og
+  `wakeUp(1.0)`.
+
+Vtabellen er tolket ut fra mønstre i exe-en: +0x164 kalles med 0x7e/0x80, +0x16c med 0x80 (KINEMATIC) ti ganger, +0x168
+med 0x7e. Rekkefølgen i PhysX 2.8 sin NxActor, med én ekstra plass i starten, gir +0x64/+0x68/+0x6c = raise/clear/
+readActorFlag, +0x74 = isDynamic og +0x4c = getNbShapes (ANTATT for +0x4c).
+
+`tools/exe_chain/make_parkfrys.py` lager `TwoWorlds2_RCMusket_RF14_exit40_park.exe` (sha 43c01c5f…) fra exit40:
+- De 9 bytene på 0x7abd38 erstattes med `call 0xf10000` + 4 nop.
+- PARK (112 B) kaller først originalen `0x7079c0(0)`. Uten fører (+0x17c == 0) og med `getNbShapes() == 148` kalles deretter
+  `raiseBodyFlag(0x7e)` igjen. Kollisjonen er på, og posisjon og rotasjon forblir frosset.
+- Med fører, eller med 19 eller 28 former, er oppførselen uendret. Hvis +0x4c ikke er getNbShapes, blir vakten aldri sann,
+  og patchen gjør ingenting.
+- Emulert i 6 tilfeller, alle PASS. Bare 108 byte er endret. Resultatet står i `make_parkfrys_result.txt`.
+
+Kjente konsekvenser:
+- Utgang mens skipet har fart: SetDriver fryser skipet straks (original oppførsel), og med patchen forblir det frosset, så
+  skipet stopper brått. Om PhysX beholder farten mens det er frosset, og gir den tilbake når skipet slippes løs ved neste
+  ombordstigning, er UKJENT.
+- Frysen slår først inn etter første førerbytte. Et skip som akkurat er spawnet eller lastet, er dynamisk til det.

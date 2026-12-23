@@ -1,0 +1,71 @@
+PASS inn = exit40 (2ef9d65b...) 
+PASS 0x7abd38 = push 0 / mov ecx,esi / call 0x7079c0 
+PASS etterfoelgende 0x7abd41 = mov eax,1 
+PASS PARK-omraadet 0xf10000..+0x100 er ledig (nuller) 
+PASS PARK < 0x100 byte 112 byte
+PASS emulering: uten foerer, 148 former [('orig', 0, 1048576), ('isDynamic', None, 1064960), ('getNbShapes', None, 1064960), ('raiseBodyFlag', 126, 1064960)] regs/esp (True, True)
+PASS emulering: uten foerer, 19 former (TW2-baat) [('orig', 0, 1048576), ('isDynamic', None, 1064960), ('getNbShapes', None, 1064960)] regs/esp (True, True)
+PASS emulering: uten foerer, 28 former (skonnert 01-05) [('orig', 0, 1048576), ('isDynamic', None, 1064960), ('getNbShapes', None, 1064960)] regs/esp (True, True)
+PASS emulering: med foerer, 148 former [('orig', 0, 1048576)] regs/esp (True, True)
+PASS emulering: uten foerer, 148 former, ikke dynamisk [('orig', 0, 1048576), ('isDynamic', None, 1064960)] regs/esp (True, True)
+PASS emulering: uten foerer, flagg +0x78 mangler 0xc [('orig', 0, 1048576)] regs/esp (True, True)
+PASS bare 0x7abd38 (9 byte) og PARK endret 108 byte endret
+--- assembly-diff 0x7abd38
+  - 0x7abd38 push 0
+  - 0x7abd3a mov ecx, esi
+  - 0x7abd3c call 0x7079c0
+  + 0x7abd38 call 0xf10000
+  + 0x7abd3d nop 
+  + 0x7abd3e nop 
+  + 0x7abd3f nop 
+  + 0x7abd40 nop 
+--- PARK 0xf10000 (112 byte)
+  + 0xf10000 push 0
+  + 0xf10002 mov ecx, esi
+  + 0xf10004 call 0x7079c0
+  + 0xf10009 cmp dword ptr [esi + 0x17c], 0
+  + 0xf10010 jne 0xf1006f
+  + 0xf10012 push ebx
+  + 0xf10013 push edi
+  + 0xf10014 push ebp
+  + 0xf10015 mov ebp, dword ptr [esi + 0x9c]
+  + 0xf1001b test ebp, ebp
+  + 0xf1001d je 0xf1006c
+  + 0xf1001f test byte ptr [ebp + 0x78], 0xc
+  + 0xf10023 je 0xf1006c
+  + 0xf10025 mov ebx, dword ptr [ebp + 0x50]
+  + 0xf10028 sub ebx, dword ptr [ebp + 0x4c]
+  + 0xf1002b sar ebx, 2
+  + 0xf1002e xor edi, edi
+  + 0xf10030 cmp edi, ebx
+  + 0xf10032 jge 0xf1006c
+  + 0xf10034 mov eax, dword ptr [ebp + 0x4c]
+  + 0xf10037 mov eax, dword ptr [eax + edi*4]
+  + 0xf1003a test eax, eax
+  + 0xf1003c je 0xf10069
+  + 0xf1003e mov eax, dword ptr [eax]
+  + 0xf10040 test eax, eax
+  + 0xf10042 je 0xf10069
+  + 0xf10044 push eax
+  + 0xf10045 mov ecx, eax
+  + 0xf10047 mov edx, dword ptr [ecx]
+  + 0xf10049 call dword ptr [edx + 0x74]
+  + 0xf1004c pop ecx
+  + 0xf1004d test al, al
+  + 0xf1004f je 0xf10069
+  + 0xf10051 push ecx
+  + 0xf10052 mov edx, dword ptr [ecx]
+  + 0xf10054 call dword ptr [edx + 0x4c]
+  + 0xf10057 pop ecx
+  + 0xf10058 cmp eax, 0x94
+  + 0xf1005d jne 0xf10069
+  + 0xf1005f mov edx, dword ptr [ecx]
+  + 0xf10061 push 0x7e
+  + 0xf10063 call dword ptr [edx + 0x164]
+  + 0xf10069 inc edi
+  + 0xf1006a jmp 0xf10030
+  + 0xf1006c pop ebp
+  + 0xf1006d pop edi
+  + 0xf1006e pop ebx
+  + 0xf1006f ret 
+ut /mnt/user-data/outputs/parkfrys/TwoWorlds2_RCMusket_RF14_exit40_park.exe 43c01c5f80b1c213393e47df62af612e88f93fd52b6c1863a1afa5fa01d69072
