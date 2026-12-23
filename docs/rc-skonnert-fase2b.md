@@ -287,9 +287,9 @@ Fullt resultat i `tools/rc_ship/phs_roundtrip_result.txt`. Ingen RC- eller PotFF
 | TW2 `.phs` totalt | 300 |
 | **Byte-lik rundtur** `write(read(f)) == f` | **84** |
 | Skrevet, men ulik | **0** |
-| Avvist av leseren (annen oppbygging) | 216 |
+| Avvist av leseren: **ukjent format, ikke bestått** | 216 |
 
-- **Avviste filer:** 58 har en annen versjon enn 2.5. Resten er ragdolls og fleraktørfiler (alle `MONSTERS/ANI_*`, `MOCAP/BINDPOSE_*`) eller filer med ledd (dører, porter, kjeder, skilt), der feltet etter hodet ikke er et formantall. Ingen av dem er relevante for båten.
+- **De 216 avviste er «ukjent format/avvist», ikke bestått.** Rundturen gjelder bare de 84 filene leseren støtter, og det er de som er relevante. 58 av de avviste har en annen versjon enn 2.5. Resten er ragdolls og fleraktørfiler (alle `MONSTERS/ANI_*`, `MOCAP/BINDPOSE_*`) eller filer med ledd (dører, porter, kjeder, skilt), der feltet etter hodet ikke er et formantall. Ingen av dem er relevante for båten.
 - **`EQ_BOAT_01.phs`** (1 973 B, sha256 06c74cbb61c17daa): **byte-lik.** Alle felt er listet i resultatfila. Også `PHX_CRATE_01`, `PHX_CRATE_03` og `PHX_BARREL_02` er byte-like.
 - **Redigeringstest:** båten med ny masse, én ekstra kapsel og ett ekstra flytepunkt skrives og leses tilbake med riktige verdier. Fila blir 2 109 B (= 1 973 + 84 + 52). **OK.**
 
@@ -310,11 +310,24 @@ Fullt resultat i `tools/rc_ship/phs_roundtrip_result.txt`. Ingen RC- eller PotFF
 ## 12. Fase 2a – hva uttrekket krever fra Rancor
 Ingenting av dette er startet. Det gjøres bare med din godkjenning. Metoden er den samme som `hent_rc`: jeg legger en `.bat` + `.ps1` i spillmappa, du kjører den, og den kopierer bare de nevnte bytene til en egen mappe. Spill- og arkivfiler endres ikke.
 
-| Runde | Hva | Fra | Omfang |
-|---|---|---|---|
-| **1** | arkivhodet (innholdslista) til TW2s grafikkarkiv(er), for å finne `Models\\EQ\\BOAT_01\\EQ_BOAT_01.chv` og `ANI_EQ_BOAT_01.chm` | `Two Worlds II\\WDFiles\\Graphics.wd` (+ ev. oppdaterings-wd-er) | noen få MB |
-| **2** | RC skonnert riggnivå 1: skrog, seksjoner, master, seil, tau, dekor og deres `.mtr` (67 filer, uten skadevarianter og mannskap, liste i `tools/rc_ship/extract_level1.txt`) + TW2-båtens chv/chm | RC `wdfiles\\graphics.wd` (offsetene regnes fra innholdslista vi har) og TW2-arkivet fra runde 1 | **≈ 18,4 MB** RC + båtfilene |
-| **3** | teksturene som vdf/mtr fra runde 2 peker på | samme arkiver | kjent etter runde 2 |
+**Oppdatert 23.12:** én samlet kjøring i stedet for tre runder. Skript og manifest ligger til gjennomgang i `tools/rc_ship/fase2a/` (se README der). Det er ikke kjørt og ikke lagt i spillmappa.
+- **Innhold:**
+  - de 67 RC-oppføringene for riggnivå 1 (50 modeller + 17 materialer, uten skadevarianter og mannskap)
+  - TW2-båtens `.chv/.chm/.mtr/.vdf` fra båtmappa, funnet ved navn i innholdsfortegnelsen til `Graphics.wd`, `Update11–13`, `Update20` og `DLC_PIRATES_PC`
+  - innholdsfortegnelsene til alle de syv arkivene
+- **Teksturer utsettes** til vdf/mtr-referansene er analysert.
+- **Manifestet er sjekket mot config-referansene (BEVIST):**
+  - 82 parts på nivå 1 (uten mannskap) gir 49 modellreferanser + skrogmodellen.
+  - Alle 50 er i manifestet, og alle 50 `.vdf` i manifestet er config-referanser.
+  - De 17 `.mtr` ligger i de refererte modellmappene.
+  - Ingen av oppføringene er kryptert (flagg 1).
+  - Lagret 7 869 894 B, utpakket 18 420 585 B.
+  - Ingen av dem overstyres av RCs `update0.wd` (lokal utpakking).
+- **Test med stand-in-arkiver (PowerShell 7.4): 12/12.** Testen kontrollerer at:
+  - alle oppføringer er byte-like
+  - ingenting er skrevet utenfor staging
+  - skriptet nekter når staging finnes, når RC-størrelsen er feil, når RC-innholdsfortegnelsen er endret og når et TW2-arkiv mangler
+- Skriptet er skrevet for Windows PowerShell 5.1, men bare kjørt i PowerShell 7 her (ANTATT kompatibelt).
 
 - **PotFF-sektorene og oppdragsfilene trengs ikke** for første variant, siden teststedet er RC-øya. De hentes først når vi skal plassere skonnerten i PotFF.
 - Etter hver runde: jeg sjekker hashene, og du kjører et slette-script for mellommappa når innholdet er overført.

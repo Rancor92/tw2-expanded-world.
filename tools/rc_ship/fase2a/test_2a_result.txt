@@ -1,0 +1,13 @@
+PASS exit 0 and staging created
+PASS all 67 RC entries copied byte-exact (stored bytes)
+PASS RC raw entries decode to the stand-in contents
+PASS no RC file outside the manifest copied
+PASS TW2 boat chv/chm from Graphics.wd, mtr from Update20.wd, no .dds
+PASS TOC copies equal the archive heads
+PASS result file: one row per copied file (67 RC + 3 boat + 4 TOC) with correct SHA-256
+PASS nothing outside staging written or changed
+PASS second run refuses: staging exists (exit 1, nothing changed)
+PASS wrong RC archive size: refuses before creating staging
+PASS changed RC table of contents: refuses (SHA-256)
+PASS missing TW2 archive: refuses
+ALL PASS (12/12)
