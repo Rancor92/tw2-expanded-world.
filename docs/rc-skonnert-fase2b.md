@@ -952,3 +952,21 @@ ved sidekontakt og ikke når helten står oppå noe. Den legger da til en kraft 
 båter ganges kraften med 25. Det betyr at helten dytter båten. Innstillingen skader ikke helten og forklarer ikke
 dødsfallene. Hvordan helten faktisk dør er fortsatt UKJENT. Mulige forklaringer: skade fra fysikkobjekter som treffer ham,
 der skipets masse er 5851 mot 250 for TW2-båten, eller at fysikkboksene i bevegelse klemmer heltens kollisjonskapsel.
+
+## 31. RC_SKONNERT_06: props som tynne skallplater i .phs (kandidat C, ikke testet i spill)
+
+Godkjent av Rancor/ChatGPT 23.12.2026 20:25. Bygd med `build_var.py rc_ship_2a <ut> skall` og kontrollert med
+`check_skall.py`; resultatet ligger i `check_skall_result.txt` (14/14 PASS).
+
+- Pakken er `ZZ_RCIsland_test9zv_skall.wd` (sha d8e42d6e…, 7 387 136 B) med `Parameters\ZZ_RCSkonnertSkall.par` og klassen
+  `RC_SKONNERT_06`.
+- `.chv` er byte-lik `RC_SKONNERT_02.chv` (sha b498f021…) og har ingen Box-noder.
+- `.phs` (sha 14af65dd…) består av de 28 boksene fra 02 (uendret) og 24 dekksprops × 5 akseparallelle plater (4 sider og
+  topp, halv tykkelse 0,1), til sammen 148 former. Masse, demping, sleep, solver, aktørposisjon og flytepunkter er uendret.
+  Listen over props står i `pakke_skall.json` og i doc-tabellen i chatten (master, ratt, tønner, kasser, hauger, kanoner,
+  gangspill, pumpe og luke). Nærmeste plate ligger 18,8 enheter fra utgangspunktet.
+- Tyngdepunktet flyttes 0,60 (0,00 / 0,58 / 0,13) og tregheten endres −0,09 / −0,71 / −0,19 %. Dette er ANTATT ut fra
+  PhysX: .phs har ingen felt for tyngdepunkt eller treghet, så massen antas fordelt etter formvolum med lik tetthet. At
+  feltet `one` er tetthet er ikke bevist og brukes ikke.
+- Om de 0,2 enhet tykke platene stopper helten, særlig når skipet er i fart, er UKJENT og må bekreftes i spill.
+- Pakken inneholder ingen exe-endringer og ingen tau-endringer. Fjernes med `fjern_test9zv_skall.bat`.

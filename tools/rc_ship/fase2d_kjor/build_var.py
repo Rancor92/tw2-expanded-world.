@@ -13,7 +13,11 @@ med orientert barn-node (0xffffff04: lokal TMin/TMax, SelfMatrix, ParentMatrix, 
 Med 'dekk2' lages RC_SKONNERT_05 (test9zw_dekk2.wd): som 04 + akseparallelle Box-noder rundt faste ting paa dekket
 (master nederst, ratt, tonner, kasser, hauger, kanoner, gangspill, pumpe, luker, tauholdere). Bokser som dekker
 utgangspunktet (cfg x -1.4, y -138, z 33.5; exe exit40) eller ligger under z 9 tas ikke med.
-usage: build_var.py <rc_ship_2a dir> <out dir> [dekk|dekk2]"""
+Med 'skall' lages RC_SKONNERT_06 (test9zv_skall.wd): .chv som 02 (ingen Box-noder); .phs = de 28 boksene fra 02 +
+24 dekksprops som 5 tynne plater hver (4 sider + topp, halv tykkelse 0,1; kandidat C, doc 31). Masse, demping, solver
+og flytepunkter uendret. Props: RC-meshens 2.-98. persentil (cfg), masta: kjerne 70 % bredde, nederste 60 enheter;
+props innenfor 3 enheter av utgangspunktet tas ikke med.
+usage: build_var.py <rc_ship_2a dir> <out dir> [dekk|dekk2|skall]"""
 import sys, os, struct, zlib, hashlib, json, copy, numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 for p in (HERE, os.path.join(HERE, '..'), os.path.join(HERE, '..', 'fase2a'), os.path.join(HERE, '..', '2b'), '/home/claude/twx'):
@@ -31,7 +35,9 @@ TW2BOAT = os.path.join(W, 'u', 'tw2', 'DLC_PIRATES_PC.wd', 'Models', 'EQ', 'BOAT
 VARIANTS = [('RC_SKONNERT_02', lambda r: True, False), ('RC_SKONNERT_03', lambda r: r[3].upper().startswith('SHIPS\\SHIP_01\\'), True)]
 if MODE == 'dekk': VARIANTS = [('RC_SKONNERT_04', lambda r: True, 'dekk')]
 if MODE == 'dekk2': VARIANTS = [('RC_SKONNERT_05', lambda r: True, 'dekk2')]
-TAG = {'dekk': ('04', 'test9zx_dekk', 'Dekk'), 'dekk2': ('05', 'test9zw_dekk2', 'Dekk2')}.get(MODE)
+if MODE == 'skall': VARIANTS = [('RC_SKONNERT_06', lambda r: True, False)]
+TAG = {'dekk': ('04', 'test9zx_dekk', 'Dekk'), 'dekk2': ('05', 'test9zw_dekk2', 'Dekk2'), 'skall': ('06', 'test9zv_skall', 'Skall')}.get(MODE)
+SKALL_SEL = ('MAST_01_A', 'MAST_02_A', 'WHEEL_01', 'BARREL_', 'CRATE_', 'PILE_', 'CANNON_', 'CABSTAN_', 'PUMP_', 'HATCH_01'); SKALL_T = 0.1
 OBST = ('MAST_01_A', 'MAST_02_A', 'WHEEL_01', 'BARREL_', 'CRATE_', 'PILE_', 'CANNON_', 'CABSTAN_', 'PUMP_', 'HATCH_01', 'RACK_', 'MAST_HOLDER_', 'ANCHOR_HOLDER_')
 EXITP = np.array([-1.4, -138.0, 33.5])
 rows = [l.rstrip('\n').split('\t') for l in open(os.path.join(HERE, '..', 'fase2a', 'kandidat_skonnert_2a.tsv'))][1:]
@@ -162,6 +168,24 @@ hb = np.vstack([box_pts(c, R, e) for c, R, e in hull_boxes])
 y0, y1 = hb[:, 1].min(), hb[:, 1].max(); xh = max(abs(hb[:, 0].min() + O[0]), abs(hb[:, 0].max() + O[0])); zwl = -O[2]
 p1 = (float(-0.82 * xh - O[0]), float(y0 + 0.46 * (y1 - y0)), float(zwl)); p2 = (float(-O[0]), float(y0 + 0.92 * (y1 - y0)), float(zwl))
 ph2['points'] = [dict(pos=p1, rot=ph['points'][0]['rot'], weight=1.0), dict(pos=p2, rot=ph['points'][1]['rot'], weight=1.0)]
+skall_rep = []
+if MODE == 'skall':
+    for r in rows:
+        if not r[0].startswith(SKALL_SEL): continue
+        _, pts = build_meshes(lambda q, rid=r[1], nm=r[0]: q[1] == rid and q[0] == nm)
+        c3 = pts @ AM + O
+        lo, hi = np.percentile(c3, 2, axis=0), np.percentile(c3, 98, axis=0)
+        if r[0].startswith('MAST_0'):
+            hi[2] = lo[2] + 60; m = (lo + hi) / 2; hw = (hi - lo) / 2; hw[:2] *= 0.7; lo, hi = m - hw, m + hw
+        if np.all(EXITP > lo - 3) and np.all(EXITP < hi + 3): continue
+        c, e, t = (lo + hi) / 2 - O, (hi - lo) / 2, SKALL_T
+        plates = [(c + np.array([sx * (e[0] - t), 0, 0]), np.array([t, e[1], e[2]])) for sx in (-1, 1)] + \
+                 [(c + np.array([0, sy * (e[1] - t), 0]), np.array([e[0] - 2 * t, t, e[2]])) for sy in (-1, 1)] + \
+                 [(c + np.array([0, 0, e[2] - t]), np.array([e[0] - 2 * t, e[1] - 2 * t, t]))]
+        for pc, pe in plates:
+            sh = dict(tpl); sh['pos'] = tuple(map(float, pc)); sh['rot'] = tuple(map(float, np.eye(3).ravel())); sh['dims'] = tuple(map(float, np.maximum(pe, 0.05)))
+            ph2['shapes'].append(sh)
+        skall_rep.append((r[1], r[0], lo.round(1).tolist(), hi.round(1).tolist()))
 phs = phsfile.write(ph2); assert phsfile.write(phsfile.read(phs)) == phs
 
 # klasser: kloner av EQ_BOAT_01 med hver sin modell
@@ -209,6 +233,7 @@ os.makedirs(OUT)
 p = os.path.join(OUT, 'ZZ_RCIsland_%s.wd' % TAG[1] if TAG else 'ZZ_RCIsland_test9zy_varianter.wd')
 wd.pack(files, p)
 if obst_rep: rep['hindringer'] = obst_rep
+if skall_rep: rep['skall_props'] = skall_rep; rep['phs'] = dict(former=len(ph2['shapes']), masse=ph2['mass'], sha256=hashlib.sha256(phs).hexdigest())
 rep['wd'] = dict(wd=os.path.basename(p), bytes=os.path.getsize(p), sha256=hashlib.sha256(open(p, 'rb').read()).hexdigest(), filer=[n for n, _ in files])
 json.dump(rep, open(os.path.join(OUT, 'pakke_%s.json' % MODE if TAG else 'pakke_var.json'), 'w'), indent=1)
 for k, v in rep.items(): print(k, v)

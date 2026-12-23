@@ -1,0 +1,16 @@
+PASS wd inneholder bare par + chv + phs for 06 ['Parameters\\ZZ_RCSkonnertSkall.par', 'Models\\EQ\\RC_SKONNERT_06\\RC_SKONNERT_06.chv', 'Models\\EQ\\RC_SKONNERT_06\\RC_SKONNERT_06.phs']
+PASS .chv 06 byte-lik .chv 02 sha b498f021a2dedf06
+PASS .chv har null Type 2 (Box) noder 0
+PASS .chv round-trip byte-likt 
+PASS .phs round-trip byte-likt sha 14af65dd2be208c5
+PASS .phs 148 former (28 + 24*5) 148
+PASS de 28 forste formene identiske med 02 
+PASS alle nye former er bokser med identitetsrotasjon 
+PASS platetykkelse (halv) 0,1 min 0.100 maks 0.100
+PASS masse, demping, sleep, solver, aktoerposisjon og flytepunkter uendret masse 5851.2397
+PASS formfeltene one/minus_one/group/flags som 02-malen 
+PASS ingen ny plate innenfor 3 enheter av utgangspunktet naermeste 18.8
+PASS tyngdepunkt flyttet <= 0,60 (ANTATT, PhysX) flytting [0.0, 0.58, 0.13] = 0.60
+PASS treghet Ixx/Iyy/Izz endret < 1 % (ANTATT, PhysX) -0.09 / -0.71 / -0.19 %
+INFO formvolum 02 252862 -> 06 257237 (+1.7 %)
+RESULTAT ALLE PASS 14/14
