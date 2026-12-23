@@ -32,7 +32,7 @@ for f in files:
         vf = pb[b'VertexFormat'][0] if b'VertexFormat' in pb else None
         sh = shader(xb); stride = len(pb[b'Vertexes']) // n if n else 0
         if vf is None:
-            stat['uten materiale (16 B/punkt, ikke tegnet)'] += 1
+            stat['uten materiale (blend-shape-maal, 16 B/punkt, ikke tegnet)'] += 1
             if pa != pb: bad.append('helper changed ' + f)
             continue
         want = 36 + (16 if sh.endswith('_hs.efx') else 0)
@@ -43,14 +43,17 @@ for f in files:
         # everything except shader name / third UV / format byte must be identical
         if vf == 1 and pa.get(b'VertexFormat', b'')[:1] == b'\x02':
             va = pa[b'Vertexes']; same = all(va[i*44:i*44+36] == pb[b'Vertexes'][i*36:i*36+36] for i in range(n))
-            stat['konvertert fmt2->fmt1'] += 1; ok = ok and same
+            stat['  hvorav konvertert fmt2->fmt1 (inngaar i 36 B-tallet over)'] += 1; ok = ok and same
         else:
             ok = ok and pa[b'Vertexes'] == pb[b'Vertexes']
         rest = lambda p: {k: v for k, v in p.items() if k not in (b'Vertexes', b'VertexFormat')}
         ok = ok and rest(pa) == rest(pb)
         stat['tegnbar, fmt 1, %d B, shader finnes i TW2' % want] += ok
         if not ok: bad.append('mesh %s %s fmt%s stride%d' % (f, sh, vf, stride))
-print('filer: %d (round-trip byte-lik etter konvertering: %d)' % (len(files), len(files) - sum(1 for x in bad if x.startswith('round'))))
-for k, v in stat.items(): print('%-48s %d' % (k, v))
+print('filer: %d (konverterte kopier leses og skrives tilbake byte-likt av parseren: %d; dette sier IKKE at de er like originalene, se diff_convert_2a_result.txt)' % (len(files), len(files) - sum(1 for x in bad if x.startswith('round'))))
+order = ['mesh', 'tegnbar, fmt 1, 36 B, shader finnes i TW2', '  hvorav konvertert fmt2->fmt1 (inngaar i 36 B-tallet over)',
+         'tegnbar, fmt 1, 52 B, shader finnes i TW2', 'uten materiale (blend-shape-maal, 16 B/punkt, ikke tegnet)']
+for k in order + [k for k in stat if k not in order]: print('%-62s %d' % (k, stat[k]))
+print('kontrollsum: %d + %d + %d = %d (skal vaere mesh = %d)' % (stat[order[1]], stat[order[3]], stat[order[4]], stat[order[1]] + stat[order[3]] + stat[order[4]], stat['mesh']))
 print('shadere etter konvertering:', sorted({shader(x) for f in files for x in nodes(load(open(os.path.join(dst, os.path.relpath(f, src)), 'rb').read())[1], []) if shader(x)}))
 print('AVVIK:', len(bad)); [print('  ', x) for x in bad[:20]]

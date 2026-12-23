@@ -1,0 +1,32 @@
+A) Parser round-trip paa ORIGINALENE (u/, utpakket fra staging):
+   50 av 50 vdf byte-like etter load->dump
+
+B) Telling av mesh-noder (originalene):
+   fmt 01     36 B/punkt med materiale     262
+   fmt 01     52 B/punkt med materiale       7
+   fmt 02     44 B/punkt med materiale      12
+   fmt ingen  16 B/punkt uten materiale    116
+   = 281 tegnbare + 116 uten materiale (blend-shape-maal) = 397 mesh-noder
+
+C) Original -> konvertert kopi (conv/):
+   filer uendret byte for byte: 44
+   filer endret: 6  ['Models/SHIPS/PARTS/LAMP_01.vdf', 'Models/SHIPS/PARTS/LAMP_02.vdf', 'Models/SHIPS/SAIL_01/SAIL_01_A.vdf', 'Models/SHIPS/SQSAIL_01/SQSAIL_01.vdf', 'Models/SHIPS/SQSAIL_02/SQSAIL_02.vdf', 'Models/SHIPS/STAYSAIL_01/STAYSAIL_01.vdf']
+     2 x ShaderName Chrome_glass.efx -> chrome.efx (verdien 16 -> 10 B; samme tekst etter navnet)
+     4 x ShaderName Chrome_window.efx -> chrome.efx (verdien 17 -> 10 B; samme tekst etter navnet)
+    12 x ShaderName lightmap_sss.efx -> lightmap.efx (verdien 16 -> 12 B; samme tekst etter navnet)
+    12 x VertexFormat byte0 2 -> 1 (resten lik)
+    12 x Vertexes 44->36 B/punkt, byte 0-35 av hvert punkt like: True
+   punkter konvertert: 5635 i 12 noder, 45080 byte fjernet totalt
+   andre endrede felter eller strukturendringer: 0
+
+D) Shadernavn (originalene) mot TW2 Startup.wd\Shaders\*.efo (uten skille paa store/smaa):
+   metal.efx          176 noder  finnes i TW2
+   diffonly.efx        78 noder  finnes i TW2
+   lightmap_sss.efx    12 noder  MANGLER
+   diffonly_hs.efx      4 noder  finnes i TW2
+   Chrome_window.efx    4 noder  MANGLER
+   lightmap_hs.efx      3 noder  finnes i TW2
+   Chrome_glass.efx     2 noder  MANGLER
+   metal_alpha.efx      1 noder  finnes i TW2
+   lightmap.efx         1 noder  finnes i TW2
+   9 navn: 6 finnes, 3 mangler; 281 noder totalt (= tegnbare 281)

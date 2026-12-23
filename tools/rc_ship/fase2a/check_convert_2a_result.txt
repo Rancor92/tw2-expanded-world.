@@ -1,8 +1,9 @@
-filer: 50 (round-trip byte-lik etter konvertering: 50)
-mesh                                             397
-tegnbar, fmt 1, 52 B, shader finnes i TW2        7
-tegnbar, fmt 1, 36 B, shader finnes i TW2        274
-uten materiale (16 B/punkt, ikke tegnet)         116
-konvertert fmt2->fmt1                            12
+filer: 50 (konverterte kopier leses og skrives tilbake byte-likt av parseren: 50; dette sier IKKE at de er like originalene, se diff_convert_2a_result.txt)
+mesh                                                           397
+tegnbar, fmt 1, 36 B, shader finnes i TW2                      274
+  hvorav konvertert fmt2->fmt1 (inngaar i 36 B-tallet over)    12
+tegnbar, fmt 1, 52 B, shader finnes i TW2                      7
+uten materiale (blend-shape-maal, 16 B/punkt, ikke tegnet)     116
+kontrollsum: 274 + 7 + 116 = 397 (skal vaere mesh = 397)
 shadere etter konvertering: ['chrome.efx', 'diffonly.efx', 'diffonly_hs.efx', 'lightmap.efx', 'lightmap_hs.efx', 'metal.efx', 'metal_alpha.efx']
 AVVIK: 0

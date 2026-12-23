@@ -396,7 +396,7 @@ Ingen spillmappe-endring, ingen mod-bygging og ingen spilltest i noen av disse.
 Alt er gjort i arbeidsområdet (`/home/claude/rc_ship_2a`) og repoet. Ingenting er skrevet til PC-en. Det er ikke hentet ut teksturer, ikke sporet i exe-en og ikke bygget noe mod.
 
 ### 14.1 Shaderkartlegging (`shadermap_2a.py` → `shadermap_2a_result.txt`)
-Kilden for TW2s shadere er `Startup.wd\Shaders` (`*.efo`). RC-skipets shadere, antall mesh-noder og om de finnes i TW2:
+Kilden for TW2s shadere er `Startup.wd\Shaders` (`*.efo`), sammenlignet uten skille på store/små bokstaver. RC-skipet bruker **9 shadernavn**: **6 finnes** i TW2 under samme navn (metal, diffonly, diffonly_hs, lightmap_hs, lightmap, metal_alpha), og **3 mangler** og erstattes (lightmap_sss, Chrome_window, Chrome_glass). Til sammen 281 noder, som er nøyaktig de tegnbare nodene i 14.2 (`diff_convert_2a_result.txt` del D).
 
 | RC-shader | Noder | Brukes til | TW2 | Tiltak |
 |---|---|---|---|---|
@@ -408,23 +408,44 @@ Kilden for TW2s shadere er `Startup.wd\Shaders` (`*.efo`). RC-skipets shadere, a
 | lightmap_hs | 3 | kanon | finnes | ingen |
 | Chrome_glass | 2 | lanterneglass | **mangler** | → `chrome` |
 | lightmap | 1 | galionsfigur | finnes | ingen |
-| metal_alpha | 1 | – | finnes | ingen |
+| metal_alpha | 1 | flagget (FLAG_01) | finnes | ingen |
 
 Begrunnelse:
 - `lightmap_sss` og `lightmap` har samme tre teksturplasser (diffus, plass 1, lysmap), og begge er skyggevarianter.
 - **BEVIST** i TW2s egne data: `lightmap.efx` bruker punktformat 1 på 36 B (`mainmenu_01_1.vdf`).
 - `Chrome_glass` → `chrome` er ANTATT. Det følger samme mønster som `Chrome_window` → `chrome` fra øya.
 
-### 14.2 Punktformat (`convert_2a.py`, `check_convert_2a.py` → `*_result.txt`)
+### 14.2 Punktformat og kontrollsummer (`convert_2a.py`, `check_convert_2a.py`, `diff_convert_2a.py` → `*_result.txt`)
 - De 12 fmt-2-nodene er nøyaktig de 12 `lightmap_sss`-seilnodene.
 - Fmt 2 (44 B) er fmt 1 (36 B) med en tredje UV bakerst. Det samme mønsteret har TW2-båten (52 → 60 B).
 - Konverteringen kutter derfor byte 36–44 og setter formatbyten til 1. Øya kuttet i stedet UV 2, men det gjaldt `multimetal`→`metal` og er en annen shader.
 
-**Kontroll av alle 397 mesh-noder, 0 avvik:**
-- 50 filer leses og skrives tilbake byte-likt etter konverteringen.
-- 281 tegnbare noder er nå fmt 1: 274 × 36 B og 7 × 52 B (`_hs`). Alle bruker en shader som finnes i TW2, og alle flateindekser er gyldige.
-- I de 12 konverterte nodene er de første 36 byte av hvert punkt uendret. Alt annet enn shadernavn, format og tredje UV er byte-likt.
-- 116 noder er **blend-shape-mål** for seilformer (for eksempel `FLAT1`/`SHRINK`). De har 16 B per punkt og ingen materiale, og er ikke tegnet. De er urørt.
+**Fordeling av de 397 mesh-nodene** (noder med `NumVertexes` + `Vertexes`, i de 50 vdf-ene; `diff_convert_2a_result.txt` del B):
+
+| Gruppe | Før | Etter konvertering |
+|---|---|---|
+| Tegnbare, fmt 1, 36 B | 262 | 274 (= 262 + de 12 seilnodene) |
+| Tegnbare, fmt 1, 52 B (`_hs`) | 7 | 7 |
+| Tegnbare, fmt 2, 44 B (seil, `lightmap_sss`) | 12 | 0 |
+| **Sum tegnbare** | **281** | **281** |
+| Uten materiale: blend-shape-mål for seilformer (`FLAT1`, `SHRINK` …), 16 B, ikke tegnet | 116 | 116 (urørt) |
+| **Sum** | **397** | **397** |
+
+**De 12 seilnodene er en del av de 281, ikke et tillegg.** De 116 blend-shape-målene er inkludert i de 397. Kontrollsum etter konvertering: 274 + 7 + 116 = 397 (`check_convert_2a_result.txt`).
+
+**To ulike kontroller, som ikke må blandes:**
+1. **Parser-round-trip på originalene** (`diff_convert_2a_result.txt` del A): 50 av 50 originale vdf gir de samme bytene etter `load → dump`. Det viser at parseren ikke endrer noe av seg selv. Det samme gjaldt alle 72 uttrukne modell/material-filer (§13.2).
+2. **Forventede konverteringsdiffer, original → kopi** (del C):
+   - **44 filer er byte-like** med originalen.
+   - **6 filer er endret:** `PARTS/LAMP_01.vdf`, `PARTS/LAMP_02.vdf`, `SAIL_01/SAIL_01_A.vdf`, `SQSAIL_01/SQSAIL_01.vdf`, `SQSAIL_02/SQSAIL_02.vdf` og `STAYSAIL_01/STAYSAIL_01.vdf`.
+   - Endringene, felt for felt:
+     - `ShaderName` i 18 materialnoder: 12 × `lightmap_sss.efx`→`lightmap.efx` (verdien 16→12 B), 4 × `Chrome_window.efx`→`chrome.efx` (17→10 B) og 2 × `Chrome_glass.efx`→`chrome.efx`. Bare navnet byttes, og teksten etter navnet er den samme.
+     - `VertexFormat` i de 12 seilnodene: byte 0 går fra 2 til 1, og resten er likt.
+     - `Vertexes` i de samme 12 nodene: 44→36 B per punkt. Byte 0–35 i hvert av de 5 635 punktene er like, og 45 080 byte er fjernet totalt.
+   - **Ingen andre felt er endret, og ingen noder er lagt til, fjernet eller flyttet.**
+   - At de konverterte kopiene også leses og skrives tilbake byte-likt (`check_convert_2a_result.txt`, første linje), viser bare at de er velformede. Det sier ikke at de er like originalene.
+
+Alle 281 tegnbare noder er etter konverteringen fmt 1 med riktig bytebredde (36, eller 52 for `_hs`). Alle bruker en shader som finnes i TW2, og alle flateindekser er gyldige: **0 avvik**.
 
 ### 14.3 Sammensetting av nivå 1 (`assemble_2a.py` → `assemble_2a_level1.json/.png`)
 **Transform per part:** `world = t + R·s·A(p)`, med `A(x,y,z) = (−x, z, y)` og `R = Rz(−rx)·Rx(ry)·Ry(−rz)`. Forelderkjeden brukes først.
