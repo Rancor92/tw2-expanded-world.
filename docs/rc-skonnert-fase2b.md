@@ -905,3 +905,18 @@ akterdekket z 28–37. Boksene lagres som Box-noder med en orientert barn-node 0
 uendret. Spørsmålet testen skal svare på: blir helten stående på dekket når han går ut av styringen?
 
 Merk: wd-hashen endres ved hver ombygging fordi `wd.pack` legger inn klokkeslettet. Innholdet er det samme.
+
+## 28. Utgangspunktet fra båten er sporet
+
+Rancor (18:22): også med variant 04 havner helten i vannet, og det ser ut som han settes ut på et punkt utenfor skroget.
+
+BEVIST statisk: begge funksjonene som tar helten ut av båten (0x52c410, 0x52c490) kaller 0x5287d0 med heltens matrise
+(hero+0x28). Den regner ut ny posisjon = posisjon − 50.0 · rad1 (heltens framover-akse), og verdien leses med
+`movss xmm0,[0xc90ca8]` på 0x528816. Helten settes altså 50 enheter bak der han står. På skonnerten står han ved rattet på
+akterdekket, cfg y −178, og hekken ligger på y −201. Utgangspunktet blir y −228, ute i sjøen. Det gjelder uansett hvilke
+bokser modellen har.
+
+`tools/exe_chain/make_exit40.py` lager `TwoWorlds2_RCMusket_RF14_exit40.exe` fra RF14 (sha 2ef9d65b…, 2 byte endret).
+Instruksjonen peker nå på en eksisterende −40.0 (0xc95e7c i .rdata), slik at helten settes 40 enheter fram, til cfg y −138
+på mellomdekket. 50.0-konstanten selv brukes 44 steder og er ikke endret. Endringen gjelder alle båter, også TW2s egne.
+UKJENT: om helten blir stående på dekket (fysikkboksene eller dekksplatene i variant 04) når han settes ut ovenfor det.
