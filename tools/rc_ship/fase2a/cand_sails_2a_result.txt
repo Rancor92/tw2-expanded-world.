@@ -1,0 +1,3 @@
+kandidat: 4 seilfiler, TexS1 SHIP_SAIL_DEST.dds -> Eq_boat_sail_bump.dds i 12 materialnoder
+delliste: 83 rader (skrog + 82 parter) -> kandidat_skonnert_2a.tsv
+kontroll kandidat mot conv: 12 TexS1-felt endret, 0 andre felt endret, struktur lik

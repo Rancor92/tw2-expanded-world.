@@ -612,3 +612,45 @@ Reglene i 17.1/17.2 er spilt av på de rå bytene i alle 50 RC-vdf-ene:
   - Et isolert testbygg med bare skonnerten (eller bare ett seil) på RC-øya.
   - Med filloggen fra test-exe-en for å se at vdf-en leses uten «Required key not found» eller «Error inside».
   - Ser vi seilene i grunnform og ingen krasj, er punkt 1 og 3 i 17.4 avklart. Bevegelse (punkt 2) er en egen sak.
+
+## 18. Seilene: TW2-seil mot RC-seil med TW2-shader, og valgt vei (23.12)
+Statisk. Live-spill, staging, `conv/` og eksisterende assets er urørt.
+
+### 18.1 TW2-båtens seil (fra de uttrukne filene)
+- `EQ_BOAT_01.chv` (DLC) har `Sail_Bones_smooth_msh`: 286 punkter, **skinnet** (bundet til båtskjelettet og animert av `ANI_EQ_BOAT_01.chm`), `lightmap_3uv_hs.efx`, fmt 2/60 B.
+- Teksturene er `Eq_boat_sail.dds`, `Eq_boat_sail_bump.dds` og `Eq_boat_light1.dds`. Alle tre ligger i `Graphics.wd\Textures`.
+- Størrelse i modellrommet: ett slette-/luggerseil, ≈ 56 høyt (y 13–69,5) og ≈ 30 langt (z −19…11). `EQ_BOAT_01_FAKE.vdf` har en statisk kopi (`sail_msh`, 242 punkter) av samme seil.
+
+### 18.2 RC-skonnertens seil i den sammensatte modellen (§14.3)
+
+| Seil | Plassering | Størrelse |
+|---|---|---|
+| SQSAIL_01 (råseil) | like foran formasten (mast y 49–62, seil y 69–78) | 156 bredt, z 47–152 |
+| SQSAIL_02 (toppseil) | z 149–251. Masttoppen er ved 252 | 123 bredt |
+| SAIL_01_A (gaffelseil) | fra aktermasten (y −77) akterover til y −179, z 63–234. Masta går til 215, toppen til 250 | – |
+| SAIL_01 (klyver) | fra formasten (y 75) til bovsprydet (y 215) | – |
+
+Alle henger der de skal i forhold til master og rær.
+
+### 18.3 Sammenligning og valg
+- **Gjenbruk og skalering av TW2-seilet: avvist.**
+  - Det er ett seil, men skonnerten trenger fire ulike: to råseil, et gaffelseil og en klyver.
+  - Skalaen måtte vært ulik per seil og ujevn (≈ 2,5–5×).
+  - Seilet er skinnet til TW2-båtens skjelett, så det kan ikke brukes som løs del uten det skjelettet.
+- **RC-seilmesh med TW2-shader: valgt.** Shaderkoden (§15.1) viser:
+  - TW2 `lightmap_3uv` leser nøyaktig samme koordinatsett som RC `lightmap_sss`: plass 0 via TC1, lysmap via TC2 og plass 1 via TC5. Forskjellen er at TW2 bruker plass 1 som **bump**, mens RC bruker den som skademaske.
+  - TW2 `lightmap` med fmt 1/36 B er **bevist** i TW2s egne data, og fmt 1/36 B er bevist tegnet i spillet (øya). Fmt 2/44 B ble ikke tegnet på øya, og fmt 2/44 B uten `_hs` er ikke sett i noen TW2-modell.
+  - Derfor beholdes konverteringen i `conv/` (`lightmap`, fmt 1/36 B). `lightmap_3uv` med RCs originale 44 B blir ikke brukt, fordi det er en ubevist variant.
+- **Plass 1 (bump)** settes til TW2s egen `Eq_boat_sail_bump.dds` i stedet for RCs skademaske.
+  - Fordelen er at den har riktig bumpformat for TW2-shaderen (TW2 bruker den selv), og at det ikke trengs noen ny fil.
+  - At den ser riktig ut med RC-seilenes UV, er ANTATT. Den samples med diffus-UV, slik TW2 alltid gjør med `lightmap`.
+
+### 18.4 Kandidat (ikke-destruktiv), `cand_sails_2a.py` → `cand_sails_2a_result.txt`
+- **Ny mappe** `rc_ship_2a/cand_seil/Models/SHIPS/` med de 4 seil-vdf-ene. De er kopier fra `conv/` der **bare `TexS1`** er endret i de 12 seilmaterialene (`SHIP_SAIL_DEST.dds` → `Eq_boat_sail_bump.dds`).
+- Kontroll mot `conv/`: 12 felt er endret, 0 andre, og strukturen er lik. `conv/` er fortsatt byte-lik med en ny konvertering.
+- **Delliste** `tools/rc_ship/fase2a/kandidat_skonnert_2a.tsv`: 83 rader (skrog + 82 parter). Hver rad har del, id, forelder, modellfil, kilde (`cand` for de 4 seilene, ellers `conv`), sha256 og transform (`tx ty tz`, `rx` = gir, `ry` = stamp, `rz` = rull, skala), slik `assemble_2a.py` bruker dem (§14.3).
+
+### 18.5 Valgt vei og neste steg
+- **Vei:** RC-seilmesh + TW2 `lightmap` + `Eq_boat_sail_bump.dds` på plass 1. Blend-shapes og `BlendTangent` beholdes (§17).
+- **Ett neste steg:** et teksturuttrekk med samme metode som 2a. Det er de RC-teksturene kandidaten refererer til, og bare de. Skript og manifest gjøres statisk først, og Rancor kjører én gang etter godkjenning.
+- **Isolert test nå:** ikke nødvendig og lite nyttig. Uten teksturer ville den bare vise flate, utekstrerte flater. Den første isolerte visuelle testen (skonnerten som statisk modell på RC-øya, med FILELOG) bør komme etter teksturuttrekket. Da får vi svar på lesing, tegning, seilshader og blend-shapes i én kjøring.
