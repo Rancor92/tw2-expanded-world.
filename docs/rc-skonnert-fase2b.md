@@ -33,11 +33,12 @@ Skriptene ligger i `tools/rc_ship/2b/` (`phs.py`, `phxprim.py`, `axistest.py`, `
 | 0x21 | 3×f32 | 0,0,0 | aktørposisjon | ANTATT |
 | 0x2d | 9×f32 | identitet | aktørrotasjon | ANTATT |
 | 0x51 | i32 | 1 | body | BEVIST (prosedyren §13) |
-| **0x55** | f32 | **250.0** (kasse: 9.0) | **masse** | BEVIST (prosedyren §13: «masse × skala» hentes herfra) |
-| 0x59 / 0x5d | f32 | 1.0 / 1.0 (kasse 3.0 / 3.0) | sleepLin / sleepAng | BEVIST (§13) |
-| 0x61 / 0x65 | f32 | 0.1 / 0.1 (kasse 0.3 / 0.3) | demping lineær / vinkel | BEVIST (§13) |
-| 0x69 | i32 | 8 (kasse 4) | solver-iterasjoner | BEVIST (§13) |
-| 0x6d | byte + 2 | 0 | tyngdekraft av (0 = på) | BEVIST (§13) |
+| **0x55** | f32 | **250.0** (kasse: 9.0) | **masse** | BEVIST (§13: «masse × skala» hentes herfra) |
+| 0x59 | u8 | 0 (2 av 84 filer: 65) | flagg | UKJENT. Kopieres |
+| 0x5a / 0x5e | f32 | 1.0 / 1.0 (kasse 3.0 / 3.0) | sleepLin / sleepAng | BEVIST (§13) |
+| 0x62 / 0x66 | f32 | 0.1 / 0.1 (kasse 0.3 / 0.3) | demping lineær / vinkel | BEVIST (§13) |
+| 0x6a | i32 | 8 (kasse 4) | solver-iterasjoner | BEVIST (§13) |
+| 0x6e, 0x6f | u8, u8 | 0, 0 | flagg (ett av dem slår av tyngdekraften, §13) | delvis UKJENT. Kopieres |
 | **0x70** | i32 | **19** (kasse: 1) | **antall former** | BEVIST (stemmer med postene) |
 
 ### 1.2 Formpost (fra 0x74, rett etter hverandre)
@@ -269,3 +270,53 @@ Ingenting her er gjort. Hvert steg er ferdig først når kontrollen er grønn.
 
 Kamera: ingen krok nå. Den globale `BoatZoomMax` vurderes etter steg 9.
 Kanonfester: uendret som framtidig grensesnitt (cfg B-feltet, §4).
+
+
+---
+
+## 10. Steg 0 utført: `.phs`-skriver og rundtur (23.12)
+Verktøy:
+- `tools/rc_ship/phsfile.py`: `read`, `write` og `first_diff`. Hver byte i fila ligger i modellen, enten som tolket felt eller som navngitt råblokk.
+- `tools/rc_ship/phs_roundtrip.py`: kontrollen.
+
+Fullt resultat i `tools/rc_ship/phs_roundtrip_result.txt`. Ingen RC- eller PotFF-filer er brukt, og ingenting i spillet er endret.
+
+**Resultat (BEVIST):**
+| | Antall |
+|---|---|
+| TW2 `.phs` totalt | 300 |
+| **Byte-lik rundtur** `write(read(f)) == f` | **84** |
+| Skrevet, men ulik | **0** |
+| Avvist av leseren (annen oppbygging) | 216 |
+
+- **Avviste filer:** 58 har en annen versjon enn 2.5. Resten er ragdolls og fleraktørfiler (alle `MONSTERS/ANI_*`, `MOCAP/BINDPOSE_*`) eller filer med ledd (dører, porter, kjeder, skilt), der feltet etter hodet ikke er et formantall. Ingen av dem er relevante for båten.
+- **`EQ_BOAT_01.phs`** (1 973 B, sha256 06c74cbb61c17daa): **byte-lik.** Alle felt er listet i resultatfila. Også `PHX_CRATE_01`, `PHX_CRATE_03` og `PHX_BARREL_02` er byte-like.
+- **Redigeringstest:** båten med ny masse, én ekstra kapsel og ett ekstra flytepunkt skrives og leses tilbake med riktige verdier. Fila blir 2 109 B (= 1 973 + 84 + 52). **OK.**
+
+**Felt som ikke er tolket (kopieres rått, men rundtrippes byte-likt):**
+- `a`, `b`, `c` og `id` (8 B) i hodet. `flag_a`/`flag_b`/`flag_c`: (0,0,0) i 82 filer, (65,0,0) i 2.
+- `trailer_fixed` (0x49 B): **samme innhold i 76 av 84 filer**, inkludert båten. 6 andre varianter.
+- `tail`: 8 nullbyte i 70 filer. Lengre i 14 (ekstra data vi ikke bruker).
+- **Skonnerten bruker båtens råblokker uendret.** Da er alle utolkede felt lik en fil spillet allerede godtar.
+
+**Retting:** hodetabellen i §1.1 hadde feil offset etter massen. Det ligger én byte (0x59) mellom massen og sleepLin. Tabellen er rettet. Leseren i §1 ga likevel riktige former, fordi formantallet ligger på 0x70.
+
+## 11. Skalering – to adskilte konklusjoner
+1. **Primitive former (boks, kule, kapsel) og masse – BEVIST** (§8.4, `0xa124c0`/`0xa10850`): skaleres med objektskala. Ved lik skala trengs ikke nye mål i `.phs`.
+2. **Flytepunktene – UKJENT** om de skaleres. Det samme gjelder heltens forskyvning (−3, −26, 5) og rorpunktet (−40).
+
+**Bestemt for første fullskala-variant:** skonnerten plasseres med skala 1.0. **Flytepunktene regnes ut eksplisitt i fila** i fullskala-koordinater, i forhold til det valgte origoet ved rattet: z = −(ståplass over vannlinja) + 5, x/y som TW2-båtens mønster. De gjør altså ingen antakelse om skalering. En senere variant i annen skala får sin egen fil med punkter regnet ut på nytt for den skalaen.
+
+## 12. Fase 2a – hva uttrekket krever fra Rancor
+Ingenting av dette er startet. Det gjøres bare med din godkjenning. Metoden er den samme som `hent_rc`: jeg legger en `.bat` + `.ps1` i spillmappa, du kjører den, og den kopierer bare de nevnte bytene til en egen mappe. Spill- og arkivfiler endres ikke.
+
+| Runde | Hva | Fra | Omfang |
+|---|---|---|---|
+| **1** | arkivhodet (innholdslista) til TW2s grafikkarkiv(er), for å finne `Models\\EQ\\BOAT_01\\EQ_BOAT_01.chv` og `ANI_EQ_BOAT_01.chm` | `Two Worlds II\\WDFiles\\Graphics.wd` (+ ev. oppdaterings-wd-er) | noen få MB |
+| **2** | RC skonnert riggnivå 1: skrog, seksjoner, master, seil, tau, dekor og deres `.mtr` (67 filer, uten skadevarianter og mannskap, liste i `tools/rc_ship/extract_level1.txt`) + TW2-båtens chv/chm | RC `wdfiles\\graphics.wd` (offsetene regnes fra innholdslista vi har) og TW2-arkivet fra runde 1 | **≈ 18,4 MB** RC + båtfilene |
+| **3** | teksturene som vdf/mtr fra runde 2 peker på | samme arkiver | kjent etter runde 2 |
+
+- **PotFF-sektorene og oppdragsfilene trengs ikke** for første variant, siden teststedet er RC-øya. De hentes først når vi skal plassere skonnerten i PotFF.
+- Etter hver runde: jeg sjekker hashene, og du kjører et slette-script for mellommappa når innholdet er overført.
+
+**Ingen spilltest** før steg 2–8 i §9 har bestått de statiske kontrollene.

@@ -1,0 +1,148 @@
+files: 300   exact round trip: 84   written but different: 0   refused by reader: 216
+refused (not single-actor v2.5 in this layout):
+   58  version not 2.5   e.g. FENCES/FENCE_02/FENCE_02_1_GATE.phs, I4/ADDONS_05/4_ADDONS_05_2.phs, I4/ADDONS_05/4_ADDONS_05_6_2.phs
+   34  shape count -1376930885   e.g. I2/TUTORIAL/2_GATE_02/2_GATE_02_1.phs, I4/ADDONS_05/4_ADDONS_05_10.phs, I4/ADDONS_05/4_ADDONS_05_11.phs
+   13  shape count -1121058816   e.g. I4/DOORS_PALACE/4_DOOR_PAL_03.phs, I4/DOORS_PALACE/4_DOOR_PAL_03_test.phs, I5/HOUSES/HOUSE_04/5_HOUSE_04_GATE.phs
+    5  shape count 1391460352   e.g. Others/SIGNBOARD/SIGNBOARD_01.phs, Others/SIGNBOARD/SIGNBOARD_03.phs, Others/SIGNBOARD/SIGNBOARD_04.phs
+    3  shape count -19653   e.g. I2/TUTORIAL/2_GATE_01/2_GATE_01_1.phs, I5/HOUSES/LAMP_01/5_lamp_01_4.phs, I5/HOUSES/TOWNWALL_01/5_TOWNWALL_01_DOOR.phs
+    3  shape count 1935753539   e.g. I5/HOUSES/FUR_01/5_FUR_01_63.phs, I5/HOUSES/FUR_01/5_FUR_01_64.phs, I5/HOUSES/FUR_01/5_FUR_01_65.phs
+    3  shape count -1107037078   e.g. MOCAP/BINDPOSE_elf_darkelf.phs, MOCAP/BINDPOSE_halfelf.phs, MOCAP/BINDPOSE_heroine.phs
+    2  shape count 176999   e.g. GRAVEYARD/GRAVEYARD_01/GRAVEYARD_01_DOOR.phs, GRAVEYARD/GRAVEYARD_01/GRAVEYARD_01_DOOR3.phs
+    2  shape count -16340   e.g. I2/TUTORIAL/2_TUTSTONE_02/2_TUTSTONE_02_1.bck-2.phs, I2/TUTORIAL/2_TUTSTONE_02/2_TUTSTONE_02_1.phs
+    2  shape count -1126913072   e.g. MOCAP/BINDPOSE_halforc.phs, MOCAP/BINDPOSE_heroine_elf_darkelf.phs
+    1  shape count -1121206529   e.g. GRAVEYARD/GRAVEYARD_01/GRAVEYARD_01_DOOR2.phs
+    1  shape count -48897   e.g. I1/STUFF/STUFF_01/1_STUFF_01_4.phs
+    1  shape count -1917501186   e.g. I1/STUFF/STUFF_02/1_STUFF_02_23_GATE.phs
+    1  shape count 1821356955   e.g. I2/TUTORIAL/2_TUTROOMS/2_TUTROOM_DOOR_01.phs
+    1  buoyancy point count 615469824   e.g. I3/CAMP/CAMP_01/3_CAMP_01_19.phs
+    1  shape count -48767   e.g. I3/HOUSES/GATE_01/3_GATE_01_1.phs
+    1  shape count -48588   e.g. I4/DOORS/4_DOOR_03.phs
+    1  shape count -570805342   e.g. I4/PALACE_03/PALACE_03_1_CHAIN01.phs
+    1  shape count 1052357343   e.g. I4/PALACE_03/PALACE_03_1_CHAIN02.phs
+    1  shape count 1960066211   e.g. I4/PALACE_03/PALACE_03_1_CHAIN03.phs
+    1  shape count -49353   e.g. I5/DUNGEON/UG_DOOR_01/5_UG_DOOR_01_1.phs
+    1  shape count -48722   e.g. I5/DUNGEON/UG_DOOR_01/5_UG_DOOR_01_2.phs
+    1  shape count -533708583   e.g. I5/HOUSES/ADDON_06/5_ADDON_06_20.phs
+    1  shape count -48584   e.g. I5/HOUSES/ADDON_10/5_ADDON_10_1.phs
+    1  shape count -280215680   e.g. I6/HOUSES/HUT_00/6_hut_00_door.phs
+    1  shape count -1121075329   e.g. I6/HOUSES/HUT_02/6_HUT_02_DOOR.phs
+    1  shape count 2007383936   e.g. I6/HOUSES/HUT_05/6_hut_05_door.phs
+    1  shape count -280248449   e.g. I6/HOUSES/HUT_06/6_HUT_06_DOOR.phs
+    1  shape count -48768   e.g. I9/FENCE/9_FENCE_01_3.phs
+    1  shape count -48704   e.g. I9/HOUSES/HOUSE_03/9_HOUSE_03_05.phs
+    1  shape 1: unknown type 13115   e.g. I9/INT/INT_02/9_INT_02_DOOR_01.phs
+    1  shape 0: unknown type 262144   e.g. I9/INT/INT_02/9_INT_02_DOOR_03.phs
+    1  buoyancy point count 2048   e.g. I9/INT/INT_02/9_INT_02_DOOR_04.phs
+    1  shape count 1271054006   e.g. I9/INT/INT_02/9_INT_02_DOOR_05.phs
+    1  shape count 867943590   e.g. MOCAP/BINDPOSE_ARMOURED.phs
+    1  shape count -1112991408   e.g. MOCAP/BINDPOSE_halfdwarf.phs
+    1  shape count 1074803246   e.g. MONSTERS/Ant/Ani_ant_01.phs
+    1  shape count -1090198825   e.g. MONSTERS/Baboon/Ani_baboon_01.phs
+    1  shape count 1049835792   e.g. MONSTERS/BEAR/ANI_BEAR_01.phs
+    1  shape count 1059346708   e.g. MONSTERS/BEAVER/ANI_BEAVER_01.phs
+    1  shape count 1068906196   e.g. MONSTERS/Birds/Ani_bird_01.phs
+    1  shape count -1113794222   e.g. MONSTERS/Birds/Ani_bird_02.phs
+    1  shape count -1127863400   e.g. MONSTERS/Birds/Ani_bird_03.phs
+    1  shape count -1108474922   e.g. MONSTERS/Birds/Ani_bird_04.phs
+    1  shape count 1061926061   e.g. MONSTERS/Birds/ANI_BIRD_05.phs
+    1  shape count 1031022400   e.g. MONSTERS/Cat/Ani_cat_01.phs
+    1  shape count 1065269334   e.g. MONSTERS/CERBER/ANI_CERBER_01.phs
+    1  shape count 1053536424   e.g. MONSTERS/Cow/Ani_cow_01.phs
+    1  shape count 1076366594   e.g. MONSTERS/Crusher/Ani_crusher_01.phs
+    1  shape count 1087206094   e.g. MONSTERS/CYCLOP/Ani_cyclop_01.phs
+    1  shape count 1090497470   e.g. MONSTERS/DAEMON_02/Ani_daemon_02.phs
+    1  shape count 1086318786   e.g. MONSTERS/DAEMON_03/Ani_daemon_03.phs
+    1  buoyancy point count 4193222   e.g. MONSTERS/Darklord/Ani_darklord_01.phs
+    1  shape count 1047249048   e.g. MONSTERS/Darklord/Ani_darklord_02.phs
+    1  shape count 1087815559   e.g. MONSTERS/DROSER/Ani_droser_01.phs
+    1  shape count 1084242019   e.g. MONSTERS/ENT/ANI_ENT_01.phs
+    1  buoyancy point count 4254448   e.g. MONSTERS/Gargoyle/ANI_GARGOYLE_01.phs
+    1  shape count 1035295212   e.g. MONSTERS/GHOUL/ANI_GHOUL_01.phs
+    1  shape count 1086318778   e.g. MONSTERS/GOLEM_STONE/Ani_golem_stone_01.phs
+    1  shape count 1044999131   e.g. MONSTERS/HEN/Ani_hen_01.phs
+    1  shape count 1074091028   e.g. MONSTERS/Horse/Ani_horse_bucefalos.phs
+    1  shape count 1070490832   e.g. MONSTERS/Horse/Ani_horse_rosynant.phs
+    1  shape count 1073672429   e.g. MONSTERS/Hyena/Ani_hyena_01.phs
+    1  shape count 1083428572   e.g. MONSTERS/I6_DAEMON/ANI_I6_DAEMON.phs
+    1  shape count 1059686916   e.g. MONSTERS/LERAPH/ANI_LERAPH_01.phs
+    1  buoyancy point count 4214882   e.g. MONSTERS/MANTIS_01/ANI_MANTIS_01.phs
+    1  shape count 1083259039   e.g. MONSTERS/MORTIFER/ANI_MORTIFER_01.phs
+    1  shape count 1076419689   e.g. MONSTERS/MYRMIDON/ANI_MYRMIDON_01.phs
+    1  shape count -1104627466   e.g. MONSTERS/Ost/Ani_ost_01.phs
+    1  shape count 1044184390   e.g. MONSTERS/PERFORATOR/Ani_perforator_01.phs
+    1  shape count 1059264616   e.g. MONSTERS/RAT/ANI_RAT_01.phs
+    1  shape count -1076379316   e.g. MONSTERS/REAPER/ANI_REAPER_01.phs
+    1  shape count 1077673326   e.g. MONSTERS/REPTILE_01/Ani_reptile_01.phs
+    1  shape count 1076678136   e.g. MONSTERS/Rhino/Ani_rhino_01.phs
+    1  shape count -1071551377   e.g. MONSTERS/SCORPIO/ANI_SCORPIO.phs
+    1  shape count 1081222957   e.g. MONSTERS/SLASHER/Ani_slasher_01.phs
+    1  shape count -1241513984   e.g. MONSTERS/SNAKE/ANI_SNAKE_01.phs
+    1  buoyancy point count 4248295   e.g. MONSTERS/SPIDER_01/ANI_SPIDER_01.phs
+    1  shape count -1073067464   e.g. MONSTERS/TAILER/Ani_tailer_01.phs
+    1  shape count -1073533737   e.g. MONSTERS/TAILER/Ani_tailer_02.phs
+    1  shape count -1075852347   e.g. MONSTERS/TAILER/Ani_tailer_03.phs
+    1  shape count 1077243441   e.g. MONSTERS/TMONSTER_02/Ani_tmonster_02.phs
+    1  shape count 1074172016   e.g. MONSTERS/TMONSTER_04/Ani_tmonster_04.phs
+    1  shape count 1084062407   e.g. MONSTERS/TMONSTER_05/Ani_tmonster_05.phs
+    1  shape count 855534592   e.g. MONSTERS/Tripod/Ani_tripod_01.phs
+    1  shape count -1080307644   e.g. MONSTERS/Tripod/Ani_tripod_02.phs
+    1  shape count 1073963104   e.g. MONSTERS/Velocis/ANI_VELOCIS_01.phs
+    1  shape count 1077591229   e.g. MONSTERS/VYVERN/ANI_VYVERN_01.phs
+    1  shape count -1084390246   e.g. MONSTERS/Warthog/Ani_warthog_01.phs
+    1  shape count 1062199256   e.g. MONSTERS/WASP/ANI_WASP_01.phs
+    1  shape count 1058223844   e.g. MONSTERS/WASP/ANI_WASP_02.phs
+    1  shape count 1065895460   e.g. MONSTERS/WASP/ANI_WASP_03.phs
+    1  shape count 1076647916   e.g. MONSTERS/Werebeast/Ani_werebeast_01.phs
+    1  buoyancy point count 4223787   e.g. MONSTERS/WOLF/ANI_WOLF_02.phs
+    1  shape count 1035295208   e.g. MONSTERS/ZOMBIE_01/ani_zombie_01.phs
+    1  shape count 1075363857   e.g. MONSTERS/ZOMBIE_02/ANI_ZOMBIE_02.phs
+    1  shape count 849493493   e.g. Others/SIGNBOARD/SIGNBOARD_02.phs
+    1  shape count -48898   e.g. PHX/AVALANCHE/PHX_AVALANCHE_SWITCH.phs
+    1  shape count -216133   e.g. PHX/SET_01/PHX_LADDER_01.phs
+    1  shape count -627231935   e.g. TW2_F51/L2/CATACOMBS/GATE/CATACOMBS_GATE_01.phs
+    1  shape count 131072   e.g. TW2_F51/L2/GOBLINS/F51_GOBLIN_ITEMS_02/F51_GOBLIN_ITEMS_02_07.phs
+raw blocks in the exact files: trailer_fixed variants {'b6bbc9fc1032': 76, 'b71abec18b61': 1, '24cc22aadf4a': 1, 'c6d48a7fc316': 4, '81fb841a11a7': 1, '89999b229054': 1} ; tail {'0000000000000000': 70, '140 bytes': 1, '4188 bytes': 1, '4408 bytes': 1, '4061 bytes': 1, '4609 bytes': 1, '1037 bytes': 1, '2890 bytes': 1, '169 bytes': 1, '7934 bytes': 2, '81 bytes': 4} ; flag_a/b/c {(0, 0, 0): 82, (65, 0, 0): 2}
+
+EQ_BOAT_01.phs  1973 bytes  sha256 06c74cbb61c17daa  round trip BYTE-EXACT
+  version    2.5
+  a          1
+  b          1
+  name       b'Actor'
+  c          1
+  id         13 b1 61 58 70 7d f2 e3
+  pos        (0.0, 0.0, 0.0)
+  rot        (1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0)
+  body       1
+  mass       250.0
+  flag_a     0
+  sleep_lin  1.0
+  sleep_ang  1.0
+  damp_lin   0.10000000149011612
+  damp_ang   0.10000000149011612
+  solver     8
+  flag_b     0
+  flag_c     0
+  shape  0 @0x074 type 0 pos (0.227, -5.138, -2.993) dims (7.863, 1.074, 28.841) group 3 flags 0
+  shape  1 @0x0cc type 0 pos (0.149, -6.531, -5.475) dims (1.687, 3.443, 27.091) group 3 flags 0
+  shape  2 @0x124 type 0 pos (0.182, 29.627, -0.012) dims (2.396, 2.417, 9.941) group 3 flags 0
+  shape  3 @0x17c type 0 pos (0.182, -30.093, 2.078) dims (8.606, 4.753, 4.377) group 3 flags 0
+  shape  4 @0x1d4 type 0 pos (0.182, -21.073, 0.713) dims (10.084, 2.956, 4.377) group 3 flags 0
+  shape  5 @0x22c type 0 pos (9.578, -4.974, 1.055) dims (2.602, 2.417, 11.86) group 3 flags 0
+  shape  6 @0x284 type 0 pos (0.182, 24.238, 4.069) dims (7.139, 2.417, 5.977) group 3 flags 0
+  shape  7 @0x2dc type 0 pos (0.182, 35.176, 10.083) dims (3.741, 2.417, 5.707) group 3 flags 0
+  shape  8 @0x334 type 0 pos (0.182, 13.096, 1.055) dims (10.855, 2.417, 5.977) group 3 flags 0
+  shape  9 @0x38c type 0 pos (-11.738, -5.698, 4.78) dims (1.185, 0.98, 12.297) group 3 flags 0
+  shape 10 @0x3e4 type 0 pos (-9.22, -4.974, 1.055) dims (2.602, 2.417, 11.86) group 3 flags 0
+  shape 11 @0x43c type 0 pos (9.393, -26.015, 5.679) dims (0.934, 2.417, 8.543) group 3 flags 0
+  shape 12 @0x494 type 0 pos (-9.043, -26.249, 5.679) dims (0.934, 2.417, 8.543) group 3 flags 0
+  shape 13 @0x4ec type 0 pos (-8.651, 19.343, 7.704) dims (1.185, 1.348, 12.969) group 3 flags 0
+  shape 14 @0x544 type 0 pos (12.125, -5.653, 4.78) dims (1.185, 0.98, 12.297) group 3 flags 0
+  shape 15 @0x59c type 0 pos (9.203, 19.343, 7.704) dims (1.185, 1.348, 13.194) group 3 flags 0
+  shape 16 @0x5f4 type 0 pos (0.182, 27.646, 9.861) dims (3.901, 2.48, 0.5) group 3 flags 0
+  shape 17 @0x64c type 2 pos (0.182, 12.275, 29.477) dims (0.987, 60.077) group 3 flags 0
+  shape 18 @0x6a0 type 0 pos (0.182, -36.191, 0.273) dims (0.5, 8.269, 1.939) group 3 flags 0
+  trailer_fixed (raw, 0x49 B): 00 00 00 00 00 00 00 00 00 ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff 00 00 00 00 00 00 00 00 00 00 00 00 00 00 80 3f 00 00 00 00 00 00 00 00 00 00 00 00 00 00 80 3f 00 00 00 00 00 00 00 00 00 00 00 00 00 00 80 3f
+  buoyancy point 0: pos (-11.485, 0.337, -4.274) weight 1
+  buoyancy point 1: pos (-0.002, 34.913, -4.274) weight 1
+  tail (raw): 00 00 00 00 00 00 00 00
+  edit test (mass, +1 capsule, +1 buoyancy point, read back): OK (2109 bytes)
