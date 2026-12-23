@@ -17,3 +17,13 @@ def read(d):
         o += 76 + 4 * n
     hdr['end'] = o
     return hdr, shapes
+
+
+def buoy(d, end):
+    """Trailer after the shapes: 0x49 bytes of fixed data, i32 count, then count x 52 bytes (pos 3f, rot 9f, weight f32) = buoyancy points."""
+    n = struct.unpack_from('<i', d, end + 0x49)[0]
+    pts = []
+    o = end + 0x4d
+    for k in range(n):
+        pts.append(dict(pos=struct.unpack_from('<3f', d, o), rot=struct.unpack_from('<9f', d, o + 12), w=struct.unpack_from('<f', d, o + 48)[0])); o += 52
+    return n, pts, o

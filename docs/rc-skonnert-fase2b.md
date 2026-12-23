@@ -32,9 +32,12 @@ Skriptene ligger i `tools/rc_ship/2b/` (`phs.py`, `phxprim.py`, `axistest.py`, `
 | 0x19 | 8 B | `13 b1 61 58 70 7d f2 e3` | samme i båt og kasse (id/hash) | BEVIST lik |
 | 0x21 | 3×f32 | 0,0,0 | aktørposisjon | ANTATT |
 | 0x2d | 9×f32 | identitet | aktørrotasjon | ANTATT |
-| 0x51 | f32 | 1.0 | – | UKJENT |
-| **0x55** | f32 | **250.0** (kasse: 9.0) | **masse** | ANTATT (rimelig: båt 250, kasse 9) |
-| 0x59–0x6f | div. | – | resten av aktørdata | UKJENT. Kopieres uendret |
+| 0x51 | i32 | 1 | body | BEVIST (prosedyren §13) |
+| **0x55** | f32 | **250.0** (kasse: 9.0) | **masse** | BEVIST (prosedyren §13: «masse × skala» hentes herfra) |
+| 0x59 / 0x5d | f32 | 1.0 / 1.0 (kasse 3.0 / 3.0) | sleepLin / sleepAng | BEVIST (§13) |
+| 0x61 / 0x65 | f32 | 0.1 / 0.1 (kasse 0.3 / 0.3) | demping lineær / vinkel | BEVIST (§13) |
+| 0x69 | i32 | 8 (kasse 4) | solver-iterasjoner | BEVIST (§13) |
+| 0x6d | byte + 2 | 0 | tyngdekraft av (0 = på) | BEVIST (§13) |
 | **0x70** | i32 | **19** (kasse: 1) | **antall former** | BEVIST (stemmer med postene) |
 
 ### 1.2 Formpost (fra 0x74, rett etter hverandre)
@@ -52,7 +55,7 @@ Skriptene ligger i `tools/rc_ship/2b/` (`phs.py`, `phxprim.py`, `axistest.py`, `
 | mål | boks 3×f32 halvmål · kapsel f32 radius + f32 høyde · kule f32 radius |
 
 - **BEVIST:** 112 av 125 v2.5-filer med én aktør leses uten avvik. De 13 andre har et annet hode (ragdoll eller flere aktører) og er ikke relevante.
-- Etter siste form kommer et aktør-trailerfelt. Det ser likt ut i båt og kasse (`0xffffff00, −1, −1, −1, 255, …, 575, …`), så vi kopierer det uendret (UKJENT innhold).
+- Etter siste form kommer en trailer med **flytepunkter**. Se §8.3 (BEVIST).
 - **Båtens 19 former, BEVIST:** 17 bokser + 1 kapsel (mast, r 0.99, h 60.08, ved z 29.5) + 1 boks (ror, ved y −36). Største skrogboks har halvmål 7.86 × 1.07 × 28.84. Båten er ≈ 85 enheter lang fra baug til akter, med baugen mot +y.
 - **Kapselhøyde:** **ANTATT** at h er sylinderhøyden mellom halvkulesentrene (PhysX 2.8-konvensjon). Mastens topp ≈ 29.5 + 30 + 1 ≈ 60.5.
 
@@ -87,7 +90,7 @@ Skriptene ligger i `tools/rc_ship/2b/` (`phs.py`, `phxprim.py`, `axistest.py`, `
   - Påstigning `0x52c810`/`0x52c930`: sjekker klasseflagg `0x1010412`, kaller `SetBoat`, setter båtens fører (`CBoat+0x17c`, `0x7aa9c0`), og **kopierer båtens 4×4-verdensmatrise (`båt+0x28`) inn i heltens** (`0x539500`, 16 dword). Ved annen sektor flyttes helten først med vt+0x118.
 - **Konsekvens:** helten plasseres i **båtmodellens origo** med båtens orientering.
 - **ANTATT:** heltens egen båtanimasjon ("OnBoat", `0x479ec7`) plasserer kroppen i forhold til origo, og helten kolliderer ikke med båtens former (gruppe 0x12).
-- **UKJENT:** hvordan helten følger båten hver frame. Ingen ny `SetWorldMatrix` fra båten ble funnet, bare ved påstigning.
+- **Løst i §8.1:** helten følger båten hver frame med en fast forskyvning.
 - **Krav til skonnerten:** origo må ligge der helten skal stå (ved rattet, på dekk). Se konflikten i 3.2.
 
 ### 3.2 Fremdrift og styring
@@ -105,7 +108,7 @@ Skriptene ligger i `tools/rc_ship/2b/` (`phs.py`, `phxprim.py`, `axistest.py`, `
   - Fart og svingrate blir de samme uansett skrogstørrelse og masse.
   - Rorpunktet (−40) havner midtskips på en full skonnert (akter ≈ −175).
   - Kollisjon med land og grunner skalerer med skroget.
-- **Flyting: UKJENT.** Ingen kraft med posisjon (oppdrift i punkter) ble funnet i båtkoden. Bare vertikal demping. Kandidater:
+- **Flyting – løst i §8.2.** (Den opprinnelige teksten under står for sporbarhet.) Ingen kraft med posisjon ble funnet i selve båtkoden. Bare vertikal demping. Kandidater:
   - generell oppdrift for `CPassive` (kassene fløt i øya-testen, §13)
   - `ms.swim.BuoyancyMul` (`0xd84c00`) og `water.level` (`0xd803bc`)
 
@@ -186,3 +189,83 @@ Høyden er regnet fra part-z + kapselens topp × skala, ut fra RC-kollisjonen. T
 3. **Fase 2a (krever uthenting, først etter din godkjenning):** RC-skonnertens vdf/mtr (103 filer), TW2-båtens chv/chm, PotFF-sektorlista og oppdragsfilene. Deretter kontrollen mot synlig skrog (fase 1 §6.4).
 
 **Kanoner** står fortsatt som framtidig grensesnitt (fase 1 §8). Kanonsoklene er nå kjent per nivå og antall (§4: B-feltet), men ingenting er implementert.
+
+
+---
+
+## 8. Oppfølging 23.12: heltefølge, flyting og skalering (statisk)
+
+### 8.1 Helten følger båten hver frame – BEVIST
+- **Kjeden:** `CBoat`-oppdateringen `0x7ad510` → hvis fører (`båt+0x17c`): `0x51c010` → `0x539900` (`CUnit::FollowCarrier`), hver frame.
+- `0x539900` gjør dette:
+  - Bærer = `unit+0x138` (hest) eller `unit+0x140` (båt).
+  - Kopierer bærerens 4×4-matrise (`+0x28`, 16 dword).
+  - For båt: legger til **forskyvningen −3 · X-akse + (−26) · Y-akse + 5 · Z-akse** (konstanter `[0xc80ef8]` = −3, `[0xc80efc]` = −26, `[0xc7fabc]` = 5, `0x5399c4`–`0x539a0c`).
+  - Skriver heltens matrise (`+0x494…`), flytter karakterkontrolleren (`0x9fb020`) og setter matrisen via vt+0xb4 (eller vt+0x118 ved bytte av sektor).
+- **Konsekvens:** helten står alltid **26 enheter akter, 5 opp og 3 til −x-siden av båtens origo**, i båtens akser (baugen er +y). For TW2-båten er det ved rorpinnen.
+- Konstantene er globale og brukes også andre steder (`0x4342a9`, `0x4342b6`, `0x633c5a`). **De skal ikke endres** – det ville påvirke alle båter og mer til.
+- **Origo ved rattet uten exe-endring (BEVIST at det er mulig, ANTATT at det ser riktig ut):** bygg skonnertmodellen og `.phs`-en slik at heltens ståplass ved rattet ligger i lokal **(−3, −26, +5)** fra origo. Origo blir da et punkt 26 enheter foran, 3 til siden og 5 under ståplassen. Ingen andre båter påvirkes.
+- **Uavklart:** om båtens matrise på `+0x28` har objektskalaen i seg (da skaleres forskyvningen med objektskala). Se §8.4.
+
+### 8.2 Flyting – BEVIST
+- Flytingen ligger **ikke** i båtkoden. Den ligger i den generelle `CPassive`-funksjonen **`0x70d6c0`**, med kaller `0x70efb5`.
+- Den bruker de registrerte innstillingene `buoy.timeoff` (`0xd803ac`, 1000), `buoy.torque` (`0xd803b0`, 50), `buoy.torque.limit` (`0xd803b4`, 0.2), `buoy.gravity` (`0xd803b8`, 98.1) og en løftekonstant `[0xd803a8]` = 0.2. Registrert ved `0xc46e81`–`0xc471c1`. `water.level` (`0xd803bc`, 25) har ingen direkte leser.
+- **For hver aktør i objektet** (hopper over aktører som sover eller har flagg 0x80):
+  1. Leser aktørens **flytepunkter**: en tabell på 52 byte per punkt i aktøromslaget `+0x88` (lengde/0x34, `0x70d7c2`). Ingen punkter = ingen flyting.
+  2. Punkthøyde = punktets z + aktørens z (`0x70d819`). Vannhøyden i x,y kommer fra `0x56ef70`/`0x9fded0` (sektorvann, ellers en annen høyde).
+  3. Hvis punktet er under vannet + 10: oppover-akselerasjon `buoy.gravity` 98.1 (kraftmodus 5, `0x70d973`). Den opphever tyngdekraften.
+  4. Dybde d = (vann − punkt-z) · 0.5. Faktor = d · 0.1 hvis 0 ≤ d < 10, ellers 1. Løft = punktvekt(`+0x30`) · 0.2 · faktor oppover (kraftmodus 2 = hastighetsendring) når d > 0, ellers −0.2 · faktor (`0x70d99b`–`0x70da6b`).
+  5. Med **nøyaktig 2 punkter:** stabiliserende dreiemoment begrenset av `buoy.torque.limit`, ut fra punktenes avstand fra origo (`0x70daa0`–`0x70e1e5`).
+  6. For båter (klasseflagg `0x1010412`) brukes `0x7ab2b0` for vannstrømmen.
+- **Konsekvens (ANTATT ut fra koden):** likevekten er der punktet ligger i vannflaten (d ≈ 0), og den er **uavhengig av masse og skrogvolum**, fordi kraftmodus 2 og 5 ikke avhenger av masse.
+- **Vannlinja bestemmes altså av flytepunktenes z i forhold til origo.** Masse, skrogstørrelse og formenes volum påvirker den ikke.
+- **For skonnerten:** origo ved rattet (§8.1) og flytepunkter med z = −(dekk over vannlinje). Da ligger skroget riktig i vannet. **Konflikten fra §3.2 er løst uten exe-endring** (ANTATT til flytepunktene er målt mot det synlige skroget).
+- Massen påvirker bare støt og kontakt (og treghet via formene). Start med TW2-båtens 250, skalert etter volum, og juster bare hvis kollisjoner oppfører seg rart.
+
+### 8.3 `.phs`-traileren (flytepunkter) – BEVIST
+| Fra slutten av siste form | Innhold |
+|---|---|
+| +0x00 … +0x48 | fast blokk (lik i båt, kasse og tønne). Kopieres uendret |
+| **+0x49** | i32 **antall flytepunkter** |
+| +0x4d | per punkt 52 byte: **pos 3×f32, rot 3×3 f32, vekt f32** |
+| slutt | 8 nullbyte |
+
+- **BEVIST:** 75 v2.5-filer leses rent, og 64 slutter nøyaktig med 8 byte etter punktene. Fordeling: 33 filer har 2 punkter, 30 har 1, 12 har 0.
+- **TW2-båten:**
+  - 2 punkter: (−11.48, 0.34, **−4.27**) og (0, 34.91, **−4.27**), vekt 1.0, rotasjon = A.
+  - Begge ligger på kjølens høyde (laveste skrogboks går til ≈ −4.06). Det andre ligger i baugen.
+- **Kasse:** (−1.6, 0, 3.49) og (0, 1.46, 3.38).
+- `tools/rc_ship/2b/phs.py` har `read()` og `buoy()`.
+
+### 8.4 Skalering ved objekttransformasjon – delvis BEVIST
+- Aktørbyggeren `0xa124c0` (samme kjede som `.phs`-veien, prosedyren §2) bruker objektskalaen (`+0x7c/+0x80/+0x84`):
+  - **Posisjon** × skala og **masse** × sx·sy·sz (`0xa10850`)
+  - **Boks:** halvmål × |skala|, med **omvendt komponentrekkefølge**: x·|sz|, y·|sy|, z·|sx| (`0xa12a1b`–`0xa12a66`). Skyldes aksebyttet; uten betydning ved lik skala.
+  - **Kule:** radius × sx (`0xa12c54`)
+  - **Kapsel:** radius × max(|sx|,|sy|), høyde × |sz| (`0xa12e5d`–`0xa12e98`)
+  - **Mesh og konveks** (`0x9f97b0`/`0x9f9920`): uten skala (derfor `@S.SS` for mesh, §0)
+- **Primitivene skaleres altså riktig ved lik objektskala.** Det trengs ikke nye mål i `.phs`. BEVIST.
+- **UKJENT:**
+  - om **flytepunktene** skaleres. `0x70cd10` returnerer bare tabellposten, og vi har ikke funnet hvor tabellen fylles.
+  - om heltens forskyvning (§8.1) skaleres med objektet.
+  - om rorpunktet (−40) gjør det. Det er en konstant og skaleres neppe.
+- **Anbefaling:** bak skalaen inn i modell og `.phs` (én variant per skala) og plasser objektet med skala 1. Da er ingen av de ukjente avgjørende. Testskala 0.5 blir en egen klasse og fil, ikke en endret plassering.
+
+## 9. Isolert implementeringsrekkefølge med statiske stoppkontroller
+Ingenting her er gjort. Hvert steg er ferdig først når kontrollen er grønn.
+
+| # | Steg | Statisk stoppkontroll |
+|---|---|---|
+| 0 | `.phs`-skriver: skriv TW2s `EQ_BOAT_01.phs` tilbake fra `phs.read` + `buoy` | **byte-lik rundtur** for båt, kasse og tønne (og alle 64 rene filer) |
+| 1 | *(fase 2a, krever din godkjenning)* hent RC SHIP_01-filene (nivå 1) og TW2-båtens chv/chm | hasher logget. Kildene er uendret |
+| 2 | Les skrogets synlige LOD-0, rattets plassering og dekkshøyden fra vdf-ene | RC-boksenes AABB (§2.2) ligger innenfor det synlige skroget ± margin |
+| 3 | Velg ståplass ved rattet → origo = ståplass − (−3, −26, 5) | ståplassen ligger på dekk (dekket under, ingen form over hodet) |
+| 4 | Bygg skonnertens `.phs`: RC-skrogets 28 bokser + mastekapsler (nivå 1) omregnet (A-regel, kapsel r = Sx/2, h = Sy), flyttet til nytt origo. Hode og trailer fra TW2-båten. Masse skalert. 2 flytepunkter på vannlinja (midtskips til siden og i baugen, som TW2-båten) | les tilbake: formtyper/antall stemmer, ingen seil/tau/flagg-former, alle former innenfor synlig skrog, flytepunktenes z = −(ståplass-høyde over vannlinje) + 5, rundtur byte-lik |
+| 5 | Bak visuell modell: skrog + nivå-1-parts til én chv med beinene `Helm`/`SailMain`/`Flag`, samme origo. Skyggeleggere byttet (`fix_shaders`) | modellens AABB = formenes AABB ± margin. Ingen ukjente skyggeleggere. Punkter per bit under grensen |
+| 6 | Ny par-klasse `EQ_BOAT_RC_SCHOONER` = kopi av `EQ_BOAT_01_DLC` med ny modell | diff mot originalklassen: bare modellfeltet endret. Klasseflagg `0x1010412` uendret |
+| 7 | Én plassering i RC-øyas sektor på åpent hav (`objdiff`) | objdiff: én ny post, ingen andre endret. Posisjon i vann (dybde under kjølen > 0 fra høydekartet) |
+| 8 | Filelog-kontroll i test-exe | loggen viser `EQ_BOAT_RC_SCHOONER.phs` og modellfila, ingen reserve |
+| 9 | **Først nå:** forslag om spilltest (gå om bord, seil, kollisjon mot land) | – |
+
+Kamera: ingen krok nå. Den globale `BoatZoomMax` vurderes etter steg 9.
+Kanonfester: uendret som framtidig grensesnitt (cfg B-feltet, §4).
