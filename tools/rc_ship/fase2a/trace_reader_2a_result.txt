@@ -1,0 +1,67 @@
+Leserklassen: vtabell 0xcc8a24 (feilstreng ".\Parser\read_binary_parser.cpp"): vt+0x08 = 00aa4380 (les tall), vt+0x20 = 00aa47d0 (les blokk), vt+0x44 = 00aa4d10 (gaa inn i barn), vt+0x48 = 00aa5060 (gaa ut)
+
+A) 0xa9f6e0 felt-id -> navn: id 1..0x102, post = 0xd985f0 + id*0x208, navnet ligger paa post+8; kaller vt+0x08 med NAVNET
+   00a9f6ec cmp    esi, 0x103                         id < 0x103
+   00a9f6f4 imul   esi, esi, 0x208                    id * 0x208
+   00a9f6fa add    esi, 0xd985f0                      + tabellstart
+   00a9f73a add    esi, 8                             navn = post + 8
+   00a9f740 call   eax                                vt+0x08(navn, ...)
+
+B) 0xaa4380 (vt+0x08, les tall): sok etter felt med type 0x12; ikke funnet + paakrevd -> loggmelding
+   00aa4393 push   0x12                               type 0x12 (heltall)
+   00aa4398 call   0xaa3ff0                           finn felt etter navn
+   00aa43c3 push   0xcc8b24                             "Required key not found ! [INT][%s] in [%s]"
+
+C) 0xaa3ff0 finn felt etter navn: start fra nodens begynnelse, les post for post, hopp over alt som ikke matcher med postens egen storrelse
+   00aa40b8 call   edx                                soek til nodens start (absolutt)
+   00aa40d0 cmp    edx, dword ptr [esi + eax*4 + 0x81c] stopp ved nodens slutt
+   00aa40ec call   eax                                les 1 B merke
+   00aa4122 je     0xaa419e                           merke 1 = felt
+   00aa4127 je     0xaa4156                           merke 2 = barnenode
+   00aa4129 push   0x150                              annet merke -> feil, avbryt
+   00aa4168 call   edx                                barnenode: les storrelse+id (8 B)
+   00aa4196 add    edx, -8                            ... hopp storrelse-8
+   00aa41b0 call   edx                                felt: les storrelse+type+navnelengde (9 B)
+   00aa41da cmp    dword ptr [esp + 0x19], ebp        navnelengde lik?
+   00aa41e7 cmp    byte ptr [esp + 0x18], al          type lik?
+   00aa4210 call   0xaa3c90                           les navnet
+   00aa4222 cmp    dl, byte ptr [ecx]                 sammenlign navn byte for byte
+   00aa4247 je     0xaa42a2                           treff -> ferdig
+   00aa4257 call   edx                                ikke treff: tilbake til etter hodet
+   00aa425d add    edx, -9                            ... hopp storrelse-9
+   00aa426e call   eax                                relativt hopp (fortsett)
+
+D) 0xaa4d10 gaa inn i barn med id: samme skanning; felt hoppes over med storrelse-9 uten aa lese navnet; ikke funnet -> 0, ingen feil
+   00aa4e9c call   edx                                soek til nodens start
+   00aa4f0d je     0xaa4f94                           merke 1 = felt
+   00aa4f16 je     0xaa4f45                           merke 2 = barnenode
+   00aa4f81 cmp    dword ptr [esp + 0x14], ebp        id lik?
+   00aa4f8f add    edx, -8                            feil id: hopp storrelse-8
+   00aa4fd4 add    edx, -9                            felt: hopp storrelse-9
+   00aa5004 jb     0xaa4ec5                           neste post
+   00aa500c xor    eax, eax                           ikke funnet -> 0
+
+E) 0xb84d57.. BlendShapeMesh: inn i 0xFFFF0010, deretter maal i = 0,1,2,... til et barn mangler
+   00b84d57 push   0xffff0010                         barn 0xFFFF0010
+   00b84d89 push   esi                                i (starter paa 0)
+   00b84d90 call   edx                                vt+0x44(i)
+   00b84d94 je     0xb84e5e                           mangler -> slutt paa listen
+   00b84da1 call   edx                                vt+0x48 ut igjen
+   00b84dcb call   0xb836d0                           les maal i (0xb836d0)
+
+F) 0xb836d0 ett maal: inn i barn i, les Name (id 1) og ChildCount (id 4), deretter ChildCount noder via 0xb81cf0
+   00b8372b call   edx                                vt+0x44(i)
+   00b83751 push   1                                  id 1 = Name
+   00b83758 call   0xaa01b0                           les tekst
+   00b83764 push   4                                  id 4 = ChildCount
+   00b8376c call   0xa9f6e0                           les tall
+   00b837a5 call   0xb81cf0                           les node k (0xb81cf0)
+
+G) 0xb81cf0 node k: NumVertexes (0x0e), Vertexes (0x0c, NumVertexes*16 B), FirstFrame (0x1e), LastFrame (0x1f)
+   00b81d07 call   edx                                vt+0x44(k)
+   00b81d2e push   0xe                                id 0x0e
+   00b81d49 shl    eax, 4                             *16 B
+   00b81d73 push   0xc                                id 0x0c
+   00b81d82 push   0x1e                               id 0x1e (valgfri)
+   00b81d8e push   0x1f                               id 0x1f (valgfri)
+   00b81db3 mov    dword ptr [eax + edi + 0xc], edx   4. dword = 0

@@ -1,0 +1,8 @@
+Simulert TW2-lesing av de 50 vdf-ene (alle poster gaar opp i nodenes storrelse, ingen ukjente merker):
+   beholdere        15
+   maal             117
+   noder            117
+   tomme_0_punkter  1
+   funnet_alle      116
+   ukjente_hoppet   116
+   => hver maalnode med punkter (116): NumVertexes, Vertexes (= NumVertexes*16 B), FirstFrame og LastFrame funnet; BlendTangent ligger i noden og hoppes over med sin egen storrelse; tomme maal (NumVertexes 0) stoppes tidlig av TW2 (0xb81d3d)

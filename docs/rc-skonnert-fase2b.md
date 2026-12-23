@@ -539,7 +539,7 @@ Byggekopien (`conv/`) er **urørt**. Ingen varianter er fjernet. Kilde: `tools/r
 ### 16.2 RC-seilenes struktur (BEVIST fra dataene)
 - Hver mesh-node med `BlendShape`-flagg har en beholder `0xFFFF0010`.
 - Under den ligger ett barn per mål med `Name` og `ChildCount`. Under det igjen ligger en node med `FirstFrame`, `LastFrame`, `Type` (= 2), `NumVertexes`, `Vertexes` (16 B per punkt) og `BlendTangent` (4 B per punkt).
-- 116 mål til sammen: FLAG_01 20, SAIL_01_A 32, SQSAIL_01 24, SQSAIL_02 24 og STAYSAIL_01 16.
+- 116 mål med punkter: FLAG_01 20, SAIL_01_A 32, SQSAIL_01 24, SQSAIL_02 24 og STAYSAIL_01 16. **Rettelse (§17):** det finnes i tillegg ett tomt mål, FLAG_01 `FLAT1`, med `NumVertexes` 0 og uten `Vertexes`. Totalt er det altså 117 mål. Det tomme målet er ikke en mesh-node og endrer ikke tellingen på 397.
 - Målnavnene er SHRINK, FLAT1–3, BEND1–3 og DEST_001–004. **Flagget har også blend-shapes**, ikke bare seilene.
 - 4. dword i hvert målpunkt er ikke 0. Det er pakkede data, trolig en normalendring.
 
@@ -565,3 +565,50 @@ Byggekopien (`conv/`) er **urørt**. Ingen varianter er fjernet. Kilde: `tools/r
 - Spor én funksjon i `tw2.exe`: oppslaget fra feltnavn til id, altså sammenligningen mot 0x208-tabellen når en vdf leses, og se hva som skjer når navnet ikke finnes. Det avgjør punkt 1.
 - Er svaret «hoppes over», er kopien som den er lesbar for TW2. Er svaret «feil eller stopp», er det minste inngrepet å fjerne **bare `BlendTangent`-feltet** (116 felt, 4 B per punkt). Alle mål beholdes da, og TW2 bruker uansett ikke feltet.
 - Ingen av variantene lages før du sier ja.
+
+## 17. TW2s tre-leser og ukjente feltnavn (statisk sporing, 23.12)
+Byggekopien er urørt. Ingen felt eller varianter er fjernet. Bevis: `tools/rc_ship/fase2a/trace_reader_2a.py` → `trace_reader_2a_result.txt`, med instruksjonene og adressene som bærer hver konklusjon, og `sim_reader_2a.py` → `sim_reader_2a_result.txt`.
+
+### 17.1 Slik leser TW2 et felt (BEVIST statisk)
+- **Leserklassen:** vdf-er leses av klassen med vtabell `0xcc8a24`. Feilstrengene viser at det er `.\Parser\read_binary_parser.cpp`.
+- **Id blir navn:** felt-id-er gjøres om til **navn** før oppslaget (`0xa9f6e0`). Posten er `0xd985f0 + id·0x208`, navnet ligger på post+8, og deretter kalles `vt+0x08`/`vt+0x20` med navnet.
+- **Oppslaget** (`0xaa3ff0`) er en **trekk-lesing** og leser ikke alle feltene i noden på forhånd:
+  1. Søk til **nodens start** (`0xaa40b8`). Hvert oppslag starter forfra, så **rekkefølgen på feltene spiller ingen rolle**.
+  2. Les én merkebyte. 1 betyr felt, 2 betyr barnenode, og alt annet gir feilen «Error inside» og avbrudd (`0xaa4129`).
+  3. **Felt:** les et hode på 9 B (størrelse, type, navnelengde). Bare hvis navnelengde **og** type stemmer, leses navnet og sammenlignes byte for byte (`0xaa41da`–`0xaa4247`). Ellers hopper leseren `størrelse − 9` relativt (`0xaa425d`).
+  4. **Barnenode:** les 8 B (størrelse, id) og hopp `størrelse − 8` (`0xaa4196`).
+  5. Stopp ved nodens slutt (`0xaa40d0`).
+- **Inn i barn** (`0xaa4d10`, `vt+0x44`) skanner på samme måte. Felt hoppes over med `størrelse − 9` uten at navnet leses. Finnes ikke barnet, returneres 0 uten feil (`0xaa500c`).
+
+**Svar på spørsmålet:** et ukjent feltnavn som `BlendTangent` blir **aldri etterspurt**, og det blir **hoppet over sammen med verdien sin, ved hjelp av postens egen størrelse**. Det gir verken feil eller loggmelding, og resten av noden kan ikke forskyves eller feiltolkes. Det eneste som kunne forskyve lesingen, er en ugyldig merkebyte eller en størrelse som går forbi nodens slutt, og ingen av delene finnes i filene (17.3).
+
+### 17.2 Hele blend-shape-veien (BEVIST statisk)
+1. `0xb84d57`: inn i barn `0xFFFF0010`.
+2. `0xb84d89`–`0xb84dcb`: mål `i = 0, 1, 2, …`. Hvert mål åpnes med `vt+0x44(i)`, og listen slutter ved første manglende `i`.
+3. `0xb836d0`: inn i mål `i`. Les `Name` (id 1, tekst) og `ChildCount` (id 4), og les deretter `ChildCount` noder.
+4. `0xb81cf0`: inn i node `k`. Les `NumVertexes` (0x0e).
+   - Er tallet ≤ 0, stopper leseren der (`0xb81d3d` → `0xb81dd2`).
+   - Ellers leser den `Vertexes` (0x0c) som NumVertexes × 16 B, `FirstFrame` (0x1e, valgfri) og `LastFrame` (0x1f, valgfri), og setter 4. dword i hvert punkt til 0.
+
+Dette er nøyaktig RCs struktur (§16.2): beholder → mål 0, 1, … med `Name`/`ChildCount` → node 0 med dataene.
+
+### 17.3 Kontroll mot dataene (`sim_reader_2a.py`)
+Reglene i 17.1/17.2 er spilt av på de rå bytene i alle 50 RC-vdf-ene:
+- 15 beholdere og 117 mål/noder.
+- 116 noder med punkter: `NumVertexes`, `Vertexes` (= NumVertexes × 16 B), `FirstFrame` og `LastFrame` blir funnet.
+- 1 tomt mål (FLAG_01 `FLAT1`, 0 punkter), som TW2 stopper tidlig.
+- `BlendTangent` ligger i alle 116 nodene og blir hoppet over med sin egen størrelse.
+- Alle poster går opp i nodenes størrelse, og det finnes ingen ukjente merker.
+
+### 17.4 Det som fortsatt ikke kan bevises statisk
+1. **Leserobjektet:** at mesh-lastingen faktisk bruker dette leserobjektet (vtabell `0xcc8a24`) for vdf-er, er ANTATT. Det er den eneste binære leserklassen. `0xcc8d44` er skriveren (`write_binary…`). Objektet blir likevel opprettet ved kjøring.
+2. **Vektene:** hva som gir målene vekt i TW2 (RC styrer dem etter navn), og om seil eller flagg dermed beveger seg, er UKJENT.
+3. **Tegningen:** hvordan TW2 tegner med RCs målpunkter (4. dword nullstilt, ingen tangent) er UKJENT. Det kan bare ses i spillet.
+4. **Mesh-nivået:** mesh-nivåets egne felt (`BlendShape`-flagget og de andre) er ikke sporet her. Det gjelder bare blend-shape-veien.
+
+### 17.5 Tryggeste neste kontroll
+- Den statiske delen er ferdig for feltlesingen: **kopien kan stå som den er, med `BlendTangent` og alle 117 mål**, og det er ikke behov for å fjerne noe.
+- Neste kontroll er da den første spilltesten, og det er Rancors beslutning når den skal gjøres:
+  - Et isolert testbygg med bare skonnerten (eller bare ett seil) på RC-øya.
+  - Med filloggen fra test-exe-en for å se at vdf-en leses uten «Required key not found» eller «Error inside».
+  - Ser vi seilene i grunnform og ingen krasj, er punkt 1 og 3 i 17.4 avklart. Bevegelse (punkt 2) er en egen sak.
