@@ -1,0 +1,188 @@
+# RC-skonnert i TW2 – fase 2b: statisk analyse (23.12.2026)
+
+Ingen filer er hentet ut eller endret. Alt er lest fra det som allerede lå i arbeidsområdet:
+- `tw2.exe` c49ca138… (disassembly `diag/tw2_ins.pkl`)
+- TW2 `x/all_Physx` (300 `.phs`, 3 523 `.phx`)
+- RC `x_physic`, `x_startup`, `x_update0`
+- fire lokale PotFF-sektorer
+
+Merking som i fase 1: **BEVIST** / **ANTATT** / **UKJENT**, med kilde.
+
+**To adskilte løp (Rancors presisering):**
+- **Løp A – styrbar båt:** TW2s `EQ_BOAT_01.phs`-format, med RC-bokser og -kapsler regnet om etter dokumenterte akser og transformasjoner.
+- **Løp B – statiske eller gangbare skipsdeler:** §0-meshkoking.
+
+Dette dokumentet handler om løp A. Løp B er uendret fra fase 1.
+
+Skriptene ligger i `tools/rc_ship/2b/` (`phs.py`, `phxprim.py`, `axistest.py`, `aabbtest.py`, `fn.py`).
+
+---
+
+## 1. TW2 `.phs`-format (løp A) – dokumentert
+
+**Kilde:** byte-lesing av `EQ_BOAT_01.phs` (1 973 B) og `PHX_CRATE_01.phs` (393 B). Leseren er testet på alle TW2-filer med samme hode (`tools/rc_ship/2b/phs.py`).
+
+### 1.1 Hode (enkelt-aktør, versjon 2.5)
+| Offset | Type | Verdi (båt) | Betydning | Status |
+|---|---|---|---|---|
+| 0x00 | f32 | 2.5 | formatversjon (andre filer: 2.0, 1.9, 2.1, 2.3) | BEVIST verdi, ANTATT betydning |
+| 0x04, 0x08 | i32 | 1, 1 | antall aktører? | ANTATT |
+| 0x0c | i32 + tekst | 5, `Actor` | navn | BEVIST |
+| 0x15 | i32 | 1 | – | UKJENT |
+| 0x19 | 8 B | `13 b1 61 58 70 7d f2 e3` | samme i båt og kasse (id/hash) | BEVIST lik |
+| 0x21 | 3×f32 | 0,0,0 | aktørposisjon | ANTATT |
+| 0x2d | 9×f32 | identitet | aktørrotasjon | ANTATT |
+| 0x51 | f32 | 1.0 | – | UKJENT |
+| **0x55** | f32 | **250.0** (kasse: 9.0) | **masse** | ANTATT (rimelig: båt 250, kasse 9) |
+| 0x59–0x6f | div. | – | resten av aktørdata | UKJENT. Kopieres uendret |
+| **0x70** | i32 | **19** (kasse: 1) | **antall former** | BEVIST (stemmer med postene) |
+
+### 1.2 Formpost (fra 0x74, rett etter hverandre)
+| Felt | Type | Merknad |
+|---|---|---|
+| type | i32 | **0 = boks, 1 = kule, 2 = kapsel** (142/53/18 former i 112 filer) |
+| pos | 3×f32 | i aktørens akser (z opp) |
+| rot | 9×f32 | 3×3 rader |
+| – | f32 | alltid 1.0 |
+| – | i32 | alltid 0 |
+| – | i32 | 0 i 146 former. 21/16/7/19 i noen andre filer (UKJENT, kanskje flagg) |
+| gruppe/materiale | i32 | båt 3, kasse 1 (fordeling 1:97, 3:29, 2:7, 0:6, 6:5) |
+| – | f32 | alltid −1.0 |
+| – | i32 | alltid 0 |
+| mål | boks 3×f32 halvmål · kapsel f32 radius + f32 høyde · kule f32 radius |
+
+- **BEVIST:** 112 av 125 v2.5-filer med én aktør leses uten avvik. De 13 andre har et annet hode (ragdoll eller flere aktører) og er ikke relevante.
+- Etter siste form kommer et aktør-trailerfelt. Det ser likt ut i båt og kasse (`0xffffff00, −1, −1, −1, 255, …, 575, …`), så vi kopierer det uendret (UKJENT innhold).
+- **Båtens 19 former, BEVIST:** 17 bokser + 1 kapsel (mast, r 0.99, h 60.08, ved z 29.5) + 1 boks (ror, ved y −36). Største skrogboks har halvmål 7.86 × 1.07 × 28.84. Båten er ≈ 85 enheter lang fra baug til akter, med baugen mot +y.
+- **Kapselhøyde:** **ANTATT** at h er sylinderhøyden mellom halvkulesentrene (PhysX 2.8-konvensjon). Mastens topp ≈ 29.5 + 30 + 1 ≈ 60.5.
+
+## 2. Akseprøven (løp A)
+### 2.1 RC- og TW2-primitiver har samme lagringsform – BEVIST
+- TW2s `2_ALTAR_05.phx` og RCs skipsfiler bruker samme beholder (magi `9f9966f6`).
+- Begge har formnoder med Type 2 og barnenode `0xffffff04` (SelfMatrix, ParentMatrix, TMin/TMax) og samme verdityper: Type/SelfID 18, Name 22, TMin/TMax 20, matriser 21.
+- RC har i tillegg `BVCMaterial` (18), og RC-kapsler har `DestParams` (20).
+
+### 2.2 Plassering i tegne-aksene – BEVIST
+- Lokal = SelfMatrix · ParentMatrix⁻¹. Bokshalvmål = barnets TMax.
+- Den ytre TMin/TMax er AABB-en i tegne-aksene. Kontroll:
+  - TW2-alteret: 6 bokser, avvik ≤ 0.07.
+  - RC-master (kapsler): avvik ≤ 3e-6.
+  - RC-skrog: 28 bokser. Maks avvik 2.6 på bokser som er 40–130 lange. ANTATT: de lagrede AABB-ene er litt unøyaktige; vi bruker barnedataene.
+- **RC-kapsler har skalaen i matrisen,** med enhetskube ±0.5 (advarselen i §7). Radius = Sx/2 og sylinderhøyde = Sy, langs lokal y. **BEVIST:** MAST_01_A gir r 4.41, h 112.35, og regnet AABB treffer den lagrede innen 3e-6.
+- **RC-skrogbokser har ren rotasjon** (skala 1, ortonormal). BEVIST for alle 28.
+
+### 2.3 Tegne-akser → `.phs`-akser – BEVIST på ett objekt, ANTATT generelt
+- Regel: **pos_phs = A(pos_tegn)** og **rot_phs = R_tegn · A**, der A(x,y,z) = (−x, z, y). Det er samme regel som for meshkokingen.
+- **Rotasjonen:** alle 213 former i TW2s `.phs` med identitetsorientering har rot = A. BEVIST.
+- **Posisjon og mål:** 27 TW2-objekter har både `.phs` og `.phx`. Bare 3 kan sammenlignes direkte, fordi resten har annet hode eller er laget for ulike deler av objektet:
+  - `5_DUN_ADDONS_01_9`: AABB med A avviker 0.40, uten A 21.95 (objektet er 44 bred). **Regelen bekreftet.**
+  - Lampe og kokong: `.phs` og `.phx` dekker ulike deler (hengende del mot hele), så de kan ikke brukes som bevis.
+- **Begrensning:** `.phs` og `.phx` er laget hver for seg av TW2-utviklerne, så det finnes ingen eksakt fasit. Fasiten for løp A blir derfor: (1) regelen over, (2) RC-skrogets synlige mesh når det hentes ut i fase 2a, kontrollert som i fase 1 §6.4.
+
+## 3. CBoat – de tre ukjente
+### 3.1 Helteposisjon på båten
+- **BEVIST:**
+  - `CUnit::SetBoat` `0x528760`: `hero+0x140` = båt (referansetelt). Karakterkontrollerens kollisjonsgruppe byttes til 0x12 på båt og 0xf av båt (`0xa02c50`).
+  - Den heves av `CHero` vt+0x19c `0x6356e0`, som ved avstigning lagrer `_LAST_BOAT_POS_` = sektor + båtens posisjon (`[båt+0x58..0x60]`).
+  - Påstigning `0x52c810`/`0x52c930`: sjekker klasseflagg `0x1010412`, kaller `SetBoat`, setter båtens fører (`CBoat+0x17c`, `0x7aa9c0`), og **kopierer båtens 4×4-verdensmatrise (`båt+0x28`) inn i heltens** (`0x539500`, 16 dword). Ved annen sektor flyttes helten først med vt+0x118.
+- **Konsekvens:** helten plasseres i **båtmodellens origo** med båtens orientering.
+- **ANTATT:** heltens egen båtanimasjon ("OnBoat", `0x479ec7`) plasserer kroppen i forhold til origo, og helten kolliderer ikke med båtens former (gruppe 0x12).
+- **UKJENT:** hvordan helten følger båten hver frame. Ingen ny `SetWorldMatrix` fra båten ble funnet, bare ved påstigning.
+- **Krav til skonnerten:** origo må ligge der helten skal stå (ved rattet, på dekk). Se konflikten i 3.2.
+
+### 3.2 Fremdrift og styring
+- **BEVIST:** `CBoat` arver `CPassive`. Oppdateringen er `0x7ad510` → `0x7abd00` (1 257 instruksjoner), som bare kjører når en PhysX-aktør finnes (`båt+0x178`, fra fysikkobjektet `båt+0x9c`).
+- **Kraftbasert:** alle kall på aktøren bruker `NxForceMode 5` (= akselerasjon, uavhengig av masse). Eksempler:
+  - framover-kraft lokal y = `båt+0x1e4 · … · 0.008` (`0x7acb7f`)
+  - dreiemoment fra `båt+0x330 · 40` (`0x7acbd6`)
+  - vertikal demping −1.5 · vz (`0x7ad0a6`, vz fra hastigheten `0x7abdf5`)
+- **Rorets punkt er hardkodet:** punkthastigheten leses i lokal **(0, −40, 0)** (`0x7ad14b`, `[0xd81cec]` = −40), altså 40 enheter akter for origo.
+- **Alle båtkonstanter er globale og hardkodet:**
+  - `0xd81cc8`–`0xd81d28` og `0xca436c`–`0xca4374`, bl.a. ±40, 1000, 20, 0.5, 0.15, 0.523599
+  - Ingen av dem er per båtklasse.
+  - `boat.sailarea 0.5`, `longvelmax 20` og `sailspeed 0.15` i `autoexecGame.con` har samme verdier som de statiske globalene (0.5 / 20 / 0.15). Navnene finnes **ikke** i exe-en, så linjene gjør ingenting. Bare `boat.AutoSailLiftVal` (`0xd81d28`) er registrert.
+- **Konsekvens for størrelse (ANTATT, ut fra kraftmodus 5 og hardkodede konstanter):**
+  - Fart og svingrate blir de samme uansett skrogstørrelse og masse.
+  - Rorpunktet (−40) havner midtskips på en full skonnert (akter ≈ −175).
+  - Kollisjon med land og grunner skalerer med skroget.
+- **Flyting: UKJENT.** Ingen kraft med posisjon (oppdrift i punkter) ble funnet i båtkoden. Bare vertikal demping. Kandidater:
+  - generell oppdrift for `CPassive` (kassene fløt i øya-testen, §13)
+  - `ms.swim.BuoyancyMul` (`0xd84c00`) og `water.level` (`0xd803bc`)
+
+  Ingen av dem har direkte lesere, så de leses via en peker. **Dette er det viktigste som gjenstår:** det avgjør om vannlinja følger masse og formvolum, eller origo.
+- **Mulig konflikt (ANTATT):** hvis flytingen holder origo i vannlinja, mens helten plasseres i origo (3.1), vil helten stå i vannlinja inne i skroget på en stor skonnert. Den lille TW2-båten har dørk nesten i vannlinja. Mulige løsninger:
+  - origo på dekk med riktig masse/volum, hvis oppdriften er formbasert
+  - liten exe-endring som løfter helten
+  - nedskalering
+
+  Avgjøres når 3.2-flytingen er sporet.
+
+### 3.3 Båtkamera – omfang
+- **BEVIST:** kamerafunksjonen `0x4e3b50` velger båtparametere når et globalt tilstandsflagg er satt (`[0xdd5328]`, felt +0x28 i den globale tilstanden `0xdd5300`, kopiert inn i `0x442cd0`). Da leses globale konsollverdier: zoom maks = `interface.Camera.BoatZoomMax` `[0xd71758]` (`0x4e48e9`), pluss vinkler og avstander `0xd718f8`–`0xd7191c`.
+- **Ingen data per båt eller båtklasse inngår.** Omfanget er **globalt: alle båter.**
+- `interface.Camera.AddZOnBoat` (`0xd71788`) har ingen direkte leser. Den er enten ubrukt eller lest via en peker (UKJENT).
+- **Konsekvens:** større kamera for skonnerten betyr enten (a) at alle båter får det (enkelt, via vår `.con`), eller (b) en liten exe-krok som velger verdier etter båtklasse ved `0x4e48e9`.
+
+## 4. Riggnivåene (BEVIST fra `Ship_11_2.cfg`)
+Hver part-linje er `part NAVN id forelder sokkel null A B C tx ty tz rx ry rz skala`. Feltene A, B og C er oppgraderingsnøkler. **BEVIST:** de stemmer med RC-kommandoene `ship.SetMastUpg`, `SetCannonCountUpg` og `SetGalionType`.
+- **A = riggnivå 0/1/2.** Grunnsettet (0,0,0) = skrog, dekk, dekor og rigg nivå 1 (108 parts, mannskap medregnet). (1,0,0) = rigg nivå 2. (2,0,0) = rigg nivå 3. A 3–8 = galionsfigur 4–9.
+- **B = antall kanoner:** 0 → 2, 1 → +4, 2 → +8. Kanontypen følger riggnivået: CANNON_01, 03 eller 05.
+
+| Nivå | Master | Seil | Høyeste punkt (z) |
+|---|---|---|---|
+| 1 | MAST_01_A, MAST_02_A, MAST_02_B (+holder), 2× TOP_05 | 4: SQSAIL_01, SQSAIL_02, SAIL_01_A, SAIL_01 | ≈ 252 |
+| 2 | + MAST_01_B, MAST_02_C | 7 | ≈ 283 |
+| 3 | + MAST_01_C, 2× MAST_02_C | 11 | ≈ 339 |
+
+Høyden er regnet fra part-z + kapselens topp × skala, ut fra RC-kollisjonen. TW2-båtens mast er ≈ 60.
+
+**Skroget** (28 RC-bokser, regnet om, BEVIST mål): bredde 105, høyde fra kjøl til rekke 53, lengde **351** enheter. Måleenheten er den samme i begge spillene: tønner er ≈ 4 halvhøyde i begge (RC `BARREL_01`/TW2 `PHX_BARREL_02`). Støttes også av øya-importen.
+
+**Forhold til TW2-båten:** lengde 351/85 ≈ 4.1×, bredde 105/24 ≈ 4.4×, mast (nivå 1) 252/60 ≈ 4.2×.
+
+## 5. PotFF – båtplasseringer og farled
+- **BEVIST:** ingen av de lokale PotFF-sektorene har en båtklasse i typelista:
+  - `7_A01`: 168 typer, bare statiske `DLC_5_SHIP_03`-skip
+  - `7_D01`: vrak og `BOAT_07`-dekor
+  - `7_A01_1` og `12_a01` lot seg ikke lese med denne leseren
+- **ANTATT:** båtene ligger i andre sektorer, eller lages av oppdragsskriptet (`EQ_BOAT_01_DLC` har objektreferanse 501 i felt 4).
+- **UKJENT:** de konkrete plasseringene. Det krever innholdslista for PotFF-arkivet `DLC_PIRATES_PC.wd` (sektorene `7_B01`, `7_C01`, `7_A02`, `7_B02`, `7_C02`) og oppdragsfilene `Quests\TWII_DLC_SP1.qtx/.dat`. Ingenting av dette er hentet ut, slik du ba om.
+- **Kartet, BEVIST** (`CAMPAIGN_CONFIG_1.txt`): PotFF-hovedøya er et rutenett på 3×2 sektorer (7_A01–7_C02), omgitt av `Sea`-ruter med egen havsektor `Map_SeaDLC1.lnd`. `KillHeroOnSea 0`, altså lov å være på havet.
+- **Sektorstørrelse, ANTATT ≈ 5 120 enheter:** høydekartet er 512×512, og `MoveOutHero … 2560 2560` er midten.
+- **Farled-vurdering:** en full skonnert (351) er ≈ 7 % av en sektorbredde. Det er greit på åpent hav rundt øyene. Kaier, viker og elveløp er laget for en båt på ≈ 85. **UKJENT** hvor TW2s båter ligger fortøyd, så det kan ikke måles før plasseringene er kjent.
+
+## 6. Anbefaling (med evidens og avveininger)
+**Rigg: nivå 1.**
+- Færrest parts og seil (4).
+- Lavest (≈ 252).
+- Minst geometri.
+- TW2-båten har én animert hovedseil-del (`SailMain`), og nivå 1 har ett tydelig hovedseil (SAIL_01_A).
+- Nivå 2 og 3 kan legges til senere som egne klasser.
+
+**Skala: bygg i 1.0, men avgjør endelig skala først når flytingen (3.2) er sporet.**
+- **For 1.0:**
+  - Autentisk.
+  - Fart og styring er uavhengig av størrelse (kraftmodus 5).
+  - `.phs`-primitivene skaleres med objektets skala (prosedyren §2: posisjon × skala, bokser × |skala|; ANTATT også for `.phs`-veien). Da kan 0.5 eller 0.6 testes ved å endre plasseringens skala, uten nye filer.
+- **Mot 1.0:**
+  - Rorpunktet (−40) havner midtskips.
+  - Kaier og grunner.
+  - Det globale båtkameraet er for nært.
+  - Konflikten mellom heltens origo og vannlinja (3.2).
+- **0.5 (175 lang, 2× TW2-båten):** passer bedre i TW2s farvann, men ser ut som en leke ved siden av helten (rekka i knehøyde).
+
+**Testplassering: vår egen RC-sektor (`Map_RC_37_B02`, Dead Man's Treasure) på åpent hav.**
+- Hvorfor:
+  - Ingen vanlig PotFF-sektor endres.
+  - Lnd-verktøyet for akkurat denne sektoren finnes og er bevist (`lndconv`, `objdiff`).
+  - Det er hav rundt hele.
+  - Kollisjonen mot øya er allerede godkjent.
+- Ulempe: krever test-exe-en med koblingen 7_D03 → øya (RF14 i `skuddskill_ok`), ikke release-exe-en.
+- Alternativ når PotFF-plasseringene er kjent: bytte klassen i én eksisterende båt.
+
+## 7. Det som gjenstår før en spilltest kan foreslås
+1. **Flyting (3.2):** spore lesere av `ms.swim.BuoyancyMul`/`water.level` via pekere, eller `CPassive`-oppdriften. Avgjør origo-plassering og masse.
+2. **Hvordan helten følger båten hver frame (3.1).**
+3. **Fase 2a (krever uthenting, først etter din godkjenning):** RC-skonnertens vdf/mtr (103 filer), TW2-båtens chv/chm, PotFF-sektorlista og oppdragsfilene. Deretter kontrollen mot synlig skrog (fase 1 §6.4).
+
+**Kanoner** står fortsatt som framtidig grensesnitt (fase 1 §8). Kanonsoklene er nå kjent per nivå og antall (§4: B-feltet), men ingenting er implementert.
