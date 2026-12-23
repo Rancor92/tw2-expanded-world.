@@ -1,0 +1,21 @@
+OK   alle 79 rader i resultat_2a.tsv: fil finnes, storrelse og SHA-256 stemmer
+OK   filer i staging = rader i resultatet + 2 (81 filer); ekstra: [], mangler: []
+OK   ingen teksturer
+OK   RC: 67 rader, samme navn som manifestets 67
+OK   RC: offset/stored/unpacked/flag/key lik manifestet (avvik: [])
+OK   RC: alle 67 pakkes ut med zlib til riktig unpacked-storrelse (avvik: [])
+OK   RC-innholdsfortegnelse: SHA-256 = manifest og lik hodet hentet tidligere
+OK   TW2 Graphics.wd Models\EQ\BOAT_01\EQ_BOAT_01.chv: i TOC, offset 477923328, 333773 -> 1038766 byte
+OK   TW2 Graphics.wd Models\EQ\BOAT_01\ANI_EQ_BOAT_01.chm: i TOC, offset 480079872, 529966 -> 1082699 byte
+OK   TW2 Graphics.wd Models\EQ\BOAT_01\EQ_BOAT_01_FAKE.vdf: i TOC, offset 1063323648, 330211 -> 849885 byte
+OK   TW2 Graphics.wd Models\EQ\BOAT_01\EQ_BOAT_01_FAKE.mtr: i TOC, offset 1092487168, 4084 -> 28831 byte
+OK   TW2 DLC_PIRATES_PC.wd Models\EQ\BOAT_01\EQ_BOAT_01.chv: i TOC, offset 234516480, 333763 -> 1036840 byte
+
+Baatfiler (Models\EQ\BOAT_01\) i hver TW2-innholdsfortegnelse:
+  Graphics.wd        Models\EQ\BOAT_01\EQ_BOAT_01.chv                 stored   333773 unpacked  1038766
+  Graphics.wd        Models\EQ\BOAT_01\ANI_EQ_BOAT_01.chm             stored   529966 unpacked  1082699
+  Graphics.wd        Models\EQ\BOAT_01\EQ_BOAT_01_FAKE.vdf            stored   330211 unpacked   849885
+  Graphics.wd        Models\EQ\BOAT_01\EQ_BOAT_01_FAKE.mtr            stored     4084 unpacked    28831
+  DLC_PIRATES_PC.wd  Models\EQ\BOAT_01\EQ_BOAT_01.chv                 stored   333763 unpacked  1036840
+
+AVVIK: 0
