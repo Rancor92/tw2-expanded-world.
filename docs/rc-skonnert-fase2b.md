@@ -311,6 +311,8 @@ Fullt resultat i `tools/rc_ship/phs_roundtrip_result.txt`. Ingen RC- eller PotFF
 Ingenting av dette er startet. Det gjøres bare med din godkjenning. Metoden er den samme som `hent_rc`: jeg legger en `.bat` + `.ps1` i spillmappa, du kjører den, og den kopierer bare de nevnte bytene til en egen mappe. Spill- og arkivfiler endres ikke.
 
 **Oppdatert 23.12:** én samlet kjøring i stedet for tre runder. Skript og manifest ligger til gjennomgang i `tools/rc_ship/fase2a/` (se README der). Det er ikke kjørt og ikke lagt i spillmappa.
+
+**5.1-gjennomgang 23.12:** skriptet er sjekket statisk for Windows PowerShell 5.1: 0 kompatibilitetsfunn. Navn som bare skilte seg på store/små bokstaver er rettet, og stisjekkene er nå uten skille på store/små bokstaver. TOC-leseren gir samme resultat som Python på fem ekte v3/v4-arkiver, og 12/12 stand-in-tester består. Det som ikke kan verifiseres uten PC-en står i `tools/rc_ship/fase2a/README.md`.
 - **Innhold:**
   - de 67 RC-oppføringene for riggnivå 1 (50 modeller + 17 materialer, uten skadevarianter og mannskap)
   - TW2-båtens `.chv/.chm/.mtr/.vdf` fra båtmappa, funnet ved navn i innholdsfortegnelsen til `Graphics.wd`, `Update11–13`, `Update20` og `DLC_PIRATES_PC`
