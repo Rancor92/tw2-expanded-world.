@@ -861,3 +861,21 @@ Hashene er sjekket ved tilbakelesing.
 4. Styring og fart. Kraften er uavhengig av masse.
 5. Kameraet.
 6. Om det oppstår krasj. Hvis det krasjer, ligger årsaken trolig i punkt 1 eller 3.
+
+## 25. Første kjøretest (23.12.2026, 16:03)
+
+Fremgangsmåte: `TwoWorlds2_RCMusket_RF14.exe`, lagring fra hovedspillet, konsoll `Create RC_SKONNERT_01` ute på vannet
+(`jump 7_D03` virker ikke fra hovedspillet fordi sektoren er PotFF).
+
+BEVIST (skjermbilde fra Rancor):
+- Klassen spawnes med `Create`, modell og teksturer tegnes, skipet flyter.
+- Helten kommer om bord, og spillet viser styrehjelpen ("Turn the rudder left A or right D").
+- Kameraet havner bak/over akterenden.
+
+Feil:
+1. Havet tegnes ikke i et stort flatt område rundt skroget, og havbunnen synes. Området er større enn skrogets bredde og går
+   bak hekken. TW2-båtens 18 Box-noder er tynne plater i dekkshøyde som dekker innsiden av skroget (x ±12.7, z −33.5..38.3,
+   mot skroget ±14, −34..41). ANTATT: motoren skjuler vann etter båtens bokser eller avgrensningsboks (OCCWater-mål finnes i
+   exe-en). UKJENT: hvilken av dem, før vi har et skjermbilde av hele hullet på avstand.
+2. Helten kommer seg ikke ut av seilemodus. UKJENT: hvilken tast som ble prøvd, og om skipet var nær land.
+3. Tauene henger fortsatt løst (SHROUD_10, STAY_01, se §22).
