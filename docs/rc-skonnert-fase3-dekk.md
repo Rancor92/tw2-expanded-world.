@@ -94,3 +94,17 @@ Se rapporten 24.12, avsnittet «Spilltest for Rancor».
 - Derfor ga alle variantene (06, DEKK, DEKK2, 08, 10) samme resultat. Variant 06 + `..._exit40_park.exe` er riktig oppsett.
 - Å flytte testøya hjelper ikke, og grensen er ikke en verdensgrense som kan utvides: den finnes mellom alle sektorer.
 - Gjenstår: varig løsning for et skip som er parkert over en sektorgrense (se rapport 24.12).
+
+## 5. Sektorkant-sperre ved avstigning (kandidat 24.12)
+- **Kallsted (BEVIST statisk):** spillerens avstigning er heltkommando `0x1b` i kommandofordeleren `0x52e140` (hopptabell
+  `0x52e52c`/`0x52e5b4`) → `0x52e2c3` → `0x52c7c0` (eneste kaller) → `0x5287d0` (SetDriver(0), SetBoat(0), helten 40 fram, vt+0x118).
+  Tvungne avstigninger (død, skript, teleport, båtsetterne `0x7aac10`/`0x7aac50`, nettverk) går andre veier og røres ikke.
+- **Koordinater:** formenes verdensgrenser fra PhysX (`NxShape::getWorldBounds`, vt+0x10) for alle former i båtens aktører
+  (båt+0x9c, aktørliste +0x4c..+0x50). Samme sektorlokale ramme som heltens kontroller (bevist i heltloggen).
+- **Håndheving:** krok på `0x52c7c0` (6 byte). Ligger noen form med min x/y < 30 eller maks x/y > 5090, returnerer funksjonen uten å
+  gjøre noe: helten blir ved roret. Ellers kjører originalen uendret. Marginen 30 = kapselradius (ANTATT < 10) + avdrift/avrunding (20);
+  resten av avstanden kommer fra skrogets faktiske form og retning (skonnerten: 105 × 351 i dumpen).
+- `tools/exe_chain/make_kant.py` → `TwoWorlds2_RCMusket_RF14_exit40_kant.exe` (3fabdf02…), bygd på exit40_park. Emulert 38/38
+  (`make_kant_result.txt`) med de 148 ekte formene fra kollisjonsdumpen: Alsorna-posisjonen blokkeres, stranda og midt i sektoren
+  (5 retninger) tillates, 29 fra hver av de fire kantene blokkeres og 31 tillates (0° og 90°), uten båt / uten fysikk / sektorflagg
+  går som før, NaN blokkeres. Kollisjon og sektorgrenser er uendret. Fjernes med `fjern_kant_exe.bat` (flytter til backup).

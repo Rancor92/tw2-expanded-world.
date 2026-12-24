@@ -1,0 +1,41 @@
+PASS inn = exit40_park (43c01c5f...) 
+PASS 0x52c7c0 = push esi; mov esi,ecx; mov eax,[esi+0x24] 
+PASS 0x52c800 = pop esi; ret 
+PASS kommando 0x1b -> 0x52e2c3 -> call 0x52c7c0 
+PASS sektorstørrelse 5120.0 på 0xc8d698 
+PASS 0xf10100..0xf10a00 ledig 
+PASS kode passer i hulen 252 byte
+PASS kroken hopper til KSTUB 
+emulering med ekte former fra skip_dump.bin (148 former)
+PASS emu: Alsorna-testen (5114.7, 2219.7): blokkeres skrog x 5049..5154 y 2170..2521 
+PASS emu: stranda (3862.8, 1743.1): tillatt skrog x 3797..3902 y 1694..2044 
+PASS emu: midt i sektoren (2560, 2560): tillatt skrog x 2494..2599 y 2511..2861 
+PASS emu: midt i sektoren, dreid 0°: tillatt skrog x 2494..2599 y 2511..2861 
+PASS emu: midt i sektoren, dreid 90°: tillatt skrog x 2259..2609 y 2494..2599 
+PASS emu: midt i sektoren, dreid 180°: tillatt skrog x 2521..2626 y 2259..2609 
+PASS emu: midt i sektoren, dreid 270°: tillatt skrog x 2511..2861 y 2521..2626 
+PASS emu: midt i sektoren, dreid 45°: tillatt skrog x 2330..2611 y 2507..2761 
+PASS emu: skrog 29 fra x=0, dreid 0°: blokkeres skrog x 29..134 y 2511..2861 
+PASS emu: skrog 31 fra x=0, dreid 0°: tillatt skrog x 31..136 y 2511..2861 
+PASS emu: skrog 29 fra x=0, dreid 90°: blokkeres skrog x 29..379 y 2494..2599 
+PASS emu: skrog 31 fra x=0, dreid 90°: tillatt skrog x 31..381 y 2494..2599 
+PASS emu: skrog 29 fra x=5120, dreid 0°: blokkeres skrog x 4986..5091 y 2511..2861 
+PASS emu: skrog 31 fra x=5120, dreid 0°: tillatt skrog x 4984..5089 y 2511..2861 
+PASS emu: skrog 29 fra x=5120, dreid 90°: blokkeres skrog x 4741..5091 y 2494..2599 
+PASS emu: skrog 31 fra x=5120, dreid 90°: tillatt skrog x 4739..5089 y 2494..2599 
+PASS emu: skrog 29 fra y=0, dreid 0°: blokkeres skrog x 2494..2599 y 29..379 
+PASS emu: skrog 31 fra y=0, dreid 0°: tillatt skrog x 2494..2599 y 31..381 
+PASS emu: skrog 29 fra y=0, dreid 90°: blokkeres skrog x 2259..2609 y 29..134 
+PASS emu: skrog 31 fra y=0, dreid 90°: tillatt skrog x 2259..2609 y 31..136 
+PASS emu: skrog 29 fra y=5120, dreid 0°: blokkeres skrog x 2494..2599 y 4741..5091 
+PASS emu: skrog 31 fra y=5120, dreid 0°: tillatt skrog x 2494..2599 y 4739..5089 
+PASS emu: skrog 29 fra y=5120, dreid 90°: blokkeres skrog x 2259..2609 y 4986..5091 
+PASS emu: skrog 31 fra y=5120, dreid 90°: tillatt skrog x 2259..2609 y 4984..5089 
+PASS emu: uten båt -> originalen (ingen sjekk, ingen avstigning) 
+PASS emu: båt uten fysikkobjekt -> avstigning som før 
+PASS emu: fysikk ikke opprettet (flagg 0x78) -> avstigning som før 
+PASS emu: sektorflagg +0x358 satt -> originalens eget hopp til pop esi; ret 
+PASS emu: ugyldige grenser (NaN) -> blokkeres (sikker side) 
+PASS bare krokstedet, koden og grensekonstantene endret 225 byte
+resultat: 38/38 PASS
+ut /tmp/k2.exe 3fabdf022e03795478a98c06ce942676eade4f477472d03b6751d89dc9ee86e4
