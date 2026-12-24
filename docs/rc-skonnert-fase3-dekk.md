@@ -108,3 +108,7 @@ Se rapporten 24.12, avsnittet «Spilltest for Rancor».
   (`make_kant_result.txt`) med de 148 ekte formene fra kollisjonsdumpen: Alsorna-posisjonen blokkeres, stranda og midt i sektoren
   (5 retninger) tillates, 29 fra hver av de fire kantene blokkeres og 31 tillates (0° og 90°), uten båt / uten fysikk / sektorflagg
   går som før, NaN blokkeres. Kollisjon og sektorgrenser er uendret. Fjernes med `fjern_kant_exe.bat` (flytter til backup).
+- **BEVIST i spillet (Rancor 24.12 kl. 11:59, Alsorna, RC_SKONNERT_06 + exit40_kant):** «det funka» – avstigning sperret ved
+  sektorgrensen, og etter å ha seilt innover kom han ut og falt ikke. Kommando 0x1b er altså spillerens avstigning.
+- Merk: originalen hadde ingen sektorkant-sjekk (0x52c7c0 sjekker bare sektorflagg +0x358). De tidligere utgangsproblemene var
+  andre ting: de store .chv-boksene i 01 stengte utgangen, og 50 enheter bakover satte helten i sjøen (løst med exit40).
