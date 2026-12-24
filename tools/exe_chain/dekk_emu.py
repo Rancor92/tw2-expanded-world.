@@ -92,12 +92,14 @@ class World:
     def hook(self, mu, addr, size, _):
         h = self.handlers.get(addr)
         if not h: return
-        kind, nm, n = h; esp = mu.reg_read(R['esp']); arg = lambda i: self.u32(esp + 4 + 4 * i)
+        kind, nm, n = h
+        if kind == 'dump': return
+        esp = mu.reg_read(R['esp']); arg = lambda i: self.u32(esp + 4 + 4 * i)
         this = mu.reg_read(R['ecx']); ret = None
         if kind == 'k32':
             if nm == 'CreateFileA':
                 name = bytes(mu.mem_read(arg(0), 32)).split(b'\0')[0]
-                ok = name == b'dekk_logg.txt' and arg(1) == 4 and arg(4) == 4
+                ok = (name == b'dekk_logg.txt' and arg(1) == 4 and arg(4) == 4) or (name == b'skip_dump.bin' and arg(1) == 0x40000000 and arg(4) == 2)
                 if not ok: self.errors.append('CreateFileA feil argumenter %r' % name)
                 ret = 0x44
             elif nm == 'WriteFile':
