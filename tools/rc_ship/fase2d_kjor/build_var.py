@@ -21,7 +21,9 @@ Med 'vegg' lages RC_SKONNERT_07 (test9zu_vegg.wd): identisk med 06 (skall), men 
 flyttes vannrett utover langs innerflatens normal til den synlige ripas innerkant (x-flytt 6,3 / 6,3 / 5,1 / 3,1; doc 35).
 Med 'vant' lages RC_SKONNERT_11 (test9zq_vant.wd): identisk med 06 (skall, samme .phs), men undervantene SHROUD_01/03
 (id 11-14) dreies rundt festet i masta og skyves langs masta slik at endene står på vantbenkene (vant_korr.json, vant_fit.py),
-og den løse tauløkka ved roret (WHEEL_01, node RopeB_skn) er tatt ut.
+og den løse tauløkka ved roret (WHEEL_01, node RopeB_skn) er tatt ut. Runde 3: alle 9 taustativ (RACK_01/RACK_02, uten kollisjon)
+er tatt ut, og seilduken (FLAT1-nodene i SQSAIL_01/02, SAIL_01_A, STAYSAIL_01) har fått bakside: hver trekant kopieres med motsatt
+vinding og motsatt normal, så seilet synes fra begge sider uten å endre shader.
 usage: build_var.py <rc_ship_2a dir> <out dir> [dekk|dekk2|skall|vegg|enkel|gulv|kanon|vant]"""
 import sys, os, struct, zlib, hashlib, json, copy, numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -48,6 +50,7 @@ if MODE == 'kanon': VARIANTS = [('RC_SKONNERT_10', lambda r: True, False)]
 if MODE == 'vant': VARIANTS = [('RC_SKONNERT_11', lambda r: True, False)]
 VANT = json.load(open(os.path.join(HERE, 'vant_korr.json')))['korr'] if MODE == 'vant' else {}
 FJERN_LOKKE = False          # settes først for den synlige modellen, så .phs (skall-props regnes fra modellen) blir lik 06
+SEIL = ('SQSAIL_01', 'SQSAIL_02', 'SAIL_01_A', 'SAIL_01'); TOSIDIG = []
 VEGG_X = {14: 6.3, 16: 6.3, 18: 5.1, 24: 3.1}
 TAG = {'dekk': ('04', 'test9zx_dekk', 'Dekk'), 'dekk2': ('05', 'test9zw_dekk2', 'Dekk2'), 'skall': ('06', 'test9zv_skall', 'Skall'), 'vegg': ('07', 'test9zu_vegg', 'Vegg'), 'enkel': ('08', 'test9zt_enkel', 'Enkel'), 'gulv': ('09', 'test9zs_gulv', 'Gulv'), 'kanon': ('10', 'test9zr_kanon', 'Kanon'), 'vant': ('11', 'test9zq_vant', 'Vant')}.get(MODE)
 SKALL_SEL = ('MAST_01_A', 'MAST_02_A', 'WHEEL_01', 'BARREL_', 'CRATE_', 'PILE_', 'CANNON_', 'CABSTAN_', 'PUMP_', 'HATCH_01'); SKALL_T = 0.1
@@ -87,6 +90,7 @@ def build_meshes(keep):
                 Pp = {p[2]: p[3] for p in x[2] if p[0] == 'P'}
                 if b'VertexFormat' in Pp and b'Vertexes' in Pp:
                     if struct.unpack('<i', Pp.get(b'LODLevel', b'\0' * 4)[:4])[0] != 0: continue
+                    if FJERN_LOKKE and r[0].startswith('RACK_'): continue                         # taustativ (Rancor 24.12, runde 3)
                     if FJERN_LOKKE and r[0] == 'WHEEL_01' and Pp.get(b'Name', b'').split(b'\0')[0] == b'RopeB_skn': continue   # løs tauløkke ved roret (Rancor 24.12)
                     n = struct.unpack('<i', Pp[b'NumVertexes'][:4])[0]; st = len(Pp[b'Vertexes']) // n
                     V = np.frombuffer(Pp[b'Vertexes'], np.uint8).reshape(n, st)
@@ -103,12 +107,20 @@ def build_meshes(keep):
                     skin = np.zeros((n, 16), np.uint8); skin[:, 0:4] = np.frombuffer(struct.pack('<f', 1.0), np.uint8)
                     Vn = np.concatenate([newpos.astype(np.float32).view(np.uint8).reshape(n, 12), skin, nrm, tan, body[:, 8:]], axis=1)
                     assert Vn.shape[1] == 52
+                    faces, nf = Pp[b'Faces'], Pp[b'NumFaces']
+                    if FJERN_LOKKE and r[0] in SEIL and Pp.get(b'Name', b'').split(b'\0')[0] == b'FLAT1':   # tosidig seilduk
+                        k = struct.unpack('<i', nf[:4])[0]; assert len(faces) >= 2 * k and 2 * n <= 65535
+                        I = np.frombuffer(faces[:2 * k], np.uint16).reshape(-1, 3).astype(np.int64)
+                        back = Vn.copy(); back[:, 28:32] = enc(-(dec(body[:, 0:4]) @ R3), body[:, 3])
+                        Vn = np.concatenate([Vn, back]); I2 = np.concatenate([I, I[:, [0, 2, 1]] + n])
+                        faces = I2.astype(np.uint16).tobytes(); nf = struct.pack('<i', 2 * k) + nf[4:]; n = 2 * n
+                        TOSIDIG.append((r[1], r[0], k // 3))
                     mt = copy.deepcopy([c for c in x[2] if c[0] == 'N' and c[1] == 0xffffff03][0])
                     for p in mt[2]:
                         if p[0] == 'P' and p[2] == b'ShaderName':
                             cur = p[3].split(b'\0')[0].decode(); new = HS[cur.lower()]; p[3] = new.encode() + p[3][len(cur):]
                     name = Pp.get(b'Name', b'mesh').split(b'\0')[0]
-                    meshes.append(dict(name=(r[0] + '_' + name.decode('latin1'))[:60], faces=Pp[b'Faces'], nf=Pp[b'NumFaces'], n=n, V=Vn.tobytes(),
+                    meshes.append(dict(name=(r[0] + '_' + name.decode('latin1'))[:60], faces=faces, nf=nf, n=n, V=Vn.tobytes(),
                                        floor=Pp.get(b'Floor', bprops[b'Floor'][3]), mat=mt))
                     allpos.append(newpos)
                 walk(x[2])
@@ -309,6 +321,7 @@ for cls, keep, with_boxes in VARIANTS:
     meshes, pts = build_meshes(keep)
     chv = build_chv(meshes, with_boxes)
     files += [('Models\\EQ\\%s\\%s.chv' % (cls, cls), chv), ('Models\\EQ\\%s\\%s.phs' % (cls, cls), phs)]
+    if TOSIDIG: print('tosidig seilduk (id, del, trekanter):', TOSIDIG)
     rep[cls] = dict(mesh_noder=len(meshes), punkter=int(sum(m['n'] for m in meshes)), treffbokser=len(deck_plates) + (len(obstacles) if with_boxes == 'dekk2' else 0) if with_boxes in ('dekk', 'dekk2') else len(hull_boxes) if with_boxes else 0,
                     min=pts.min(0).round(1).tolist(), max=pts.max(0).round(1).tolist(), chv_bytes=len(chv))
 os.makedirs(OUT)

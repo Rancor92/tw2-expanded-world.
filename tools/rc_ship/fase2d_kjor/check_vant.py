@@ -1,7 +1,8 @@
 """Kontroll av RC_SKONNERT_11 mot 06, lest tilbake fra de ferdige wd-filene:
  - .phs byte-lik 06; .chv: samme noder i samme rekkefølge, og bare punktene i de fire undervant-delene (SHROUD_01/03) er endret
  - endene (laveste punkt per krok) i 11 ligger der vant_fit.py regnet (avvik < 0,05)
- - den løse tauløkka ved roret (WHEEL_01_RopeB_skn) er den eneste noden som er tatt ut
+ - den løse tauløkka ved roret (WHEEL_01_RopeB_skn) og alle taustativ (RACK_*) er tatt ut, ingenting annet
+ - seilduken (FLAT1 i de fire seildelene) er tosidig: originalen urørt + en kopi med motsatt normal og motsatt vinding
 usage: check_vant.py <06.wd> <11.wd> <vant_korr.json>"""
 import sys, os, struct, json, numpy as np
 sys.path.insert(0, '/home/claude/twx')
@@ -30,11 +31,23 @@ def meshes(chv):
 ma, mb = meshes(fa['RC_SKONNERT_X.chv']), meshes(fb['RC_SKONNERT_X.chv'])
 gone = [m for m in ma if m[0] == 'WHEEL_01_RopeB_skn']
 check('tauløkka ved roret finnes i 06 og er tatt ut i 11', len(gone) == 1 and not any(m[0] == 'WHEEL_01_RopeB_skn' for m in mb), '%d punkter' % (len(gone[0][1]) if gone else 0))
-ma = [m for m in ma if m[0] != 'WHEEL_01_RopeB_skn']
+racks = [m for m in ma if m[0].startswith('RACK_')]
+check('taustativene (RACK_*) finnes i 06 og er tatt ut i 11', racks and not any(m[0].startswith('RACK_') for m in mb), '%d noder, %d punkter' % (len(racks), sum(len(m[1]) for m in racks)))
+ma = [m for m in ma if m[0] != 'WHEEL_01_RopeB_skn' and not m[0].startswith('RACK_')]
 check('ellers samme mesh-noder og navn i samme rekkefølge', [m[0] for m in ma] == [m[0] for m in mb], '%d' % len(mb))
-changed = [a[0] for a, b in zip(ma, mb) if not np.array_equal(a[1], b[1]) or a[2] != b[2]]
-check('bare undervantenes punkter endret', changed and all(c.startswith(('SHROUD_01_', 'SHROUD_03_')) for c in changed), '%d noder: %s' % (len(changed), sorted(set(changed))))
-check('trekanter uendret overalt', all(a[2] == b[2] for a, b in zip(ma, mb)))
+SEIL = ('SQSAIL_01_FLAT1', 'SQSAIL_02_FLAT1', 'SAIL_01_A_FLAT1', 'SAIL_01_FLAT1')
+def dec(b): return (b[:, [2, 1, 0]].astype(np.float64) - 127.5) / 127.5
+ok2 = True; nseil = 0
+for a, b in zip(ma, mb):
+    if a[0] not in SEIL: continue
+    nseil += 1; n = len(a[1]); I = np.frombuffer(a[2], np.uint16).reshape(-1, 3); J = np.frombuffer(b[2], np.uint16).reshape(-1, 3)
+    ok2 &= len(b[1]) == 2 * n and np.array_equal(b[1][:n], a[1]) and np.array_equal(b[1][n:, :28], a[1][:, :28]) and np.array_equal(b[1][n:, 32:], a[1][:, 32:])
+    ok2 &= np.abs(dec(b[1][n:, 28:32]) + dec(a[1][:, 28:32])).max() < 0.02
+    ok2 &= len(J) == 2 * len(I) and np.array_equal(J[:len(I)], I) and np.array_equal(J[len(I):], I[:, [0, 2, 1]] + n)
+check('seilduk tosidig: originalen urørt + kopi med motsatt normal og motsatt vinding', ok2 and nseil == 7, '%d noder' % nseil)
+changed = [a[0] for a, b in zip(ma, mb) if a[0] not in SEIL and (not np.array_equal(a[1], b[1]) or a[2] != b[2])]
+check('ellers bare undervantenes punkter endret', changed and all(c.startswith(('SHROUD_01_', 'SHROUD_03_')) for c in changed), '%d noder: %s' % (len(changed), sorted(set(changed))))
+check('trekanter uendret utenom seilduken', all(a[2] == b[2] for a, b in zip(ma, mb) if a[0] not in SEIL))
 # endene: laveste punkt per krok per del, i cfg
 def ends(mlist, pref):
     out = []

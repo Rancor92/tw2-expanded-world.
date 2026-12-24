@@ -137,3 +137,17 @@ Se rapporten 24.12, avsnittet «Spilltest for Rancor».
   - SHROUD_01 (aktre) er byte-lik runde 1 (kontrollert).
   - WHEEL_01-noden `RopeB_skn` (løs tauløkke, 203 punkter) er tatt ut av den synlige modellen; .phs fortsatt byte-lik 06
     (skall-props regnes før løkka tas ut). `check_vant.py` 7/7, `vant_fit.py` 16/16 + klaring OK.
+
+## 7. Arbeidsliste 24.12 kl. 14:22 (runde 3, én samlet test)
+- **Taustativ:** alle 9 RACK_01/RACK_02 (18 noder, 83 343 punkter) tatt ut av den synlige modellen. De har ingen kollisjon (ikke i
+  SKALL_SEL); .phs fortsatt byte-lik 06.
+- **Tosidige seil:** seilduken (FLAT1-nodene i SQSAIL_01/02, SAIL_01_A, STAYSAIL_01; 7 noder) får en kopi med motsatt vinding og
+  motsatt normal. Ingen shader-endring. `check_vant.py` 9/9 (originalen urørt i første halvdel, kopien som beskrevet).
+- **Lyd ved roret** (`tools/exe_chain/make_kant2.py` → `TwoWorlds2_RCMusket_RF14_exit40_kant2.exe`, b91a7bef…, bygd på exit40_park
+  som kant): forsøk på avstigning mens sperret → `RCMusket\dry.wav`; når avstigning blir tillatt igjen mens helten står ved roret →
+  `RCMusket\ready.wav` (flintlås klar). PlaySoundA via GetModuleHandleA/GetProcAddress som i patch_flintlock. Tilstanden sjekkes i
+  båtens tick (krok 0x7abd4d) høyst hvert 200. ms når helt+0x140 = båten. Emulert 47/47 (`make_kant2_result.txt`).
+  ANTATT: [0xdd4b6c] er spillerhelten og helt+0x140 er båten mens han står ved roret.
+- **Ikon:** utsatt til egen runde (Rancors valg). TW2 tegner sikte/markører som partikkeleffekter foran kameraet (0x459be0,
+  `Particles\Interface\Cursors\Cursor*.prt`); et eget ikon må lages på samme måte.
+- Runde 2 av pakken ligger i `RCMusket_backup\fjernet_test9zq\..._runde2.wd`. Ny pakke c3ecc7db…

@@ -14,8 +14,8 @@
   ]
  },
  "RC_SKONNERT_11": {
-  "mesh_noder": 176,
-  "punkter": 359407,
+  "mesh_noder": 158,
+  "punkter": 283969,
   "treffbokser": 0,
   "min": [
    -76.4,
@@ -27,7 +27,7 @@
    261.1,
    439.3
   ],
-  "chv_bytes": 21393377
+  "chv_bytes": 17000819
  },
  "skall_props": [
   [
@@ -374,8 +374,8 @@
  },
  "wd": {
   "wd": "ZZ_RCIsland_test9zq_vant.wd",
-  "bytes": 7383040,
-  "sha256": "c0cced9c7477082900a98873e4061fcdc25aab61d1a815573df13ff3de02d969",
+  "bytes": 6035456,
+  "sha256": "c3ecc7db61d03b522dcfb0787a7b7ffbd17010d3b9d25690b6c8e37981f63761",
   "filer": [
    "Parameters\\ZZ_RCSkonnertVant.par",
    "Models\\EQ\\RC_SKONNERT_11\\RC_SKONNERT_11.chv",
