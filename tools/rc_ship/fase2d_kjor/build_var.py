@@ -19,6 +19,9 @@ og flytepunkter uendret. Props: RC-meshens 2.-98. persentil (cfg), masta: kjerne
 props innenfor 3 enheter av utgangspunktet tas ikke med.
 Med 'vegg' lages RC_SKONNERT_07 (test9zu_vegg.wd): identisk med 06 (skall), men skrogveggboksene #14, #16, #18 og #24
 flyttes vannrett utover langs innerflatens normal til den synlige ripas innerkant (x-flytt 6,3 / 6,3 / 5,1 / 3,1; doc 35).
+Med 'skonnert' lages den ENDELIGE skonnerten RC_SKONNERT_01 (24.12, opprydding): nøyaktig samme innhold som 'vant' (RC_SKONNERT_11,
+siste godkjente runde), men klassenavn RC_SKONNERT_01, Parameters\ZZ_RCSkonnert.par og pakken ZZ_RCSkonnert_1.wd. Teksturene ligger
+i ZZ_RCSkonnert_1/2/3.wd (lag_skonnertpakke.py), så de gamle testpakkene kan fjernes.
 Med 'vant' lages RC_SKONNERT_11 (test9zq_vant.wd): identisk med 06 (skall, samme .phs), men undervantene SHROUD_01/03
 (id 11-14) dreies rundt festet i masta og skyves langs masta slik at endene står på vantbenkene (vant_korr.json, vant_fit.py),
 og den løse tauløkka ved roret (WHEEL_01, node RopeB_skn) er tatt ut. Runde 3: alle 9 taustativ (RACK_01/RACK_02, uten kollisjon)
@@ -49,14 +52,16 @@ if MODE == 'enkel': VARIANTS = [('RC_SKONNERT_08', lambda r: True, False)]
 if MODE == 'gulv': VARIANTS = [('RC_SKONNERT_09', lambda r: True, False)]
 if MODE == 'kanon': VARIANTS = [('RC_SKONNERT_10', lambda r: True, False)]
 if MODE == 'vant': VARIANTS = [('RC_SKONNERT_11', lambda r: True, False)]
-VANT = json.load(open(os.path.join(HERE, 'vant_korr.json')))['korr'] if MODE == 'vant' else {}
+if MODE == 'skonnert': VARIANTS = [('RC_SKONNERT_01', lambda r: True, False)]
+ENDELIG = MODE in ('vant', 'skonnert')
+VANT = json.load(open(os.path.join(HERE, 'vant_korr.json')))['korr'] if ENDELIG else {}
 FJERN_LOKKE = False          # settes først for den synlige modellen, så .phs (skall-props regnes fra modellen) blir lik 06
 SEIL = ('SQSAIL_01', 'SQSAIL_02', 'SAIL_01_A', 'SAIL_01'); TOSIDIG = []
 VEGG_X = {14: 6.3, 16: 6.3, 18: 5.1, 24: 3.1}
-TAG = {'dekk': ('04', 'test9zx_dekk', 'Dekk'), 'dekk2': ('05', 'test9zw_dekk2', 'Dekk2'), 'skall': ('06', 'test9zv_skall', 'Skall'), 'vegg': ('07', 'test9zu_vegg', 'Vegg'), 'enkel': ('08', 'test9zt_enkel', 'Enkel'), 'gulv': ('09', 'test9zs_gulv', 'Gulv'), 'kanon': ('10', 'test9zr_kanon', 'Kanon'), 'vant': ('11', 'test9zq_vant', 'Vant')}.get(MODE)
+TAG = {'dekk': ('04', 'test9zx_dekk', 'Dekk'), 'dekk2': ('05', 'test9zw_dekk2', 'Dekk2'), 'skall': ('06', 'test9zv_skall', 'Skall'), 'vegg': ('07', 'test9zu_vegg', 'Vegg'), 'enkel': ('08', 'test9zt_enkel', 'Enkel'), 'gulv': ('09', 'test9zs_gulv', 'Gulv'), 'kanon': ('10', 'test9zr_kanon', 'Kanon'), 'vant': ('11', 'test9zq_vant', 'Vant'), 'skonnert': ('01', None, '')}.get(MODE)
 SKALL_SEL = ('MAST_01_A', 'MAST_02_A', 'WHEEL_01', 'BARREL_', 'CRATE_', 'PILE_', 'CANNON_', 'CABSTAN_', 'PUMP_', 'HATCH_01'); SKALL_T = 0.1
 FJERN = ('RACK_', 'MAST_HOLDER_', 'PUMP_')   # 'vant' runde 3-4: taustativ, nagleskinne rundt fremre mast, pumpa (Rancor 24.12)
-if MODE == 'vant': SKALL_SEL = tuple(x for x in SKALL_SEL if x != 'PUMP_')     # pumpa er borte: heller ingen kollisjon for den
+if ENDELIG: SKALL_SEL = tuple(x for x in SKALL_SEL if x != 'PUMP_')     # pumpa er borte: heller ingen kollisjon for den
 OBST = ('MAST_01_A', 'MAST_02_A', 'WHEEL_01', 'BARREL_', 'CRATE_', 'PILE_', 'CANNON_', 'CABSTAN_', 'PUMP_', 'HATCH_01', 'RACK_', 'MAST_HOLDER_', 'ANCHOR_HOLDER_')
 EXITP = np.array([-1.4, -138.0, 33.5])
 rows = [l.rstrip('\n').split('\t') for l in open(os.path.join(HERE, '..', 'fase2a', 'kandidat_skonnert_2a.tsv'))][1:]
@@ -201,7 +206,7 @@ y0, y1 = hb[:, 1].min(), hb[:, 1].max(); xh = max(abs(hb[:, 0].min() + O[0]), ab
 p1 = (float(-0.82 * xh - O[0]), float(y0 + 0.46 * (y1 - y0)), float(zwl)); p2 = (float(-O[0]), float(y0 + 0.92 * (y1 - y0)), float(zwl))
 ph2['points'] = [dict(pos=p1, rot=ph['points'][0]['rot'], weight=1.0), dict(pos=p2, rot=ph['points'][1]['rot'], weight=1.0)]
 skall_rep = []
-if MODE in ('skall', 'vegg', 'enkel', 'gulv', 'kanon', 'vant'):
+if MODE in ('skall', 'vegg', 'enkel', 'gulv', 'kanon', 'vant', 'skonnert'):
     for r in rows:
         if not r[0].startswith(SKALL_SEL): continue
         _, pts = build_meshes(lambda q, rid=r[1], nm=r[0]: q[1] == rid and q[0] == nm)
@@ -319,7 +324,7 @@ chk = parfmt.parse_full(par); assert parfmt.build(chk) == par
 
 rep = {'par': dict(klasser=[q['name'] for q in chk['objs'][1:]], modeller=[parfmt.pstr(chk['pool'], q['vals'][2]) for q in chk['objs'][1:]], referanser=tail)}
 files = [('Parameters\\ZZ_RCSkonnert%s.par' % TAG[2] if TAG else 'Parameters\\ZZ_RCSkonnertVar.par', par)]
-FJERN_LOKKE = MODE == 'vant'
+FJERN_LOKKE = ENDELIG
 for cls, keep, with_boxes in VARIANTS:
     meshes, pts = build_meshes(keep)
     chv = build_chv(meshes, with_boxes)
@@ -328,7 +333,10 @@ for cls, keep, with_boxes in VARIANTS:
     rep[cls] = dict(mesh_noder=len(meshes), punkter=int(sum(m['n'] for m in meshes)), treffbokser=len(deck_plates) + (len(obstacles) if with_boxes == 'dekk2' else 0) if with_boxes in ('dekk', 'dekk2') else len(hull_boxes) if with_boxes else 0,
                     min=pts.min(0).round(1).tolist(), max=pts.max(0).round(1).tolist(), chv_bytes=len(chv))
 os.makedirs(OUT)
-p = os.path.join(OUT, 'ZZ_RCIsland_%s.wd' % TAG[1] if TAG else 'ZZ_RCIsland_test9zy_varianter.wd')
+p = os.path.join(OUT, 'ZZ_RCSkonnert_1.wd' if MODE == 'skonnert' else 'ZZ_RCIsland_%s.wd' % TAG[1] if TAG else 'ZZ_RCIsland_test9zy_varianter.wd')
+if MODE == 'skonnert':                                              # de 5 teksturene som lå i kjorbar_1 følger med modellen
+    sys.path.insert(0, '/home/claude/twx'); from twx import wd as _wd
+    _a = _wd.Archive(os.path.join(W, 'tex_kjorbar_1.wd')); files += [(n, _a.read(n)) for n in _a.names() if n.lower().endswith('.dds')]
 wd.pack(files, p)
 if obst_rep: rep['hindringer'] = obst_rep
 if vegg_rep: rep['vegg_flytt'] = vegg_rep

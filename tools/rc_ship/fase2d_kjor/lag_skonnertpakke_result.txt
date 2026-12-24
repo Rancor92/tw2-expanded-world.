@@ -1,0 +1,6 @@
+PASS ZZ_RCSkonnert_2.wd = innholdet i kjorbar_2, byte-likt 13 filer, d219ed5dda0c63b9
+PASS ZZ_RCSkonnert_3.wd = innholdet i kjorbar_3, byte-likt 19 filer, 8946b77cd41f2727
+PASS alle 5 teksturer fra kjorbar_1 ligger i _1, byte-likt 
+PASS alle teksturer modellen bruker finnes i _1/_2/_3 (eller TW2: Eq_boat_sail_bump.dds) 38 navn, mangler []
+PASS ingen tekstur i to pakker []
+resultat: 5/5 PASS

@@ -173,3 +173,17 @@ Se rapporten 24.12, avsnittet «Spilltest for Rancor».
   (setGlobalPose vt+0x14, setLinearVelocity vt+0xe0, setAngularVelocity vt+0xe4); ready.wav etterpå. Ville målet ligget under 400 fra
   en sektorkant, flyttes det ikke (klikklyd). Emulert 36/36 (`make_skip2_result.txt`). ANTATT: føreren følger skipet (plasseres ved
   roret hver frame).
+
+## 9. BACKUPPUNKT og opprydding (24.12 kl. 15:32)
+**Backuppunkt = denne committen.** Gjeldende oppsett som fungerer i spillet (testet t.o.m. runde 4; skip2 ikke spilltestet ennå):
+- Exe: `TwoWorlds2_RCMusket_Skonnert.exe` = byte-lik `TwoWorlds2_RCMusket_RF14_skip2.exe` (e550dc4d…), kjede
+  DX10 → RCMusket → … → RF14 → exit40 → park → kant2 → skip2 (`tools/exe_chain/`).
+- Skonnerten heter nå **`RC_SKONNERT_01`** (`build_var.py … skonnert`): `ZZ_RCSkonnert_1.wd` (fe5d37cc…: klasse, .chv og .phs byte-like
+  RC_SKONNERT_11 i runde 4, + 5 teksturer), `_2.wd` (d219ed5d…) og `_3.wd` (8946b77c…) = teksturene fra kjorbar_2/_3, byte-like
+  (`lag_skonnertpakke.py` 5/5: alle 38 teksturnavn finnes, ingen dobbel).
+- `RCMusket\skip.ini` (44ebf344…), `RCMusket\ready.wav`, `RCMusket\dry.wav`.
+- Opprydding på PC-en: `rydd_opp.bat` flytter 53 filer (13 test-exe-er, 13 testpakker for skonnerten, 17 fjern-bat-er, logger, hjelpeskript)
+  til `RCMusket_backup\opprydding_2026-12-24\` (samme mappestruktur), sletter ingenting. `angre_opprydding.bat` flytter alt tilbake.
+  `fjern_skonnert.bat` fjerner den nye skonnerten. Øya-pakkene (ZZ_RCIsland_2…7, test, test2, test3, test5_crabs) og
+  installerens filer (TwoWorlds2_RCMusket.exe, ZZ_RCMusket.wd) røres ikke.
+- Merk: med testpakkene borte bruker øya sektoren fra test5_crabs (uten det gamle skonnertobjektet). Skipet lages med `Create RC_SKONNERT_01`.
