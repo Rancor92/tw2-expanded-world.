@@ -22,6 +22,7 @@ ikke noe dekk og skroget beholder dagens exit40_park-oppførsel.
 usage: make_dekk.py <exit40_park inn> <dekk_mesh.bin> <ut>"""
 import struct, hashlib, sys, pefile, keystone
 IN, MESH, OUT = sys.argv[1:4]
+DIAG = len(sys.argv) > 4 and sys.argv[4] == 'logg'     # diagnosevariant: skriver dekk_logg.txt i spillmappa
 sha = lambda b: hashlib.sha256(b).hexdigest()
 data = bytearray(open(IN, 'rb').read()); orig = bytes(data); mesh = open(MESH, 'rb').read()
 pe = pefile.PE(IN, fast_load=True); IB = pe.OPTIONAL_HEADER.ImageBase
@@ -40,6 +41,11 @@ MESHDATA, LEN = S + 0x3000, len(mesh)
 NSHAPES, MAXG = 148, 160
 F_414050, F_7079C0, F_PARK, F_TELE, SDKP = 0x414050, 0x7079c0, 0xf10000, 0x70bbe0, 0xe25440
 VT_SLOT = 0xca4488
+LOGN, LOGBUF, LOGNAME, HEXCH, LOGW = S + 0x1b40, S + 0x1b50, S + 0x1b80, S + 0x1ba0, S + 0x1b44
+IAT_CREATEFILE, IAT_WRITEFILE, IAT_CLOSE, IAT_TICK = 0xc7c230, 0xc7c178, 0xc7c204, 0xc7c234
+def LG(code, src):
+    if not DIAG: return ''
+    return 'pushfd\npushad\npush %s\npush %#x\ncall dlog\nadd esp, 8\npopad\npopfd\n' % (src, code)
 
 # ---- forhåndssjekk av inn-fil og patchsteder -------------------------------------------------------------------
 check('inn = exit40_park (43c01c5f...)', sha(orig).startswith('43c01c5f80b1c213'))
@@ -66,6 +72,115 @@ check('fila slutter ved siste seksjons rådata', len(data) == last.PointerToRawD
 check('kokt mesh starter med NXS\\x01MESH', mesh[:8] == b'NXS\x01MESH')
 
 # ---- kode -------------------------------------------------------------------------------------------------------
+DIAGCODE = f"""
+diag_hull:                  ; (båt): logger hvorfor find_hull eventuelt sier nei
+    push esi
+    push edi
+    push ebx
+    mov esi, dword ptr [esp+16]
+{LG(0x11, 'dword ptr [esi+0x9c]')}
+    mov edi, dword ptr [esi+0x9c]
+    test edi, edi
+    jz dh_end
+    movzx eax, byte ptr [edi+0x78]
+{LG(0x12, 'eax')}
+    mov eax, dword ptr [edi+0x50]
+    sub eax, dword ptr [edi+0x4c]
+{LG(0x13, 'eax')}
+    test byte ptr [edi+0x78], 0xc
+    jz dh_end
+    mov ebx, dword ptr [edi+0x4c]
+dh_l:
+    cmp ebx, dword ptr [edi+0x50]
+    jae dh_end
+    mov eax, dword ptr [ebx]
+    test eax, eax
+    jz dh_n
+    mov eax, dword ptr [eax]
+{LG(0x14, 'eax')}
+    test eax, eax
+    jz dh_n
+    push eax
+    mov ecx, eax
+    mov eax, dword ptr [ecx]
+    call dword ptr [eax+0x74]
+    movzx eax, al
+{LG(0x15, 'eax')}
+    pop ecx
+    mov eax, dword ptr [ecx]
+    call dword ptr [eax+0x4c]
+{LG(0x16, 'eax')}
+dh_n:
+    add ebx, 4
+    jmp dh_l
+dh_end:
+    pop ebx
+    pop edi
+    pop esi
+    ret
+
+dlog:                       ; (kode, verdi): legger "DEKK kode verdi tick" til dekk_logg.txt (høyst 4000 linjer)
+    cmp dword ptr [{LOGN:#x}], 4000
+    jae dl_r0
+    inc dword ptr [{LOGN:#x}]
+    push ebx
+    push esi
+    push edi
+    mov edi, {LOGBUF:#x}
+    mov dword ptr [edi], 0x4b4b4544
+    mov byte ptr [edi+4], 0x20
+    add edi, 5
+    mov eax, dword ptr [esp+16]
+    call dl_hex
+    mov byte ptr [edi], 0x20
+    inc edi
+    mov eax, dword ptr [esp+20]
+    call dl_hex
+    mov byte ptr [edi], 0x20
+    inc edi
+    call dword ptr [{IAT_TICK:#x}]
+    call dl_hex
+    mov word ptr [edi], 0x0a0d
+    push 0
+    push 0x80
+    push 4
+    push 0
+    push 3
+    push 4
+    push {LOGNAME:#x}
+    call dword ptr [{IAT_CREATEFILE:#x}]
+    cmp eax, -1
+    je dl_r
+    mov ebx, eax
+    push 0
+    push {LOGW:#x}
+    push 33
+    push {LOGBUF:#x}
+    push ebx
+    call dword ptr [{IAT_WRITEFILE:#x}]
+    push ebx
+    call dword ptr [{IAT_CLOSE:#x}]
+dl_r:
+    pop edi
+    pop esi
+    pop ebx
+dl_r0:
+    ret
+dl_hex:                     ; eax -> 8 hex-tegn på [edi], edi += 8
+    mov ecx, 8
+dlh_l:
+    rol eax, 4
+    mov edx, eax
+    and edx, 0xf
+    mov dl, byte ptr [edx+{HEXCH:#x}]
+    mov byte ptr [edi], dl
+    inc edi
+    dec ecx
+    jnz dlh_l
+    ret
+""" if DIAG else ""
+GCJ = "    jmp gc_r\n" if DIAG else ""
+DH = ("push esi\ncall diag_hull\nadd esp, 4\n") if DIAG else ""
 ASM = f"""
 h1:                         ; ecx = båt, [esp+4] = 1 (til 0x7079c0)
     pushad
@@ -76,7 +191,7 @@ h1:                         ; ecx = båt, [esp+4] = 1 (til 0x7079c0)
     jmp {F_7079C0:#x}
 
 h2:                         ; esi = båt (kalt fra 0x7abd38, skal returnere til 0x7abd41)
-    cmp dword ptr [esi+0x17c], 0
+{LG(0x0f, 'dword ptr [esi+0x17c]')}    cmp dword ptr [esi+0x17c], 0
     je h2_park
     pushad
     push esi
@@ -89,10 +204,10 @@ h2:                         ; esi = båt (kalt fra 0x7abd38, skal returnere til 
     ret
 h2_park:
     pushad
-    push esi
+{DH}    push esi
     call find_hull
     add esp, 4
-    test eax, eax
+{LG(0x17, 'eax')}    test eax, eax
     jnz h2_rc
     popad
     jmp {F_PARK:#x}
@@ -133,7 +248,8 @@ g_clear:                    ; esi = aktør; erstatter clearBodyFlag(0x7e)
     mov ecx, esi
     mov eax, dword ptr [ecx]
     call dword ptr [eax+0x168]
-gc_skip:
+{GCJ}gc_skip:
+{LG(0x60, 'esi')}gc_r:
     popad
     ret
 
@@ -450,7 +566,7 @@ ensure_mesh:                ; -> NxTriangleMesh* (lages én gang fra minnestrøm
     cmp dword ptr [{MESH_FAIL:#x}], 0
     jne em0
     mov ecx, dword ptr [{SDKP:#x}]
-    test ecx, ecx
+{LG(0x28, 'ecx')}    test ecx, ecx
     jz em_f
     mov dword ptr [{STREAM_POS:#x}], 0
     push {STREAM_OBJ:#x}
@@ -506,7 +622,7 @@ park_on:                    ; (båt, skrog)
     test eax, eax
     jz po_r
     mov esi, eax
-    cmp dword ptr [esi+4], edi
+{LG(0x20, 'esi')}    cmp dword ptr [esi+4], edi
     je po_same
     push edi
     push esi
@@ -520,7 +636,7 @@ po_same:
     push edi
     call is_frozen
     add esp, 4
-    test eax, eax
+{LG(0x21, 'eax')}    test eax, eax
     jnz po_fr
     push edi
     push esi
@@ -542,7 +658,7 @@ po_mk:
     cmp dword ptr [esi+0x14], 0
     jne po_r
     call ensure_mesh
-    test eax, eax
+{LG(0x22, 'eax')}    test eax, eax
     jz po_r
     mov dword ptr [{SHAPEDESC + 108:#x}], eax
     lea eax, [esi+0x18]
@@ -585,7 +701,7 @@ po_mk:
     mov ecx, eax
     mov eax, dword ptr [ecx]
     call dword ptr [eax+0x1c]
-    test eax, eax
+{LG(0x23, 'eax')}    test eax, eax
     jz po_fail
     mov dword ptr [esi+8], eax
     push {TAG:#x}
@@ -594,7 +710,7 @@ po_mk:
     call dword ptr [eax+0xc]
     jmp po_have
 po_fail:
-    mov dword ptr [esi+0x14], 1
+{LG(0x26, 'esi')}    mov dword ptr [esi+0x14], 1
     jmp po_r
 po_have:
     lea eax, [esi+0x18]
@@ -649,7 +765,7 @@ po_on:
     mov eax, dword ptr [ecx]
     call dword ptr [eax+0x68]
     or dword ptr [esi+0xc], 1
-po_r:
+{LG(0x25, 'dword ptr [esi+8]')}po_r:
     pop ebp
     pop edi
     pop esi
@@ -668,7 +784,7 @@ av_core:                    ; (båt): dekk AV + grupper tilbake
     test eax, eax
     jz av_r
     mov esi, eax
-    push dword ptr [esp+12]
+{LG(0x30, 'esi')}    push dword ptr [esp+12]
     call find_hull
     add esp, 4
     mov edi, eax
@@ -703,7 +819,7 @@ r_core:                     ; (fysobj): frigjør dekket før TW2 frigjør skroge
     test eax, eax
     jz rc_r
     mov esi, eax
-    mov eax, dword ptr [esp+12]
+{LG(0x40, 'esi')}    mov eax, dword ptr [esp+12]
     mov ecx, dword ptr [eax+0x50]
     sub ecx, dword ptr [eax+0x4c]
     cmp ecx, 4
@@ -812,7 +928,7 @@ v_nx:
     jb v_l
     jmp v_r
 v_off:
-    call {F_414050:#x}
+{LG(0x50, 'edi')}    call {F_414050:#x}
     push edi
     push esi
     call deck_off
@@ -869,7 +985,7 @@ h4_core:                    ; (båt): etter teleport - kopier skrogposen til dek
     mov ecx, dword ptr [esi+8]
     mov eax, dword ptr [ecx]
     call dword ptr [eax+0x14]
-    jmp h4_r
+{LG(0x70, 'edi')}    jmp h4_r
 h4_off:
     push edi
     push esi
@@ -880,6 +996,7 @@ h4_r:
     pop esi
     ret
 
+{DIAGCODE}
 ; ---------------- NxStream over den kokte meshen (thiscall, leser fra MESHDATA) ----------------
 st_dtor:
     ret 4
@@ -1012,6 +1129,7 @@ SD[68:72] = F4(1.0); SD[72:76] = F4(-1.0); SD[76:80] = F4(-1.0)
 put(SHAPEDESC, bytes(SD))
 put(ABSMASK, I4(0x7fffffff) * 4); put(EPS_T, F4(0.01)); put(EPS_R, F4(1e-4))
 put(MESHDATA, mesh)
+if DIAG: put(LOGNAME, b'dekk_logg.txt\0'); put(HEXCH, b'0123456789ABCDEF')
 for k in range(NENT): put(TABLE + k * ESZ + 0x10, I4(0xffffffff))
 
 # ---- patcher ------------------------------------------------------------------------------------------------------
@@ -1053,7 +1171,7 @@ if __name__ == '__main__':
     import dekk_emu                                                     # emulering av alle scenarier (eget skript)
     ok = dekk_emu.run(bytes(new), L, dict(S=S, TABLE=TABLE, ESZ=ESZ, NENT=NENT, MESHDATA=MESHDATA, LEN=LEN, TAG=TAG,
                                           STREAM_OBJ=STREAM_OBJ, STREAM_POS=STREAM_POS, MESH_PTR=MESH_PTR, MESH_FAIL=MESH_FAIL,
-                                          ACTORDESC=ACTORDESC, BODYDESC=BODYDESC, SHAPEDESC=SHAPEDESC, SHAPE_VT=SHAPE_VT, mesh=mesh))
+                                          ACTORDESC=ACTORDESC, BODYDESC=BODYDESC, SHAPEDESC=SHAPEDESC, SHAPE_VT=SHAPE_VT, mesh=mesh, DIAG=DIAG))
     check('emulering: alle scenarier', ok)
     # bare forventede bytes endret
     diff = [i for i in range(len(orig)) if orig[i] != new[i]]

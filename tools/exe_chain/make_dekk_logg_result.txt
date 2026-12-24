@@ -1,0 +1,76 @@
+PASS inn = exit40_park (43c01c5f...) 
+PASS H1 0x7aaa0d = call 0x7079c0 
+PASS H3 0x7ab227 = call 0x7079c0 
+PASS H2 0x7abd38 = call PARK + 4 nop 
+PASS R 0x5c7a8a = call 0x414050 
+PASS G1 0x707a46 = mov edx,[esi]; mov eax,[edx+0x168]; push 7e; mov ecx,esi; call eax 
+PASS G2 0x70977b = mov edx,[eax+0x168]; jmp 0x709789 
+PASS G2 0x709789 = push 7e; mov ecx,esi; call edx 
+PASS GS 0x7097db = mov edx,[eax]; mov ecx,eax; mov eax,[edx+8]; push 3; call eax 
+PASS GS 0x70984f = ... push 2; call eax 
+PASS G3 0x4fde47 = mov edx,[esi]; mov eax,[edx+0x168]; push 7e; jmp 0x4fde65 
+PASS G3 0x4fde65 = mov ecx,esi; call eax; inc edi 
+PASS V 0x7abd4d = mov eax,[esi+0x168] 
+PASS vt[67] 0xca4488 = 0x70bbe0 
+PASS siste seksjon er .reloc og slutter før 0xf1c000 
+PASS plass til ett seksjonshode til 
+PASS fila slutter ved siste seksjons rådata 
+PASS kokt mesh starter med NXS\x01MESH 
+PASS kode < 0x1800 byte 2841 byte
+PASS labeltabell følger koden 
+PASS h1 ligger først i seksjonen 
+  PASS emu: exit: SetDriver(0) fryser skroget (0x7e) og slår av kollisjonen, ingen dekk ennå []
+  PASS emu: exit: teller satt til 5 
+  PASS emu: parkering: dekk opprettet med gyldig kinematisk mesh-desc []
+  PASS emu: parkering: fetch (0x414050) før første poselesing 6 < 16
+  PASS emu: parkering: dekkets pose settes før kollisjon PÅ, og PÅ er siste PhysX-kall 
+  PASS emu: parkering: dekkpose == skrogpose 
+  PASS emu: parkering: dekk kollisjon PÅ, skrog frosset og kollisjon PÅ 
+  PASS emu: parkering: skroget aldri tint på veien (ingen clearBodyFlag) 
+  PASS emu: parkering: alle 148 skrogformer i gruppe 14, gamle grupper lagret 
+  PASS emu: parkering: dekket arver skrogets userData, aktørgruppe, form-userData og materiale 
+  PASS emu: parkering: dekket har navnemerket 
+  PASS emu: parkering: H2 bevarer ebx/esi/edi/ebp 
+  PASS emu: parkering: minnestrømmen gitt til createTriangleMesh, posisjon nullstilt 
+  PASS emu: V: uendret pose -> dekket blir stående; alle registre, xmm0-7 og eax-resultat riktig 
+  PASS emu: parkering x2: fortsatt ett dekk (ingen dobbel aktør) 
+  PASS emu: G2: clearBodyFlag hoppes over for parkert skrog []
+  PASS emu: G1: clearBodyFlag hoppes over for parkert skrog 
+  PASS emu: G3: clearBodyFlag hoppes over for parkert skrog 
+  PASS emu: GS: setGroup(3) på parkert skrog huskes, formen beholder 14 {'adr': 15851520, 'phys': 201339920, 'hull': 201338832, 'deck': 201340224, 'state': 3, 'pending': 3, 'fail': 0}
+  PASS emu: ombord: dekk kollisjon AV straks (H1), grupper tilbake (ventende 3) 
+  PASS emu: ombord: dekket av før SetDriver-frysingen 
+  PASS emu: ombord: tick med fører -> original 0x7079c0(0) tiner skroget (G1 slipper gjennom) []
+  PASS emu: V under seiling: ingenting skjer 
+  PASS emu: exit #2: samme dekk gjenbrukes og slås PÅ 
+  PASS emu: V: skrogposen endret -> dekket AV, grupper tilbake (fail-closed), registre bevart 
+  PASS emu: ingen feil i scenario 1 []
+  PASS emu: logg: linjeformat og forventet rekkefølge ved første parkering DEKK 0000000F 00000000 00001234 | DEKK 00000011 0C003410 00001234 | DEKK 00000012 0000000C 00001234 | DEKK 00000013 00000004 00001234 | DEKK 00000014 0C002FD0 00001234 | DEKK 00000015 00000001 00001234 | DEKK 00000016 00000094 00001234 | DEKK 00000017 0C002FD0 00001234 | DEKK 00000020 00F1E000 00001234 | DEKK 00000021 00000001 00001234 | DEKK 00000028 0C000840 00001234 | DEKK 00000022 4D455348 00001234 | DEKK 00000023 0C003540 00001234 | DEKK 00000025 0C003540 00001234 | DEKK 0000000F 00000000 00001234 | DEKK 00000011 0C003410 00001234 | DEKK 00000012 0000000C 00001234 | DEKK 00000013 00000004 00001234
+  PASS emu: teleport: vtabell-slot peker på H4 
+  PASS emu: teleport: original 0x70bbe0 kjørt, dekket følger ny skrogpose, fortsatt PÅ []
+  PASS emu: teleport: H4 returnerer med ret 0xc og bevarer ebx/esi/edi/ebp 
+  PASS emu: teleport: V ser ingen avvik etterpå 
+  PASS emu: lasting: H3 rører ikke den døde aktøren (ingen feil), innslaget forkastes []
+  PASS emu: lasting: nytt dekk i den nye scenen, akkurat ett []
+  PASS emu: fjerning: R frigjør dekket før TW2 frigjør skroget 5 < 7 []
+  PASS emu: fjerning: innslaget slettet, ingen foreldreløs dekksaktør 
+  PASS emu: strømming inn: ett nytt dekk []
+  PASS emu: nedriving: G3 tiner skroget som normalt (dødt dekk -> ikke parkert), ingen kall på dødt dekk []
+  PASS emu: nedriving: ny parkering lager nytt dekk uten å røre det døde []
+  PASS emu: to skip: to innslag, to dekk 
+  PASS emu: to skip: fjerning av A frigjør bare As dekk []
+  PASS emu: to skip: ombordstigning på B slår av Bs dekk 
+  PASS emu: TW2-båt: gammel oppførsel (tines, ingen dekk) 
+  PASS emu: TW2-båt: G3 tiner som før 
+  PASS emu: feilvei createTriangleMesh = NULL: ingen dekk, skrog frosset med kollisjon PÅ og uendrede grupper, ingen gjentatte forsøk []
+  PASS emu: feilvei createActor = NULL: ingen dekk, skrog frosset med kollisjon PÅ og uendrede grupper, ingen gjentatte forsøk []
+  PASS emu: ikke frosset ved teleport: dekket AV (fail-closed) 
+  PASS emu: full tabell (9. skip): ingen dekk for det niende, ingen feil 
+  PASS emu: minnestrøm: blandede lesinger gir nøyaktig meshbytene i rekkefølge 1127 byte
+  PASS emu: minnestrøm: resten via readBuffer = slutten av meshen; lesing forbi slutten gir 0 og ingen overløp [] pos=806895 len=806895 out=0x0 tail_ok=True
+  PASS emu: minnestrøm: store* returnerer this og rydder stakken 0xf1d890 0xb0f0000 []
+PASS emulering: alle scenarier 
+PASS bare patchstedene, seksjonshodet, antall seksjoner og SizeOfImage er endret i den gamle delen 97 byte
+PASS ny seksjon .dekk leses av pefile 
+PASS mesh i seksjonen = dekk_mesh.bin 
+ut /mnt/user-data/outputs/dekk/TwoWorlds2_RCMusket_RF14_exit40_dekk_logg.exe 5bc292d62383c2eef74ae4f9177a0412b3c6b511cc14919f1cc138382e71dd90

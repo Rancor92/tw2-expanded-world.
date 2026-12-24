@@ -47,6 +47,9 @@ class World:
             self.vt[kind] = vt
         for a, (nm, n) in TW2STUB.items():
             mu.mem_write(a, b'\xc2' + struct.pack('<H', n) if n else b'\xc3'); self.handlers[a] = ('tw2', nm, n)
+        self.filelog = []
+        for iat, (nm, n) in {0xc7c230: ('CreateFileA', 28), 0xc7c178: ('WriteFile', 20), 0xc7c204: ('CloseHandle', 4), 0xc7c234: ('GetTickCount', 0)}.items():
+            mu.mem_write(iat, struct.pack('<I', self.mkstub('k32', nm, n)))
         mu.hook_add(UC_HOOK_CODE, self.hook)
         self.objs = {}                          # adresse -> dict
         self.scene = self.new_scene(); self.sdk = self.new_obj('sdk', {})
@@ -91,6 +94,18 @@ class World:
         if not h: return
         kind, nm, n = h; esp = mu.reg_read(R['esp']); arg = lambda i: self.u32(esp + 4 + 4 * i)
         this = mu.reg_read(R['ecx']); ret = None
+        if kind == 'k32':
+            if nm == 'CreateFileA':
+                name = bytes(mu.mem_read(arg(0), 32)).split(b'\0')[0]
+                ok = name == b'dekk_logg.txt' and arg(1) == 4 and arg(4) == 4
+                if not ok: self.errors.append('CreateFileA feil argumenter %r' % name)
+                ret = 0x44
+            elif nm == 'WriteFile':
+                if arg(0) != 0x44: self.errors.append('WriteFile feil handle')
+                self.filelog.append(bytes(mu.mem_read(arg(1), arg(2)))); mu.mem_write(arg(3), struct.pack('<I', arg(2))); ret = 1
+            elif nm == 'CloseHandle': ret = 1
+            elif nm == 'GetTickCount': ret = 0x1234
+            mu.reg_write(R['eax'], ret); return
         if kind == 'tw2':
             self.log.append(('tw2', nm))
             if nm == 'teleport':
@@ -275,6 +290,13 @@ def run(img, L, C):
     st['pose'][9] += 0.5; n0 = len(w.log); ok = v_site(w, boat)
     check('V: skrogposen endret -> dekket AV, grupper tilbake (fail-closed), registre bevart', ok and w.objs[deck]['aflags'] & 1 and all(w.objs[s]['group'] != 14 for s in st['shapes']))
     check('ingen feil i scenario 1', not w.errors, str(w.errors))
+    if C.get('DIAG'):
+        lines = [l.decode() for l in w.filelog]
+        koder = [int(l.split()[1], 16) for l in lines]
+        rekke = [0x0f, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x20, 0x21, 0x28, 0x22, 0x23, 0x25]
+        it = iter(koder)
+        check('logg: linjeformat og forventet rekkefølge ved første parkering', all(len(l) == 33 and l.startswith('DEKK ') and l.endswith('\r\n') for l in lines) and bool(lines)
+              and all(k in it for k in rekke), ' | '.join(l.strip() for l in lines[:18]))
 
     # ---- 2: teleport (H4) -------------------------------------------------------------------------------------
     w = World(img, L, C); hull = w.new_actor(148); boat, phys = w.new_boat(hull)
