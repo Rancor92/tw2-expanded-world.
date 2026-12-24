@@ -320,6 +320,40 @@ h4_stub:                    ; thiscall, 3 arg (som 0x70bbe0)
     ret 0xc
 
 ; ---------------- kjerne (cdecl, bevarer ebx/esi/edi/ebp) ----------------
+find_hull_any:              ; (båt) -> skrogaktør med {NSHAPES} former, dynamisk eller statisk
+    mov eax, dword ptr [esp+4]
+    mov eax, dword ptr [eax+0x9c]
+    test eax, eax
+    jz fa0
+    test byte ptr [eax+0x78], 0xc
+    jz fa0
+    mov ecx, dword ptr [eax+0x50]
+    sub ecx, dword ptr [eax+0x4c]
+    cmp ecx, 4
+    jne fa0
+    mov eax, dword ptr [eax+0x4c]
+    mov eax, dword ptr [eax]
+    test eax, eax
+    jz fa0
+    mov eax, dword ptr [eax]
+    test eax, eax
+    jz fa0
+    push esi
+    mov esi, eax
+    mov ecx, esi
+    mov eax, dword ptr [ecx]
+    call dword ptr [eax+0x4c]
+    cmp eax, {NSHAPES}
+    jne fa1
+    mov eax, esi
+    pop esi
+    ret
+fa1:
+    pop esi
+fa0:
+    xor eax, eax
+    ret
+
 find_hull:                  ; (båt) -> skrogaktør: 1 aktør, dynamisk, {NSHAPES} former
     mov eax, dword ptr [esp+4]
     mov eax, dword ptr [eax+0x9c]
@@ -583,10 +617,15 @@ em0:
 em_r:
     ret
 
-is_frozen:                  ; (skrog) -> 1 hvis alle seks frys-bitene (0x02..0x40) er satt
+is_frozen:                  ; (skrog) -> 1 hvis statisk, eller alle seks frys-bitene (0x02..0x40) er satt
     push esi
     push ebx
     mov esi, dword ptr [esp+12]
+    mov ecx, esi
+    mov eax, dword ptr [ecx]
+    call dword ptr [eax+0x74]
+    test al, al
+    jz if1
     mov ebx, 2
 if_l:
     push ebx
@@ -598,6 +637,7 @@ if_l:
     shl ebx, 1
     cmp ebx, 0x80
     jb if_l
+if1:
     mov eax, 1
     jmp if_r
 if0:
@@ -785,7 +825,7 @@ av_core:                    ; (båt): dekk AV + grupper tilbake
     jz av_r
     mov esi, eax
 {LG(0x30, 'esi')}    push dword ptr [esp+12]
-    call find_hull
+    call find_hull_any
     add esp, 4
     mov edi, eax
     test edi, edi
@@ -893,12 +933,12 @@ v_core:                     ; (båt): skrogpose ulik lagret pose -> dekk AV
     call entry_find
     add esp, 4
     test eax, eax
-    jz v_r
+    jz v_park
     mov esi, eax
     test dword ptr [esi+0xc], 1
-    jz v_r
+    jz v_park
     push dword ptr [esp+16]
-    call find_hull
+    call find_hull_any
     add esp, 4
     mov edi, eax
     test edi, edi
@@ -936,6 +976,35 @@ v_off:
     jmp v_r
 v_drop:
     mov dword ptr [esi], 0
+    jmp v_r
+v_park:                     ; TW2 har bygd skipets fysikk på nytt (eller dekket mangler): lag dekket igjen
+    mov eax, dword ptr [esp+16]
+    cmp dword ptr [eax+0x17c], 0
+    jne v_r
+    push eax
+    call find_hull_any
+    add esp, 4
+    test eax, eax
+    jz v_r
+    mov edi, eax
+{LG(0x18, 'edi')}    mov ecx, edi
+    mov eax, dword ptr [ecx]
+    call dword ptr [eax+0x74]
+    test al, al
+    jz v_pk
+    push 1
+    mov ecx, edi
+    mov eax, dword ptr [ecx]
+    call dword ptr [eax+0x68]
+    push 0x7e
+    mov ecx, edi
+    mov eax, dword ptr [ecx]
+    call dword ptr [eax+0x164]
+v_pk:
+    push edi
+    push dword ptr [esp+20]
+    call park_on
+    add esp, 8
 v_r:
     pop ebx
     pop edi
@@ -957,7 +1026,7 @@ h4_core:                    ; (båt): etter teleport - kopier skrogposen til dek
     jz h4_r
     call {F_414050:#x}
     push dword ptr [esp+12]
-    call find_hull
+    call find_hull_any
     add esp, 4
     mov edi, eax
     test edi, edi

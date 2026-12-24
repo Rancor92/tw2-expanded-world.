@@ -342,6 +342,23 @@ def run(img, L, C):
     site_h2(w, boat)
     check('strømming inn: ett nytt dekk', sum(1 for a in w.objs[w.scene]['actors'] if w.objs[a]['kin']) == 1 and deck_of(w) != deck and not w.errors, str(w.errors))
 
+    # ---- 4b: TW2 river fysikken ~4 s etter parkering og bygger den på nytt (statisk skrog) -> V lager dekket igjen
+    w = World(img, L, C); hull = w.new_actor(148); boat, phys = w.new_boat(hull)
+    site_h2(w, boat); d1 = deck_of(w)
+    w.release_on_tw2 = [hull]; w.call(0x5c7a80, phys, [boat])
+    hs = w.new_actor(148, dynamic=False); rec = w.u32(w.u32(phys + 0x4c)); w.mu.mem_write(rec, struct.pack('<I', hs)); w.mu.mem_write(phys + 0x78, bytes([0x0a]))
+    ok1 = v_site(w, boat); d2 = deck_of(w)
+    check('gjenoppbygging: V lager nytt dekk på det nye (statiske) skroget', ok1 and d2 and d2 != d1 and w.objs[d2]['aflags'] & 1 == 0
+          and all(w.objs[x]['group'] == 14 for x in w.objs[hs]['shapes']) and w.objs[d2]['pose'] == w.objs[hs]['pose'] and not w.errors, str(w.errors))
+    for _ in range(3): v_site(w, boat)
+    check('gjenoppbygging: flere ticks gir fortsatt ett dekk', sum(1 for a in w.objs[w.scene]['actors'] if w.objs[a]['kin']) == 1 and not w.errors)
+    w.mu.mem_map(HERO, 0x1000); w.mu.mem_write(HERO + 4, struct.pack('<I', 100)); setdriver(w, boat, HERO)
+    for _ in range(2): v_site(w, boat)
+    check('gjenoppbygging: med fører lager V ikke dekk, dekket er AV', w.objs[d2]['aflags'] & 1 and not w.errors)
+    # TW2-båt: V gjør ingenting
+    w = World(img, L, C); h = w.new_actor(19); b, p = w.new_boat(h); v_site(w, b)
+    check('TW2-båt: V lager ikke dekk', not w.entries() and not w.errors)
+
     # ---- 5: scenenedriving uten R, ABA: ny aktør på samme adresse -----------------------------------------------
     w = World(img, L, C); hull = w.new_actor(148); boat, phys = w.new_boat(hull)
     site_h2(w, boat); deck = deck_of(w)
