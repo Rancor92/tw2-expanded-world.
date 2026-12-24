@@ -39,8 +39,9 @@ if MODE == 'dekk': VARIANTS = [('RC_SKONNERT_04', lambda r: True, 'dekk')]
 if MODE == 'dekk2': VARIANTS = [('RC_SKONNERT_05', lambda r: True, 'dekk2')]
 if MODE == 'skall': VARIANTS = [('RC_SKONNERT_06', lambda r: True, False)]
 if MODE == 'vegg': VARIANTS = [('RC_SKONNERT_07', lambda r: True, False)]
+if MODE == 'enkel': VARIANTS = [('RC_SKONNERT_08', lambda r: True, False)]
 VEGG_X = {14: 6.3, 16: 6.3, 18: 5.1, 24: 3.1}
-TAG = {'dekk': ('04', 'test9zx_dekk', 'Dekk'), 'dekk2': ('05', 'test9zw_dekk2', 'Dekk2'), 'skall': ('06', 'test9zv_skall', 'Skall'), 'vegg': ('07', 'test9zu_vegg', 'Vegg')}.get(MODE)
+TAG = {'dekk': ('04', 'test9zx_dekk', 'Dekk'), 'dekk2': ('05', 'test9zw_dekk2', 'Dekk2'), 'skall': ('06', 'test9zv_skall', 'Skall'), 'vegg': ('07', 'test9zu_vegg', 'Vegg'), 'enkel': ('08', 'test9zt_enkel', 'Enkel')}.get(MODE)
 SKALL_SEL = ('MAST_01_A', 'MAST_02_A', 'WHEEL_01', 'BARREL_', 'CRATE_', 'PILE_', 'CANNON_', 'CABSTAN_', 'PUMP_', 'HATCH_01'); SKALL_T = 0.1
 OBST = ('MAST_01_A', 'MAST_02_A', 'WHEEL_01', 'BARREL_', 'CRATE_', 'PILE_', 'CANNON_', 'CABSTAN_', 'PUMP_', 'HATCH_01', 'RACK_', 'MAST_HOLDER_', 'ANCHOR_HOLDER_')
 EXITP = np.array([-1.4, -138.0, 33.5])
@@ -173,7 +174,7 @@ y0, y1 = hb[:, 1].min(), hb[:, 1].max(); xh = max(abs(hb[:, 0].min() + O[0]), ab
 p1 = (float(-0.82 * xh - O[0]), float(y0 + 0.46 * (y1 - y0)), float(zwl)); p2 = (float(-O[0]), float(y0 + 0.92 * (y1 - y0)), float(zwl))
 ph2['points'] = [dict(pos=p1, rot=ph['points'][0]['rot'], weight=1.0), dict(pos=p2, rot=ph['points'][1]['rot'], weight=1.0)]
 skall_rep = []
-if MODE in ('skall', 'vegg'):
+if MODE in ('skall', 'vegg', 'enkel'):
     for r in rows:
         if not r[0].startswith(SKALL_SEL): continue
         _, pts = build_meshes(lambda q, rid=r[1], nm=r[0]: q[1] == rid and q[0] == nm)
@@ -198,6 +199,41 @@ if MODE == 'vegg':
         n = max([sg * R[j] for j in range(3) for sg in (1, -1)], key=lambda v: v @ inward)   # innerflatens normal
         h = np.array([n[0], n[1], 0.0]); h /= np.linalg.norm(h); d = tx / abs(n[0])
         sk['pos'] = tuple(map(float, c - h * d)); vegg_rep.append((k, round(d, 3), np.round(-h, 4).tolist()))
+enkel_rep = []
+if MODE == 'enkel':
+    # skrogveggene #14/#16/#18/#24 kuttes ved dekkshøyde (de stakk inn over dekket og ga fall ved rekka);
+    # rekka blir i stedet tynne plater langs den synlige innerkanten (78 stk., rekkeplater_v10.json)
+    def trim(c, R, e):
+        """kutt boksen fra toppen til ingen hjørner ligger over (laveste dekk over boksens lengde) - 0,5"""
+        cor = box_pts(c, R, e); ylo, yhi = cor[:, 1].min(), cor[:, 1].max()
+        tops = [pc[2] + pe[int(np.argmax(np.abs(pR[:, 2])))] for pc, pR, pe in deck_plates
+                if box_pts(pc, pR, pe)[:, 1].max() > ylo and box_pts(pc, pR, pe)[:, 1].min() < yhi]
+        if not tops: return c, e, None
+        zcut = min(tops) - 0.5; j = int(np.argmax(np.abs(R[:, 2]))); sgn = np.sign(R[j, 2])
+        def cut(t):
+            e2 = e.copy(); e2[j] = (t + e[j]) / 2; return c + sgn * R[j] * (t - e[j]) / 2, e2
+        lo_t, hi_t = -e[j] + 0.2, e[j]
+        if box_pts(*cut(lo_t)[:1], R, cut(lo_t)[1])[:, 2].max() > zcut: return None, None, zcut
+        if box_pts(c, R, e)[:, 2].max() <= zcut: return c, e, zcut
+        for _ in range(60):
+            mid = (lo_t + hi_t) / 2; cc, ee = cut(mid)
+            if box_pts(cc, R, ee)[:, 2].max() <= zcut: lo_t = mid
+            else: hi_t = mid
+        c2, e2 = cut(lo_t); return c2, e2, zcut
+    NSEG = 6                                          # hver vegg deles i 6 langs lengden, så kuttet følger dekkshøyden
+    nye = []
+    for k in sorted(VEGG_X, reverse=True):
+        sk = ph2['shapes'].pop(k); c = np.array(sk['pos']); R = np.array(sk['rot']).reshape(3, 3); e = np.array(sk['dims'])
+        L_ = int(np.argmax(e)); es = e.copy(); es[L_] = e[L_] / NSEG
+        for i in range(NSEG):
+            cs = c + R[L_] * (-e[L_] + es[L_] * (2 * i + 1))
+            c2, e2, zc = trim(cs, R, es)
+            if c2 is None: enkel_rep.append((k, i, 'fjernet')); continue
+            sh = dict(sk); sh['pos'] = tuple(map(float, c2)); sh['dims'] = tuple(map(float, e2)); nye.append(sh)
+            enkel_rep.append((k, i, round(float(zc + O[2]), 1) if zc is not None else None, round(float(box_pts(c2, R, e2)[:, 2].max() + O[2]), 1)))
+    ph2['shapes'] += nye
+    for kind, lab, pc, pR, pe, g in json.load(open(os.path.join(HERE, 'rekkeplater_v10.json'))):
+        sh = dict(tpl); sh['pos'] = tuple(map(float, pc)); sh['rot'] = tuple(map(float, pR)); sh['dims'] = tuple(map(float, pe)); ph2['shapes'].append(sh)
 phs = phsfile.write(ph2); assert phsfile.write(phsfile.read(phs)) == phs
 
 # klasser: kloner av EQ_BOAT_01 med hver sin modell
@@ -246,6 +282,7 @@ p = os.path.join(OUT, 'ZZ_RCIsland_%s.wd' % TAG[1] if TAG else 'ZZ_RCIsland_test
 wd.pack(files, p)
 if obst_rep: rep['hindringer'] = obst_rep
 if vegg_rep: rep['vegg_flytt'] = vegg_rep
+if enkel_rep: rep['vegg_kuttet_cfg_z'] = enkel_rep
 if skall_rep: rep['skall_props'] = skall_rep; rep['phs'] = dict(former=len(ph2['shapes']), masse=ph2['mass'], sha256=hashlib.sha256(phs).hexdigest())
 rep['wd'] = dict(wd=os.path.basename(p), bytes=os.path.getsize(p), sha256=hashlib.sha256(open(p, 'rb').read()).hexdigest(), filer=[n for n, _ in files])
 json.dump(rep, open(os.path.join(OUT, 'pakke_%s.json' % MODE if TAG else 'pakke_var.json'), 'w'), indent=1)
