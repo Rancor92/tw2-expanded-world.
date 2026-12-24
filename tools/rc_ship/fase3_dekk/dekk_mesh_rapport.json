@@ -1,0 +1,1648 @@
+{
+ "hjørner": 16965,
+ "trekanter": 32559,
+ "kokt_bytes": 806895,
+ "kokt_sha256": "f4352d142488b0c08fa936b88dcfd8bceb39fd9b8866e5ad8c2ff1ce331c75e6",
+ "dekk_normal_opp": 1.0,
+ "skall_vinding_utover": 1.0,
+ "mast_topp_cfg_z": 75.0,
+ "deler": [
+  {
+   "del_": "SHIP_01 (skrog)",
+   "node": "$Merged$",
+   "type": "mesh",
+   "trekanter": 76
+  },
+  {
+   "del_": "SHIP_01 (skrog)",
+   "node": "$Merged$",
+   "type": "mesh",
+   "trekanter": 2108
+  },
+  {
+   "del_": "SHIP_01 (skrog)",
+   "node": "$Merged$",
+   "type": "mesh",
+   "trekanter": 2888
+  },
+  {
+   "del_": "SHIP_01 (skrog)",
+   "node": "$Merged$",
+   "type": "mesh",
+   "trekanter": 256
+  },
+  {
+   "del_": "BOWSPRIT_01_A",
+   "node": "$Merged$",
+   "type": "ute",
+   "trekanter": 10816
+  },
+  {
+   "del_": "BOWSPRIT_01_A",
+   "node": "$Merged$",
+   "type": "ute",
+   "trekanter": 314
+  },
+  {
+   "del_": "BOWSPRIT_01_A",
+   "node": "$Merged$",
+   "type": "ute",
+   "trekanter": 24
+  },
+  {
+   "del_": "MAST_01_A",
+   "node": "$Merged$",
+   "type": "mesh",
+   "trekanter": 3648
+  },
+  {
+   "del_": "MAST_01_A",
+   "node": "$Merged$",
+   "type": "mesh",
+   "trekanter": 540
+  },
+  {
+   "del_": "MAST_01_A",
+   "node": "$Merged$",
+   "type": "mesh",
+   "trekanter": 224
+  },
+  {
+   "del_": "MAST_02_B",
+   "node": "$Merged$",
+   "type": "ute",
+   "trekanter": 652
+  },
+  {
+   "del_": "MAST_02_B",
+   "node": "$Merged$",
+   "type": "ute",
+   "trekanter": 3854
+  },
+  {
+   "del_": "MAST_02_B",
+   "node": "$Merged$",
+   "type": "ute",
+   "trekanter": 902
+  },
+  {
+   "del_": "TOP_05",
+   "node": "$Merged$",
+   "type": "ute",
+   "trekanter": 254
+  },
+  {
+   "del_": "MAST_02_A",
+   "node": "$Merged$",
+   "type": "mesh",
+   "trekanter": 500
+  },
+  {
+   "del_": "MAST_02_A",
+   "node": "$Merged$",
+   "type": "mesh",
+   "trekanter": 224
+  },
+  {
+   "del_": "MAST_02_A",
+   "node": "$Merged$",
+   "type": "mesh",
+   "trekanter": 7104
+  },
+  {
+   "del_": "TOP_05",
+   "node": "$Merged$",
+   "type": "ute",
+   "trekanter": 254
+  },
+  {
+   "del_": "SQSAIL_01",
+   "node": "$Merged$",
+   "type": "ute",
+   "trekanter": 5112
+  },
+  {
+   "del_": "SQSAIL_01",
+   "node": "FLAT1",
+   "type": "ute",
+   "trekanter": 1128
+  },
+  {
+   "del_": "SQSAIL_01",
+   "node": "FLAT1",
+   "type": "ute",
+   "trekanter": 870
+  },
+  {
+   "del_": "SQSAIL_02",
+   "node": "$Merged$",
+   "type": "ute",
+   "trekanter": 4248
+  },
+  {
+   "del_": "SQSAIL_02",
+   "node": "FLAT1",
+   "type": "ute",
+   "trekanter": 1128
+  },
+  {
+   "del_": "SQSAIL_02",
+   "node": "FLAT1",
+   "type": "ute",
+   "trekanter": 990
+  },
+  {
+   "del_": "SAIL_01_A",
+   "node": "$Merged$",
+   "type": "ute",
+   "trekanter": 1118
+  },
+  {
+   "del_": "SAIL_01_A",
+   "node": "FLAT1",
+   "type": "ute",
+   "trekanter": 3090
+  },
+  {
+   "del_": "SAIL_01_A",
+   "node": "FLAT1",
+   "type": "ute",
+   "trekanter": 512
+  },
+  {
+   "del_": "SAIL_01",
+   "node": "FLAT1",
+   "type": "ute",
+   "trekanter": 484
+  },
+  {
+   "del_": "SHROUD_03",
+   "node": "$Merged$",
+   "type": "ute",
+   "trekanter": 11048
+  },
+  {
+   "del_": "SHROUD_03",
+   "node": "$Merged$",
+   "type": "ute",
+   "trekanter": 2822
+  },
+  {
+   "del_": "SHROUD_03",
+   "node": "$Merged$",
+   "type": "ute",
+   "trekanter": 11048
+  },
+  {
+   "del_": "SHROUD_03",
+   "node": "$Merged$",
+   "type": "ute",
+   "trekanter": 2822
+  },
+  {
+   "del_": "SHROUD_01",
+   "node": "$Merged$",
+   "type": "ute",
+   "trekanter": 19590
+  },
+  {
+   "del_": "SHROUD_01",
+   "node": "$Merged$",
+   "type": "ute",
+   "trekanter": 4290
+  },
+  {
+   "del_": "SHROUD_01",
+   "node": "$Merged$",
+   "type": "ute",
+   "trekanter": 19590
+  },
+  {
+   "del_": "SHROUD_01",
+   "node": "$Merged$",
+   "type": "ute",
+   "trekanter": 4290
+  },
+  {
+   "del_": "RACK_01",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 12140
+  },
+  {
+   "del_": "RACK_01",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 228
+  },
+  {
+   "del_": "LINES_01",
+   "node": "$Merged$",
+   "type": "ute",
+   "trekanter": 8315
+  },
+  {
+   "del_": "LINES_01",
+   "node": "Lines2",
+   "type": "ute",
+   "trekanter": 395
+  },
+  {
+   "del_": "RACK_02",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 8068
+  },
+  {
+   "del_": "RACK_02",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 148
+  },
+  {
+   "del_": "LINES_03",
+   "node": "$Merged$",
+   "type": "ute",
+   "trekanter": 8220
+  },
+  {
+   "del_": "LINES_03",
+   "node": "Lines2",
+   "type": "ute",
+   "trekanter": 300
+  },
+  {
+   "del_": "RACK_01",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 12140
+  },
+  {
+   "del_": "RACK_01",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 228
+  },
+  {
+   "del_": "LINES_02",
+   "node": "$Merged$",
+   "type": "ute",
+   "trekanter": 8315
+  },
+  {
+   "del_": "LINES_02",
+   "node": "Lines2",
+   "type": "ute",
+   "trekanter": 395
+  },
+  {
+   "del_": "RACK_02",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 8068
+  },
+  {
+   "del_": "RACK_02",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 148
+  },
+  {
+   "del_": "LINES_03",
+   "node": "$Merged$",
+   "type": "ute",
+   "trekanter": 8220
+  },
+  {
+   "del_": "LINES_03",
+   "node": "Lines2",
+   "type": "ute",
+   "trekanter": 300
+  },
+  {
+   "del_": "STAY_01",
+   "node": "$Merged$",
+   "type": "ute",
+   "trekanter": 32
+  },
+  {
+   "del_": "RACK_02",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 8068
+  },
+  {
+   "del_": "RACK_02",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 148
+  },
+  {
+   "del_": "RACK_02",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 8068
+  },
+  {
+   "del_": "RACK_02",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 148
+  },
+  {
+   "del_": "RACK_02",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 8068
+  },
+  {
+   "del_": "RACK_02",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 148
+  },
+  {
+   "del_": "RACK_02",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 8068
+  },
+  {
+   "del_": "RACK_02",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 148
+  },
+  {
+   "del_": "RACK_02",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 8068
+  },
+  {
+   "del_": "RACK_02",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 148
+  },
+  {
+   "del_": "SHROUD_10",
+   "node": "$Merged$",
+   "type": "ute",
+   "trekanter": 2464
+  },
+  {
+   "del_": "SHROUD_10",
+   "node": "$Merged$",
+   "type": "ute",
+   "trekanter": 464
+  },
+  {
+   "del_": "SHROUD_10",
+   "node": "$Merged$",
+   "type": "ute",
+   "trekanter": 2464
+  },
+  {
+   "del_": "SHROUD_10",
+   "node": "$Merged$",
+   "type": "ute",
+   "trekanter": 464
+  },
+  {
+   "del_": "FLAG_01",
+   "node": "$Merged$",
+   "type": "ute",
+   "trekanter": 80
+  },
+  {
+   "del_": "FLAG_01",
+   "node": "FLAG_01|FLAT",
+   "type": "ute",
+   "trekanter": 1856
+  },
+  {
+   "del_": "GALION_01",
+   "node": "$Merged$",
+   "type": "mesh",
+   "trekanter": 6228
+  },
+  {
+   "del_": "WHEEL_01",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 3862
+  },
+  {
+   "del_": "WHEEL_01",
+   "node": "ster_whell",
+   "type": "skall",
+   "trekanter": 10800
+  },
+  {
+   "del_": "WHEEL_01",
+   "node": "ster_whell",
+   "type": "skall",
+   "trekanter": 1416
+  },
+  {
+   "del_": "WHEEL_01",
+   "node": "ster_lina",
+   "type": "ute",
+   "trekanter": 2604
+  },
+  {
+   "del_": "WHEEL_01",
+   "node": "ster_lina",
+   "type": "ute",
+   "trekanter": 468
+  },
+  {
+   "del_": "WHEEL_01",
+   "node": "ster_lina",
+   "type": "ute",
+   "trekanter": 72
+  },
+  {
+   "del_": "WHEEL_01",
+   "node": "RopeB_skn",
+   "type": "ute",
+   "trekanter": 336
+  },
+  {
+   "del_": "BARREL_01",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 1152
+  },
+  {
+   "del_": "BARREL_02",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 2210
+  },
+  {
+   "del_": "HATCH_01",
+   "node": "$Merged$",
+   "type": "mesh",
+   "trekanter": 540
+  },
+  {
+   "del_": "HATCH_01",
+   "node": "$Merged$",
+   "type": "mesh",
+   "trekanter": 8
+  },
+  {
+   "del_": "HATCH_01",
+   "node": "$Merged$",
+   "type": "mesh",
+   "trekanter": 272
+  },
+  {
+   "del_": "HATCH_03",
+   "node": "$Merged$",
+   "type": "mesh",
+   "trekanter": 622
+  },
+  {
+   "del_": "HATCH_03",
+   "node": "$Merged$",
+   "type": "mesh",
+   "trekanter": 4
+  },
+  {
+   "del_": "HATCH_03",
+   "node": "$Merged$",
+   "type": "mesh",
+   "trekanter": 1152
+  },
+  {
+   "del_": "LAMP_01",
+   "node": "$Merged$",
+   "type": "ute",
+   "trekanter": 658
+  },
+  {
+   "del_": "LAMP_01",
+   "node": "$Merged$",
+   "type": "ute",
+   "trekanter": 36
+  },
+  {
+   "del_": "LAMP_01",
+   "node": "$Merged$",
+   "type": "ute",
+   "trekanter": 334
+  },
+  {
+   "del_": "LAMP_01",
+   "node": "$Merged$",
+   "type": "ute",
+   "trekanter": 30
+  },
+  {
+   "del_": "ANCHOR_01",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 2136
+  },
+  {
+   "del_": "ANCHOR_HOLDER_01",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 323
+  },
+  {
+   "del_": "PILE_01",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 2402
+  },
+  {
+   "del_": "PILE_01",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 480
+  },
+  {
+   "del_": "PILE_01",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 2046
+  },
+  {
+   "del_": "PILE_02",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 2410
+  },
+  {
+   "del_": "PILE_02",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 480
+  },
+  {
+   "del_": "PILE_02",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 2044
+  },
+  {
+   "del_": "PILE_03",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 2558
+  },
+  {
+   "del_": "PILE_03",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 480
+  },
+  {
+   "del_": "PILE_03",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 3784
+  },
+  {
+   "del_": "PILE_02",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 2410
+  },
+  {
+   "del_": "PILE_02",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 480
+  },
+  {
+   "del_": "PILE_02",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 2044
+  },
+  {
+   "del_": "PILE_01",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 2402
+  },
+  {
+   "del_": "PILE_01",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 480
+  },
+  {
+   "del_": "PILE_01",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 2046
+  },
+  {
+   "del_": "PILE_02",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 2410
+  },
+  {
+   "del_": "PILE_02",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 480
+  },
+  {
+   "del_": "PILE_02",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 2044
+  },
+  {
+   "del_": "PILE_03",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 2558
+  },
+  {
+   "del_": "PILE_03",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 480
+  },
+  {
+   "del_": "PILE_03",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 3784
+  },
+  {
+   "del_": "PILE_02",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 2410
+  },
+  {
+   "del_": "PILE_02",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 480
+  },
+  {
+   "del_": "PILE_02",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 2044
+  },
+  {
+   "del_": "PILE_01",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 2402
+  },
+  {
+   "del_": "PILE_01",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 480
+  },
+  {
+   "del_": "PILE_01",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 2046
+  },
+  {
+   "del_": "BARREL_02",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 2210
+  },
+  {
+   "del_": "BARREL_02",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 2210
+  },
+  {
+   "del_": "ROPE_02",
+   "node": "$Merged$",
+   "type": "ute",
+   "trekanter": 4284
+  },
+  {
+   "del_": "ROPE_02",
+   "node": "$Merged$",
+   "type": "ute",
+   "trekanter": 4284
+  },
+  {
+   "del_": "ROPE_02",
+   "node": "$Merged$",
+   "type": "ute",
+   "trekanter": 4284
+  },
+  {
+   "del_": "ROPE_03",
+   "node": "$Merged$",
+   "type": "ute",
+   "trekanter": 1908
+  },
+  {
+   "del_": "ROPE_03",
+   "node": "$Merged$",
+   "type": "ute",
+   "trekanter": 1908
+  },
+  {
+   "del_": "ROPE_03",
+   "node": "$Merged$",
+   "type": "ute",
+   "trekanter": 1908
+  },
+  {
+   "del_": "ROPE_02",
+   "node": "$Merged$",
+   "type": "ute",
+   "trekanter": 4284
+  },
+  {
+   "del_": "ROPE_03",
+   "node": "$Merged$",
+   "type": "ute",
+   "trekanter": 1908
+  },
+  {
+   "del_": "LAMP_02",
+   "node": "$Merged$",
+   "type": "ute",
+   "trekanter": 140
+  },
+  {
+   "del_": "LAMP_02",
+   "node": "Lampa_Lina1",
+   "type": "ute",
+   "trekanter": 196
+  },
+  {
+   "del_": "LAMP_02",
+   "node": "Lampa_klosz",
+   "type": "ute",
+   "trekanter": 514
+  },
+  {
+   "del_": "LAMP_02",
+   "node": "Lampa_klosz",
+   "type": "ute",
+   "trekanter": 156
+  },
+  {
+   "del_": "LAMP_02",
+   "node": "pCylinder1",
+   "type": "ute",
+   "trekanter": 30
+  },
+  {
+   "del_": "LAMP_02",
+   "node": "polySurface843",
+   "type": "ute",
+   "trekanter": 36
+  },
+  {
+   "del_": "LAMP_02",
+   "node": "$Merged$",
+   "type": "ute",
+   "trekanter": 140
+  },
+  {
+   "del_": "LAMP_02",
+   "node": "Lampa_Lina1",
+   "type": "ute",
+   "trekanter": 196
+  },
+  {
+   "del_": "LAMP_02",
+   "node": "Lampa_klosz",
+   "type": "ute",
+   "trekanter": 514
+  },
+  {
+   "del_": "LAMP_02",
+   "node": "Lampa_klosz",
+   "type": "ute",
+   "trekanter": 156
+  },
+  {
+   "del_": "LAMP_02",
+   "node": "pCylinder1",
+   "type": "ute",
+   "trekanter": 30
+  },
+  {
+   "del_": "LAMP_02",
+   "node": "polySurface843",
+   "type": "ute",
+   "trekanter": 36
+  },
+  {
+   "del_": "BARREL_01",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 1152
+  },
+  {
+   "del_": "BARREL_02",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 2210
+  },
+  {
+   "del_": "CRATE_02",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 148
+  },
+  {
+   "del_": "CRATE_01",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 12
+  },
+  {
+   "del_": "CRATE_01",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 136
+  },
+  {
+   "del_": "ROPE_01",
+   "node": "$Merged$",
+   "type": "ute",
+   "trekanter": 1428
+  },
+  {
+   "del_": "ROPE_03",
+   "node": "$Merged$",
+   "type": "ute",
+   "trekanter": 1908
+  },
+  {
+   "del_": "MAST_HOLDER_02",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 2416
+  },
+  {
+   "del_": "MAST_HOLDER_02",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 1368
+  },
+  {
+   "del_": "CABSTAN_01",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 1840
+  },
+  {
+   "del_": "CABSTAN_01",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 1708
+  },
+  {
+   "del_": "PUMP_01",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 3556
+  },
+  {
+   "del_": "PUMP_01",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 398
+  },
+  {
+   "del_": "SHROUD_SHELF_02",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 250
+  },
+  {
+   "del_": "SHROUD_SHELF_02",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 250
+  },
+  {
+   "del_": "SHROUD_SHELF_03",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 282
+  },
+  {
+   "del_": "SHROUD_SHELF_03",
+   "node": "$Merged$",
+   "type": "skall",
+   "trekanter": 282
+  },
+  {
+   "del_": "SHIP_01_1",
+   "node": "$Merged$",
+   "type": "mesh",
+   "trekanter": 778
+  },
+  {
+   "del_": "SHIP_01_1",
+   "node": "$Merged$",
+   "type": "mesh",
+   "trekanter": 30
+  },
+  {
+   "del_": "SHIP_01_1",
+   "node": "$Merged$",
+   "type": "mesh",
+   "trekanter": 493
+  },
+  {
+   "del_": "SHIP_01_2",
+   "node": "$Merged$",
+   "type": "mesh",
+   "trekanter": 764
+  },
+  {
+   "del_": "SHIP_01_2",
+   "node": "$Merged$",
+   "type": "mesh",
+   "trekanter": 30
+  },
+  {
+   "del_": "SHIP_01_2",
+   "node": "$Merged$",
+   "type": "mesh",
+   "trekanter": 492
+  },
+  {
+   "del_": "SHIP_01_3",
+   "node": "$Merged$",
+   "type": "mesh",
+   "trekanter": 365
+  },
+  {
+   "del_": "SHIP_01_3",
+   "node": "$Merged$",
+   "type": "mesh",
+   "trekanter": 506
+  },
+  {
+   "del_": "SHIP_01_3",
+   "node": "$Merged$",
+   "type": "mesh",
+   "trekanter": 14
+  },
+  {
+   "del_": "SHIP_01_4",
+   "node": "$Merged$",
+   "type": "mesh",
+   "trekanter": 357
+  },
+  {
+   "del_": "SHIP_01_4",
+   "node": "$Merged$",
+   "type": "mesh",
+   "trekanter": 506
+  },
+  {
+   "del_": "SHIP_01_4",
+   "node": "$Merged$",
+   "type": "mesh",
+   "trekanter": 14
+  },
+  {
+   "del_": "SHIP_01_5",
+   "node": "$Merged$",
+   "type": "mesh",
+   "trekanter": 525
+  },
+  {
+   "del_": "SHIP_01_5",
+   "node": "$Merged$",
+   "type": "mesh",
+   "trekanter": 876
+  },
+  {
+   "del_": "SHIP_01_5",
+   "node": "$Merged$",
+   "type": "mesh",
+   "trekanter": 37
+  },
+  {
+   "del_": "SHIP_01_6",
+   "node": "$Merged$",
+   "type": "mesh",
+   "trekanter": 534
+  },
+  {
+   "del_": "SHIP_01_6",
+   "node": "$Merged$",
+   "type": "mesh",
+   "trekanter": 880
+  },
+  {
+   "del_": "SHIP_01_6",
+   "node": "$Merged$",
+   "type": "mesh",
+   "trekanter": 37
+  },
+  {
+   "del_": "CANNON_01",
+   "node": "Armata_all",
+   "type": "skall",
+   "trekanter": 7386
+  },
+  {
+   "del_": "CANNON_01",
+   "node": "Armata_all",
+   "type": "skall",
+   "trekanter": 7386
+  }
+ ],
+ "bygget": [
+  {
+   "del_": "SHIP_01 (skrog)",
+   "node": "$Merged$",
+   "type": "mesh",
+   "før": 76,
+   "etter": 76
+  },
+  {
+   "del_": "SHIP_01 (skrog)",
+   "node": "$Merged$",
+   "type": "mesh",
+   "før": 2108,
+   "etter": 2108
+  },
+  {
+   "del_": "SHIP_01 (skrog)",
+   "node": "$Merged$",
+   "type": "mesh",
+   "før": 2888,
+   "etter": 2888
+  },
+  {
+   "del_": "SHIP_01 (skrog)",
+   "node": "$Merged$",
+   "type": "mesh",
+   "før": 256,
+   "etter": 256
+  },
+  {
+   "del_": "MAST_01_A",
+   "node": "$Merged$",
+   "type": "mesh",
+   "før": 2112,
+   "etter": 422
+  },
+  {
+   "del_": "MAST_01_A",
+   "node": "$Merged$",
+   "type": "mesh",
+   "før": 440,
+   "etter": 86
+  },
+  {
+   "del_": "MAST_02_A",
+   "node": "$Merged$",
+   "type": "mesh",
+   "før": 440,
+   "etter": 86
+  },
+  {
+   "del_": "MAST_02_A",
+   "node": "$Merged$",
+   "type": "mesh",
+   "før": 2496,
+   "etter": 499
+  },
+  {
+   "del_": "RACK_01",
+   "node": "15:RACK_01",
+   "type": "skall",
+   "før": 12368,
+   "etter": 352
+  },
+  {
+   "del_": "RACK_02",
+   "node": "18:RACK_02",
+   "type": "skall",
+   "før": 8216,
+   "etter": 128
+  },
+  {
+   "del_": "RACK_01",
+   "node": "21:RACK_01",
+   "type": "skall",
+   "før": 12368,
+   "etter": 548
+  },
+  {
+   "del_": "RACK_02",
+   "node": "24:RACK_02",
+   "type": "skall",
+   "før": 8216,
+   "etter": 128
+  },
+  {
+   "del_": "RACK_02",
+   "node": "28:RACK_02",
+   "type": "skall",
+   "før": 8216,
+   "etter": 128
+  },
+  {
+   "del_": "RACK_02",
+   "node": "29:RACK_02",
+   "type": "skall",
+   "før": 8216,
+   "etter": 128
+  },
+  {
+   "del_": "RACK_02",
+   "node": "30:RACK_02",
+   "type": "skall",
+   "før": 8216,
+   "etter": 128
+  },
+  {
+   "del_": "RACK_02",
+   "node": "31:RACK_02",
+   "type": "skall",
+   "før": 8216,
+   "etter": 128
+  },
+  {
+   "del_": "RACK_02",
+   "node": "32:RACK_02",
+   "type": "skall",
+   "før": 8216,
+   "etter": 128
+  },
+  {
+   "del_": "GALION_01",
+   "node": "$Merged$",
+   "type": "mesh",
+   "før": 6228,
+   "etter": 933
+  },
+  {
+   "del_": "WHEEL_01",
+   "node": "135:WHEEL_01",
+   "type": "skall",
+   "før": 16078,
+   "etter": 3653
+  },
+  {
+   "del_": "BARREL_01",
+   "node": "137:BARREL_01",
+   "type": "skall",
+   "før": 1152,
+   "etter": 32
+  },
+  {
+   "del_": "BARREL_02",
+   "node": "138:BARREL_02",
+   "type": "skall",
+   "før": 2206,
+   "etter": 32
+  },
+  {
+   "del_": "HATCH_01",
+   "node": "$Merged$",
+   "type": "mesh",
+   "før": 540,
+   "etter": 540
+  },
+  {
+   "del_": "HATCH_01",
+   "node": "$Merged$",
+   "type": "mesh",
+   "før": 8,
+   "etter": 8
+  },
+  {
+   "del_": "HATCH_01",
+   "node": "$Merged$",
+   "type": "mesh",
+   "før": 272,
+   "etter": 272
+  },
+  {
+   "del_": "HATCH_03",
+   "node": "$Merged$",
+   "type": "mesh",
+   "før": 622,
+   "etter": 622
+  },
+  {
+   "del_": "HATCH_03",
+   "node": "$Merged$",
+   "type": "mesh",
+   "før": 4,
+   "etter": 4
+  },
+  {
+   "del_": "HATCH_03",
+   "node": "$Merged$",
+   "type": "mesh",
+   "før": 1152,
+   "etter": 1152
+  },
+  {
+   "del_": "ANCHOR_01",
+   "node": "142:ANCHOR_01",
+   "type": "skall",
+   "før": 2136,
+   "etter": 274
+  },
+  {
+   "del_": "ANCHOR_HOLDER_01",
+   "node": "143:ANCHOR_HOLDER_01",
+   "type": "skall",
+   "før": 323,
+   "etter": 32
+  },
+  {
+   "del_": "PILE_01",
+   "node": "144:PILE_01",
+   "type": "skall",
+   "før": 4928,
+   "etter": 644
+  },
+  {
+   "del_": "PILE_02",
+   "node": "145:PILE_02",
+   "type": "skall",
+   "før": 4934,
+   "etter": 442
+  },
+  {
+   "del_": "PILE_03",
+   "node": "146:PILE_03",
+   "type": "skall",
+   "før": 6822,
+   "etter": 32
+  },
+  {
+   "del_": "PILE_02",
+   "node": "147:PILE_02",
+   "type": "skall",
+   "før": 4934,
+   "etter": 96
+  },
+  {
+   "del_": "PILE_01",
+   "node": "148:PILE_01",
+   "type": "skall",
+   "før": 4928,
+   "etter": 32
+  },
+  {
+   "del_": "PILE_02",
+   "node": "149:PILE_02",
+   "type": "skall",
+   "før": 4934,
+   "etter": 278
+  },
+  {
+   "del_": "PILE_03",
+   "node": "150:PILE_03",
+   "type": "skall",
+   "før": 6822,
+   "etter": 32
+  },
+  {
+   "del_": "PILE_02",
+   "node": "151:PILE_02",
+   "type": "skall",
+   "før": 4934,
+   "etter": 32
+  },
+  {
+   "del_": "PILE_01",
+   "node": "152:PILE_01",
+   "type": "skall",
+   "før": 4928,
+   "etter": 3111
+  },
+  {
+   "del_": "BARREL_02",
+   "node": "153:BARREL_02",
+   "type": "skall",
+   "før": 2206,
+   "etter": 32
+  },
+  {
+   "del_": "BARREL_02",
+   "node": "154:BARREL_02",
+   "type": "skall",
+   "før": 2206,
+   "etter": 32
+  },
+  {
+   "del_": "BARREL_01",
+   "node": "165:BARREL_01",
+   "type": "skall",
+   "før": 1152,
+   "etter": 32
+  },
+  {
+   "del_": "BARREL_02",
+   "node": "166:BARREL_02",
+   "type": "skall",
+   "før": 2206,
+   "etter": 32
+  },
+  {
+   "del_": "CRATE_02",
+   "node": "167:CRATE_02",
+   "type": "skall",
+   "før": 148,
+   "etter": 32
+  },
+  {
+   "del_": "CRATE_01",
+   "node": "168:CRATE_01",
+   "type": "skall",
+   "før": 148,
+   "etter": 32
+  },
+  {
+   "del_": "MAST_HOLDER_02",
+   "node": "171:MAST_HOLDER_02",
+   "type": "skall",
+   "før": 3784,
+   "etter": 1483
+  },
+  {
+   "del_": "CABSTAN_01",
+   "node": "172:CABSTAN_01",
+   "type": "skall",
+   "før": 3548,
+   "etter": 64
+  },
+  {
+   "del_": "PUMP_01",
+   "node": "173:PUMP_01",
+   "type": "skall",
+   "før": 3954,
+   "etter": 64
+  },
+  {
+   "del_": "SHROUD_SHELF_02",
+   "node": "174:SHROUD_SHELF_02",
+   "type": "skall",
+   "før": 250,
+   "etter": 456
+  },
+  {
+   "del_": "SHROUD_SHELF_02",
+   "node": "175:SHROUD_SHELF_02",
+   "type": "skall",
+   "før": 250,
+   "etter": 442
+  },
+  {
+   "del_": "SHROUD_SHELF_03",
+   "node": "176:SHROUD_SHELF_03",
+   "type": "skall",
+   "før": 282,
+   "etter": 498
+  },
+  {
+   "del_": "SHROUD_SHELF_03",
+   "node": "177:SHROUD_SHELF_03",
+   "type": "skall",
+   "før": 282,
+   "etter": 423
+  },
+  {
+   "del_": "SHIP_01_1",
+   "node": "$Merged$",
+   "type": "mesh",
+   "før": 778,
+   "etter": 778
+  },
+  {
+   "del_": "SHIP_01_1",
+   "node": "$Merged$",
+   "type": "mesh",
+   "før": 30,
+   "etter": 30
+  },
+  {
+   "del_": "SHIP_01_1",
+   "node": "$Merged$",
+   "type": "mesh",
+   "før": 493,
+   "etter": 493
+  },
+  {
+   "del_": "SHIP_01_2",
+   "node": "$Merged$",
+   "type": "mesh",
+   "før": 764,
+   "etter": 764
+  },
+  {
+   "del_": "SHIP_01_2",
+   "node": "$Merged$",
+   "type": "mesh",
+   "før": 30,
+   "etter": 30
+  },
+  {
+   "del_": "SHIP_01_2",
+   "node": "$Merged$",
+   "type": "mesh",
+   "før": 492,
+   "etter": 492
+  },
+  {
+   "del_": "SHIP_01_3",
+   "node": "$Merged$",
+   "type": "mesh",
+   "før": 365,
+   "etter": 365
+  },
+  {
+   "del_": "SHIP_01_3",
+   "node": "$Merged$",
+   "type": "mesh",
+   "før": 506,
+   "etter": 506
+  },
+  {
+   "del_": "SHIP_01_3",
+   "node": "$Merged$",
+   "type": "mesh",
+   "før": 14,
+   "etter": 14
+  },
+  {
+   "del_": "SHIP_01_4",
+   "node": "$Merged$",
+   "type": "mesh",
+   "før": 357,
+   "etter": 357
+  },
+  {
+   "del_": "SHIP_01_4",
+   "node": "$Merged$",
+   "type": "mesh",
+   "før": 506,
+   "etter": 506
+  },
+  {
+   "del_": "SHIP_01_4",
+   "node": "$Merged$",
+   "type": "mesh",
+   "før": 14,
+   "etter": 14
+  },
+  {
+   "del_": "SHIP_01_5",
+   "node": "$Merged$",
+   "type": "mesh",
+   "før": 525,
+   "etter": 525
+  },
+  {
+   "del_": "SHIP_01_5",
+   "node": "$Merged$",
+   "type": "mesh",
+   "før": 876,
+   "etter": 876
+  },
+  {
+   "del_": "SHIP_01_5",
+   "node": "$Merged$",
+   "type": "mesh",
+   "før": 37,
+   "etter": 37
+  },
+  {
+   "del_": "SHIP_01_6",
+   "node": "$Merged$",
+   "type": "mesh",
+   "før": 534,
+   "etter": 534
+  },
+  {
+   "del_": "SHIP_01_6",
+   "node": "$Merged$",
+   "type": "mesh",
+   "før": 880,
+   "etter": 880
+  },
+  {
+   "del_": "SHIP_01_6",
+   "node": "$Merged$",
+   "type": "mesh",
+   "før": 37,
+   "etter": 37
+  },
+  {
+   "del_": "CANNON_01",
+   "node": "203:CANNON_01",
+   "type": "skall",
+   "før": 7386,
+   "etter": 840
+  },
+  {
+   "del_": "CANNON_01",
+   "node": "205:CANNON_01",
+   "type": "skall",
+   "før": 7386,
+   "etter": 706
+  }
+ ],
+ "forenkling_avvik_p999": {
+  "MAST_01_A": 1.2814904672219454,
+  "MAST_02_A": 0.9733917599288561,
+  "GALION_01": 0.5178713373066207
+ },
+ "skall_maks_utstikk": {
+  "RACK_01 (skall)": 2.5386819623350667,
+  "RACK_02 (skall)": 2.339936303696799,
+  "WHEEL_01 (skall)": 3.684657472590514,
+  "BARREL_01 (skall)": 0.6470963776250126,
+  "BARREL_02 (skall)": 2.579693667443089,
+  "ANCHOR_01 (skall)": 2.1362934515858547,
+  "ANCHOR_HOLDER_01 (skall)": 2.3091447028931436,
+  "PILE_01 (skall)": 2.81242474829836,
+  "PILE_02 (skall)": 3.491217158294421,
+  "PILE_03 (skall)": 2.4069590264431655,
+  "CRATE_02 (skall)": 1.4190061499225537,
+  "CRATE_01 (skall)": 1.1710838096427234,
+  "MAST_HOLDER_02 (skall)": 4.7188308907713425,
+  "CABSTAN_01 (skall)": 2.369942468076956,
+  "PUMP_01 (skall)": 2.3232833188777904,
+  "SHROUD_SHELF_02 (skall)": 4.393483810911205,
+  "SHROUD_SHELF_03 (skall)": 2.685442640765536,
+  "CANNON_01 (skall)": 3.05989098632303
+ },
+ "gangflate": {
+  "stråler": 27151,
+  "uten_kollisjon": 1,
+  "dz_median": 0.0,
+  "dz_p99": 9.343309168630178,
+  "dz_maks": 47.21179777344966,
+  "over_1": 3214,
+  "bom_eksempler": [
+   [
+    44.0,
+    88.0
+   ]
+  ]
+ },
+ "gangflate_skrog_dekk_avvik_kilder": {
+  "PILE_01|152:PILE_01|skall": 237,
+  "PILE_02|145:PILE_02|skall": 170,
+  "PILE_02|147:PILE_02|skall": 161,
+  "PILE_02|149:PILE_02|skall": 131,
+  "PILE_03|146:PILE_03|skall": 124,
+  "PILE_02|151:PILE_02|skall": 116,
+  "PILE_01|144:PILE_01|skall": 112,
+  "CANNON_01|205:CANNON_01|skall": 93,
+  "PILE_01|148:PILE_01|skall": 90,
+  "PILE_03|150:PILE_03|skall": 83,
+  "CANNON_01|203:CANNON_01|skall": 78,
+  "MAST_HOLDER_02|171:MAST_HOLDER_02|skall": 56
+ },
+ "gangflate_skrog_dekk": {
+  "stråler": 22365,
+  "median": 0.0,
+  "p99": 9.451214985620775,
+  "over_1": 1706,
+  "høyere_enn_synlig_over_1": 1688,
+  "lavere_enn_synlig_over_1": 18
+ },
+ "skall_over_aapent_dekk_maks_sideavstand_til_prop": 6.6781358424748,
+ "gangflate_props": {
+  "stråler": 4785,
+  "median": 0.43193445087417714,
+  "p99": 8.905880693208228,
+  "over_1": 1508,
+  "høyere_enn_synlig_over_1": 1372,
+  "lavere_enn_synlig_over_1": 136
+ },
+ "rigg": {
+  "kollisjonsprøver": 227913,
+  "maks_avstand_til_medtatt_synlig": 5.647136035045225,
+  "over_3": 45
+ },
+ "utelatte_deler_i_mesh": []
+}

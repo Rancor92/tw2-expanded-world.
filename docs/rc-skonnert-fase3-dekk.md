@@ -1,0 +1,83 @@
+# RC-skonnert fase 3: DEKK – egen kokt kollisjonsaktør når skipet er parkert
+
+Spor 1 (valgt 24.12): én kokt trianglemesh i en egen kinematisk PhysX-aktør. Skrogets .phs (variant 06) og flytefysikken
+er urørt. Kandidat: `TwoWorlds2_RCMusket_RF14_exit40_dekk.exe`
+(sha256 `72859aa35184d8e0302e728e3c6b5f7addb927009f0dda4b963dc2a209ef9fc1`), bygd på `..._exit40_park.exe` (`43c01c5f…`).
+
+## 1. Kollisjonsmeshen (`tools/rc_ship/fase3_dekk/build_dekkmesh.py`)
+- Kilde: de synlige LOD 0-trekantene i samme plassering som RC_SKONNERT_02/06, i .phs-lokal ramme (cfg − O).
+  Aksene RC → cfg via AM, uten vindingsflipp (samme praksis som TW2s egne kokte .phx, `rc_island/island/assets.py`).
+- **Med som mesh** (forenklet med målt avvik): skrog `SHIP_01`, `SHIP_01_1–6`, `GALION_01`, `HATCH_01/03`, mastene
+  `MAST_01_A`/`MAST_02_A` opp til cfg z 75.
+- **Med som konvekse skall** per forekomst, delt til utstikket er ≤ 2,5 der det lar seg gjøre: tønner, kasser, hauger, kanoner,
+  gangspill, pumpe, mastefot, anker og ankerholder, nagleskinner, røstjern, rattstativ og ratt.
+- **Ute** (aldri usynlige vegger): `BOWSPRIT`, `MAST_02_B`, `TOP`, `SQSAIL`, `SAIL`, `SHROUD`, `LINES`, `STAY`, `FLAG`,
+  `LAMP`, `ROPE`, rattlinene `ster_lina` og `RopeB_skn`.
+- **Resultat:** 16 965 hjørner og 32 559 trekanter. Kokt med NVIDIAs egen PhysXCooking.dll (2.8.3) i emulator:
+  806 895 byte, sha256 `f4352d14…`.
+- **Kontroller** (fullt tall i `dekk_mesh_rapport.json`):
+  - Gangflater: 27 151 loddrette stråler.
+    - Bare 1 stråle har synlig flate uten kollisjon (ved ankeret, x 44, y 88).
+    - Der toppen er skrog eller dekk: median avvik 0. Bare 18 stråler ligger mer enn 1 lavere enn det synlige.
+    - De 1 688 som ligger høyere, ligger innenfor fotavtrykket til propskall (hauger, kanoner, mastefot), høyst 6,7 til siden.
+  - Toppflatenes normaler peker opp (+1,0). Skallene har samme vinding.
+  - Forenkling, p99,9-avvik: mastene 1,3 / 1,0, galionen 0,5.
+  - Største utstikk for skallene: mastefot 4,7, ratt 3,7, hauger opptil 3,5, ellers ≤ 3,1.
+  - Rigg: ingen utelatt del er med. Største avstand fra kollisjon til medtatt synlig geometri er 5,6; 49 av 227 913 prøver er over 3.
+
+## 2. Exe-patchen (`tools/exe_chain/make_dekk.py`, emulering `dekk_emu.py`, logg `make_dekk_result.txt`)
+Ny seksjon `.dekk` på VA 0xf1c000 (RWX). Den inneholder kode (2 251 byte), descriptorer, NxStream, en tabell for 8 skip og
+den kokte meshen.
+
+| Krok | Sted | Gjør |
+|---|---|---|
+| H1 | 0x7aaa0d SetDriver | dekket AV og skrogformene tilbake, så original frys |
+| H3 | 0x7ab227 vt[12] | som H1 |
+| H2 | 0x7abd38 tick ved teller 0 (erstatter PARK) | **Med fører:** dekket AV og original 0x7079c0(0). **Uten fører og RC-skrog:** skroget får kollisjon PÅ og blir frosset, så PARK_ON. Ellers den gamle PARK |
+| H4 | CBoat vt[67] (0xca4488) | etter teleport (0x70bbe0) kopieres posen til dekket på nytt |
+| R | 0x5c7a8a i 0x5c7a80 | dekket frigjøres og innslaget slettes, før TW2 frigjør skroget |
+| G1/G2/G3 | 0x707a46, 0x70977b, 0x4fde47 | de tre stedene som gjør `clearBodyFlag(0x7e)`: hoppes over for et parkert RC-skrog med dekket på |
+| GS | 0x7097db, 0x70984f | `setGroup(3/2)` fra 0x7096a0 på et parkert skrog huskes; formene beholder 14 |
+| V | 0x7abd4d hver tick | hvis skrogposen avviker fra den lagrede posen: dekket AV (fail-closed for A1) |
+
+**PARK_ON**, i denne rekkefølgen:
+1. `0x414050`: ingen simulering pågår.
+2. Innslag i tabellen.
+3. Sjekk at skroget er frosset (alle seks bitene 0x02–0x40).
+4. Opprett dekket ved behov:
+   - `createTriangleMesh` fra minnestrømmen, én gang
+   - `createActor` med kollisjonen AV
+   - aktørgruppe, userData, form-userData og materiale arves fra skroget
+   - navnemerke `RC_DEKK`
+5. Les skrogposen og sett dekkets pose.
+6. Lagre formgruppene og sett skroget til gruppe 14.
+7. **Til sist:** dekkets kollisjon PÅ.
+
+**Fail-closed:** ingen SDK, `createTriangleMesh` eller `createActor` gir NULL, full tabell, ≠ 148 former, ≠ 1 aktør, eller skroget
+er ikke frosset. Da lages ikke noe dekk, og skroget oppfører seg som i exit40_park. Tabellinnslag verifiseres mot
+`scene->getActors()` og navnemerket før dekket brukes. Døde pekere blir aldri dereferert.
+
+**Antakelser:**
+
+| | Påstand | Håndtering |
+|---|---|---|
+| A1 | Et frosset skrog står helt stille | vakt V; i tillegg den bevisste rekkefølgen |
+| A2 | Mesh på en kinematisk aktør fungerer | Fail-closed: NULL gir intet dekk. Mesh-former (debris) og dynamiske former (båten) virker allerede hver for seg i spillet. Kombinasjonen testes i spill |
+| A3 | Minnestrømmen er riktig | Lukket: egen NxStream, emulert byte for byte over hele meshen |
+| A4 | Kontaktrutinen 0xa015d0 tåler dekket | Dekket arver skrogets `userData`, aktørgruppe og form-userData, slik at TW2s kontakt- og trefferkode ser det som skroget |
+
+**Emulering:** 74/74 PASS, med hele den patchede exe-en lastet. Ekte TW2-kode kjøres i: SetDriver, 0x7079c0, PARK, 0x414050 og 0x5c7a80.
+Scenarier:
+- exit, parkering og ombordstigning, med rekkefølgebevis
+- teleport
+- lasting med foreldet innslag
+- fjerning og strømming
+- scenenedriving (ABA)
+- to skip
+- TW2-båt
+- feilveier
+- full tabell
+- minnestrømmen
+
+## 3. Spilltest (samlet, én økt)
+Se rapporten 24.12, avsnittet «Spilltest for Rancor».
