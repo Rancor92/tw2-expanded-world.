@@ -1,0 +1,47 @@
+PASS inn = exit40_kant2 (b91a7bef...) 
+PASS PARK: cmp eax,148 / jne 
+PASS 0x7ad329 = mulss xmm0,[0xd81cec] (-40, ror) 
+PASS 0x7ac838 = divss xmm0,[0xd81d04] (20) 
+PASS 0x7ac861 = mulss xmm1,[0xd81cfc] (0.05) 
+PASS konstantene -40 / 20 / 0.05 
+PASS 0x7ac81c = mulss xmm0,[esp+0x20] (virkningsgrad) 
+PASS virkningsgradkurven: konstantene som gir maks 1,0 ved 10° 
+PASS kode/data-område ledig 
+PASS 0x7abd4d = jmp tstub (kant2) 
+PASS kode passer 1490 byte
+PASS KSKIP: 143 former -> skonnert (G_SKIPBOAT = båten) 
+PASS KSKIP: 148 former (06) -> skonnert 
+PASS KSKIP: 19 former (TW2-båt) -> ikke skonnert, ingen revers 
+PASS INI mangler -> standard 2.0 / 0.25 / 15 / 15 
+PASS INI fart=300 sving=40 revers=80 reversfart=100 -> 3.0 / 0.4 / 8 / 10 
+PASS revers: S nede, står stille -> addLocalForce (0,-15,0) modus 5 
+PASS revers: S nede, allerede 20 bakover (> 15) -> ingen kraft 
+PASS revers: S nede, 10 bakover (< 15) -> kraft 
+PASS revers: skipet dreid 90°, fart 20 framover langs skipet -> kraft (fart framover teller ikke som bakover) 
+PASS revers: skipet dreid 90°, 20 bakover langs skipet -> ingen kraft 
+PASS revers: S ikke nede -> ingen kraft 
+PASS revers: helten er ikke ved roret -> ingen kraft, ingen logg 
+PASS logg: én post på 32 byte (tick, skonnert, v, fart langs, S, FART*100) 
+PASS krok ror (x -40, x 0.25): skonnert -10, annen båt -40 
+PASS krok motstand exp-ledd (v/20/2): skonnert 1, annen båt 2 
+PASS krok motstand lineært ledd (v*0.05/2): skonnert 1, annen båt 2 
+PASS kjede fra 0x7abd4d: tilbake på 0x7abd53, eax=[båt+0x168], esp/ebx/edi/esi uendret, revers og logg kjørt 
+PASS løs: S nede og stille, første frame -> start tidtaking, ikke flyttet 
+PASS løs: 2 s -> ikke flyttet ennå 
+PASS løs: 3 s -> flyttet 500 bakover, rettet opp, fart og rotasjon nullet, ready.wav (2560.0, 2060.0, -126.0) 
+PASS løs: kurs 30°, krenget -> 500 bakover langs kursen, samme kurs, dekket vannrett (0.8660253882408142, 0.5, 0.0, -0.5, 0.8660253882408142, 0.0, 0.0, 0.0, 1.0, 2750.0, 2566.9873046875, -120.0)
+PASS løs: målet ville ligget nær sektorkanten (y 200) -> ikke flyttet, klikklyd 
+PASS løs: farten bakover er 5 (> 3) -> ikke fast, tidtaking nullstilt 
+PASS løs: S sluppet -> tidtaking nullstilt 
+PASS løs: losavstand=800 i ini -> 800 bakover 
+PASS minstefart: god vind (1,0) -> 100.0 fikk 100.0
+PASS minstefart: 90° (0,42) -> 60.0 fikk 60.0
+PASS minstefart: rett i vinden (-0,5) -> 60.0 fikk 60.0
+PASS minstefart: 0,8 > 0,6 -> uendret -> 80.0 fikk 80.0
+PASS minstefart: annen båt, 0,42 -> uendret -> 41.6 fikk 41.6
+PASS INI minstefart=75 -> 0,75 
+PASS INI mangler -> minstefart 0,6 
+PASS PARK: cmp eax,100 / jb (>= 100 former fryses) 
+PASS bare krokene, ny kode, strenger og konstanter endret 1361 byte
+resultat: 45/45 PASS
+ut /mnt/user-data/outputs/skip/TwoWorlds2_RCMusket_Skonnert_minstefart.exe 07b4e4a4edcb6af4d9e68b644a8762852b3841a8ccea82c6c87b57e7c9142c1c

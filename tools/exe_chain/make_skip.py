@@ -22,6 +22,11 @@ Gjelder bare skip med minst 100 fysikkformer (skonnerten: 143 i RC_SKONNERT_11, 
    rotasjon nulles (setGlobalPose vt+0x14, setLinearVelocity vt+0xe0, setAngularVelocity vt+0xe4). Høyden beholdes; skipet legger seg
    i vannet selv. Ligger målet nærmere enn 400 en sektorkant, flyttes det ikke (klikklyd i stedet). Etter flyttet: ready.wav.
    Helten står ved roret og følger skipet (ANTATT: spillet plasserer føreren ved roret hver frame).
+9. Minstefart i dårlig vind (Rancor 24.12 kl. 15:39, bakt inn i TwoWorlds2_RCMusket_Skonnert.exe): seilets drivkraft er
+   |vind| (båt+0x18c..0x194) * heis (båt+0x1e4) * virkningsgrad * 0.5. Virkningsgraden er TW2s kurve 0x7aa160(vinkel) * 0.01 (0x7ac7b7):
+   1,0 ved 10°, 0,8 ved 30°, 0,42 ved 90°, 0,1 ved 150°, negativ rett i vinden. For skonnerten brukes max(virkningsgrad, MINSTE),
+   MINSTE = minstefart/100 (standard 60) i krok 0x7ac81c (mulss xmm0,[esp+0x20]). Toppfarten i god vind er uendret.
+   (Spillet har en lignende innebygd nedre grense, boat.AutoSailLiftVal, når båt+0x31c er satt.)
 usage: make_skip.py <exit40_kant2 inn> <ut>   (ut: ..._skip2.exe)"""
 import struct, hashlib, sys, math, pefile, keystone
 from unicorn import Uc, UC_ARCH_X86, UC_MODE_32, UC_PROT_ALL, UC_HOOK_CODE
@@ -44,16 +49,19 @@ S_K32, S_GPPI, S_INI, S_SEC, S_K = DAT + 0xc0, DAT + 0xd0, DAT + 0xf0, DAT + 0x1
 S_LOG = DAT + 0x140
 G_STUCK, F_LOS, NEWPOSE, ZERO, C_STUCKV, C_EDGE, C_EDGE2 = DAT + 0x160, DAT + 0x164, DAT + 0x170, DAT + 0x1a0, DAT + 0x1c0, DAT + 0x1c4, DAT + 0x1c8
 LYD, READY, DRY, NLOS, C_EPS = 0xf10153, 0xf10920, 0xf10940, DAT + 0x1d0, DAT + 0x1cc
+F_MINEFF, SAVE0, ESITE, EBACK = DAT + 0x1d4, DAT + 0x1d8, 0x7ac81c, 0x7ac822
 STRS = {S_K32: b'kernel32.dll\0', S_GPPI: b'GetPrivateProfileIntA\0', S_INI: b'.\\RCMusket\\skip.ini\0', S_SEC: b'skip\0',
-        S_K: b'fart\0sving\0revers\0reversfart\0losavstand\0', S_LOG: b'RCMusket\\skip_fart.bin\0'}
-KOFF = {'fart': 0, 'sving': 5, 'revers': 11, 'reversfart': 18, 'losavstand': 29}
-DEF = {'fart': 200, 'sving': 25, 'revers': 150, 'reversfart': 150, 'losavstand': 500}
+        S_K: b'fart\0sving\0revers\0reversfart\0losavstand\0minstefart\0', S_LOG: b'RCMusket\\skip_fart.bin\0'}
+KOFF = {'fart': 0, 'sving': 5, 'revers': 11, 'reversfart': 18, 'losavstand': 29, 'minstefart': 40}
+DEF = {'fart': 200, 'sving': 25, 'revers': 150, 'reversfart': 150, 'losavstand': 500, 'minstefart': 60}
 check('inn = exit40_kant2 (b91a7bef...)', sha(orig).startswith('b91a7befc805efd5'))
 check('PARK: cmp eax,148 / jne', bytes(data[off(PARKCMP):off(PARKCMP) + 7]) == bytes.fromhex('3d94000000750a'))
 check('0x7ad329 = mulss xmm0,[0xd81cec] (-40, ror)', bytes(data[off(RSITE):off(RSITE) + 8]) == bytes.fromhex('f30f5905ec1cd800'))
 check('0x7ac838 = divss xmm0,[0xd81d04] (20)', bytes(data[off(VSITE):off(VSITE) + 8]) == bytes.fromhex('f30f5e05041dd800'))
 check('0x7ac861 = mulss xmm1,[0xd81cfc] (0.05)', bytes(data[off(CSITE):off(CSITE) + 8]) == bytes.fromhex('f30f590dfc1cd800'))
 check('konstantene -40 / 20 / 0.05', [struct.unpack_from('<f', data, off(a))[0] for a in (0xd81cec, 0xd81d04, 0xd81cfc)] == [-40.0, 20.0, struct.unpack('<f', struct.pack('<f', 0.05))[0]])
+check('0x7ac81c = mulss xmm0,[esp+0x20] (virkningsgrad)', bytes(data[off(ESITE):off(ESITE) + 6]) == bytes.fromhex('f30f59442420'))
+check('virkningsgradkurven: konstantene som gir maks 1,0 ved 10°', [round(struct.unpack_from('<f', data, off(a))[0], 4) for a in (0xc80f08, 0xc7fab0, 0xc81dc0)] == [10.0, 100.0, 0.01])
 check('kode/data-område ledig', not any(data[off(CODE):off(CODE) + 0x800]) and not any(data[off(DAT):off(DAT) + 0x400]))
 # kant2-stubben på 0x7abd4d: 'pushad / push esi / call tikk' - vi legger inn et kall til KSKIP først ved å gjøre om tstub-hoppet
 TSITE = 0x7abd4d
@@ -142,6 +150,14 @@ lesini:
     call ebx
     cvtsi2ss xmm0, eax
     movss dword ptr [{F_LOS:#x}], xmm0
+    push {S_INI:#x}
+    push {DEF['minstefart']}
+    push {S_K + KOFF['minstefart']:#x}
+    push {S_SEC:#x}
+    call ebx
+    cvtsi2ss xmm0, eax
+    divss xmm0, dword ptr [{C100:#x}]
+    movss dword ptr [{F_MINEFF:#x}], xmm0
 li_def:
     ret
 fartlangs:
@@ -363,6 +379,17 @@ vstub:
     divss xmm0, dword ptr [{F_FART:#x}]
 v_back:
     jmp {VBACK:#x}
+estub:
+    cmp esi, dword ptr [{G_SKIPBOAT:#x}]
+    jne e_orig
+    movss dword ptr [{SAVE0:#x}], xmm0
+    movss xmm0, dword ptr [esp+0x20]
+    maxss xmm0, dword ptr [{F_MINEFF:#x}]
+    mulss xmm0, dword ptr [{SAVE0:#x}]
+    jmp {EBACK:#x}
+e_orig:
+    mulss xmm0, dword ptr [esp+0x20]
+    jmp {EBACK:#x}
 cstub:
     mulss xmm1, dword ptr [0xd81cfc]
     cmp esi, dword ptr [{G_SKIPBOAT:#x}]
@@ -376,13 +403,14 @@ check('kode passer', len(code) < 0x800, '%d byte' % len(code))
 def lab(name):
     b = bytes(ks.asm(ASM + '\n    mov eax, ' + name, CODE)[0]); assert b[:len(code)] == code and b[len(code)] == 0xb8
     return struct.unpack('<I', b[len(code) + 1:len(code) + 5])[0]
-L = {n: lab(n) for n in ('kpre', 'rstub', 'vstub', 'cstub', 'revers', 'logg', 'lesini', 'kskip')}
+L = {n: lab(n) for n in ('kpre', 'rstub', 'vstub', 'cstub', 'estub', 'revers', 'logg', 'lesini', 'kskip')}
 new = bytearray(data)
 new[off(CODE):off(CODE) + len(code)] = code
 for a, b in STRS.items(): new[off(a):off(a) + len(b)] = b
 new[off(C100):off(C100) + 8] = struct.pack('<2f', 100.0, 10.0)
 new[off(F_FART):off(F_FART) + 16] = struct.pack('<4f', DEF['fart'] / 100, DEF['sving'] / 100, DEF['revers'] / 10, DEF['reversfart'] / 10)
 new[off(F_LOS):off(F_LOS) + 4] = struct.pack('<f', DEF['losavstand'])
+new[off(F_MINEFF):off(F_MINEFF) + 4] = struct.pack('<f', DEF['minstefart'] / 100)
 new[off(ZERO):off(ZERO) + 0x20] = bytes(16) + struct.pack('<4I', 0x7fffffff, 0, 0, 0)       # nullvektor + abs-maske
 new[off(C_STUCKV):off(C_STUCKV) + 12] = struct.pack('<3f', 3.0, 400.0, 5120.0 - 400.0)     # fast-grense, sektormargin, 5120 - margin
 new[off(C_EPS):off(C_EPS) + 4] = struct.pack('<f', 0.1)                                        # skipets akse må ha vannrett del
@@ -390,6 +418,7 @@ new[off(PARKCMP):off(PARKCMP) + 7] = bytes.fromhex('3d64000000720a')
 def jmp6(site, to): new[off(site):off(site) + 5] = b'\xe9' + struct.pack('<i', to - (site + 5))
 jmp6(TSITE, L['kpre']); jmp6(RSITE, L['rstub']); jmp6(VSITE, L['vstub']); jmp6(CSITE, L['cstub'])
 for s_ in (RSITE, VSITE, CSITE): new[off(s_) + 5:off(s_) + 8] = b'\x90' * 3
+jmp6(ESITE, L['estub']); new[off(ESITE) + 5] = 0x90
 # ---------------- emulering
 STOP, HEAP, STACK = 0x0f000000, 0x0c000000, 0x0b000000
 def world():
@@ -415,7 +444,7 @@ def setup(mu, h, nshapes=143, key=0, tick=100000, vel=(0, 0, 0), yaxis=(0, 1, 0)
     gtc = h.fn(cnt(0) + 'mov eax, %d\nret' % tick)
     gaks = h.fn(cnt(1) + 'cmp dword ptr [esp+4], 0x53\njne no\nmov eax, %d\nret 4\nno:\nxor eax,eax\nret 4' % key)
     # GetPrivateProfileIntA(sec, key, def, file): svarer ini[key] eller def; lagrer nøkkelpekere
-    vals = h.alloc(64, b''.join(struct.pack('<i', -1 if ini is None or k not in ini else ini[k]) for k in ('fart', 'sving', 'revers', 'reversfart', 'losavstand')))
+    vals = h.alloc(64, b''.join(struct.pack('<i', -1 if ini is None or k not in ini else ini[k]) for k in ('fart', 'sving', 'revers', 'reversfart', 'losavstand', 'minstefart')))
     gppi = h.fn(cnt(2) + f"""mov eax, dword ptr [esp+8]
 sub eax, {S_K:#x}
 mov ecx, 0
@@ -435,6 +464,10 @@ cmp eax, {KOFF['losavstand']}
 jne a3b
 mov ecx, 4
 a3b:
+cmp eax, {KOFF['minstefart']}
+jne a3c
+mov ecx, 5
+a3c:
 mov eax, dword ptr [{vals:#x}+ecx*4]
 cmp eax, -1
 jne a4
@@ -547,11 +580,26 @@ mu, err = run_stuck(100001, 103500, vel=(0, -5, 0)); check('løs: farten bakover
 mu, err = run_stuck(100001, 103500, key=0); check('løs: S sluppet -> tidtaking nullstilt', err is None and calls(mu)[8] == 0 and rdu(mu, G_STUCK) == 0)
 mu, err = run_stuck(100001, 103500, ini=dict(losavstand=800)); P = struct.unpack('<12f', bytes(mu.mem_read(LOG + 0x80, 48)))
 check('løs: losavstand=800 i ini -> 800 bakover', err is None and calls(mu)[8] == 1 and P[10] == 1760.0)
+# h) minstefart: virkningsgrad i [esp+0x20], delprodukt i xmm0
+def run_e(eff, skip=True, mineff=0.6, part=100.0, boat=0x5000):
+    mu = world(); h = Heap(mu); setup(mu, h)
+    mu.mem_write(G_SKIPBOAT, struct.pack('<I', boat if skip else 0)); mu.mem_write(F_MINEFF, struct.pack('<f', mineff))
+    sp = STACK + 0x80000; mu.mem_write(sp + 0x20, struct.pack('<f', eff)); mu.reg_write(UC_X86_REG_ESP, sp); mu.reg_write(UC_X86_REG_ESI, boat)
+    mu.reg_write(UC_X86_REG_XMM0, int.from_bytes(struct.pack('<f', part), 'little')); mu.reg_write(UC_X86_REG_XMM1, 0x1234567)
+    mu.emu_start(ESITE, EBACK, count=100)
+    x0 = struct.unpack('<f', (mu.reg_read(UC_X86_REG_XMM0) & 0xffffffff).to_bytes(4, 'little'))[0]
+    return mu.reg_read(UC_X86_REG_EIP), round(x0, 4), mu.reg_read(UC_X86_REG_XMM1) == 0x1234567, mu.reg_read(UC_X86_REG_ESP) == sp
+for nm, eff, skip, want in (('god vind (1,0)', 1.0, True, 100.0), ('90° (0,42)', 0.416, True, 60.0), ('rett i vinden (-0,5)', -0.5, True, 60.0),
+                            ('0,8 > 0,6 -> uendret', 0.8, True, 80.0), ('annen båt, 0,42 -> uendret', 0.416, False, 41.6)):
+    e, x0, k1, k2 = run_e(eff, skip)
+    check('minstefart: %s -> %.1f' % (nm, want), e == EBACK and abs(x0 - want) < 1e-3 and k1 and k2, 'fikk %s' % x0)
+r = run_kskip(ini=dict(minstefart=75)); check('INI minstefart=75 -> 0,75', r['ok'] and round(rdf(r['mu'], F_MINEFF), 4) == 0.75)
+r = run_kskip(); check('INI mangler -> minstefart 0,6', r['ok'] and round(rdf(r['mu'], F_MINEFF), 4) == 0.6)
 # f) PARK-vakt
 check('PARK: cmp eax,100 / jb (>= 100 former fryses)', bytes(new[off(PARKCMP):off(PARKCMP) + 7]) == bytes.fromhex('3d64000000720a'))
 diff = [i for i in range(len(orig)) if orig[i] != new[i]]
 allowed = set()
-for a, n in ((PARKCMP, 7), (TSITE, 5), (RSITE, 8), (VSITE, 8), (CSITE, 8), (CODE, len(code)), (C100, 8), (F_FART, 16), (F_LOS, 4), (ZERO, 0x20), (C_STUCKV, 12), (C_EPS, 4)): allowed |= set(range(off(a), off(a) + n))
+for a, n in ((PARKCMP, 7), (TSITE, 5), (RSITE, 8), (VSITE, 8), (CSITE, 8), (CODE, len(code)), (C100, 8), (F_FART, 16), (F_LOS, 4), (ZERO, 0x20), (C_STUCKV, 12), (C_EPS, 4), (ESITE, 6), (F_MINEFF, 4)): allowed |= set(range(off(a), off(a) + n))
 for a, b in STRS.items(): allowed |= set(range(off(a), off(a) + len(b)))
 check('bare krokene, ny kode, strenger og konstanter endret', set(diff) <= allowed, '%d byte' % len(diff))
 print('resultat: %d/%d PASS' % (sum(res), len(res)))

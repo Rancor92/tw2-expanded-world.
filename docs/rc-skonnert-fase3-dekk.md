@@ -187,3 +187,8 @@ Se rapporten 24.12, avsnittet «Spilltest for Rancor».
   `fjern_skonnert.bat` fjerner den nye skonnerten. Øya-pakkene (ZZ_RCIsland_2…7, test, test2, test3, test5_crabs) og
   installerens filer (TwoWorlds2_RCMusket.exe, ZZ_RCMusket.wd) røres ikke.
 - Merk: med testpakkene borte bruker øya sektoren fra test5_crabs (uten det gamle skonnertobjektet). Skipet lages med `Create RC_SKONNERT_01`.
+- **Minstefart i dårlig vind (15:39, bakt inn i `TwoWorlds2_RCMusket_Skonnert.exe`, nå 07b4e4a4…; den forrige = skip2 ligger i
+  `RCMusket_backup\opprydding_2026-12-24\`):** seilets drivkraft = |vind| · heis · virkningsgrad · 0,5, der virkningsgraden er TW2s kurve
+  0x7aa160 · 0,01 (BEVIST fra konstantene: 1,0 ved 10°, 0,8 ved 30°, 0,42 ved 90°, 0,1 ved 150°, negativ rett i vinden). For
+  skonnerten brukes max(virkningsgrad, 0,6) (krok 0x7ac81c, `minstefart=60` i skip.ini). God vind gir samme toppfart som før.
+  Emulert 45/45 (`make_skip3_result.txt`). Merk: også rett mot vinden gir 60 %.
