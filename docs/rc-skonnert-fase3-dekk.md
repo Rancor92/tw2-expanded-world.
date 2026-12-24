@@ -82,11 +82,15 @@ Scenarier:
 ## 3. Spilltest (samlet, én økt)
 Se rapporten 24.12, avsnittet «Spilltest for Rancor».
 
-## 4. Løst 24.12: fallene skyldtes verdenskanten, ikke kollisjonen
+## 4. Løst 24.12: fallene skyldtes en sektorgrense, ikke kollisjonen
 - **Kollisjonsdump** (`make_dump.py`, `skip_dump.bin`): alle 148 former i spillet er identiske med modellen (lokal pose = Rᵀ, posisjon og
   halvmål stemmer), gruppe 0, kollisjon på. Kollisjonen var hele tiden riktig.
-- **Heltlogg** (`helt_logg.bin`, etter kontrollerens move 0xa05abe): helten sto støtt (kollisjonsflagg 4 = bakke) bak roret; idet verdens-x
-  passerte **5120,0** ble kontrollerens x satt til **0,0** (5120,3 → 0,0), og helten falt. Skipet lå ved x ≈ 5102–5115, altså på verdenskanten.
+- **Heltlogg** (`helt_logg.bin`, etter kontrollerens move 0xa05abe): helten sto støtt (kollisjonsflagg 4 = bakke) bak roret; idet
+  x passerte **5120,0** ble kontrollerens x satt til **0,0** (5120,3 → 0,0, y uendret), og helten falt i vannet. Skipet lå ved x ≈ 5102–5115.
+- Testen var i **hovedspillet ved Alsorna**, ikke på RC-testøya. Koordinatene er sektorlokale: exe-en klemmer posisjoner til [0, 5120]
+  (`0x4e9174`, konstant 5120.0 på `0xc8d698`), og høydekartet er 512×512. BEVIST: helten byttet til nabosektorens ramme, skipet ble
+  liggende i den gamle sektoren. ANTATT: samme skjer ved alle fire sektorkanter (x/y = 0 og 5120).
 - **Bekreftet:** skipet parkert ved x ≈ 3863 (stranda) – helten falt ikke.
 - Derfor ga alle variantene (06, DEKK, DEKK2, 08, 10) samme resultat. Variant 06 + `..._exit40_park.exe` er riktig oppsett.
-- Gjenstår: varig løsning (flytt testområdet/øya bort fra x = 5120, eller finn og utvid grensen i exe-en).
+- Å flytte testøya hjelper ikke, og grensen er ikke en verdensgrense som kan utvides: den finnes mellom alle sektorer.
+- Gjenstår: varig løsning for et skip som er parkert over en sektorgrense (se rapport 24.12).
