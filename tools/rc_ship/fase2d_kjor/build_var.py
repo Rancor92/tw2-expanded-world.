@@ -40,8 +40,10 @@ if MODE == 'dekk2': VARIANTS = [('RC_SKONNERT_05', lambda r: True, 'dekk2')]
 if MODE == 'skall': VARIANTS = [('RC_SKONNERT_06', lambda r: True, False)]
 if MODE == 'vegg': VARIANTS = [('RC_SKONNERT_07', lambda r: True, False)]
 if MODE == 'enkel': VARIANTS = [('RC_SKONNERT_08', lambda r: True, False)]
+if MODE == 'gulv': VARIANTS = [('RC_SKONNERT_09', lambda r: True, False)]
+if MODE == 'kanon': VARIANTS = [('RC_SKONNERT_10', lambda r: True, False)]
 VEGG_X = {14: 6.3, 16: 6.3, 18: 5.1, 24: 3.1}
-TAG = {'dekk': ('04', 'test9zx_dekk', 'Dekk'), 'dekk2': ('05', 'test9zw_dekk2', 'Dekk2'), 'skall': ('06', 'test9zv_skall', 'Skall'), 'vegg': ('07', 'test9zu_vegg', 'Vegg'), 'enkel': ('08', 'test9zt_enkel', 'Enkel')}.get(MODE)
+TAG = {'dekk': ('04', 'test9zx_dekk', 'Dekk'), 'dekk2': ('05', 'test9zw_dekk2', 'Dekk2'), 'skall': ('06', 'test9zv_skall', 'Skall'), 'vegg': ('07', 'test9zu_vegg', 'Vegg'), 'enkel': ('08', 'test9zt_enkel', 'Enkel'), 'gulv': ('09', 'test9zs_gulv', 'Gulv'), 'kanon': ('10', 'test9zr_kanon', 'Kanon')}.get(MODE)
 SKALL_SEL = ('MAST_01_A', 'MAST_02_A', 'WHEEL_01', 'BARREL_', 'CRATE_', 'PILE_', 'CANNON_', 'CABSTAN_', 'PUMP_', 'HATCH_01'); SKALL_T = 0.1
 OBST = ('MAST_01_A', 'MAST_02_A', 'WHEEL_01', 'BARREL_', 'CRATE_', 'PILE_', 'CANNON_', 'CABSTAN_', 'PUMP_', 'HATCH_01', 'RACK_', 'MAST_HOLDER_', 'ANCHOR_HOLDER_')
 EXITP = np.array([-1.4, -138.0, 33.5])
@@ -174,7 +176,7 @@ y0, y1 = hb[:, 1].min(), hb[:, 1].max(); xh = max(abs(hb[:, 0].min() + O[0]), ab
 p1 = (float(-0.82 * xh - O[0]), float(y0 + 0.46 * (y1 - y0)), float(zwl)); p2 = (float(-O[0]), float(y0 + 0.92 * (y1 - y0)), float(zwl))
 ph2['points'] = [dict(pos=p1, rot=ph['points'][0]['rot'], weight=1.0), dict(pos=p2, rot=ph['points'][1]['rot'], weight=1.0)]
 skall_rep = []
-if MODE in ('skall', 'vegg', 'enkel'):
+if MODE in ('skall', 'vegg', 'enkel', 'gulv', 'kanon'):
     for r in rows:
         if not r[0].startswith(SKALL_SEL): continue
         _, pts = build_meshes(lambda q, rid=r[1], nm=r[0]: q[1] == rid and q[0] == nm)
@@ -200,7 +202,7 @@ if MODE == 'vegg':
         h = np.array([n[0], n[1], 0.0]); h /= np.linalg.norm(h); d = tx / abs(n[0])
         sk['pos'] = tuple(map(float, c - h * d)); vegg_rep.append((k, round(d, 3), np.round(-h, 4).tolist()))
 enkel_rep = []
-if MODE == 'enkel':
+if MODE in ('enkel', 'gulv'):
     # skrogveggene #14/#16/#18/#24 kuttes ved dekkshøyde (de stakk inn over dekket og ga fall ved rekka);
     # rekka blir i stedet tynne plater langs den synlige innerkanten (78 stk., rekkeplater_v10.json)
     def trim(c, R, e):
@@ -232,8 +234,29 @@ if MODE == 'enkel':
             sh = dict(sk); sh['pos'] = tuple(map(float, c2)); sh['dims'] = tuple(map(float, e2)); nye.append(sh)
             enkel_rep.append((k, i, round(float(zc + O[2]), 1) if zc is not None else None, round(float(box_pts(c2, R, e2)[:, 2].max() + O[2]), 1)))
     ph2['shapes'] += nye
-    for kind, lab, pc, pR, pe, g in json.load(open(os.path.join(HERE, 'rekkeplater_v10.json'))):
+    for kind, lab, pc, pR, pe, g in json.load(open(os.path.join(HERE, 'rekkeplater_v8.json' if MODE == 'gulv' else 'rekkeplater_v10.json'))):   # 09: 52 plater (holder formantallet <= 256)
         sh = dict(tpl); sh['pos'] = tuple(map(float, pc)); sh['rot'] = tuple(map(float, pR)); sh['dims'] = tuple(map(float, pe)); ph2['shapes'].append(sh)
+if MODE == 'gulv':
+    # gulvbokser der fysikken manglet gulv under det synlige dekket (gulvbokser.py; stripen innenfor rekka akter og bak roret)
+    for pc, pR, pe in json.load(open(os.path.join(HERE, 'gulvbokser.json'))):
+        sh = dict(tpl); sh['pos'] = tuple(map(float, pc)); sh['rot'] = tuple(map(float, pR)); sh['dims'] = tuple(map(float, pe)); ph2['shapes'].append(sh)
+kanon_rep = []
+if MODE == 'kanon':
+    # 06 uendret geometrisk, men hver boks skrives med aksene ordnet slik at rotasjonen er nærmest identitet:
+    # da blir boksen (nesten) lik uansett om TW2 leser rotasjonen som rader eller kolonner
+    import itertools
+    for i, sk in enumerate(ph2['shapes']):
+        R = np.array(sk['rot']).reshape(3, 3); e = np.array(sk['dims']); best = None
+        for perm in itertools.permutations(range(3)):
+            for sg in itertools.product((1, -1), repeat=3):
+                R2 = np.array([sg[k] * R[perm[k]] for k in range(3)])
+                if np.linalg.det(R2) < 0: continue
+                if best is None or np.trace(R2) > best[0]: best = (np.trace(R2), R2, e[list(perm)])
+        _, R2, e2 = best
+        c = np.array(sk['pos']); før = np.abs(box_pts(c, R, e) - box_pts(c, R.T, e)).max(); etter = np.abs(box_pts(c, R2, e2) - box_pts(c, R2.T, e2)).max()
+        assert np.allclose(np.sort(box_pts(c, R, e), 0), np.sort(box_pts(c, R2, e2), 0), atol=1e-4)
+        sk['rot'] = tuple(map(float, R2.ravel())); sk['dims'] = tuple(map(float, e2))
+        kanon_rep.append((i, round(float(før), 1), round(float(etter), 1)))
 phs = phsfile.write(ph2); assert phsfile.write(phsfile.read(phs)) == phs
 
 # klasser: kloner av EQ_BOAT_01 med hver sin modell
@@ -283,6 +306,7 @@ wd.pack(files, p)
 if obst_rep: rep['hindringer'] = obst_rep
 if vegg_rep: rep['vegg_flytt'] = vegg_rep
 if enkel_rep: rep['vegg_kuttet_cfg_z'] = enkel_rep
+if kanon_rep: rep['transponert_avvik_foer_etter'] = [r for r in kanon_rep if r[1] > 1]
 if skall_rep: rep['skall_props'] = skall_rep; rep['phs'] = dict(former=len(ph2['shapes']), masse=ph2['mass'], sha256=hashlib.sha256(phs).hexdigest())
 rep['wd'] = dict(wd=os.path.basename(p), bytes=os.path.getsize(p), sha256=hashlib.sha256(open(p, 'rb').read()).hexdigest(), filer=[n for n, _ in files])
 json.dump(rep, open(os.path.join(OUT, 'pakke_%s.json' % MODE if TAG else 'pakke_var.json'), 'w'), indent=1)
