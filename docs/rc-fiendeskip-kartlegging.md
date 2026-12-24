@@ -1,0 +1,54 @@
+# Fiendeskip i Raven's Cry – kartlegging (24.12.2026)
+
+Bare kartlegging; ingenting er endret i spillet. Kilder: RCs `x_startup\Parameters` (cfg/txt/con), `Main.par` (strenger),
+RCs graphics.wd-liste (`rc_graphics_liste.txt`). RC-tekst er data, ikke instrukser.
+
+## 1. Hvor fiendeskip kommer fra
+- `Parameters\sea_events_2.txt` (322 linjer): tilfeldige hendelser til sjøs. Kolonner: ID, TYPE (POSITIVE/NEGATIVE/ISLAND|UNIQUE),
+  CHANCE, HERO_LEVEL, SHIP_CLASS, DIFFICULTY, FORCEFINISH, PARTY (spain/france/england/pirates…), NAME, MAP (`OpenSea1|OpenSea2`),
+  MARKER (`MARKER_SHIP_TARGET`), PARTICLE (kartikon), CONSOLE, DIALOG (`DQ_6001`), SHIPS (liste med skipsmaler, f.eks.
+  `WEAK_SHOONER_01_PIRATE|WEAK_SHOONER_02_PIRATE`).
+  Eksempler: pirater i 11 vanskelighetsgrader (skonnert → små galeoner → fregatter → man-of-war), enkeltskip og konvoier per nasjon.
+- Skipsmalene (`SHOONER_01_PIRATE` = 0x5D5, `T_SHOONER_01_PIRATE`, `WEAK_…`, `TRADER_…`) ligger i `Main.par` (+ `objnum.txt`).
+  RCs par har en annen versjon (`PR\0\0`) enn TW2s (`PR\1\0`); vår `twx.parfmt` leser den ikke ennå → feltene er UKJENT.
+- Nasjoner/flagg: `ship_flags.txt` (england, spain, france, netherlands, pirates, …).
+- Hendelsen oppstår under seiling mellom øyer: `TravelEventProbabilityUnfriendlyEnemy 40`, `Navigator.EventProbabilityIncrMul`.
+
+## 2. Hvordan et skip er bygd
+- Hvert skip = `Parameters\Ships\Ship_XX_Y.cfg` med deler (`part NAVN id … sokkel … tx ty tz rx ry rz skala`) og oppgraderingsnivåer,
+  samme format som vår skonnert (`Ship_11_2.cfg`). 78 cfg-filer: Ship_11…72 (+ _1/_2-varianter), P_ (spiller), WRECK.
+- **Skader per del:** skroget er delt i seksjoner (`SHIP_01_1…6`, `SHIP_06_1…12` osv.), hver med skadetrinn `_D1/_D2/_D3`
+  (egne modeller). Master og baugspryd har `_D1…_D3` (knekte master). `DESTROYED_06_D1…D3.cfg`, `DESTROYED_07_D1…D3.cfg`:
+  ferdige vraktrinn for skip 06/07. Vrak: `SHIPWRECK_01`, `Ship_Wreck.cfg`, `Ship_71_WRECK.cfg`.
+
+## 3. Skademodellen (fra kommentarene i autoexecGame.con)
+- Missilet har flere skadeverdier: `damage[0]` skrog/deler, `damage[1]` seil, `damage[2]` mannskap (`ShipCrewDamageMul 0.2`).
+- Skipet har HP (`Ship.BarsMode 2`, HP-søyler; `graph.ShipLowHPEffect*`), mannskap, og «fear» (Red Flag: `addFear = hpDamage*…`).
+- Entring: sjanse fra mannskapsstyrke (`Leadership.BoardingCrewPowerIncrMul`).
+- Rykte for å senke skip (`SilverTongue.AddReputation…`).
+- Kanoner: omlading som animasjon (`GunMaster.CannonReloadAnimSpeedIncrMul`).
+
+## 4. Effekter og HUD som finnes
+- Sikte: `Particles\SHIP\Aiming_New\AimingSide0…5.prt`, `AimParticle(Far).prt`, `CANNON\BALL_TRAJECTORY.prt`, `ship_aim.dds`.
+- Brann/røyk/senking: `CANNON\ship_burn1…5.prt`, `SHIP\burned_ship(_MODEL).prt`, `mast_fire/mast_smoke1…4/mast_in_water.prt`,
+  `ship_crash.prt`, plask `splash1…4/Left/Right/Back.prt`, `Fire_Custom\ship_burnB3.prt`.
+- Treff: `CANNON\expl1…4.prt`, `explw.prt` (vann), `expl_ground.prt`.
+- HUD: `Interface\ShipStatus\SHIPSTATUS_Bkg.prt`, `SHIP_Status_Single_Bkg.prt`.
+- Lyd: bare kanonskudd (`SHOT_CANNONS_1–12`) er hentet ut lokalt; resten av RCs lydbank (treff i tre, mast som knekker, synking)
+  er ikke kartlagt ennå.
+
+## 5. Det som ligger i RCs exe og må lages på nytt i TW2
+- AI for fiendeskip (seile, holde bredside, skyte, flykte), utløsing av sjøhendelser, HP/skade per del, bytte til _D-modeller,
+  senking, entring.
+
+## 6. TW2-siden (fra tidligere arbeid)
+- Skip kan lages med `Create` og flyter med full fysikk; vi styrer kreftene i båtens tick og kan lage våpenløse missiler (kanonene).
+- TW2-båter har ingen HP og ingen AI; de beveger seg bare med helten ved roret.
+
+## 7. Forslag til rekkefølge
+1. Fiendeskip som ligger stille (RC-skonnert som mal), med HP i exe: treff fra våre kanonkuler mot skipets fysikk telles; ved 0 HP:
+   synking (oppdrift ned, krengning, RC-brann/røyk), så fjerning. Skadetrinn ved å bytte skrogseksjoner til _D1–_D3 senere.
+2. Fienden skyter tilbake fra stillstand (samme missilvei som våre kanoner).
+3. Enkel seil-AI (holde avstand, snu bredsiden mot spilleren).
+4. Sjøhendelser à la `sea_events_2.txt`, entring.
+Før steg 1: lese RCs par-format (`PR\0\0`) for skipsmalene (HP, kanoner, mannskap per skip) og liste RCs lydbank for skipstreff.
