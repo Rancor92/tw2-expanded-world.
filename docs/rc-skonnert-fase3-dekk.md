@@ -117,3 +117,15 @@ Se rapporten 24.12, avsnittet «Spilltest for Rancor».
   utgangen, var et eget problem.)
 - **Anbefalt oppsett nå:** `RC_SKONNERT_06` (test9zv_skall) + `TwoWorlds2_RCMusket_RF14_exit40_kant.exe` er gjeldende testkandidat.
   `..._exit40_park.exe` beholdes som fallback. 30-enhetsmarginen er vist å virke i én test; kapselradiusen er fortsatt ANTATT.
+
+## 6. Undervantene på vantbenkene: RC_SKONNERT_11 (kandidat 24.12)
+- **Målt (statisk sammensetting = build_var/meshkilde):** endene (laveste punkt per krok) på SHROUD_03 (fremre mast) slutter på
+  skrogsiden (x ±47–48), mens SHROUD_SHELF_02 går ut til ±60,8. SHROUD_01 (aktre mast) slutter 3–5 over SHELF_03, og rekka går utover
+  akterover mens benken og skroget går innover. 12/16 ender innenfor benkenes omriss. Beste av 48 rotasjonstolkninger (6 rekkefølger ×
+  8 fortegn), med og uten x-speiling, gir også 12/16. UKJENT hvordan RC selv får det til (sokkel-id 62/63/66/67 finnes ikke i SHIP_01.vdf).
+- **Retting** (`fase2d_kjor/vant_fit.py` → `vant_korr.json`): hvert vantsett dreies rundt festet i masta og skyves langs masta
+  (toppen blir i mastas akse, vannrett flytt ≤ 0,2). SHROUD_03: 4,2° og +1,9; SHROUD_01: 15,1° og −6,1. Tilpasset styrbord, babord =
+  speilbilde. Resultat: 16/16 ender innenfor benken, i midterste 80 % av bredden, 2,5 under til 1,0 over oversiden (`vant_fit_result.txt`).
+- **Pakke:** `build_var.py … vant` → `ZZ_RCIsland_test9zq_vant.wd` (e57a8f32…), klasse `RC_SKONNERT_11`. `check_vant.py` 6/6:
+  .phs byte-lik 06, samme 177 mesh-noder, bare de 8 undervant-nodene har nye punkter, trekanter uendret, hvert punkt = 06 dreid/skjøvet
+  som `vant_korr.json`. Exe og kollisjon er uendret. Fjernes med `fjern_test9zq_vant.bat`.

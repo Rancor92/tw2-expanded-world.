@@ -1,0 +1,37 @@
+før vant 11 krok cfg ( -46.9    10.4  13.9)  over benken  -0.2  fra benkens midtlinje  +4.6  PÅ
+før vant 11 krok cfg ( -47.4    23.4  12.4)  over benken  -1.6  fra benkens midtlinje  +3.6  PÅ
+før vant 11 krok cfg ( -47.9    37.2  10.9)  over benken  -3.1  fra benkens midtlinje  +2.6  innenfor, feil høyde
+etter vant 11 krok cfg ( -49.4    20.2  13.4)  over benken  -0.6  fra benkens midtlinje  +1.8  PÅ
+etter vant 11 krok cfg ( -49.8    33.2  12.9)  over benken  -1.1  fra benkens midtlinje  +0.9  PÅ
+etter vant 11 krok cfg ( -50.1    47.2  12.3)  over benken  -1.7  fra benkens midtlinje  +0.0  PÅ
+   vant 11: dreid 4.16 grader rundt festet (2.5 59.7 144.0), skjøvet +1.89 langs masta; toppunktet flyttet vannrett 0.03
+før vant 12 krok cfg (  47.9    10.4  14.2)  over benken  +0.2  fra benkens midtlinje  +3.7  PÅ
+før vant 12 krok cfg (  48.4    23.4  12.8)  over benken  -1.2  fra benkens midtlinje  +2.7  PÅ
+før vant 12 krok cfg (  48.9    37.2  11.3)  over benken  -2.7  fra benkens midtlinje  +1.6  innenfor, feil høyde
+etter vant 12 krok cfg (  50.3    20.2  13.8)  over benken  -0.2  fra benkens midtlinje  +0.9  PÅ
+etter vant 12 krok cfg (  50.7    33.2  13.2)  over benken  -0.7  fra benkens midtlinje  +0.0  PÅ
+etter vant 12 krok cfg (  51.1    47.2  12.7)  over benken  -1.3  fra benkens midtlinje  -0.9  PÅ
+   vant 12: dreid 4.16 grader rundt festet (-2.5 59.7 144.0), skjøvet +1.89 langs masta; toppunktet flyttet vannrett 0.00
+før vant 13 krok cfg ( -45.5  -132.1  35.1)  over benken  +3.1  fra benkens midtlinje  -7.1  UTENFOR
+før vant 13 krok cfg ( -43.9  -120.2  34.4)  over benken  +3.3  fra benkens midtlinje  -3.5  innenfor, feil høyde
+før vant 13 krok cfg ( -42.1  -108.1  33.9)  over benken  +3.8  fra benkens midtlinje  +0.3  innenfor, feil høyde
+før vant 13 krok cfg ( -40.3   -96.0  33.5)  over benken  +4.4  fra benkens midtlinje  +4.1  innenfor, feil høyde
+før vant 13 krok cfg ( -38.4   -83.1  33.2)  over benken  +5.1  fra benkens midtlinje  +8.1  UTENFOR
+etter vant 13 krok cfg ( -36.6  -144.7  31.5)  over benken  -1.8  fra benkens midtlinje  -0.5  PÅ
+etter vant 13 krok cfg ( -38.1  -132.8  30.6)  over benken  -1.6  fra benkens midtlinje  +0.1  PÅ
+etter vant 13 krok cfg ( -39.5  -120.7  30.1)  over benken  -1.1  fra benkens midtlinje  +0.7  PÅ
+etter vant 13 krok cfg ( -40.9  -108.5  29.6)  over benken  -0.6  fra benkens midtlinje  +1.4  PÅ
+etter vant 13 krok cfg ( -42.3   -95.5  29.1)  over benken  +0.1  fra benkens midtlinje  +2.1  PÅ
+   vant 13: dreid 15.07 grader rundt festet (2.0 -78.0 187.1), skjøvet -6.12 langs masta; toppunktet flyttet vannrett 0.19
+før vant 14 krok cfg (  46.3  -132.0  35.3)  over benken  +3.4  fra benkens midtlinje  -7.9  UTENFOR
+før vant 14 krok cfg (  44.7  -120.1  34.6)  over benken  +3.6  fra benkens midtlinje  -4.2  innenfor, feil høyde
+før vant 14 krok cfg (  42.9  -108.0  34.1)  over benken  +4.1  fra benkens midtlinje  -0.5  innenfor, feil høyde
+før vant 14 krok cfg (  41.1   -95.9  33.8)  over benken  +4.7  fra benkens midtlinje  +3.3  innenfor, feil høyde
+før vant 14 krok cfg (  39.2   -82.9  33.4)  over benken  +5.3  fra benkens midtlinje  +7.4  UTENFOR
+etter vant 14 krok cfg (  37.4  -144.8  31.8)  over benken  -1.5  fra benkens midtlinje  -1.2  PÅ
+etter vant 14 krok cfg (  38.9  -132.9  30.9)  over benken  -1.4  fra benkens midtlinje  -0.7  PÅ
+etter vant 14 krok cfg (  40.3  -120.8  30.3)  over benken  -0.9  fra benkens midtlinje  -0.1  PÅ
+etter vant 14 krok cfg (  41.7  -108.6  29.8)  over benken  -0.3  fra benkens midtlinje  +0.6  PÅ
+etter vant 14 krok cfg (  43.1   -95.6  29.3)  over benken  +0.3  fra benkens midtlinje  +1.3  PÅ
+   vant 14: dreid 15.07 grader rundt festet (-2.0 -78.0 187.1), skjøvet -6.12 langs masta; toppunktet flyttet vannrett 0.19
+ALLE 16 PÅ BENKEN

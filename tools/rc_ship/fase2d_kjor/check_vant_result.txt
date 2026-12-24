@@ -1,0 +1,7 @@
+PASS .phs byte-lik 06 
+PASS samme antall mesh-noder og navn 177
+PASS bare undervantenes punkter endret 8 noder: ['SHROUD_01_$Merged$', 'SHROUD_03_$Merged$']
+PASS trekanter uendret overalt 
+PASS SHROUD_01: hvert punkt i 11 = 06 dreid/skjøvet som vant_korr.json maks avvik 0.0000
+PASS SHROUD_03: hvert punkt i 11 = 06 dreid/skjøvet som vant_korr.json maks avvik 0.0000
+resultat: 6/6 PASS

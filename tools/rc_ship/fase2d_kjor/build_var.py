@@ -19,7 +19,9 @@ og flytepunkter uendret. Props: RC-meshens 2.-98. persentil (cfg), masta: kjerne
 props innenfor 3 enheter av utgangspunktet tas ikke med.
 Med 'vegg' lages RC_SKONNERT_07 (test9zu_vegg.wd): identisk med 06 (skall), men skrogveggboksene #14, #16, #18 og #24
 flyttes vannrett utover langs innerflatens normal til den synlige ripas innerkant (x-flytt 6,3 / 6,3 / 5,1 / 3,1; doc 35).
-usage: build_var.py <rc_ship_2a dir> <out dir> [dekk|dekk2|skall|vegg]"""
+Med 'vant' lages RC_SKONNERT_11 (test9zq_vant.wd): identisk med 06 (skall, samme .phs), men undervantene SHROUD_01/03
+(id 11-14) dreies rundt festet i masta og skyves langs masta slik at endene står på vantbenkene (vant_korr.json, vant_fit.py).
+usage: build_var.py <rc_ship_2a dir> <out dir> [dekk|dekk2|skall|vegg|enkel|gulv|kanon|vant]"""
 import sys, os, struct, zlib, hashlib, json, copy, numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 for p in (HERE, os.path.join(HERE, '..'), os.path.join(HERE, '..', 'fase2a'), os.path.join(HERE, '..', '2b'), '/home/claude/twx'):
@@ -42,8 +44,10 @@ if MODE == 'vegg': VARIANTS = [('RC_SKONNERT_07', lambda r: True, False)]
 if MODE == 'enkel': VARIANTS = [('RC_SKONNERT_08', lambda r: True, False)]
 if MODE == 'gulv': VARIANTS = [('RC_SKONNERT_09', lambda r: True, False)]
 if MODE == 'kanon': VARIANTS = [('RC_SKONNERT_10', lambda r: True, False)]
+if MODE == 'vant': VARIANTS = [('RC_SKONNERT_11', lambda r: True, False)]
+VANT = json.load(open(os.path.join(HERE, 'vant_korr.json')))['korr'] if MODE == 'vant' else {}
 VEGG_X = {14: 6.3, 16: 6.3, 18: 5.1, 24: 3.1}
-TAG = {'dekk': ('04', 'test9zx_dekk', 'Dekk'), 'dekk2': ('05', 'test9zw_dekk2', 'Dekk2'), 'skall': ('06', 'test9zv_skall', 'Skall'), 'vegg': ('07', 'test9zu_vegg', 'Vegg'), 'enkel': ('08', 'test9zt_enkel', 'Enkel'), 'gulv': ('09', 'test9zs_gulv', 'Gulv'), 'kanon': ('10', 'test9zr_kanon', 'Kanon')}.get(MODE)
+TAG = {'dekk': ('04', 'test9zx_dekk', 'Dekk'), 'dekk2': ('05', 'test9zw_dekk2', 'Dekk2'), 'skall': ('06', 'test9zv_skall', 'Skall'), 'vegg': ('07', 'test9zu_vegg', 'Vegg'), 'enkel': ('08', 'test9zt_enkel', 'Enkel'), 'gulv': ('09', 'test9zs_gulv', 'Gulv'), 'kanon': ('10', 'test9zr_kanon', 'Kanon'), 'vant': ('11', 'test9zq_vant', 'Vant')}.get(MODE)
 SKALL_SEL = ('MAST_01_A', 'MAST_02_A', 'WHEEL_01', 'BARREL_', 'CRATE_', 'PILE_', 'CANNON_', 'CABSTAN_', 'PUMP_', 'HATCH_01'); SKALL_T = 0.1
 OBST = ('MAST_01_A', 'MAST_02_A', 'WHEEL_01', 'BARREL_', 'CRATE_', 'PILE_', 'CANNON_', 'CABSTAN_', 'PUMP_', 'HATCH_01', 'RACK_', 'MAST_HOLDER_', 'ANCHOR_HOLDER_')
 EXITP = np.array([-1.4, -138.0, 33.5])
@@ -52,6 +56,9 @@ lines = {r[1]: r for r in rows if r[1] != '-'}
 def frame(r):
     tr = np.array(list(map(float, r[6:9]))); a = list(map(float, r[9:12])); s = float(r[12])
     F = np.eye(4); F[:3, :3] = asm.Rz(-a[0]) @ asm.Rx(a[1]) @ asm.Ry(-a[2]) * s; F[:3, 3] = tr
+    if r[1] in VANT and r[2] in ('0', '-'):                       # vantkorreksjon (bare 'vant'): rotasjon rundt festet + skyv langs masta
+        k = VANT[r[1]]; assert np.allclose(k['pivot'], tr)
+        F[:3, :3] = np.array(k['R']) @ F[:3, :3]; F[:3, 3] = tr + np.array([0, 0, k['dz']])
     return F if r[2] in ('0', '-') else frame(lines[r[2]]) @ F
 def mat(v): return np.frombuffer(v[:64], np.float32).reshape(4, 4).astype(np.float64)
 def dec(b): return (b[:, [2, 1, 0]].astype(np.float64) - 127.5) / 127.5
@@ -176,7 +183,7 @@ y0, y1 = hb[:, 1].min(), hb[:, 1].max(); xh = max(abs(hb[:, 0].min() + O[0]), ab
 p1 = (float(-0.82 * xh - O[0]), float(y0 + 0.46 * (y1 - y0)), float(zwl)); p2 = (float(-O[0]), float(y0 + 0.92 * (y1 - y0)), float(zwl))
 ph2['points'] = [dict(pos=p1, rot=ph['points'][0]['rot'], weight=1.0), dict(pos=p2, rot=ph['points'][1]['rot'], weight=1.0)]
 skall_rep = []
-if MODE in ('skall', 'vegg', 'enkel', 'gulv', 'kanon'):
+if MODE in ('skall', 'vegg', 'enkel', 'gulv', 'kanon', 'vant'):
     for r in rows:
         if not r[0].startswith(SKALL_SEL): continue
         _, pts = build_meshes(lambda q, rid=r[1], nm=r[0]: q[1] == rid and q[0] == nm)
