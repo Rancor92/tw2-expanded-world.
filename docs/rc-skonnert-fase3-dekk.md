@@ -165,3 +165,11 @@ Se rapporten 24.12, avsnittet «Spilltest for Rancor».
   - Justerbart uten ny exe i `RCMusket\skip.ini` ([skip] fart/sving/revers/reversfart).
   - Emulert 28/28 (`make_skip_result.txt`). ANTATT: lokal +y er framover (spillets egen framoverkraft går langs lokal y), og
     NxMat33 i getGlobalPose er radvis.
+- **Spilltest runde 4 (Rancor 15:16):** «man kan kjøre det ganske hardt inn i en strand. da er det umulig å komme seg ut igjen.»
+  Fartsloggen (235 poster) viser toppfart ≈ 100–130 langs skipet, og med S nede på stranda bare 0 til −7 i 20 s: rygging alene får
+  ikke skipet løs.
+- **skip2** (`make_skip.py` → `TwoWorlds2_RCMusket_RF14_skip2.exe`, e550dc4d…): holdes S i 3 s mens farten langs skipet er under 3,
+  flyttes skipet `losavstand` (standard 500) bakover langs sin vannrette akse, rettes opp med samme kurs, og fart/rotasjon nulles
+  (setGlobalPose vt+0x14, setLinearVelocity vt+0xe0, setAngularVelocity vt+0xe4); ready.wav etterpå. Ville målet ligget under 400 fra
+  en sektorkant, flyttes det ikke (klikklyd). Emulert 36/36 (`make_skip2_result.txt`). ANTATT: føreren følger skipet (plasseres ved
+  roret hver frame).

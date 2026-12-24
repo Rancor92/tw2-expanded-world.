@@ -14,9 +14,15 @@ Gjelder bare skip med minst 100 fysikkformer (skonnerten: 143 i RC_SKONNERT_11, 
    bakover (lineær hastighet vt+0xe8 projisert på skipets lokale y-akse fra getGlobalPose vt+0x24) er mindre enn REVERSFART (standard 15).
 6. Fartslogg: hvert 500. ms mens spillerhelten styrer en båt: RCMusket\\skip_fart.bin, 32 byte per post
    (tick, skonnert 0/1, vx, vy, vz, fart langs skipet, S nede 0/1, FART*100).
-7. Tall kan justeres uten ny exe i RCMusket\\skip.ini, [skip] fart=200 sving=25 revers=150 reversfart=150 (prosent / tideler),
-   lest én gang (GetPrivateProfileIntA). Mangler fila, brukes standardverdiene.
-usage: make_skip.py <exit40_kant2 inn> <ut>"""
+7. Tall kan justeres uten ny exe i RCMusket\\skip.ini, [skip] fart=200 sving=25 revers=150 reversfart=150 losavstand=500
+   (prosent / tideler / enheter), lest én gang (GetPrivateProfileIntA). Mangler fila, brukes standardverdiene.
+8. Løs fra land (skip2, Rancor 24.12 kl. 15:16): fartsloggen viste at rygging ikke får skipet løs når det har kjørt hardt opp på en
+   strand (fart langs skipet 0 til -7 med S nede i 20 s). Holdes S i 3 s mens farten langs skipet er under 3, flyttes skipet LOSAVSTAND
+   (standard 500, ca. 1,4 skipslengder) bakover langs sin egen vannrette akse, rettes opp (dekket vannrett, samme kurs), og fart og
+   rotasjon nulles (setGlobalPose vt+0x14, setLinearVelocity vt+0xe0, setAngularVelocity vt+0xe4). Høyden beholdes; skipet legger seg
+   i vannet selv. Ligger målet nærmere enn 400 en sektorkant, flyttes det ikke (klikklyd i stedet). Etter flyttet: ready.wav.
+   Helten står ved roret og følger skipet (ANTATT: spillet plasserer føreren ved roret hver frame).
+usage: make_skip.py <exit40_kant2 inn> <ut>   (ut: ..._skip2.exe)"""
 import struct, hashlib, sys, math, pefile, keystone
 from unicorn import Uc, UC_ARCH_X86, UC_MODE_32, UC_PROT_ALL, UC_HOOK_CODE
 from unicorn.x86_const import *
@@ -30,23 +36,25 @@ def check(n, ok, info=''): res.append(bool(ok)); print('PASS' if ok else 'FAIL',
 TSTUB_CALL = None
 PARKCMP, RSITE, RBACK, VSITE, VBACK, CSITE, CBACK = 0xf10058, 0x7ad329, 0x7ad331, 0x7ac838, 0x7ac840, 0x7ac861, 0x7ac869
 GMH, GPA, GTC, GAKS, CREATE, WRITE, HERO_PTR = 0xc7c2a8, 0xc7c2a4, 0xc7c234, 0xc7c438, 0xc7c230, 0xc7c178, 0xdd4b6c
-CODE, DAT = 0xf10400, 0xf10a00
+CODE, DAT = 0xf11000, 0xf10a00
 G_SKIPBOAT, G_INIT, F_FART, F_SVING, F_REV, F_REVV, G_LOGT, G_LOGH, G_S = DAT, DAT + 4, DAT + 8, DAT + 12, DAT + 16, DAT + 20, DAT + 24, DAT + 28, DAT + 32
 VEC, POSE, VEL, REC, WR, TMPF = DAT + 0x40, DAT + 0x50, DAT + 0x80, DAT + 0x90, DAT + 0xb0, DAT + 0xb4
 C100, C10 = DAT + 0xb8, DAT + 0xbc
 S_K32, S_GPPI, S_INI, S_SEC, S_K = DAT + 0xc0, DAT + 0xd0, DAT + 0xf0, DAT + 0x110, DAT + 0x118
 S_LOG = DAT + 0x140
+G_STUCK, F_LOS, NEWPOSE, ZERO, C_STUCKV, C_EDGE, C_EDGE2 = DAT + 0x160, DAT + 0x164, DAT + 0x170, DAT + 0x1a0, DAT + 0x1c0, DAT + 0x1c4, DAT + 0x1c8
+LYD, READY, DRY, NLOS, C_EPS = 0xf10153, 0xf10920, 0xf10940, DAT + 0x1d0, DAT + 0x1cc
 STRS = {S_K32: b'kernel32.dll\0', S_GPPI: b'GetPrivateProfileIntA\0', S_INI: b'.\\RCMusket\\skip.ini\0', S_SEC: b'skip\0',
-        S_K: b'fart\0sving\0revers\0reversfart\0', S_LOG: b'RCMusket\\skip_fart.bin\0'}
-KOFF = {'fart': 0, 'sving': 5, 'revers': 11, 'reversfart': 18}
-DEF = {'fart': 200, 'sving': 25, 'revers': 150, 'reversfart': 150}
+        S_K: b'fart\0sving\0revers\0reversfart\0losavstand\0', S_LOG: b'RCMusket\\skip_fart.bin\0'}
+KOFF = {'fart': 0, 'sving': 5, 'revers': 11, 'reversfart': 18, 'losavstand': 29}
+DEF = {'fart': 200, 'sving': 25, 'revers': 150, 'reversfart': 150, 'losavstand': 500}
 check('inn = exit40_kant2 (b91a7bef...)', sha(orig).startswith('b91a7befc805efd5'))
 check('PARK: cmp eax,148 / jne', bytes(data[off(PARKCMP):off(PARKCMP) + 7]) == bytes.fromhex('3d94000000750a'))
 check('0x7ad329 = mulss xmm0,[0xd81cec] (-40, ror)', bytes(data[off(RSITE):off(RSITE) + 8]) == bytes.fromhex('f30f5905ec1cd800'))
 check('0x7ac838 = divss xmm0,[0xd81d04] (20)', bytes(data[off(VSITE):off(VSITE) + 8]) == bytes.fromhex('f30f5e05041dd800'))
 check('0x7ac861 = mulss xmm1,[0xd81cfc] (0.05)', bytes(data[off(CSITE):off(CSITE) + 8]) == bytes.fromhex('f30f590dfc1cd800'))
 check('konstantene -40 / 20 / 0.05', [struct.unpack_from('<f', data, off(a))[0] for a in (0xd81cec, 0xd81d04, 0xd81cfc)] == [-40.0, 20.0, struct.unpack('<f', struct.pack('<f', 0.05))[0]])
-check('kode/data-område ledig', not any(data[off(CODE):off(CODE) + 0x400]) and not any(data[off(DAT):off(DAT) + 0x400]))
+check('kode/data-område ledig', not any(data[off(CODE):off(CODE) + 0x800]) and not any(data[off(DAT):off(DAT) + 0x400]))
 # kant2-stubben på 0x7abd4d: 'pushad / push esi / call tikk' - vi legger inn et kall til KSKIP først ved å gjøre om tstub-hoppet
 TSITE = 0x7abd4d
 tj = bytes(data[off(TSITE):off(TSITE) + 6]); check('0x7abd4d = jmp tstub (kant2)', tj[0] == 0xe9 and tj[5] == 0x90)
@@ -127,6 +135,13 @@ lesini:
     cvtsi2ss xmm0, eax
     divss xmm0, dword ptr [{C10:#x}]
     movss dword ptr [{F_REVV:#x}], xmm0
+    push {S_INI:#x}
+    push {DEF['losavstand']}
+    push {S_K + KOFF['losavstand']:#x}
+    push {S_SEC:#x}
+    call ebx
+    cvtsi2ss xmm0, eax
+    movss dword ptr [{F_LOS:#x}], xmm0
 li_def:
     ret
 fartlangs:
@@ -152,15 +167,16 @@ revers:
     mov dword ptr [{G_S:#x}], 0
     mov eax, dword ptr [{HERO_PTR:#x}]
     test eax, eax
-    jz rv_end
+    jz rv_nos
     cmp dword ptr [eax+0x140], esi
-    jne rv_end
+    jne rv_nos
     push 0x53
     call dword ptr [{GAKS:#x}]
     test ax, 0x8000
-    jz rv_end
+    jz rv_nos
     mov dword ptr [{G_S:#x}], 1
     call fartlangs
+    call fast
     movss xmm0, dword ptr [{TMPF:#x}]
     addss xmm0, dword ptr [{F_REVV:#x}]
     xorps xmm1, xmm1
@@ -179,6 +195,102 @@ revers:
     mov eax, dword ptr [ecx]
     call dword ptr [eax+0x124]
 rv_end:
+    ret
+rv_nos:
+    mov dword ptr [{G_STUCK:#x}], 0
+    ret
+fast:
+    movss xmm0, dword ptr [{TMPF:#x}]
+    andps xmm0, xmmword ptr [{ZERO + 0x10:#x}]
+    comiss xmm0, dword ptr [{C_STUCKV:#x}]
+    jae fs_reset
+    call dword ptr [{GTC:#x}]
+    cmp dword ptr [{G_STUCK:#x}], 0
+    jne fs_have
+    or eax, 1
+    mov dword ptr [{G_STUCK:#x}], eax
+    ret
+fs_have:
+    sub eax, dword ptr [{G_STUCK:#x}]
+    cmp eax, 3000
+    jb fs_ret
+    mov dword ptr [{G_STUCK:#x}], 0
+    call losne
+fs_ret:
+    ret
+fs_reset:
+    mov dword ptr [{G_STUCK:#x}], 0
+    ret
+losne:
+    mov ecx, dword ptr [esi+0x178]
+    push {POSE:#x}
+    mov eax, dword ptr [ecx]
+    call dword ptr [eax+0x24]
+    movss xmm0, dword ptr [{POSE + 4:#x}]
+    movss xmm1, dword ptr [{POSE + 16:#x}]
+    movaps xmm2, xmm0
+    mulss xmm2, xmm0
+    movaps xmm3, xmm1
+    mulss xmm3, xmm1
+    addss xmm2, xmm3
+    sqrtss xmm2, xmm2
+    xorps xmm3, xmm3
+    comiss xmm2, dword ptr [{C_EPS:#x}]
+    jbe ls_nei
+    divss xmm0, xmm2
+    divss xmm1, xmm2
+    movss xmm4, dword ptr [{POSE + 36:#x}]
+    movss xmm5, dword ptr [{POSE + 40:#x}]
+    movaps xmm6, xmm0
+    mulss xmm6, dword ptr [{F_LOS:#x}]
+    subss xmm4, xmm6
+    movaps xmm6, xmm1
+    mulss xmm6, dword ptr [{F_LOS:#x}]
+    subss xmm5, xmm6
+    comiss xmm4, dword ptr [{C_EDGE:#x}]
+    jb ls_nei
+    comiss xmm4, dword ptr [{C_EDGE2:#x}]
+    ja ls_nei
+    comiss xmm5, dword ptr [{C_EDGE:#x}]
+    jb ls_nei
+    comiss xmm5, dword ptr [{C_EDGE2:#x}]
+    ja ls_nei
+    movss dword ptr [{NEWPOSE:#x}], xmm1
+    movss dword ptr [{NEWPOSE + 4:#x}], xmm0
+    mov dword ptr [{NEWPOSE + 8:#x}], 0
+    xorps xmm6, xmm6
+    subss xmm6, xmm0
+    movss dword ptr [{NEWPOSE + 12:#x}], xmm6
+    movss dword ptr [{NEWPOSE + 16:#x}], xmm1
+    mov dword ptr [{NEWPOSE + 20:#x}], 0
+    mov dword ptr [{NEWPOSE + 24:#x}], 0
+    mov dword ptr [{NEWPOSE + 28:#x}], 0
+    mov dword ptr [{NEWPOSE + 32:#x}], 0x3f800000
+    movss dword ptr [{NEWPOSE + 36:#x}], xmm4
+    movss dword ptr [{NEWPOSE + 40:#x}], xmm5
+    mov eax, dword ptr [{POSE + 44:#x}]
+    mov dword ptr [{NEWPOSE + 44:#x}], eax
+    mov ecx, dword ptr [esi+0x178]
+    push {NEWPOSE:#x}
+    mov eax, dword ptr [ecx]
+    call dword ptr [eax+0x14]
+    mov ecx, dword ptr [esi+0x178]
+    push {ZERO:#x}
+    mov eax, dword ptr [ecx]
+    call dword ptr [eax+0xe0]
+    mov ecx, dword ptr [esi+0x178]
+    push {ZERO:#x}
+    mov eax, dword ptr [ecx]
+    call dword ptr [eax+0xe4]
+    inc dword ptr [{NLOS:#x}]
+    push {READY:#x}
+    call {LYD:#x}
+    add esp, 4
+    ret
+ls_nei:
+    push {DRY:#x}
+    call {LYD:#x}
+    add esp, 4
     ret
 logg:
     mov eax, dword ptr [{HERO_PTR:#x}]
@@ -260,7 +372,7 @@ c_back:
     jmp {CBACK:#x}
 """
 enc, _ = ks.asm(ASM, CODE); code = bytes(enc)
-check('kode passer', len(code) < 0x400, '%d byte' % len(code))
+check('kode passer', len(code) < 0x800, '%d byte' % len(code))
 def lab(name):
     b = bytes(ks.asm(ASM + '\n    mov eax, ' + name, CODE)[0]); assert b[:len(code)] == code and b[len(code)] == 0xb8
     return struct.unpack('<I', b[len(code) + 1:len(code) + 5])[0]
@@ -270,6 +382,10 @@ new[off(CODE):off(CODE) + len(code)] = code
 for a, b in STRS.items(): new[off(a):off(a) + len(b)] = b
 new[off(C100):off(C100) + 8] = struct.pack('<2f', 100.0, 10.0)
 new[off(F_FART):off(F_FART) + 16] = struct.pack('<4f', DEF['fart'] / 100, DEF['sving'] / 100, DEF['revers'] / 10, DEF['reversfart'] / 10)
+new[off(F_LOS):off(F_LOS) + 4] = struct.pack('<f', DEF['losavstand'])
+new[off(ZERO):off(ZERO) + 0x20] = bytes(16) + struct.pack('<4I', 0x7fffffff, 0, 0, 0)       # nullvektor + abs-maske
+new[off(C_STUCKV):off(C_STUCKV) + 12] = struct.pack('<3f', 3.0, 400.0, 5120.0 - 400.0)     # fast-grense, sektormargin, 5120 - margin
+new[off(C_EPS):off(C_EPS) + 4] = struct.pack('<f', 0.1)                                        # skipets akse må ha vannrett del
 new[off(PARKCMP):off(PARKCMP) + 7] = bytes.fromhex('3d64000000720a')
 def jmp6(site, to): new[off(site):off(site) + 5] = b'\xe9' + struct.pack('<i', to - (site + 5))
 jmp6(TSITE, L['kpre']); jmp6(RSITE, L['rstub']); jmp6(VSITE, L['vstub']); jmp6(CSITE, L['cstub'])
@@ -291,14 +407,15 @@ class Heap:
 LOG = HEAP + 0x3f0000          # [0] antall kall per API, se under
 def rdu(mu, a): return struct.unpack('<I', mu.mem_read(a, 4))[0]
 def rdf(mu, a): return struct.unpack('<f', mu.mem_read(a, 4))[0]
-def setup(mu, h, nshapes=143, key=0, tick=100000, vel=(0, 0, 0), yaxis=(0, 1, 0), ini=None, driver=True):
+def cstr(mu, a): return bytes(mu.mem_read(a, 40)).split(b'\0')[0]
+def setup(mu, h, nshapes=143, key=0, tick=100000, vel=(0, 0, 0), yaxis=(0, 1, 0), ini=None, driver=True, pos=(2560, 2560, -126), fullpose=None):
     """falske API-er og PhysX-aktør. ini: dict med verdier som GetPrivateProfileIntA svarer, None = fila mangler (standard)."""
     W = LOG
     def cnt(i): return 'inc dword ptr [%#x]\n' % (W + 4 * i)
     gtc = h.fn(cnt(0) + 'mov eax, %d\nret' % tick)
     gaks = h.fn(cnt(1) + 'cmp dword ptr [esp+4], 0x53\njne no\nmov eax, %d\nret 4\nno:\nxor eax,eax\nret 4' % key)
     # GetPrivateProfileIntA(sec, key, def, file): svarer ini[key] eller def; lagrer nøkkelpekere
-    vals = h.alloc(64, b''.join(struct.pack('<i', -1 if ini is None or k not in ini else ini[k]) for k in ('fart', 'sving', 'revers', 'reversfart')))
+    vals = h.alloc(64, b''.join(struct.pack('<i', -1 if ini is None or k not in ini else ini[k]) for k in ('fart', 'sving', 'revers', 'reversfart', 'losavstand')))
     gppi = h.fn(cnt(2) + f"""mov eax, dword ptr [esp+8]
 sub eax, {S_K:#x}
 mov ecx, 0
@@ -314,28 +431,37 @@ cmp eax, {KOFF['reversfart']}
 jne a3
 mov ecx, 3
 a3:
+cmp eax, {KOFF['losavstand']}
+jne a3b
+mov ecx, 4
+a3b:
 mov eax, dword ptr [{vals:#x}+ecx*4]
 cmp eax, -1
 jne a4
 mov eax, dword ptr [esp+12]
 a4:
 ret 16""")
-    gmh = h.fn(cnt(3) + 'mov eax, 0x7c800000\nret 4'); gpa = h.fn(cnt(4) + 'mov eax, %#x\nret 8' % gppi)
+    ps = h.fn('mov eax, dword ptr [esp+4]\nmov dword ptr [%#x], eax\ninc dword ptr [%#x]\nmov eax, 1\nret 0xc' % (W + 0x60, W + 0x64))
+    gmh = h.fn(cnt(3) + 'mov eax, dword ptr [esp+4]\nmov al, byte ptr [eax]\nmovzx eax, al\nret 4')
+    gpa = h.fn(cnt(4) + 'mov eax, %#x\ncmp dword ptr [esp+4], 0x77\nje g_ps\nmov eax, %#x\ng_ps:\nret 8' % (ps, gppi))   # GetModuleHandle('winmm.dll') -> 'w'=0x77 -> PlaySoundA, 'kernel32' -> GetPrivateProfileIntA
     create = h.fn(cnt(5) + 'mov eax, 0x44\nret 28'); write = h.fn(cnt(6) + 'mov eax, dword ptr [esp+12]\nmov dword ptr [%#x], eax\nmov eax, 1\nret 20' % (W + 0x40))
     for cell, f in ((GTC, gtc), (GAKS, gaks), (GMH, gmh), (GPA, gpa), (CREATE, create), (WRITE, write)): mu.mem_write(cell, struct.pack('<I', f))
     # aktør: getNbShapes (0x4c), getGlobalPose (0x24, skjult returpeker), getLinearVelocity (0xe8), addLocalForce (0x124: logger vektor/modus)
-    pose = h.alloc(48, struct.pack('<12f', 1, yaxis[0], 0, 0, yaxis[1], 0, 0, yaxis[2], 1, 0, 0, 0))
+    pose = h.alloc(48, struct.pack('<12f', *(fullpose or (1, yaxis[0], 0, 0, yaxis[1], 0, 0, yaxis[2], 1)), *pos))
     velb = h.alloc(12, struct.pack('<3f', *vel))
     nb = h.fn('mov eax, %d\nret' % nshapes)
     gp = h.fn('push esi\npush edi\nmov edi, dword ptr [esp+12]\nmov esi, %#x\nmov ecx, 12\nrep movsd dword ptr es:[edi], dword ptr [esi]\nmov eax, dword ptr [esp+12]\npop edi\npop esi\nret 4' % pose)
     lv = h.fn('mov eax, dword ptr [esp+4]\nmov ecx, dword ptr [%#x]\nmov dword ptr [eax], ecx\nmov ecx, dword ptr [%#x]\nmov dword ptr [eax+4], ecx\nmov ecx, dword ptr [%#x]\nmov dword ptr [eax+8], ecx\nret 4' % (velb, velb + 4, velb + 8))
     alf = h.fn(cnt(7) + 'mov eax, dword ptr [esp+4]\nmov ecx, dword ptr [eax+4]\nmov dword ptr [%#x], ecx\nmov ecx, dword ptr [esp+8]\nmov dword ptr [%#x], ecx\nret 12' % (W + 0x44, W + 0x48))
-    avt = h.alloc(0x200, b''.join(struct.pack('<I', {0x4c: nb, 0x24: gp, 0xe8: lv, 0x124: alf}.get(o, 0xdeadbeef)) for o in range(0, 0x200, 4)))
+    sgp = h.fn(cnt(8) + 'push esi\npush edi\nmov esi, dword ptr [esp+12]\nmov edi, %#x\nmov ecx, 12\nrep movsd dword ptr es:[edi], dword ptr [esi]\npop edi\npop esi\nret 4' % (W + 0x80))
+    slv = h.fn(cnt(9) + 'mov eax, dword ptr [esp+4]\nmov eax, dword ptr [eax]\nor eax, dword ptr [%#x]\nmov dword ptr [%#x], eax\nret 4' % (W + 0x100, W + 0x100))
+    sav = h.fn(cnt(10) + 'ret 4')
+    avt = h.alloc(0x200, b''.join(struct.pack('<I', {0x4c: nb, 0x24: gp, 0xe8: lv, 0x124: alf, 0x14: sgp, 0xe0: slv, 0xe4: sav}.get(o, 0xdeadbeef)) for o in range(0, 0x200, 4)))
     act = h.alloc(16, struct.pack('<I', avt))
     boat = h.alloc(0x400); mu.mem_write(boat + 0x178, struct.pack('<I', act))
     hero = h.alloc(0x400); mu.mem_write(hero + 0x140, struct.pack('<I', boat if driver else 0)); mu.mem_write(HERO_PTR, struct.pack('<I', hero))
     return boat
-def calls(mu): return [rdu(mu, LOG + 4 * i) for i in range(8)]
+def calls(mu): return [rdu(mu, LOG + 4 * i) for i in range(11)]
 def run_kskip(**kw):
     mu = world(); h = Heap(mu); boat = setup(mu, h, **kw)
     sp = STACK + 0x80000; mu.mem_write(sp, struct.pack('<II', STOP, boat)); mu.reg_write(UC_X86_REG_ESP, sp)
@@ -389,11 +515,43 @@ except Exception as ex: err = str(ex)
 check('kjede fra 0x7abd4d: tilbake på 0x7abd53, eax=[båt+0x168], esp/ebx/edi/esi uendret, revers og logg kjørt', err is None and mu.reg_read(UC_X86_REG_EIP) == 0x7abd53
       and mu.reg_read(UC_X86_REG_EAX) == 0x5555 and mu.reg_read(UC_X86_REG_ESP) == sp and mu.reg_read(UC_X86_REG_ESI) == boat
       and mu.reg_read(UC_X86_REG_EBX) == 0x1111 and mu.reg_read(UC_X86_REG_EDI) == 0x3333 and calls(mu)[7] == 1 and calls(mu)[6] == 1, err or '')
+# g) løs fra land
+def run_stuck(stuck0, tick, vel=(0, 0, 0), pos=(2560, 2560, -126), fullpose=None, key=0x8000, ini=None):
+    mu = world(); h = Heap(mu); boat = setup(mu, h, key=key, tick=tick, vel=vel, pos=pos, fullpose=fullpose, ini=ini)
+    mu.mem_write(G_STUCK, struct.pack('<I', stuck0))
+    sp = STACK + 0x80000; mu.mem_write(sp, struct.pack('<II', STOP, boat)); mu.reg_write(UC_X86_REG_ESP, sp)
+    err = None
+    try: mu.emu_start(L['kskip'], STOP, count=300000)
+    except Exception as ex: err = str(ex)
+    return mu, err
+mu, err = run_stuck(0, 100000); check('løs: S nede og stille, første frame -> start tidtaking, ikke flyttet', err is None and rdu(mu, G_STUCK) == 100000 | 1 and calls(mu)[8] == 0)
+mu, err = run_stuck(100001, 102000); check('løs: 2 s -> ikke flyttet ennå', err is None and calls(mu)[8] == 0 and rdu(mu, G_STUCK) == 100001)
+mu, err = run_stuck(100001, 100000 + 3001)
+P = struct.unpack('<12f', bytes(mu.mem_read(LOG + 0x80, 48)))
+check('løs: 3 s -> flyttet 500 bakover, rettet opp, fart og rotasjon nullet, ready.wav', err is None and calls(mu)[8] == 1 and calls(mu)[9] == 1 and calls(mu)[10] == 1
+      and P[9:12] == (2560.0, 2060.0, -126.0) and P[:9] == (1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0) and cstr(mu, rdu(mu, LOG + 0x60)) == b'RCMusket\\ready.wav'
+      and rdu(mu, NLOS) == 1 and rdu(mu, G_STUCK) == 0, '%s %s' % (P[9:12], err or ''))
+# skrått og krenget skip: kurs 30° (framover = (sin30, cos30) i x/y), krengning 20° om lengdeaksen
+c, s_, cr, sr = math.cos(math.radians(30)), math.sin(math.radians(30)), math.cos(math.radians(20)), math.sin(math.radians(20))
+fwd = (s_, c, 0.0); up = (-c * 0 + sr * c, -sr * s_, cr)   # vilkårlig krenget opp-akse; bare framover-aksen brukes
+right = (fwd[1] * up[2] - fwd[2] * up[1], fwd[2] * up[0] - fwd[0] * up[2], fwd[0] * up[1] - fwd[1] * up[0])
+fp = (right[0], fwd[0], up[0], right[1], fwd[1], up[1], right[2], fwd[2], up[2])
+mu, err = run_stuck(100001, 103500, fullpose=fp, pos=(3000, 3000, -120))
+P = struct.unpack('<12f', bytes(mu.mem_read(LOG + 0x80, 48)))
+want_t = (3000 - 500 * s_, 3000 - 500 * c, -120)
+check('løs: kurs 30°, krenget -> 500 bakover langs kursen, samme kurs, dekket vannrett', err is None and calls(mu)[8] == 1
+      and max(abs(P[9 + i] - want_t[i]) for i in range(3)) < 0.01 and abs(P[1] - s_) < 1e-5 and abs(P[4] - c) < 1e-5 and abs(P[7]) < 1e-6
+      and abs(P[8] - 1) < 1e-6 and abs(P[0] - c) < 1e-5 and abs(P[3] + s_) < 1e-5, '%s' % (P,))
+mu, err = run_stuck(100001, 103500, pos=(2560, 700, -126)); check('løs: målet ville ligget nær sektorkanten (y 200) -> ikke flyttet, klikklyd', err is None and calls(mu)[8] == 0 and cstr(mu, rdu(mu, LOG + 0x60)) == b'RCMusket\\dry.wav')
+mu, err = run_stuck(100001, 103500, vel=(0, -5, 0)); check('løs: farten bakover er 5 (> 3) -> ikke fast, tidtaking nullstilt', err is None and calls(mu)[8] == 0 and rdu(mu, G_STUCK) == 0)
+mu, err = run_stuck(100001, 103500, key=0); check('løs: S sluppet -> tidtaking nullstilt', err is None and calls(mu)[8] == 0 and rdu(mu, G_STUCK) == 0)
+mu, err = run_stuck(100001, 103500, ini=dict(losavstand=800)); P = struct.unpack('<12f', bytes(mu.mem_read(LOG + 0x80, 48)))
+check('løs: losavstand=800 i ini -> 800 bakover', err is None and calls(mu)[8] == 1 and P[10] == 1760.0)
 # f) PARK-vakt
 check('PARK: cmp eax,100 / jb (>= 100 former fryses)', bytes(new[off(PARKCMP):off(PARKCMP) + 7]) == bytes.fromhex('3d64000000720a'))
 diff = [i for i in range(len(orig)) if orig[i] != new[i]]
 allowed = set()
-for a, n in ((PARKCMP, 7), (TSITE, 5), (RSITE, 8), (VSITE, 8), (CSITE, 8), (CODE, len(code)), (C100, 8), (F_FART, 16)): allowed |= set(range(off(a), off(a) + n))
+for a, n in ((PARKCMP, 7), (TSITE, 5), (RSITE, 8), (VSITE, 8), (CSITE, 8), (CODE, len(code)), (C100, 8), (F_FART, 16), (F_LOS, 4), (ZERO, 0x20), (C_STUCKV, 12), (C_EPS, 4)): allowed |= set(range(off(a), off(a) + n))
 for a, b in STRS.items(): allowed |= set(range(off(a), off(a) + len(b)))
 check('bare krokene, ny kode, strenger og konstanter endret', set(diff) <= allowed, '%d byte' % len(diff))
 print('resultat: %d/%d PASS' % (sum(res), len(res)))
