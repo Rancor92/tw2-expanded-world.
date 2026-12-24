@@ -23,7 +23,8 @@ Med 'vant' lages RC_SKONNERT_11 (test9zq_vant.wd): identisk med 06 (skall, samme
 (id 11-14) dreies rundt festet i masta og skyves langs masta slik at endene står på vantbenkene (vant_korr.json, vant_fit.py),
 og den løse tauløkka ved roret (WHEEL_01, node RopeB_skn) er tatt ut. Runde 3: alle 9 taustativ (RACK_01/RACK_02, uten kollisjon)
 er tatt ut, og seilduken (FLAT1-nodene i SQSAIL_01/02, SAIL_01_A, STAYSAIL_01) har fått bakside: hver trekant kopieres med motsatt
-vinding og motsatt normal, så seilet synes fra begge sider uten å endre shader.
+vinding og motsatt normal, så seilet synes fra begge sider uten å endre shader. Runde 4: nagleskinna rundt fremre mast
+(MAST_HOLDER_02) og pumpa (PUMP_01) er tatt ut; pumpa også fra kollisjonen (.phs har da færre former enn 06).
 usage: build_var.py <rc_ship_2a dir> <out dir> [dekk|dekk2|skall|vegg|enkel|gulv|kanon|vant]"""
 import sys, os, struct, zlib, hashlib, json, copy, numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -54,6 +55,8 @@ SEIL = ('SQSAIL_01', 'SQSAIL_02', 'SAIL_01_A', 'SAIL_01'); TOSIDIG = []
 VEGG_X = {14: 6.3, 16: 6.3, 18: 5.1, 24: 3.1}
 TAG = {'dekk': ('04', 'test9zx_dekk', 'Dekk'), 'dekk2': ('05', 'test9zw_dekk2', 'Dekk2'), 'skall': ('06', 'test9zv_skall', 'Skall'), 'vegg': ('07', 'test9zu_vegg', 'Vegg'), 'enkel': ('08', 'test9zt_enkel', 'Enkel'), 'gulv': ('09', 'test9zs_gulv', 'Gulv'), 'kanon': ('10', 'test9zr_kanon', 'Kanon'), 'vant': ('11', 'test9zq_vant', 'Vant')}.get(MODE)
 SKALL_SEL = ('MAST_01_A', 'MAST_02_A', 'WHEEL_01', 'BARREL_', 'CRATE_', 'PILE_', 'CANNON_', 'CABSTAN_', 'PUMP_', 'HATCH_01'); SKALL_T = 0.1
+FJERN = ('RACK_', 'MAST_HOLDER_', 'PUMP_')   # 'vant' runde 3-4: taustativ, nagleskinne rundt fremre mast, pumpa (Rancor 24.12)
+if MODE == 'vant': SKALL_SEL = tuple(x for x in SKALL_SEL if x != 'PUMP_')     # pumpa er borte: heller ingen kollisjon for den
 OBST = ('MAST_01_A', 'MAST_02_A', 'WHEEL_01', 'BARREL_', 'CRATE_', 'PILE_', 'CANNON_', 'CABSTAN_', 'PUMP_', 'HATCH_01', 'RACK_', 'MAST_HOLDER_', 'ANCHOR_HOLDER_')
 EXITP = np.array([-1.4, -138.0, 33.5])
 rows = [l.rstrip('\n').split('\t') for l in open(os.path.join(HERE, '..', 'fase2a', 'kandidat_skonnert_2a.tsv'))][1:]
@@ -90,7 +93,7 @@ def build_meshes(keep):
                 Pp = {p[2]: p[3] for p in x[2] if p[0] == 'P'}
                 if b'VertexFormat' in Pp and b'Vertexes' in Pp:
                     if struct.unpack('<i', Pp.get(b'LODLevel', b'\0' * 4)[:4])[0] != 0: continue
-                    if FJERN_LOKKE and r[0].startswith('RACK_'): continue                         # taustativ (Rancor 24.12, runde 3)
+                    if FJERN_LOKKE and r[0].startswith(FJERN): continue                           # fjernede deler (Rancor 24.12, runde 3-4)
                     if FJERN_LOKKE and r[0] == 'WHEEL_01' and Pp.get(b'Name', b'').split(b'\0')[0] == b'RopeB_skn': continue   # løs tauløkke ved roret (Rancor 24.12)
                     n = struct.unpack('<i', Pp[b'NumVertexes'][:4])[0]; st = len(Pp[b'Vertexes']) // n
                     V = np.frombuffer(Pp[b'Vertexes'], np.uint8).reshape(n, st)

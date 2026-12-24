@@ -1,10 +1,12 @@
-PASS .phs byte-lik 06 
+PASS .phs: 11 er 06 uten pumpas former (samme rekkefølge, resten byte-likt) 148 -> 143 former, 5 borte: sentre [(-15.5, 179.5, -11.2), (-13.1, 179.5, -11.2), (-14.3, 173.8, -11.2), (-14.3, 185.3, -11.2), (-14.3, 179.5, -4.0)]
 PASS tauløkka ved roret finnes i 06 og er tatt ut i 11 203 punkter
 PASS taustativene (RACK_*) finnes i 06 og er tatt ut i 11 18 noder, 83343 punkter
-PASS ellers samme mesh-noder og navn i samme rekkefølge 158
+PASS nagleskinna rundt fremre mast (MAST_HOLDER_*) finnes i 06 og er tatt ut i 11 2 noder, 4236 punkter
+PASS pumpa (PUMP_*) finnes i 06 og er tatt ut i 11 2 noder, 5856 punkter
+PASS ellers samme mesh-noder og navn i samme rekkefølge 154
 PASS seilduk tosidig: originalen urørt + kopi med motsatt normal og motsatt vinding 7 noder
 PASS ellers bare undervantenes punkter endret 8 noder: ['SHROUD_01_$Merged$', 'SHROUD_03_$Merged$']
 PASS trekanter uendret utenom seilduken 
 PASS SHROUD_01: hvert punkt i 11 = 06 dreid/skjøvet som vant_korr.json maks avvik 0.0000
 PASS SHROUD_03: hvert punkt i 11 = 06 dreid/skjøvet som vant_korr.json maks avvik 0.0000
-resultat: 9/9 PASS
+resultat: 11/11 PASS

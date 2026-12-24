@@ -151,3 +151,17 @@ Se rapporten 24.12, avsnittet «Spilltest for Rancor».
 - **Ikon:** utsatt til egen runde (Rancors valg). TW2 tegner sikte/markører som partikkeleffekter foran kameraet (0x459be0,
   `Particles\Interface\Cursors\Cursor*.prt`); et eget ikon må lages på samme måte.
 - Runde 2 av pakken ligger i `RCMusket_backup\fjernet_test9zq\..._runde2.wd`. Ny pakke c3ecc7db…
+
+## 8. Runde 4 (24.12 kl. 14:48): nagleskinne og pumpe ut, skipsstyring
+- **Pakke** (c52dc449… = `52dc4497…`): MAST_HOLDER_02 (nagleskinna rundt fremre mast) og PUMP_01 (håndpumpa) tatt ut av modellen;
+  pumpa også fra kollisjonen (5 bokser): .phs har 143 former, ellers byte-lik 06 i samme rekkefølge (`check_vant.py` 11/11).
+- **Exe** `tools/exe_chain/make_skip.py` → `TwoWorlds2_RCMusket_RF14_skip.exe` (c429e41d…), bygd på kant2. Gjelder bare skip med ≥ 100 former:
+  - PARK-vakten `cmp eax,148/jne` → `cmp eax,100/jb` (frys også med 143 former).
+  - Fart: TW2s motstand `0.2·exp(v/20) + 0.05·v` (0x7ac838/0x7ac861) regnes med v/FART (standard 2) → dobbel toppfart hvis drivkraften
+    ikke avhenger av farten (ANTATT, derfor logg).
+  - Sving: rorets dreiemoment (0x7ad329, `|v|/1000·sin(ror)·(−40)`, lokal z) × SVING (standard 0,25; momentet vokser med farten).
+  - Revers: S holdt mens spillerhelten står ved roret → addLocalForce (0, −15, 0) modus 5 til farten bakover langs skipet er 15.
+  - Fartslogg `RCMusket\skip_fart.bin` hvert 500. ms ved roret (32 byte: tick, skonnert, vx, vy, vz, fart langs, S, FART·100).
+  - Justerbart uten ny exe i `RCMusket\skip.ini` ([skip] fart/sving/revers/reversfart).
+  - Emulert 28/28 (`make_skip_result.txt`). ANTATT: lokal +y er framover (spillets egen framoverkraft går langs lokal y), og
+    NxMat33 i getGlobalPose er radvis.

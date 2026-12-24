@@ -15,7 +15,17 @@ def check(n, ok, info=''): res.append(bool(ok)); print('PASS' if ok else 'FAIL',
 def files(p):
     a = wd.Archive(p); return {n.split('\\')[-1].replace('_06', '_X').replace('_11', '_X'): a.read(n) for n in a.names()}
 fa, fb = files(A), files(B)
-check('.phs byte-lik 06', fa['RC_SKONNERT_X.phs'] == fb['RC_SKONNERT_X.phs'])
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '2b'))
+import phs as phsmod
+pa, pb = fa['RC_SKONNERT_X.phs'], fb['RC_SKONNERT_X.phs']
+(ha, sa), (hb, sb) = phsmod.read(pa), phsmod.read(pb)
+rec = lambda d, s_: d[s_['off']:s_['off'] + 76 + 4 * phsmod.DIMS[s_['type']]]
+ra, rb = [rec(pa, x) for x in sa], [rec(pa if False else pb, x) for x in sb]
+borte = [i for i, r in enumerate(ra) if r not in rb]
+# pumpa: former med sentrum innenfor pumpas omriss i .phs-rammen (PUMP_01 sitter ved cfg (-12.5, 31.9))
+check('.phs: 11 er 06 uten pumpas former (samme rekkefølge, resten byte-likt)', rb == [r for i, r in enumerate(ra) if i not in borte] and 0 < len(borte) <= 8
+      and ha['mass'] == hb['mass'] and pa[ha['end']:] == pb[hb['end']:], '%d -> %d former, %d borte: sentre %s' % (len(sa), len(sb), len(borte),
+      [tuple(round(v, 1) for v in sa[i]['pos']) for i in borte]))
 def meshes(chv):
     out = []
     def walk(items):
@@ -33,7 +43,10 @@ gone = [m for m in ma if m[0] == 'WHEEL_01_RopeB_skn']
 check('tauløkka ved roret finnes i 06 og er tatt ut i 11', len(gone) == 1 and not any(m[0] == 'WHEEL_01_RopeB_skn' for m in mb), '%d punkter' % (len(gone[0][1]) if gone else 0))
 racks = [m for m in ma if m[0].startswith('RACK_')]
 check('taustativene (RACK_*) finnes i 06 og er tatt ut i 11', racks and not any(m[0].startswith('RACK_') for m in mb), '%d noder, %d punkter' % (len(racks), sum(len(m[1]) for m in racks)))
-ma = [m for m in ma if m[0] != 'WHEEL_01_RopeB_skn' and not m[0].startswith('RACK_')]
+for pref, navn in (('MAST_HOLDER_', 'nagleskinna rundt fremre mast'), ('PUMP_', 'pumpa')):
+    g = [m for m in ma if m[0].startswith(pref)]
+    check('%s (%s*) finnes i 06 og er tatt ut i 11' % (navn, pref), g and not any(m[0].startswith(pref) for m in mb), '%d noder, %d punkter' % (len(g), sum(len(m[1]) for m in g)))
+ma = [m for m in ma if m[0] != 'WHEEL_01_RopeB_skn' and not m[0].startswith(('RACK_', 'MAST_HOLDER_', 'PUMP_'))]
 check('ellers samme mesh-noder og navn i samme rekkefølge', [m[0] for m in ma] == [m[0] for m in mb], '%d' % len(mb))
 SEIL = ('SQSAIL_01_FLAT1', 'SQSAIL_02_FLAT1', 'SAIL_01_A_FLAT1', 'SAIL_01_FLAT1')
 def dec(b): return (b[:, [2, 1, 0]].astype(np.float64) - 127.5) / 127.5
