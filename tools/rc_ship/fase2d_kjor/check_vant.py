@@ -1,6 +1,7 @@
 """Kontroll av RC_SKONNERT_11 mot 06, lest tilbake fra de ferdige wd-filene:
  - .phs byte-lik 06; .chv: samme noder i samme rekkefølge, og bare punktene i de fire undervant-delene (SHROUD_01/03) er endret
  - endene (laveste punkt per krok) i 11 ligger der vant_fit.py regnet (avvik < 0,05)
+ - den løse tauløkka ved roret (WHEEL_01_RopeB_skn) er den eneste noden som er tatt ut
 usage: check_vant.py <06.wd> <11.wd> <vant_korr.json>"""
 import sys, os, struct, json, numpy as np
 sys.path.insert(0, '/home/claude/twx')
@@ -27,7 +28,10 @@ def meshes(chv):
             walk(x[2])
     walk(load(chv)[1]); return out
 ma, mb = meshes(fa['RC_SKONNERT_X.chv']), meshes(fb['RC_SKONNERT_X.chv'])
-check('samme antall mesh-noder og navn', [m[0] for m in ma] == [m[0] for m in mb], '%d' % len(ma))
+gone = [m for m in ma if m[0] == 'WHEEL_01_RopeB_skn']
+check('tauløkka ved roret finnes i 06 og er tatt ut i 11', len(gone) == 1 and not any(m[0] == 'WHEEL_01_RopeB_skn' for m in mb), '%d punkter' % (len(gone[0][1]) if gone else 0))
+ma = [m for m in ma if m[0] != 'WHEEL_01_RopeB_skn']
+check('ellers samme mesh-noder og navn i samme rekkefølge', [m[0] for m in ma] == [m[0] for m in mb], '%d' % len(mb))
 changed = [a[0] for a, b in zip(ma, mb) if not np.array_equal(a[1], b[1]) or a[2] != b[2]]
 check('bare undervantenes punkter endret', changed and all(c.startswith(('SHROUD_01_', 'SHROUD_03_')) for c in changed), '%d noder: %s' % (len(changed), sorted(set(changed))))
 check('trekanter uendret overalt', all(a[2] == b[2] for a, b in zip(ma, mb)))

@@ -129,3 +129,11 @@ Se rapporten 24.12, avsnittet «Spilltest for Rancor».
 - **Pakke:** `build_var.py … vant` → `ZZ_RCIsland_test9zq_vant.wd` (e57a8f32…), klasse `RC_SKONNERT_11`. `check_vant.py` 6/6:
   .phs byte-lik 06, samme 177 mesh-noder, bare de 8 undervant-nodene har nye punkter, trekanter uendret, hvert punkt = 06 dreid/skjøvet
   som `vant_korr.json`. Exe og kollisjon er uendret. Fjernes med `fjern_test9zq_vant.bat`.
+- **Spilltest runde 1 (Rancor 24.12 kl. 12:56):** aktre vant «perfekte». Fremre vant: endene ved skroget, tauene går gjennom rekka –
+  «litt lenger ut på planken». Løs tauløkke ved roret skal fjernes.
+- **Runde 2 (samme klasse/fil, c0cced9c…; runde 1 lagt i `RCMusket_backup\fjernet_test9zq\..._runde1.wd`):**
+  - SHROUD_03: endene på midten av den SYNLIGE benken (mellom skrogets ytterflate og benkens ytterkant; benkens indre del ligger i
+    skroget), x ±54,7–55,6; tauene minst 1,2 utenfor skrogets ytterflate mellom benken og z 40. 4,9° og −0,2 langs masta.
+  - SHROUD_01 (aktre) er byte-lik runde 1 (kontrollert).
+  - WHEEL_01-noden `RopeB_skn` (løs tauløkke, 203 punkter) er tatt ut av den synlige modellen; .phs fortsatt byte-lik 06
+    (skall-props regnes før løkka tas ut). `check_vant.py` 7/7, `vant_fit.py` 16/16 + klaring OK.

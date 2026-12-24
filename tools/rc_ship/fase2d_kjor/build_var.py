@@ -20,7 +20,8 @@ props innenfor 3 enheter av utgangspunktet tas ikke med.
 Med 'vegg' lages RC_SKONNERT_07 (test9zu_vegg.wd): identisk med 06 (skall), men skrogveggboksene #14, #16, #18 og #24
 flyttes vannrett utover langs innerflatens normal til den synlige ripas innerkant (x-flytt 6,3 / 6,3 / 5,1 / 3,1; doc 35).
 Med 'vant' lages RC_SKONNERT_11 (test9zq_vant.wd): identisk med 06 (skall, samme .phs), men undervantene SHROUD_01/03
-(id 11-14) dreies rundt festet i masta og skyves langs masta slik at endene står på vantbenkene (vant_korr.json, vant_fit.py).
+(id 11-14) dreies rundt festet i masta og skyves langs masta slik at endene står på vantbenkene (vant_korr.json, vant_fit.py),
+og den løse tauløkka ved roret (WHEEL_01, node RopeB_skn) er tatt ut.
 usage: build_var.py <rc_ship_2a dir> <out dir> [dekk|dekk2|skall|vegg|enkel|gulv|kanon|vant]"""
 import sys, os, struct, zlib, hashlib, json, copy, numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -46,6 +47,7 @@ if MODE == 'gulv': VARIANTS = [('RC_SKONNERT_09', lambda r: True, False)]
 if MODE == 'kanon': VARIANTS = [('RC_SKONNERT_10', lambda r: True, False)]
 if MODE == 'vant': VARIANTS = [('RC_SKONNERT_11', lambda r: True, False)]
 VANT = json.load(open(os.path.join(HERE, 'vant_korr.json')))['korr'] if MODE == 'vant' else {}
+FJERN_LOKKE = False          # settes først for den synlige modellen, så .phs (skall-props regnes fra modellen) blir lik 06
 VEGG_X = {14: 6.3, 16: 6.3, 18: 5.1, 24: 3.1}
 TAG = {'dekk': ('04', 'test9zx_dekk', 'Dekk'), 'dekk2': ('05', 'test9zw_dekk2', 'Dekk2'), 'skall': ('06', 'test9zv_skall', 'Skall'), 'vegg': ('07', 'test9zu_vegg', 'Vegg'), 'enkel': ('08', 'test9zt_enkel', 'Enkel'), 'gulv': ('09', 'test9zs_gulv', 'Gulv'), 'kanon': ('10', 'test9zr_kanon', 'Kanon'), 'vant': ('11', 'test9zq_vant', 'Vant')}.get(MODE)
 SKALL_SEL = ('MAST_01_A', 'MAST_02_A', 'WHEEL_01', 'BARREL_', 'CRATE_', 'PILE_', 'CANNON_', 'CABSTAN_', 'PUMP_', 'HATCH_01'); SKALL_T = 0.1
@@ -85,6 +87,7 @@ def build_meshes(keep):
                 Pp = {p[2]: p[3] for p in x[2] if p[0] == 'P'}
                 if b'VertexFormat' in Pp and b'Vertexes' in Pp:
                     if struct.unpack('<i', Pp.get(b'LODLevel', b'\0' * 4)[:4])[0] != 0: continue
+                    if FJERN_LOKKE and r[0] == 'WHEEL_01' and Pp.get(b'Name', b'').split(b'\0')[0] == b'RopeB_skn': continue   # løs tauløkke ved roret (Rancor 24.12)
                     n = struct.unpack('<i', Pp[b'NumVertexes'][:4])[0]; st = len(Pp[b'Vertexes']) // n
                     V = np.frombuffer(Pp[b'Vertexes'], np.uint8).reshape(n, st)
                     pos = V[:, :12].copy().view(np.float32).reshape(n, 3).astype(np.float64)
@@ -301,6 +304,7 @@ chk = parfmt.parse_full(par); assert parfmt.build(chk) == par
 
 rep = {'par': dict(klasser=[q['name'] for q in chk['objs'][1:]], modeller=[parfmt.pstr(chk['pool'], q['vals'][2]) for q in chk['objs'][1:]], referanser=tail)}
 files = [('Parameters\\ZZ_RCSkonnert%s.par' % TAG[2] if TAG else 'Parameters\\ZZ_RCSkonnertVar.par', par)]
+FJERN_LOKKE = MODE == 'vant'
 for cls, keep, with_boxes in VARIANTS:
     meshes, pts = build_meshes(keep)
     chv = build_chv(meshes, with_boxes)
