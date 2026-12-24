@@ -192,3 +192,23 @@ Se rapporten 24.12, avsnittet «Spilltest for Rancor».
   0x7aa160 · 0,01 (BEVIST fra konstantene: 1,0 ved 10°, 0,8 ved 30°, 0,42 ved 90°, 0,1 ved 150°, negativ rett i vinden). For
   skonnerten brukes max(virkningsgrad, 0,6) (krok 0x7ac81c, `minstefart=60` i skip.ini). God vind gir samme toppfart som før.
   Emulert 45/45 (`make_skip3_result.txt`). Merk: også rett mot vinden gir 60 %.
+
+## 10. Kanoner, første vertikale skive (24.12 kl. 15:47)
+**Kartlagt (RC):** lyd `SHOT_CANNONS_1–12.ogg`; partikler `Particles\CANNON\` (shoot, smoke, BALL, BALL_TRAJECTORY, explw, expl_ground,
+expl1–4); `Textures\PARTICLES\RC\ship_aim.dds`; `Models\SHIPS\PARTS\CANNONBALL.vdf`; rigg 0 har `CANNON_01` på cfg (±32,3, −57, 13).
+RCs kanonlogikk (venstre/høyre/forover, vinkel opp/ned – `eXK_GAME_SHIP_FIRE_*`, `..._CANNON_ANGLE_*`) ligger i RCs exe.
+**Gjenbrukt TW2 (BEVIST statisk):**
+- Våpenløs missilvei fra sjefsskuddet `0x82d620` (`MIS_BOSS_BALL`): `0x4cb910(navn)` → id; `0xa59e50(0x240, 0x264, 0xc7e7b0)` → minne;
+  `0x7b50c0` konstruktør; `sektor->0x468a10(&matrise)`; `missil->0x7b8f80(id, eier, sektor, &matrise, 0)`; referansen slippes.
+  `0x51d6b0`/`0x7a8870` (heltens skudd) krever et avstandsvåpen i slot 0 og ble derfor ikke brukt.
+- Musehjulet: `0x4dfee0(hjul, dx, dy)` (kalt fra `0x433ce0`) legger hjulet til båtkameraets ventende zoom `[0xdd82d8]`.
+**Exe** `make_kanon.py` → `TwoWorlds2_RCMusket_Skonnert.exe` (dd392bb6…, bygd på 07b4e4a4…; den forrige ligger i
+`RCMusket_backup\Skonnert_foer_kanon\`, `angre_kanon.bat` legger den tilbake). Bare ved roret på skonnerten:
+- musehjul → kanonvinkel 0–20° (1° per hakk, start 5°), zoomen står i ro; musebevegelsen som før
+- venstre/høyre museknapp (nytt trykk) → babord/styrbord, 4 s nedkjøling per side
+- skuddet: `MIS_BOSS_BALL` fra munningen cfg (±55, −57, 15), retning ut fra siden med vinkelen; RCs kanonlyd `RCMusket\kanon.wav`
+- logg `RCMusket\kanon.bin` (32 byte per skudd)
+Emulert 26/26 (`make_kanon_result.txt`). `kanon.wav` på PC-en har samme lyddata som her (kontrollert), men overføringen la til
+5 766 byte nuller bak data-biten.
+**ANTATT:** at heltens/missilets verdensramme er den samme som PhysX-rammen (skipets pose); at venstre/høyre museknapp ikke brukes
+av TW2 ved roret. **Neste skive:** egen RC-kanonkule (modell, bue, skade, RCs plask/eksplosjon), munningsflamme/røyk, siktebue.

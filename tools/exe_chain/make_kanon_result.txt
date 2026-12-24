@@ -1,0 +1,28 @@
+PASS inn = TwoWorlds2_RCMusket_Skonnert.exe (07b4e4a4...) 
+PASS 0x4dfee0 = mov eax,[esp+4] / test eax,eax / je 0x4dff6f 
+PASS 0x4dfeec = mov ecx,[0xd717d4] (hjulretning) 
+PASS 0x7abd4d = jmp kpre (skip) 
+PASS sjefsskuddet bruker samme kall: 0x4cb910 / 0xa59e50 / 0x7b50c0 / 0x7b8f80 
+PASS MIS_BOSS_BALL-strengen i exe (sjefen bruker samme navn) 
+PASS lyd-rutinen fra kant2 på 0xf10153 
+PASS kode/data ledig 
+PASS kode passer 1397 byte
+PASS venstre knapp, nytt trykk: babord-skudd via TW2s missilvei (oppslag, alloc, ctor, sektor, launch, slipp, lyd) [777, 201328816, 201328560, 15797376, 0] 
+PASS babord: munning = t + R(cfg - O), retning ut til venstre med 5° elevasjon, matrisen ortonormal pos [2503.4, 2655.0, -139.5] retning [-0.996, 0.0, 0.087]
+PASS høyre knapp: styrbord-skudd, skipet dreid 30°, elevasjon 12° [0.847, 0.489, 0.208]
+PASS knappen holdt fra forrige frame -> ikke nytt skudd 
+PASS nedkjøling: 3 s siden forrige babord-skudd -> ikke skudd 
+PASS nedkjøling: 4,1 s -> skudd 
+PASS begge knapper -> to skudd (én hver side) 
+PASS helten ikke ved roret -> ingenting 
+PASS TW2-båt (19 former) -> ingenting 
+PASS missilmalen finnes ikke (id 0) -> intet skudd, ingen krasj 
+PASS hjul opp ved roret: vinkel 5 -> 6, zoom urørt, musebevegelse behandlet {'err': None, 'zoom': 7.0, 'elev': 6.0, 'dx': 3.0, 'esp': 4}
+PASS hjul ned ved 0° -> blir 0 (nedre grense) 
+PASS hjul opp ved 20° -> blir 20 (øvre grense) 
+PASS hjul uten ror -> TW2s zoom som før (zoom endret, vinkel ikke) {'err': None, 'zoom': 3.799999952316284, 'elev': 0.0, 'dx': 3.0, 'esp': 4}
+PASS hjul ved roret på TW2-båt -> zoom som før 
+PASS ingen hjulbevegelse -> bare musebevegelsen, som før 
+PASS bare de to krokene, ny kode, konstanter og strenger endret 1245 byte
+resultat: 26/26 PASS
+ut /mnt/user-data/outputs/kanon/TwoWorlds2_RCMusket_Skonnert_kanon.exe dd392bb6a1d59592c95ac0daf8ea6af635e1d43429eaf4f41745698e9e847fb0
