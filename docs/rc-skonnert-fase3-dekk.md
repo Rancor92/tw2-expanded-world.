@@ -81,3 +81,12 @@ Scenarier:
 
 ## 3. Spilltest (samlet, én økt)
 Se rapporten 24.12, avsnittet «Spilltest for Rancor».
+
+## 4. Løst 24.12: fallene skyldtes verdenskanten, ikke kollisjonen
+- **Kollisjonsdump** (`make_dump.py`, `skip_dump.bin`): alle 148 former i spillet er identiske med modellen (lokal pose = Rᵀ, posisjon og
+  halvmål stemmer), gruppe 0, kollisjon på. Kollisjonen var hele tiden riktig.
+- **Heltlogg** (`helt_logg.bin`, etter kontrollerens move 0xa05abe): helten sto støtt (kollisjonsflagg 4 = bakke) bak roret; idet verdens-x
+  passerte **5120,0** ble kontrollerens x satt til **0,0** (5120,3 → 0,0), og helten falt. Skipet lå ved x ≈ 5102–5115, altså på verdenskanten.
+- **Bekreftet:** skipet parkert ved x ≈ 3863 (stranda) – helten falt ikke.
+- Derfor ga alle variantene (06, DEKK, DEKK2, 08, 10) samme resultat. Variant 06 + `..._exit40_park.exe` er riktig oppsett.
+- Gjenstår: varig løsning (flytt testområdet/øya bort fra x = 5120, eller finn og utvid grensen i exe-en).
