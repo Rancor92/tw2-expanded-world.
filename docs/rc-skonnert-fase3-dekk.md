@@ -282,3 +282,6 @@ VANN-poster. De andre 20 ble altså verken avsluttet via 0x7b6810 eller av vannt
 emulert 64/64): vtabell-oppføringen «fjern fra verden» 0xca46ec+0x90 (= 0x7b0f40, ret 8) pekes om til en stubb som logger FJRN
 (returadresse, posisjon, alder) for våre kuler; følgingen slipper og logger kuler med flagg-bit 0 av (VEKK). Diagnose 3 i
 `RCMusket_backup\Skonnert_kanon_diag3\`.
+**Diagnose 4 (22:18):** 20 FJRN-poster: kulene fjernes fra verden 0,80–1,06 s etter skuddet, 711–911 enheter unna (høye skudd senere/
+lenger), flagg 0x83007 (ikke avsluttet først) – bekrefter en stille fjerning. Returadressen ble 0 (loggrutinen nullstilte feltet – vår
+feil). **Diagnose 4b** `make_kanon9b.py` (→ 02acfca7…, emulert 64/64) retter det. Diagnose 4 i `RCMusket_backup\Skonnert_kanon_diag4\`.
