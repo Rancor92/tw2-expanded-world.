@@ -277,3 +277,8 @@ så krasj). **Diagnose 3** `make_kanon8.py` (→ ed5f8210…, emulert 59/59): SR
 overlapper, og en krasjlogger (SetUnhandledExceptionFilter → `RCMusket\kanon_krasj.bin`, kjeder videre til spillets filter).
 Logg fra diagnose 2 før krasjet: kule 2 i første salve fløy 797 frames (~5,5 s) til z +16 og ble avsluttet av 0x7b7762 ved y = 2,2
 (sektorkanten) – altså lang flukt er mulig.
+**Diagnose 3 (22:06, ingen krasj):** 21 kuler (5°–17°), bare 1 SLUT-post (første kule, skutt fra x 5119 over sektorkanten), ingen
+VANN-poster. De andre 20 ble altså verken avsluttet via 0x7b6810 eller av vanntesten. **Diagnose 4** `make_kanon9.py` (→ 73398686…,
+emulert 64/64): vtabell-oppføringen «fjern fra verden» 0xca46ec+0x90 (= 0x7b0f40, ret 8) pekes om til en stubb som logger FJRN
+(returadresse, posisjon, alder) for våre kuler; følgingen slipper og logger kuler med flagg-bit 0 av (VEKK). Diagnose 3 i
+`RCMusket_backup\Skonnert_kanon_diag3\`.
