@@ -285,3 +285,6 @@ emulert 64/64): vtabell-oppføringen «fjern fra verden» 0xca46ec+0x90 (= 0x7b0
 **Diagnose 4 (22:18):** 20 FJRN-poster: kulene fjernes fra verden 0,80–1,06 s etter skuddet, 711–911 enheter unna (høye skudd senere/
 lenger), flagg 0x83007 (ikke avsluttet først) – bekrefter en stille fjerning. Returadressen ble 0 (loggrutinen nullstilte feltet – vår
 feil). **Diagnose 4b** `make_kanon9b.py` (→ 02acfca7…, emulert 64/64) retter det. Diagnose 4 i `RCMusket_backup\Skonnert_kanon_diag4\`.
+**Diagnose 4b (22:23):** returadressene (0x469ebf … 0x469ef9, varierer med 1) er ugyldige – GetTickCount i loggrutinen ødela edx
+før den ble lagret (vår feil igjen). **Diagnose 4c** `make_kanon9c.py` (→ 7c868c6a…, emulert 64/64): edx tas vare på, og FJRN får
+to nivåer til av kallkjeden via ebp-rammene. Diagnose 4b i `RCMusket_backup\Skonnert_kanon_diag4b\`.
