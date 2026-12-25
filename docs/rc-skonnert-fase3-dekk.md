@@ -315,3 +315,13 @@ BOMB_1), FX_RC_KANON_VANN (explw, BOMB_1 dempet); MIS_RC_KANONKULE uten egne tre
 **Exe** (`make_kanon11.py` → b90e6a90…, emulert 75/75): bruker de tre effektene; PlaySoundA brukes ikke for kanonen når
 FX_RC_KANON_SKUDD finnes (lyden kom fra PlaySoundA, som bare spiller én lyd om gangen). Backup av runde 6 i `RCMusket_backup\Skonnert_kanon6\`.
 ANTATT: at cue-navnet MUSKET_CRIT fra modens lydbank slås opp globalt, og hvordan effektene ser ut/skalerer i TW2.
+
+## 18. Kanoner runde 8: terrengsjekk per kule (25.12 kl. 23:50)
+Treff på land registrerte bare innenfor ~1200 enheter, fordi spillets kollisjon mot bakken bare virker i det aktive området.
+Terrenghøyden: `0x462780` er sektor->høyde(int x, int y): høydekart [sektor+0x90] (ord), bredde [sektor+0x88], 10-enheters rutenett,
+høyde = ((ord & 0x7fff) − 0x1000) · 0,15625 (0xc7f538); uten høydekart: [sektor+0x270]. `0x463fc0` = max(0x428320, 0x462780), og
+spillets egen treffeffekt (0x7b2d4f) kaller den med kulas sektor [m+0x24] og treffpunktet (BEVIST statisk).
+**Exe** (`make_kanon12.py` → 60b9a58f…, emulert 82/82): vakta slår opp terrenget under hver fulgte kule hver frame (ny kode 0xf13800,
+128 byte); kula på/under bakken → FX_RC_KANON_LAND på bakkehøyden, TERR-post i kanon_slutt.bin (bakkehøyden i +44), kula avsluttes.
+Vann sjekkes først. Hoppes over uten høydekart eller utenfor 0–5110. Backup av runde 7 i `RCMusket_backup\Skonnert_kanon7\`.
+ANTATT: at kulas posisjon [m+0x58] er i samme sektorkoordinater som høydekartet (spillet gjør det samme med treffpunktet).
