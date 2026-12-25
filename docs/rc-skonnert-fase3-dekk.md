@@ -298,3 +298,9 @@ De 5 andre (0x7b9321) er den vanlige fjerningen etter uttoning.
 beholdes (retur 0, BEHO logges). Står en beholdt kule stille, kaller følgingen kulas egen oppdatering vt+0x20 (0x7b9290) én gang per
 tick; ved maks alder fjernes den med vt+0x90(1, 0). Alle andre objekter går som før. Loggene fra diagnose 4c er beholdt.
 ANTATT: at oppdatering og kollisjon virker i inaktive ruter. Plassert og lest tilbake; diagnose 4c i `RCMusket_backup\Skonnert_kanon_diag4c\`.
+**Rancor (22:41):** plask kommer, men kuler blir ofte borte i lufta (= sektorkantene). Han har satt ned sikteavstanden pga. LOD-feilen i
+2.0+. LOD-fiks (AstrAy): `parameters\AutoexecGame2.con` med `loadlevelmargin 3000` / `unloadlevelmargin 4000` (naboruter lastes
+tidligere; kan krasje i Shattered Embrace). Fila kan ikke skrives gjennom broen (navn med .con avvises), så `legg_inn_lod_fiks.bat`
+lager den (bare hvis den ikke finnes), `fjern_lod_fiks.bat` flytter den til `RCMusket_backup\lod_fiks\`. Merk: på PC-en ligger
+`parameters\autoexecGame2.con.txt` (shadow/fov-linjer) – med .txt leses den trolig ikke av spillet. ANTATT: større last-margin kan også
+la kulene krysse inn i nabosektoren.
