@@ -259,3 +259,10 @@ treffflagget 0x8000 ved z = −150,6 … −155,7, 0,2–0,9 s etter skuddet ved
 ikke for kort rekkevidde; `[m+0x1d4]` = 20320 som satt). Verken malens treff-lister eller «under vannhøyden» (−153,5) ga effekt.
 **Endring (`make_kanon5.py` → 0b310094…, emulert 46/46):** når en fulgt kule får treffflagget, lager exe-en effekten selv der kula
 er: SPLASH_WATER_4 hvis z ≤ vannhøyde + 10, ellers EXP_TRAP_BOMB_01. Plassert og lest tilbake; runde 4 i `RCMusket_backup\Skonnert_kanon4\`.
+
+## 15. Kulene stoppes for tidlig – måling (25.12 kl. 21:30)
+Rancor (runde 5): plask/eksplosjon virker, men kulene slettes for tidlig. **Målt** (34 spor): kulene stoppes etter 0,14–0,97 s
+(150–860 enheter), også høyt over vannet (z −110 … +97). Rettelse av runde 5-tolkningen: flagget 0x8000 er ikke «treff», men
+«kula har røykspor som skal tones ut» (0x7b6a33, settes i avslutningen 0x7b6810 når [m+0x208] finnes; [m+0x1d0] = 150 = uttoning).
+Avslutningen 0x7b6810 har 15 kallsteder; årsaken er UKJENT. **Diagnose-exe** `make_kanon6.py` (→ 50ac7553…, emulert 50/50) = runde 5
++ krok i 0x7b6810 som logger returadressen og tilstanden for våre kuler til `RCMusket\kanon_slutt.bin`. Runde 5 i `RCMusket_backup\Skonnert_kanon5\`.
