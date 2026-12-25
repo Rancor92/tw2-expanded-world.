@@ -252,3 +252,10 @@ Rancor (før test av runde 3): «trenger røyk etter kula, slik som muskett-skud
   rekkevidde. Truffet (flagg 0x8000) eller 3000 frames → sluppet. Malen er MIS_RC_KANONKULE (reserve MIS_STONE).
 - Plassert og lest tilbake: exe 20e53d5c…, skip.ini 9bf947c6… (+ `vannjust=0`), wd 46c88ab6…; backup av runde 3 i
   `RCMusket_backup\Skonnert_kanon3\`.
+
+## 14. Kanoner runde 5 (25.12 kl. 21:10)
+Rancor (runde 4): røykspor OK, fart OK, «slettes for fort», ingen treff/plask. **Målt** (kanon_spor.bin, 27 spor): kulene får
+treffflagget 0x8000 ved z = −150,6 … −155,7, 0,2–0,9 s etter skuddet ved ~0°, dvs. de treffer vannflaten selv (riktig fysikk,
+ikke for kort rekkevidde; `[m+0x1d4]` = 20320 som satt). Verken malens treff-lister eller «under vannhøyden» (−153,5) ga effekt.
+**Endring (`make_kanon5.py` → 0b310094…, emulert 46/46):** når en fulgt kule får treffflagget, lager exe-en effekten selv der kula
+er: SPLASH_WATER_4 hvis z ≤ vannhøyde + 10, ellers EXP_TRAP_BOMB_01. Plassert og lest tilbake; runde 4 i `RCMusket_backup\Skonnert_kanon4\`.
