@@ -76,3 +76,25 @@ Etter RC-mønsteret «sikt + skyt» (CShipAim + NpcFireCannonsBehaviour), uten s
 - Verdiene kan settes i `skip.ini` `[fiende]` hp, dmg, avstand, omlading_ms, bredside.
 - ANTATT: at alt dette bare kjører mens helten står ved roret (vakta og AI-en kjører i hans skips tick); at MIS_RC_KANONKULE gjør
   skade på helten; at et skip uten fører fortsatt får tick (det fryses av H2).
+
+## 10. Hvordan RC velger skipsoppførsel (disassemblering av RCs game.exe, godkjent 26.12)
+- **Rammeverk:** et oppførselstre (generisk AI-kode rundt 0xaf5e50). En velger-node spør først sin egen `kanStarte` (vt+0x34),
+  så går den gjennom barna i rekkefølge og tar det første som lar seg starte (barnets vt+0xc). Hver oppførsel har `kanStarte`
+  (vt+0x34), `måStoppe` (vt+0x38) og `oppdater` (vt+0x3c, styring og skyting). BEVIST.
+- **Skipsagenten** (bygges i 0xacbbc0) lager oppførslene i denne rekkefølgen: Idle, Follow/Lead/SailTo-gruppen, SailToPort,
+  festningskanoner, Runaway, Chase, FromCoast, Coast, Ram, Circle, Aim, Idle. BEVIST (kallene til konstruktørene).
+- **Aggro-avstand:** `ShipAgent.MaxAggroRange` = 300 · 10 = 3000 enheter (10000 med et flagg). Sirkelradius min `ShipCircle.RadiusMin` 500.
+- **Vilkårene** (vt+0x34), lest fra koden. Prosentene: skrog = [skip+0x2b4]·100/[+0x2b0], mannskap = [+0x2dc]·100/maks.
+  «Styrke» (0x9133f0) sammenligner kanoner/mannskap mellom skipene. BEVIST at det sammenlignes; nøyaktig formel UKJENT.
+  - **Aim** (snu bredsiden mot målet): alltid lov. Siste utvei i treet.
+  - **Circle** (sirkle rundt målet med bredsiden mot): lov hvis fienden ikke er klart svakere (styrkeforskjell ≥ −10), eller
+    hvis skrog% + mannskap% > 150. Ellers ikke når to flagg på agenten er satt.
+  - **Runaway** (flykte): når skipet er klart svakere (styrkeforskjell < −20) og skrog% + mannskap% < 150, eller når eget mannskap
+    er under 30 % og fienden har flere. Ikke hvis agenten allerede har et mål låst, eller er merket «flykter ikke».
+  - **Ram:** bare når vinkelen mot målet er innen ca. 45°/112° og avstanden og farten passer (konstantene π/4, 1,96 rad).
+  - **Chase:** når målet er lenger unna enn skuddhold (søker mål innen 400 rundt seg, ellers seiler mot målet).
+- **Skyting** (`NpcFireCannonsBehaviour`): egen oppførsel ved siden av styringen.
+- UKJENT: hvordan Follow/Lead/Patrol-gruppen virker (gjelder konvoier og patruljer, ikke kamp).
+
+**For TW2:** runde 1 (stillestående fiende som skyter bredside) svarer til RCs Aim + skyting. Neste naturlige steg: Chase (seile mot
+spilleren til innen skuddhold) og Circle (holde 500–1500 unna med bredsiden mot), så Runaway ved lav HP.
