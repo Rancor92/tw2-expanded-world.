@@ -266,3 +266,8 @@ Rancor (runde 5): plask/eksplosjon virker, men kulene slettes for tidlig. **Mål
 «kula har røykspor som skal tones ut» (0x7b6a33, settes i avslutningen 0x7b6810 når [m+0x208] finnes; [m+0x1d0] = 150 = uttoning).
 Avslutningen 0x7b6810 har 15 kallsteder; årsaken er UKJENT. **Diagnose-exe** `make_kanon6.py` (→ 50ac7553…, emulert 50/50) = runde 5
 + krok i 0x7b6810 som logger returadressen og tilstanden for våre kuler til `RCMusket\kanon_slutt.bin`. Runde 5 i `RCMusket_backup\Skonnert_kanon5\`.
+**Måling 1 (kanon_slutt.bin, 18 kuler ved 5°, skipet ved sektorkanten x ≈ 5113):** bare 6 avslutninger logget: 5 fra treff-koden
+0x7b6df0 (kaller 0x7b73d0, kollisjonssvar fra banen m+0x98) mot ett og samme objekt (arg2 = 0x230afd40) på z −129 … −149, 320–910
+fra skipet; 1 rett etter skudd (kaller 0x7b7ab1, kula på x 5,5 = over sektorkanten). De 12 andre er trolig vår egen vanntest (sletter
+kula før spillets avslutning, logges ikke). **Diagnose 2** `make_kanon7.py` (→ cd174b57…, emulert 53/53): + vtabellen til det
+truffede objektet, kulas alder, og 'VANN'-poster for vanntesten. Diagnose 1 i `RCMusket_backup\Skonnert_kanon_diag1\`.
