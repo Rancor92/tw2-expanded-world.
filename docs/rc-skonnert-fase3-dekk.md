@@ -239,3 +239,16 @@ salve_ms mellom, egen lyd og røyk per kule, posisjonen regnet ved hvert skudd. 
 ANTATT: skaleringene 2,54 / 25,4 holder for andre verdier og bildefrekvenser (målt ved ~140 fps). Kjent begrensning: PlaySoundA spiller
 én lyd om gangen, så hver kanon kutter forrige kanonlyd.
 Plassert og lest tilbake: exe 3f101424…, skip.ini 11cd26fc…; backup av diagnose-exe og forrige skip.ini i `RCMusket_backup\Skonnert_kanon_diag\`.
+
+## 13. Kanoner runde 4: røykspor og treff (25.12 kl. 21:15)
+Rancor (før test av runde 3): «trenger røyk etter kula, slik som muskett-skudd … ingen impact-effekt mot vann eller geometri».
+- **Røykspor og treff (par):** `build_var.py … skonnert` legger til `MIS_SMOKE_RC_KANON` (klon av MIS_SMOKE_COMMON med musketens
+  `MOD\RC\musket_shot.prt`, byte-lik musketens MIS_SMOKE_RC_BALL utenom navnet) og `MIS_RC_KANONKULE` (klon av MIS_STONE: spor-liste
+  felt 33 = MIS_SMOKE_RC_KANON, treff-lister felt 34/35 = EXP_TRAP_BOMB_01 for alle materialer). BEVIST statisk: sporet velges ved
+  launch fra felt 33[`m+0x129`] (0x7b5976; m+0x129 = 0 i målingen), treffet fra felt 34/35 (0x7b2ba1/0x7b2cec).
+  `ZZ_RCSkonnert_1.wd` 46c88ab6… (bare .par endret mot c9134b44).
+- **Vannplask (exe):** TW2-missiler treffer ikke vannflaten. `make_kanon4.py` (→ 20e53d5c…, emulert 45/45) følger inntil 8 kuler;
+  under vannhøyden (t_z − 28,5·R_zz + `vannjust`, ANTATT vannlinje = cfg z 0) lages SPLASH_WATER_4 og kula avsluttes som ved endt
+  rekkevidde. Truffet (flagg 0x8000) eller 3000 frames → sluppet. Malen er MIS_RC_KANONKULE (reserve MIS_STONE).
+- Plassert og lest tilbake: exe 20e53d5c…, skip.ini 9bf947c6… (+ `vannjust=0`), wd 46c88ab6…; backup av runde 3 i
+  `RCMusket_backup\Skonnert_kanon3\`.

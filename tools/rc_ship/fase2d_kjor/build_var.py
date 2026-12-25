@@ -309,6 +309,18 @@ for cls, _, _ in VARIANTS:
         elif t == 11 and v is not None: v = ('RA', [base['objs'][x]['name'] if x > 0 else None for x in v])
         vals.append(v)
     o['vals'] = vals; objs.append(o)
+def klon(base_name, new_name, over):            # kanoner runde 4 (Rancor 25.12): egne effekt- og missilklasser, samme konvertering som båtklassen
+    o = copy.deepcopy(B[base_name]); o['name'] = new_name; vals = []
+    for i, (t, v) in enumerate(zip(o['types'], o['vals'])):
+        if i in over: v = over[i]
+        elif t == 5: v = ('S', parfmt.pstr(base['pool'], v))
+        elif t == 4: v = ('R', base['objs'][v]['name'] if v > 0 else None)
+        elif t == 11 and v is not None: v = ('RA', [base['objs'][x]['name'] if x > 0 else None for x in v])
+        vals.append(v)
+    o['vals'] = vals; objs.append(o)
+if MODE == 'skonnert':
+    klon('MIS_SMOKE_COMMON', 'MIS_SMOKE_RC_KANON', {2: ('S', 'MOD\\RC\\musket_shot.prt')})      # samme røykspor som musketten (fila ligger i ZZ_RCMusket.wd)
+    klon('MIS_STONE', 'MIS_RC_KANONKULE', {33: ('RA', ['MIS_SMOKE_RC_KANON'] * 6), 34: ('RA', ['EXP_TRAP_BOMB_01'] * 18), 35: ('RA', ['EXP_TRAP_BOMB_01'] * 6)})
 local = {q['name']: i for i, q in enumerate(objs)}; tail = []; pool = bytearray(b'\0')
 def sidx(s):
     global pool

@@ -1,16 +1,22 @@
 {
  "par": {
   "klasser": [
-   "RC_SKONNERT_01"
+   "RC_SKONNERT_01",
+   "MIS_SMOKE_RC_KANON",
+   "MIS_RC_KANONKULE"
   ],
   "modeller": [
-   "EQ\\RC_SKONNERT_01\\RC_SKONNERT_01.chv?EQ\\BOAT_01\\ANI_EQ_BOAT_01.chm"
+   "EQ\\RC_SKONNERT_01\\RC_SKONNERT_01.chv?EQ\\BOAT_01\\ANI_EQ_BOAT_01.chm",
+   "MOD\\RC\\musket_shot.prt",
+   "EQ\\MISSILES\\MI_STONE.vdf"
   ],
   "referanser": [
    "BOAT_FRONT_SLOW",
    "BOAT_FRONT_FAST",
    "BOAT_BACK_SLOW",
-   "BOAT_BACK_FAST"
+   "BOAT_BACK_FAST",
+   "SNDSET_MIS_STONE",
+   "EXP_TRAP_BOMB_01"
   ]
  },
  "RC_SKONNERT_01": {
@@ -417,7 +423,7 @@
  "wd": {
   "wd": "ZZ_RCSkonnert_1.wd",
   "bytes": 11358208,
-  "sha256": "c9134b44ec3670adccd8118ed5909e3cd4feef615b2e6ca5282f87fc901a753f",
+  "sha256": "46c88ab68ce5bac935c5196d93110bf5755b82d7bd7b578d389fa087cb55bcd4",
   "filer": [
    "Parameters\\ZZ_RCSkonnert.par",
    "Models\\EQ\\RC_SKONNERT_01\\RC_SKONNERT_01.chv",
