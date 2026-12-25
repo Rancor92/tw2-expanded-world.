@@ -14,8 +14,8 @@
   ]
  },
  "RC_SKONNERT_01": {
-  "mesh_noder": 154,
-  "punkter": 273877,
+  "mesh_noder": 158,
+  "punkter": 303657,
   "treffbokser": 0,
   "min": [
    -76.4,
@@ -27,7 +27,7 @@
    261.1,
    439.3
   ],
-  "chv_bytes": 16423933
+  "chv_bytes": 18155517
  },
  "skall_props": [
   [
@@ -351,17 +351,73 @@
     -48.4,
     22.8
    ]
+  ],
+  [
+   "241",
+   "CANNON_01",
+   [
+    -47.2,
+    15.4,
+    10.3
+   ],
+   [
+    -26.6,
+    38.9,
+    19.8
+   ]
+  ],
+  [
+   "245",
+   "CANNON_01",
+   [
+    -38.0,
+    70.3,
+    13.4
+   ],
+   [
+    -17.4,
+    93.8,
+    22.9
+   ]
+  ],
+  [
+   "249",
+   "CANNON_01",
+   [
+    27.9,
+    7.7,
+    10.5
+   ],
+   [
+    48.4,
+    31.3,
+    20.0
+   ]
+  ],
+  [
+   "253",
+   "CANNON_01",
+   [
+    18.7,
+    62.3,
+    13.4
+   ],
+   [
+    39.2,
+    85.9,
+    22.9
+   ]
   ]
  ],
  "phs": {
-  "former": 143,
+  "former": 163,
   "masse": 5851.239895669308,
-  "sha256": "e7bcdb4bbaad3ce758d64933bc3f8a8eb2286a48aec34a78b90e1c88ae63b5f0"
+  "sha256": "67bc3e31b124a4b2de7ec79f6d164858311ccb9cf60cadc4503b6e7704f4cca5"
  },
  "wd": {
   "wd": "ZZ_RCSkonnert_1.wd",
-  "bytes": 10848256,
-  "sha256": "fe5d37cc1974407d09146776f7db3e13824187ff4c031c23c241910262fb6f69",
+  "bytes": 11358208,
+  "sha256": "c9134b44ec3670adccd8118ed5909e3cd4feef615b2e6ca5282f87fc901a753f",
   "filer": [
    "Parameters\\ZZ_RCSkonnert.par",
    "Models\\EQ\\RC_SKONNERT_01\\RC_SKONNERT_01.chv",

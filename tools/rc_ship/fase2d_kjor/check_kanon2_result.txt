@@ -1,0 +1,13 @@
+PASS samme filliste ['Models\\EQ\\RC_SKONNERT_01\\RC_SKONNERT_01.chv', 'Models\\EQ\\RC_SKONNERT_01\\RC_SKONNERT_01.phs', 'Parameters\\ZZ_RCSkonnert.par', 'Textures\\BUILDING_GEN_WINDOWS_GLASS_01.DDS', 'Textures\\BUILDING_GEN_WINDOWS_GLASS_01_BUMP.DDS', 'Textures\\BUILDING_GEN_WINDOWS_GLASS_02.DDS', 'Textures\\BUILDING_GEN_WINDOWS_NIGHT_ILLUMINATION_01.dds', 'Textures\\CANNON_01.DDS']
+PASS byte-lik: Parameters\ZZ_RCSkonnert.par 
+PASS byte-lik: Textures\BUILDING_GEN_WINDOWS_GLASS_01.DDS 
+PASS byte-lik: Textures\BUILDING_GEN_WINDOWS_GLASS_01_BUMP.DDS 
+PASS byte-lik: Textures\BUILDING_GEN_WINDOWS_GLASS_02.DDS 
+PASS byte-lik: Textures\BUILDING_GEN_WINDOWS_NIGHT_ILLUMINATION_01.dds 
+PASS byte-lik: Textures\CANNON_01.DDS 
+PASS .phs: de 143 gamle formene uendret og først, 20 nye former 
+PASS .phs: alle nye former ligger ved de fire nye kanonene eks. sentre [(-48.7, 179.2, -13.5), (-28.3, 179.2, -13.5), (-38.5, 167.5, -13.5), (-38.5, 190.8, -13.5), (-38.5, 179.2, -8.8)]
+PASS .phs: halen etter formene uendret 
+PASS .chv: alle 154 gamle mesh-noder finnes uendret 154 -> 158 noder
+PASS .chv: 4 nye noder, samme navn/punktantall som en eksisterende kanon [('CANNON_01_Armata_all', 7445), ('CANNON_01_Armata_all', 7445), ('CANNON_01_Armata_all', 7445), ('CANNON_01_Armata_all', 7445)]
+resultat: 12/12 PASS

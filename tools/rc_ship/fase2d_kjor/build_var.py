@@ -65,6 +65,11 @@ if ENDELIG: SKALL_SEL = tuple(x for x in SKALL_SEL if x != 'PUMP_')     # pumpa 
 OBST = ('MAST_01_A', 'MAST_02_A', 'WHEEL_01', 'BARREL_', 'CRATE_', 'PILE_', 'CANNON_', 'CABSTAN_', 'PUMP_', 'HATCH_01', 'RACK_', 'MAST_HOLDER_', 'ANCHOR_HOLDER_')
 EXITP = np.array([-1.4, -138.0, 33.5])
 rows = [l.rstrip('\n').split('\t') for l in open(os.path.join(HERE, '..', 'fase2a', 'kandidat_skonnert_2a.tsv'))][1:]
+if MODE == 'skonnert':                                    # kanoner runde 2 (Rancor 25.12): 3 kanoner per side i stedet for 1
+    _k = [r for r in rows if r[0] == 'CANNON_01' and r[1] == '203'][0]   # RCs Ship_11_2.cfg, rigg 2 (sokkel 604/608 babord, 612/616 styrbord)
+    for _id, _tr, _yaw in (('241', ('-33.90000', '23.50000', '10.30000'), '-1.51403'), ('245', ('-24.70000', '78.40000', '13.40000'), '-1.51403'),
+                           ('249', ('35.10000', '22.90000', '10.50000'), '1.57080'), ('253', ('25.90000', '77.50000', '13.40000'), '1.57080')):
+        rows.append(_k[:1] + [_id] + _k[2:6] + list(_tr) + [_yaw] + _k[10:])
 lines = {r[1]: r for r in rows if r[1] != '-'}
 def frame(r):
     tr = np.array(list(map(float, r[6:9]))); a = list(map(float, r[9:12])); s = float(r[12])

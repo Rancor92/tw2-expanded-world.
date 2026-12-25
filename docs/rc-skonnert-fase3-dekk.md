@@ -212,3 +212,17 @@ Emulert 26/26 (`make_kanon_result.txt`). `kanon.wav` på PC-en har samme lyddata
 5 766 byte nuller bak data-biten.
 **ANTATT:** at heltens/missilets verdensramme er den samme som PhysX-rammen (skipets pose); at venstre/høyre museknapp ikke brukes
 av TW2 ved roret. **Neste skive:** egen RC-kanonkule (modell, bue, skade, RCs plask/eksplosjon), munningsflamme/røyk, siktebue.
+
+## 11. Kanoner runde 2 (25.12 kl. 20:15)
+Rancors test av runde 1: skudd og lyd OK, musehjulet OK; men kula faller ikke, bare 1 kanon per side (plass til 3), ingen røyk.
+- **Fall (BEVIST statisk):** TW2-missiler bruker tyngdekraft-banen (0x7b9390, g = 98,1) bare når malens felt 18 har flagget 0x400
+  (0x7b3af6 `test [mal+0x11],0x400`). MIS_BOSS_BALL har 0x40 (rett linje); MIS_STONE har 0x440 og fart 600 (felt 22, `[mal+0x3c]`).
+  Malen er nå MIS_STONE (ingen par-endring). Rekkevidde (regnet, ANTATT 1 enhet = 10 cm): 5° ≈ 640 enheter, 20° ≈ 2360.
+- **3 kanoner per side:** `build_var.py … skonnert` legger til CANNON_01 på RCs sokler 604/608 og 612/616 (Ship_11_2.cfg rigg 2).
+  `ZZ_RCSkonnert_1.wd` c9134b44…; `check_kanon2.py` 12/12: par og teksturer byte-like, de 143 gamle .phs-formene uendret og først
+  (+20 nye ved kanonene, 163), de 154 gamle mesh-nodene uendret (+4 kanoner). Ett klikk = salve med 3 kuler fra sin side.
+- **Munningsrøyk:** TW2s egen effekt-oppretting fra treff-koden (0x7b2d9c): sektor->0x599e50(id, &matrise, 0,0,0,0,0,-1,0) med
+  `EXPLOSION_DLC` (PotFF `DLC\TT\explosion.prt`). Utseendet er UKJENT til testen.
+- Exe: `make_kanon2.py` (fra 07b4e4a4, erstatter runde 1) → b931eb3b…, emulert 30/30 (`make_kanon2_result.txt`).
+- Plassert og lest tilbake: exe b931eb3b…, `ZZ_RCSkonnert_1.wd` c9134b44…. Backup av runde 1 i `RCMusket_backup\Skonnert_kanon1\`
+  (dd392bb6…, fe5d37cc…), `angre_kanon2.bat` legger runde 1 tilbake (flytter, sletter ingenting).
