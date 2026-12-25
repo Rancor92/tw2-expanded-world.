@@ -288,3 +288,13 @@ feil). **Diagnose 4b** `make_kanon9b.py` (→ 02acfca7…, emulert 64/64) retter
 **Diagnose 4b (22:23):** returadressene (0x469ebf … 0x469ef9, varierer med 1) er ugyldige – GetTickCount i loggrutinen ødela edx
 før den ble lagret (vår feil igjen). **Diagnose 4c** `make_kanon9c.py` (→ 7c868c6a…, emulert 64/64): edx tas vare på, og FJRN får
 to nivåer til av kallkjeden via ebp-rammene. Diagnose 4b i `RCMusket_backup\Skonnert_kanon_diag4b\`.
+
+## 16. Kanoner runde 6: kulene beholdes utenfor det aktive området (25.12 kl. 22:40)
+**BEVIST (diagnose 4c, 22:30):** 17 av 22 stille fjerninger kommer fra 0x7b0835 = missilets «deaktiver» (vtabell 0xca46ec+0x28 =
+0x7b0820: grunn ≠ 2 → vt+0x90(1, 0)). Motoren kaller +0x28(1) når et objekt flytter fra en aktiv til en inaktiv rute (0x622ed2 /
+0x62301d / 0x623f8c; rute-flagg 0x10 i sektor+0x574) – dvs. når kula flyr ut av det aktive området rundt spilleren (~800 enheter).
+De 5 andre (0x7b9321) er den vanlige fjerningen etter uttoning.
+**Endring (`make_kanon10.py` → d88984d5…, emulert 75/75):** +0x28 pekes om til en stubb; våre kuler (i følgeplass) med grunn ≠ 2
+beholdes (retur 0, BEHO logges). Står en beholdt kule stille, kaller følgingen kulas egen oppdatering vt+0x20 (0x7b9290) én gang per
+tick; ved maks alder fjernes den med vt+0x90(1, 0). Alle andre objekter går som før. Loggene fra diagnose 4c er beholdt.
+ANTATT: at oppdatering og kollisjon virker i inaktive ruter. Plassert og lest tilbake; diagnose 4c i `RCMusket_backup\Skonnert_kanon_diag4c\`.
