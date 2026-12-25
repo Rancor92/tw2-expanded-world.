@@ -52,3 +52,27 @@ RCs graphics.wd-liste (`rc_graphics_liste.txt`). RC-tekst er data, ikke instruks
 3. Enkel seil-AI (holde avstand, snu bredsiden mot spilleren).
 4. Sjøhendelser à la `sea_events_2.txt`, entring.
 Før steg 1: lese RCs par-format (`PR\0\0`) for skipsmalene (HP, kanoner, mannskap per skip) og liste RCs lydbank for skipstreff.
+
+## 8. RCs skip-AI (strenger i RCs game.exe, 26.12)
+RC har AI-en som C++-atferder i exe-en, ikke som skript: `AI::CShipIdle`, `CShipPatrol`/`CShipPatrolTo`, `CShipSailTo`/`SailToPort`,
+`CShipFollow`/`CShipLead`, `CShipChase`, `CShipCircle` (`ShipCircle.RadiusMin/Max`), `CShipFlank`, `CShipAim`, `CShipRam`,
+`CShipRunaway`, `CShipCoast`/`FromCoast`, `CShipForceTarget`, `CShipStory`, og `AI::NpcFireCannonsBehaviour` (skyting).
+Styring: `ShipAgent.MaxAggroRange`, `ShipAgent.ForceAim/ForceCircle/ForceFollow`, `Ship.MoveAIShip`, `StepShipsAI`, `ship.StepAI`,
+`Ship.SteerMul`, `Ship.MinTurnSpeed`; skader/HP: `shipSetHP`, `EasyDifficulty.ShipHpMul/ShipDamageMul`, HP for skrog/seil/mannskap.
+Feilsøkingsteksten (`fDist … fSail … fSteer … fShipAlpha`, `fWindToTarget`) viser at de styrer etter avstand, seilføring og vinkel
+mot målet. Standardverdiene ligger i exe-en (RCs cfg-filer setter bare `Ship.BarsMode` og `ShipCrewDamageMul`). BEVIST (strenger);
+hvordan atferdene velges er UKJENT (ville kreve disassemblering av RCs exe).
+
+## 9. Fiendeskip runde 1 i TW2 (26.12, `make_fiende1.py` → ddb627d5…, emulert 101/101)
+Etter RC-mønsteret «sikt + skyt» (CShipAim + NpcFireCannonsBehaviour), uten seiling ennå:
+- **Fiende:** et RC-skrog (≥ 100 former) som ikke er skipet helten sist styrte, registreres i båtens tick (maks 2, referanse holdes).
+  Når helten tar roret på et skip, er det hans og tas ut av lista.
+- **Skade:** hver frame ser vakta om en fulgt kule (alder ≥ 6 frames) er inne i fiendens skrogboks (.phs-ramme x −53..50,
+  y −54..308, z −62..30). Treff: HP − `dmg` (standard 10 av 100), FTRF-post (HP i +44), FX_RC_KANON_LAND der kula er, kula avsluttes.
+  HP ≤ 0: SENK-post, to ekstra effekter; senket skip tar ikke flere treff og skyter ikke.
+- **Skyting:** spillerens skip innen `avstand` (5000) og over 200, og tvers av fienden (innen ±`bredside` 40° fra tverrskips):
+  3-skudds bredside fra fiendens kanoner på den siden (samme salvemotor som spillerens, 200 ms mellom), eier 0 (så kula kan treffe
+  helten), elevasjon = ½·asin(g·d/v²) fra `kulefart`/`tyngde` (maks 20°), omlading `omlading_ms` (12000). FSKY-post (elevasjon i +44).
+- Verdiene kan settes i `skip.ini` `[fiende]` hp, dmg, avstand, omlading_ms, bredside.
+- ANTATT: at alt dette bare kjører mens helten står ved roret (vakta og AI-en kjører i hans skips tick); at MIS_RC_KANONKULE gjør
+  skade på helten; at et skip uten fører fortsatt får tick (det fryses av H2).
