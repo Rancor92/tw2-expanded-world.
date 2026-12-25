@@ -325,3 +325,7 @@ spillets egen treffeffekt (0x7b2d4f) kaller den med kulas sektor [m+0x24] og tre
 128 byte); kula på/under bakken → FX_RC_KANON_LAND på bakkehøyden, TERR-post i kanon_slutt.bin (bakkehøyden i +44), kula avsluttes.
 Vann sjekkes først. Hoppes over uten høydekart eller utenfor 0–5110. Backup av runde 7 i `RCMusket_backup\Skonnert_kanon7\`.
 ANTATT: at kulas posisjon [m+0x58] er i samme sektorkoordinater som høydekartet (spillet gjør det samme med treffpunktet).
+**Test runde 8 (logg 25.12 23:54):** 10 TERR-poster, alle langt ute (alder 136–273 frames, opptil ~4000 enheter fra skipet), pluss
+plask ute på havet (VANN med alder 176–329). Tre treff hadde bakke 268 mot kule −69: kula gikk inn i en bratt skrent, og effekten havnet
+oppe på kanten. **8b** (`make_kanon12b.py` → 7e78c7eb…, 83/83): ligger kula mer enn 30 enheter under bakken, settes effekten der kula er.
+Backup av runde 8 i `RCMusket_backup\Skonnert_kanon8\`.
