@@ -226,3 +226,16 @@ Rancors test av runde 1: skudd og lyd OK, musehjulet OK; men kula faller ikke, b
 - Exe: `make_kanon2.py` (fra 07b4e4a4, erstatter runde 1) → b931eb3b…, emulert 30/30 (`make_kanon2_result.txt`).
 - Plassert og lest tilbake: exe b931eb3b…, `ZZ_RCSkonnert_1.wd` c9134b44…. Backup av runde 1 i `RCMusket_backup\Skonnert_kanon1\`
   (dd392bb6…, fe5d37cc…), `angre_kanon2.bat` legger runde 1 tilbake (flytter, sletter ingenting).
+
+## 12. Kanoner runde 3 (25.12 kl. 20:55)
+**Målt i spillet** (diagnose-exe `make_kanondiag.py`, `RCMusket\kanon_spor.bin`, 14 kuler à 240 frames): MIS_STONE faller, men
+horisontal fart 234–238 enh/s = malens 600 / 2,54, tyngde z(t) ≈ −1,9 t² → g ≈ 3,9 enh/s² = 98,1 / 25,4, og kula fjernes etter
+tilbakelagt 3000 / 2,54 ≈ 1181 enheter (`[m+0x1d0]` = tilbakelagt · 2,54 mot grensen `[m+0x1d4]` = 1,5 · 2000 fra launch, 0x7ba4b9).
+Rancor: «faller, men lav fart + kort levetid virker rart; alle tre fyrer helt likt».
+**Endring (`make_kanon3.py` → 3f101424…, emulert 37/37), per kule:** fart via TW2s overstyring `[0xddf6c8]` = kulefart·2,54 rundt
+launch (gjenopprettes), tyngde `[[m+0xa0]+0x88]` = tyngde·25,4, rekkevidde `[m+0x1d4]` = rekkevidde·2,54. Salve: kanon 1-2-3 med
+salve_ms mellom, egen lyd og røyk per kule, posisjonen regnet ved hvert skudd. Tall i `RCMusket\skip.ini` `[kanon]`
+(kulefart=900, tyngde=98, rekkevidde=8000, salve_ms=200, emax=20), lest én gang. Sporet av midterste kule er beholdt.
+ANTATT: skaleringene 2,54 / 25,4 holder for andre verdier og bildefrekvenser (målt ved ~140 fps). Kjent begrensning: PlaySoundA spiller
+én lyd om gangen, så hver kanon kutter forrige kanonlyd.
+Plassert og lest tilbake: exe 3f101424…, skip.ini 11cd26fc…; backup av diagnose-exe og forrige skip.ini i `RCMusket_backup\Skonnert_kanon_diag\`.
