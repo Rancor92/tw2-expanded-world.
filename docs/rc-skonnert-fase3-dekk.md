@@ -271,3 +271,9 @@ Avslutningen 0x7b6810 har 15 kallsteder; årsaken er UKJENT. **Diagnose-exe** `m
 fra skipet; 1 rett etter skudd (kaller 0x7b7ab1, kula på x 5,5 = over sektorkanten). De 12 andre er trolig vår egen vanntest (sletter
 kula før spillets avslutning, logges ikke). **Diagnose 2** `make_kanon7.py` (→ cd174b57…, emulert 53/53): + vtabellen til det
 truffede objektet, kulas alder, og 'VANN'-poster for vanntesten. Diagnose 1 i `RCMusket_backup\Skonnert_kanon_diag1\`.
+**Krasj med diagnose 2 (21:37) – BEVIST årsak, vår feil:** postbufferet SREC (D2+0x1e0, 80 byte = 0xf125e0–0xf1262f) overlappet starten
+av krokkoden 0xf12600. Første SLUT-post skrev over kroken; neste avslutning hoppet inn i data → krasj. Det stemmer med loggen (én post,
+så krasj). **Diagnose 3** `make_kanon8.py` (→ ed5f8210…, emulert 59/59): SREC flyttet til D2+0x120, ny sjekk at ingen kode-/dataområder
+overlapper, og en krasjlogger (SetUnhandledExceptionFilter → `RCMusket\kanon_krasj.bin`, kjeder videre til spillets filter).
+Logg fra diagnose 2 før krasjet: kule 2 i første salve fløy 797 frames (~5,5 s) til z +16 og ble avsluttet av 0x7b7762 ved y = 2,2
+(sektorkanten) – altså lang flukt er mulig.

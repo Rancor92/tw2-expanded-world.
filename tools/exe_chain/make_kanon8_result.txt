@@ -1,0 +1,61 @@
+PASS inn = TwoWorlds2_RCMusket_Skonnert.exe (07b4e4a4...) 
+PASS 0x4dfee0 = mov eax,[esp+4] / test eax,eax / je 0x4dff6f 
+PASS 0x4dfeec = mov ecx,[0xd717d4] (hjulretning) 
+PASS 0x7abd4d = jmp kpre (skip) 
+PASS sjefsskuddet bruker samme kall: 0x4cb910 / 0xa59e50 / 0x7b50c0 / 0x7b8f80 
+PASS treff-effekten bruker sektor->0x599e50(id, &matrise, 0,0,0,0,0,-1,0) (0x7b2d9c), og den rydder 9 argumenter (ret 0x24) 
+PASS tyngdekraft-flagget: 0x7b3af6 test [mal+0x11],0x400 (mal = [missil+0x10]+0x20 -> felt 18 på +0x31) 
+PASS lyd-rutinen fra kant2 på 0xf10153 
+PASS kode/data ledig 
+PASS 0x7b6810 = mov eax, fs:[0] (avslutningen, 6 byte) og fortsetter på 0x7b6816 push -1 
+PASS skip-strengene finnes (kernel32.dll, GetPrivateProfileIntA, .\RCMusket\skip.ini) 
+PASS fart-overstyringen: 0x7b3683 movss xmm0,[0xddf6c8]; rekkevidde 0x7b3a9b-0x7b3ab1 = 1,5·arg -> [m+0x1d4]; 0x7ba4b9 cmp [m+0x1d0],[m+0x1d4] 
+PASS tyngden: 0x7b359b movss [ebx+0x88],xmm0 etter 0x7b9390; baneobjektet kobles til m+0x98 (0x7b3b6a -> 0xa0ea70: [arg+8] = bane) 
+PASS kode passer 3012 byte
+PASS krokkoden passer 425 byte
+PASS vann-loggkoden passer 265 byte
+PASS alle strengadresser brukt i krasjloggeren er satt 
+PASS krasjloggeren passer 82 + 286 byte
+PASS ingen av kode-/dataområdene overlapper (diagnose 2 krasjet fordi SREC (D2+0x1e0, 80 byte) skrev over starten av krokkoden 0xf12600) []
+PASS SREC ligger inne i D2-dataområdet og under 0xf12600 
+PASS venstre klikk: salve 1-2-3 med 200 ms mellom (kuler etter frame: [1, 1, 2, 2, 3, 3]), lyd og røyk per kule, MIS_STONE/EXPLOSION_DLC [12, 14, 4, 3, 3, 3, 3, 0, 3, 2, 9, 3] 
+PASS babord: munning for kanon 1, 2, 3 i rekkefølge, retning ut til venstre 5°, ortonormal [[2503.4, 2654.9, -139.5], [2501.7, 2735.5, -141.9], [2510.9, 2790.4, -138.8]]
+PASS fart: [0xddf6c8] = 900·2,54 under hver launch, tilbake til 7,0 etterpå [2286.0, 2286.0, 2286.0]
+PASS rekkevidde [m+0x1d4] = 20320 (8000·2,54), tyngde [bane+0x88] = 2489,2 (98·25,4) 20320 2489.20
+PASS INI [kanon] kulefart=1500 tyngde=50 rekkevidde=10000 salve_ms=300 emax=30 -> verdiene brukes (kuler etter frame: [1, 1, 1, 2, 2, 3]) 
+PASS INI-fila finnes, men uten [kanon] -> standardverdiene 
+PASS kula har ingen bane (m+0xa0 = 0) -> tyngden hoppes over, ingen krasj 
+PASS høyre klikk: styrbord-salve, skipet dreid 30°, elevasjon 12° 
+PASS begge knapper -> to salver samtidig (6 kuler, 6 lyder) 
+PASS knappen holdt hele tiden -> ingen salve 
+PASS nedkjøling 4 s: nytt klikk etter 3 s gir ingenting, etter 4,2 s ny salve (kuler etter frame: [1, 2, 3, 3, 3, 3, 4]) 
+PASS helten ikke ved roret -> ingenting 
+PASS TW2-båt (19 former) -> ingenting 
+PASS verken MIS_RC_KANONKULE eller MIS_STONE finnes -> ingen salve, ingen lyd 
+PASS MIS_RC_KANONKULE mangler -> reserve MIS_STONE (id 777) 
+PASS røykeffekten finnes ikke -> kulene går, ingen effekt-kall, id huskes som -1 
+PASS vannhøyden for kulene = t_z - 28,5·R_zz + vannjust = -157,5 [-157.5, -157.5, -157.5]
+PASS vanntesten -> VANN-post (kule, posisjon, vannhøyde) skrives (1313751382, 100600, 0, 205459456, 2400.0, 2600.0, -155.0, 0, 20320, 536583, -154.5, 0)
+PASS kula under vannet -> SPLASH_WATER_4 (555) på (x, y, vannhøyden), kula avsluttes ([m+0x1d0] = grense+1), plassen og referansen slippes (1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 2400.0, 2600.0, -154.5, 1.0)
+PASS kula over vannet -> ingenting, plassen beholdes 
+PASS treff ved vannflaten (z = vann+3, flagg 0x8000) -> SPLASH_WATER_4 der kula er, kula slippes 
+PASS treff høyt over vannet (z = vann+25: land/skip) -> EXP_TRAP_BOMB_01 der kula er, kula slippes 
+PASS 3000 frames -> slippes 
+PASS plaskeffekten finnes ikke -> kula avsluttes likevel, ingen effekt-kall 
+PASS 9 kuler, 8 plasser -> den niende følges ikke, ingen krasj 
+PASS avslutning av vår kule -> 64 byte (SLUT, tick, kaller 0x7ba523, missil, pos, 1d0/1d4, flagg, 4 arg, skipets x/y) skrives; registre urørt, eax = fs:[0], videre på 0x7b6816 (1414876243, 100000, 8103203, 201330128, 1.0, 2.0, 3.0, 150, 20320, 569863, 11, 22, 33, 44, 2560.0, 2560.0, 0, 0, 0, 0)
+PASS avslutning av andre missiler -> ingenting skrives, samme videreføring 
+PASS treff-kalleren 0x7b73d0 -> posten har vtabellen til objektet (0xca1234) og kulas alder (77) (1414876243, 100000, 8090576, 201330128, 0.0, 0.0, 0.0, 0, 0, 0, 0, 201330704, 201330184, 1, 2560.0, 2560.0, 13242932, 77, 0, 0)
+PASS krasjloggeren: filteret settes (SetUnhandledExceptionFilter(krasj)); ved unntak skrives KRSJ, kode, adresse, eip/esp/eax og 64 dword stakk, så kalles forrige filter og dets svar returneres (1246974539, 3221225477, 3735928559, 0, 28, 8065588, 201330256, 0, 43690, 0, 0, 0, 0, 0, 0, 0)
+PASS krasjloggeren: uleselig stakk -> hoppes over; uten forrige filter returneres 0 (EXCEPTION_CONTINUE_SEARCH) 
+PASS spor: en frame -> hode + 0x240 byte skrives, referansen holdes 
+PASS spor: siste frame -> referansen slippes 
+PASS hjul opp ved roret: vinkel 5 -> 6, zoom urørt, musebevegelse behandlet {'err': None, 'zoom': 7.0, 'elev': 6.0, 'dx': 3.0, 'esp': 4}
+PASS hjul ned ved 0° -> blir 0 (nedre grense) 
+PASS hjul opp ved 20° -> blir 20 (øvre grense) 
+PASS hjul uten ror -> TW2s zoom som før (zoom endret, vinkel ikke) {'err': None, 'zoom': 3.799999952316284, 'elev': 0.0, 'dx': 3.0, 'esp': 4}
+PASS hjul ved roret på TW2-båt -> zoom som før 
+PASS ingen hjulbevegelse -> bare musebevegelsen, som før 
+PASS bare de to krokene, ny kode, konstanter og strenger endret 3572 byte
+resultat: 59/59 PASS
+ut /mnt/user-data/outputs/kanon8/TwoWorlds2_RCMusket_Skonnert.exe ed5f82109938e9fe3a5b07d13ae9995a39771f3e224e7a4cb30bebc92b8eec6e
