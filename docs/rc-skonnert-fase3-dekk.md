@@ -304,3 +304,14 @@ tidligere; kan krasje i Shattered Embrace). Fila kan ikke skrives gjennom broen 
 lager den (bare hvis den ikke finnes), `fjern_lod_fiks.bat` flytter den til `RCMusket_backup\lod_fiks\`. Merk: på PC-en ligger
 `parameters\autoexecGame2.con.txt` (shadow/fov-linjer) – med .txt leses den trolig ikke av spillet. ANTATT: større last-margin kan også
 la kulene krysse inn i nabosektoren.
+
+## 17. Kanoner runde 7: RCs effekter og TW2-lyd (25.12 kl. 23:10)
+Uttrekk (`tools/rc_ship/kanon_rc/`, 119 RC-oppføringer, alle SHA-256 som i innholdsfortegnelsen). Partiklene konvertert med
+`twx.prt.rc_to_tw2` (alle 11 gikk gjennom). Teksturene de bruker: EX4, ZNISZCZENIA, parts, smoke_01, SL_FIRE_01 ligger alt i
+ZZ_RCMusket.wd; SMOKE_02, fire_01, particles_003 legges i skonnertpakken; MAGIC_01 finnes i TW2.
+**Pakke** (`build_var.py … skonnert` → `ZZ_RCSkonnert_1.wd` 88e5ca95…; bare .par + 3 prt + 3 dds endret mot runde 4):
+FX_RC_KANON_SKUDD (shoot+smoke, lyd SND_RC_KANON = cue MUSKET_CRIT = RCs SHOT_CANNONS_1–12, 600–6000), FX_RC_KANON_LAND (expl_ground,
+BOMB_1), FX_RC_KANON_VANN (explw, BOMB_1 dempet); MIS_RC_KANONKULE uten egne treff-lister (exe-en lager treffet).
+**Exe** (`make_kanon11.py` → b90e6a90…, emulert 75/75): bruker de tre effektene; PlaySoundA brukes ikke for kanonen når
+FX_RC_KANON_SKUDD finnes (lyden kom fra PlaySoundA, som bare spiller én lyd om gangen). Backup av runde 6 i `RCMusket_backup\Skonnert_kanon6\`.
+ANTATT: at cue-navnet MUSKET_CRIT fra modens lydbank slås opp globalt, og hvordan effektene ser ut/skalerer i TW2.

@@ -320,7 +320,14 @@ def klon(base_name, new_name, over):            # kanoner runde 4 (Rancor 25.12)
     o['vals'] = vals; objs.append(o)
 if MODE == 'skonnert':
     klon('MIS_SMOKE_COMMON', 'MIS_SMOKE_RC_KANON', {2: ('S', 'MOD\\RC\\musket_shot.prt')})      # samme røykspor som musketten (fila ligger i ZZ_RCMusket.wd)
-    klon('MIS_STONE', 'MIS_RC_KANONKULE', {33: ('RA', ['MIS_SMOKE_RC_KANON'] * 6), 34: ('RA', ['EXP_TRAP_BOMB_01'] * 18), 35: ('RA', ['EXP_TRAP_BOMB_01'] * 6)})
+    # runde 7 (Rancor 25.12): RCs egne kanoneffekter og TW2-lyd (overlapper, 3D) i stedet for PlaySoundA
+    klon('SND_TRAP_BOMB_01', 'SND_RC_KANON', {0: ('S', 'MUSKET_CRIT'), 2: 600, 3: 6000})            # RCs SHOT_CANNONS_1-12 (lydbanken i ZZ_RCMusket)
+    klon('SND_TRAP_BOMB_01', 'SND_RC_KANON_TREFF', {2: 600, 3: 6000})                              # TW2s BOMB_1
+    klon('SND_TRAP_BOMB_01', 'SND_RC_KANON_VANN', {1: 180, 2: 400, 3: 4000})
+    klon('EXP_TRAP_BOMB_01', 'FX_RC_KANON_SKUDD', {2: ('S', 'MOD\\RC\\kanon_skudd.prt'), 4: ('R', 'SND_RC_KANON')})
+    klon('EXP_TRAP_BOMB_01', 'FX_RC_KANON_LAND', {2: ('S', 'MOD\\RC\\kanon_land.prt'), 4: ('R', 'SND_RC_KANON_TREFF')})
+    klon('EXP_TRAP_BOMB_01', 'FX_RC_KANON_VANN', {2: ('S', 'MOD\\RC\\kanon_vann.prt'), 4: ('R', 'SND_RC_KANON_VANN')})
+    klon('MIS_STONE', 'MIS_RC_KANONKULE', {33: ('RA', ['MIS_SMOKE_RC_KANON'] * 6), 34: ('RA', [None]), 35: None})   # treff-effektene lager exe-en
 local = {q['name']: i for i, q in enumerate(objs)}; tail = []; pool = bytearray(b'\0')
 def sidx(s):
     global pool
@@ -354,6 +361,15 @@ p = os.path.join(OUT, 'ZZ_RCSkonnert_1.wd' if MODE == 'skonnert' else 'ZZ_RCIsla
 if MODE == 'skonnert':                                              # de 5 teksturene som lå i kjorbar_1 følger med modellen
     sys.path.insert(0, '/home/claude/twx'); from twx import wd as _wd
     _a = _wd.Archive(os.path.join(W, 'tex_kjorbar_1.wd')); files += [(n, _a.read(n)) for n in _a.names() if n.lower().endswith('.dds')]
+    # runde 7: RC-partikler (Particles\\CANNON, konvertert med twx.prt.rc_to_tw2) og de tre teksturene ZZ_RCMusket.wd ikke har
+    from twx import prt as _prt
+    _prt.V2A = _prt.V2B = _prt.V3 = _prt.strlist
+    _K = '/home/claude/kanonrc'
+    _r = lambda n: _prt.rc_to_tw2(open(os.path.join(_K, 'Particles', 'CANNON', n), 'rb').read())
+    files += [('Particles\\MOD\\RC\\kanon_skudd.prt', _prt.merge(_r('shoot.prt'), _r('smoke.prt'))), ('Particles\\MOD\\RC\\kanon_land.prt', _r('expl_ground.prt')),
+              ('Particles\\MOD\\RC\\kanon_vann.prt', _r('explw.prt'))]
+    for _t in ('RC/SMOKE_02.DDS', 'RC/fire_01.dds', 'particles_003.dds'):
+        files.append(('Textures\\PARTICLES\\' + _t.replace('/', '\\'), open(os.path.join(_K, 'Textures', 'PARTICLES', _t), 'rb').read()))
 wd.pack(files, p)
 if obst_rep: rep['hindringer'] = obst_rep
 if vegg_rep: rep['vegg_flytt'] = vegg_rep

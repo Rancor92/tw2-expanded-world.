@@ -3,11 +3,23 @@
   "klasser": [
    "RC_SKONNERT_01",
    "MIS_SMOKE_RC_KANON",
+   "SND_RC_KANON",
+   "SND_RC_KANON_TREFF",
+   "SND_RC_KANON_VANN",
+   "FX_RC_KANON_SKUDD",
+   "FX_RC_KANON_LAND",
+   "FX_RC_KANON_VANN",
    "MIS_RC_KANONKULE"
   ],
   "modeller": [
    "EQ\\RC_SKONNERT_01\\RC_SKONNERT_01.chv?EQ\\BOAT_01\\ANI_EQ_BOAT_01.chm",
    "MOD\\RC\\musket_shot.prt",
+   null,
+   null,
+   null,
+   "MOD\\RC\\kanon_skudd.prt",
+   "MOD\\RC\\kanon_land.prt",
+   "MOD\\RC\\kanon_vann.prt",
    "EQ\\MISSILES\\MI_STONE.vdf"
   ],
   "referanser": [
@@ -15,8 +27,7 @@
    "BOAT_FRONT_FAST",
    "BOAT_BACK_SLOW",
    "BOAT_BACK_FAST",
-   "SNDSET_MIS_STONE",
-   "EXP_TRAP_BOMB_01"
+   "SNDSET_MIS_STONE"
   ]
  },
  "RC_SKONNERT_01": {
@@ -422,8 +433,8 @@
  },
  "wd": {
   "wd": "ZZ_RCSkonnert_1.wd",
-  "bytes": 11358208,
-  "sha256": "46c88ab68ce5bac935c5196d93110bf5755b82d7bd7b578d389fa087cb55bcd4",
+  "bytes": 13811712,
+  "sha256": "88e5ca956635ea0c24f118d32e85c5d9a54e4cd72f8dac0062236d25c1a291cc",
   "filer": [
    "Parameters\\ZZ_RCSkonnert.par",
    "Models\\EQ\\RC_SKONNERT_01\\RC_SKONNERT_01.chv",
@@ -432,7 +443,13 @@
    "Textures\\BUILDING_GEN_WINDOWS_GLASS_01_BUMP.DDS",
    "Textures\\BUILDING_GEN_WINDOWS_GLASS_02.DDS",
    "Textures\\BUILDING_GEN_WINDOWS_NIGHT_ILLUMINATION_01.dds",
-   "Textures\\CANNON_01.DDS"
+   "Textures\\CANNON_01.DDS",
+   "Particles\\MOD\\RC\\kanon_skudd.prt",
+   "Particles\\MOD\\RC\\kanon_land.prt",
+   "Particles\\MOD\\RC\\kanon_vann.prt",
+   "Textures\\PARTICLES\\RC\\SMOKE_02.DDS",
+   "Textures\\PARTICLES\\RC\\fire_01.dds",
+   "Textures\\PARTICLES\\particles_003.dds"
   ]
  }
 }
