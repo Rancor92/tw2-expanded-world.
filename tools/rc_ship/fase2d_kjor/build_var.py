@@ -374,13 +374,8 @@ def gloed():
     a_ = wd.Archive(os.path.join(W, 'tex_kjorbar_1.wd')); n_ = [n for n in a_.names() if n.upper().endswith('BUILDING_GEN_WINDOWS_GLASS_01.DDS')][0]
     im = Image.open(io.BytesIO(a_.read(n_))).convert('RGBA').resize((512, 512), Image.LANCZOS); A = np.asarray(im).astype(float)
     lum = A[..., :3].mean(2) / 255; al = A[..., 3]; msk = np.clip(al / max(1, np.percentile(al[al > 8], 90)), 0, 1)
-    # 15e: tegnes nå med blend_add_hs (additiv, ulyst: ut = tekstur × (1 − tåke), BEVIST i pikselprogrammet), så fargen blir ikke farget av nattehimmelen (hdrlight ga grønnstikk)
-    varm = np.array([255, 120, 28.0])
-    ut = varm * ((0.75 + 0.25 * lum).clip(0, 1) * msk)[..., None] + A[..., :3] * 0.1 * (1 - msk)[..., None]
-    # flammen: stearinlysets UV-felt (u 0,48–0,64, v 0,545–0,67) får gul kjerne som går over i oransje
-    yy, xx = np.mgrid[0:512, 0:512] / 512.0; r = np.hypot((xx - 0.56) / 0.08, (yy - 0.6075) / 0.0625).clip(0, 1)
-    fl = (np.array([255, 215, 110.0]) * (1 - r)[..., None] + np.array([255, 110, 20.0]) * r[..., None])
-    inn = (xx >= 0.47) & (xx <= 0.65) & (yy >= 0.535) & (yy <= 0.68); ut[inn] = fl[inn]
+    varm = np.array([235, 110, 22.0])  # 15d: mer oransje, litt mørkere (spillet bleket 255,178,82 nesten hvitt)
+    ut = varm * ((0.7 + 0.25 * lum).clip(0, 1) * msk)[..., None] + A[..., :3] * 0.25 * (1 - msk)[..., None]
     o = np.dstack([np.clip(ut, 0, 255), np.full(lum.shape, 255.0)]).astype(np.uint8)
     return _dds.save_dxt5(Image.fromarray(o, 'RGBA'))
 LANT = ('163', '164')                                     # lanternene som henger fra mastene (LAMP_02); lanterna akter (LAMP_01) står fast
@@ -414,15 +409,13 @@ def lanterner(meshes):
     # får TW2s lysskygge hdrlight_hs (eneste tekstur TexS0, egen materialtype i den utsatte belysningen) med en varm tekstur laget av glassets egen alfamaske
     for m in ut:
         # 15c (Rancor 22:49: «på nært hold hvit og svart stygg tekstur»): det indre glasset polySurface843 (chrome_hs, HOUSE_FUR_GLASS) satt igjen inni lanterna
-        if m['del_'] not in ('Lampa_klosz', 'pCylinder1'): continue
+        if m['del_'] not in ('Lampa_klosz', 'pCylinder1', 'polySurface843'): continue
         mt = m['mat']; pp = {p[2]: p for p in mt[2] if p[0] == 'P'}
         if b'GLASS' not in pp[b'TexS0'][3].upper(): continue
-        pp[b'ShaderName'][3] = b'blend_add_hs.efx'; pp[b'TexS0'][3] = b'LANTERNE_GLOED.dds'
+        pp[b'ShaderName'][3] = b'hdrlight_hs.efx'; pp[b'TexS0'][3] = b'LANTERNE_GLOED.dds'
         pp[b'SpecColor'][3] = struct.pack('<4f', 1.0, 0.55, 0.2, 200.0)
         mt[2] = [p for p in mt[2] if not (p[0] == 'P' and p[2] in (b'TexS1', b'TexS2', b'TexS3', b'TexS4'))]
         LANT_INFO.setdefault('glod', []).append(m['del_'])
-    # 15e: det indre glasset (chrome_hs, ga hvite og svarte felt på nært hold) tas ut; det ytre glasset og flammen lyser additivt
-    ut = [m for m in ut if m['del_'] != 'polySurface843']
     LANT_INFO['chv'] = build_chv(ut, False, b'Hips')
     for rid in LANT: LANT_INFO[rid].pop('Q')
     print('lanterner', {k: v for k, v in LANT_INFO.items() if k != 'chv'}, 'deler', len(ut), 'fjernet fra skipet', len(lam))
