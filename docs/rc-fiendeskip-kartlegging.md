@@ -278,3 +278,14 @@ Rancor etter runde 10: ingen krasj; skade og animasjon vises. Rormannen står fe
 - **Lyd.** BEVIST: båt+0x1dc er hvor mye seilet er tatt INN (1 ved stopp, 0 i fart), brukt omvendt før. Bruslaget var mettet av farten, så sving i full fart endret ingenting. Ny styring, målt: 58,5 / 62,0 / 64,9 / 69,3 dB ved fart 30/60/90/130, +9,5 dB ved sving i fart 60 og +4,8 dB i fart 130, med riktig side. Svinghastigheten måles på skipets egen matrise.
 - Dataområdet (Data) er flyttet fra 0xf1b300 til 0xf3c000 for å gi plass til kode.
 - 167/167, exe a26ac414, ZZ_RCSkonnert_5.wd 5e999a5f.
+
+## 25. Runde 12: rormannens plass, målt på nytt
+
+Rancor etter runde 11: skademerkene er bra. Rormannen står fortsatt feil.
+
+- MÅLT: to skjermbilder med ulik flytting, felles synsfelt, ekte hjørner på rattstativet (kameraavvik ca. 1 piksel, `maal_rormann2.py`). Målt plass (-1,6; 1,2) og (5,7; -14,7) mot innlagt flytting (-1,4; 2,7) og (5,7; -14,5) i chm x/z. Figuren tegnes altså fra båtens nullpunkt, og flyttingen virker fullt ut.
+- §24 målte med feil festepunkt (rattbjelken har to trinn, og bjelken foran er en annen) og la inn for liten avstand.
+- Ny flytting (1,6; 6,0; -23,3) = RCs ståplass ved rattet. Dekket der er på 6,4; målt nullpunkt i høyden er ca. 0,5, derfor 6,0.
+- Kontroll: hendene har radius 5,3-6,4 fra navet når han holder rattet (krans 5,0, håndtak 6,2), og ligger 1 enhet bak rattplanet.
+- UKJENT: hvorfor figuren tegnes fra nullpunktet når FollowCarrier (0x539900) legger til (-3; -26; 5).
+- Bare ZZ_RCSkonnert_5.wd er ny (276c873d). Exe uendret a26ac414.

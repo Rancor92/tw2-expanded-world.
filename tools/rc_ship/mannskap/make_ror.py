@@ -38,8 +38,7 @@ for maal in ('SM_STATE_Idle', 'SM_STATE_BoatIdle'):          # overtoning tilbak
     k = re.search(r'    <ACTION stateNodeId="%s"[^>]*>\r?\n(?:(?!    </ACTION>).*\r?\n)*?(?=        <LINK )' % maal, act).group(); act = en(act, k, k + ''.join('        <LINK srcTextId="%s" fadeIn="8.00" />%s' % (x[0], nl) for x in D))
 import xml.dom.minidom as x; x.parseString(smt.encode('latin1')); x.parseString(act.encode('latin1')); print('XML gyldig')
 if CHM == '-': sys.exit()
-def flytt(b, dx=5.7, dy=1.4, dz=-14.5):       # runde 11: (-1,4; 1,4; 2,7) + (7,1; 0; -17,2), målt på skjermbilde 26.12 (skjelettet tilpasset skipets mål). TW2s egen båtanimasjon har avstanden bak til roret i seg, RCs har den ikke
-                                                     # RCs rormann står i rattets origo (0; -175,3; 34,9), TW2s helt i (-1,4; -178; 33,5): hoftene flyttes (chm: +x venstre, +y opp, +z fram)
+def flytt(b, dx=1.6, dy=6.0, dz=-23.3):       # runde 12: figuren tegnes fra båtens nullpunkt (målt på to skjermbilder med ulik flytting, maal_rormann2.py), så hele veien til RCs ståplass ved rattet ligger her
     import struct
     from twx.tree import load, dump
     mg, r = load(b); n = [0]
