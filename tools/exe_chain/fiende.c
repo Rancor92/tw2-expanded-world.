@@ -1,6 +1,7 @@
 /* Fiendeskip for TW2: seiler (jage / sirkle / flykte / patrulje etter RCs oppførsler), skyter, tar skade, synker.
    Runde 3: skadelag på skroget, brann og røyk festet til skipet, og seilelyder (egen mikser i egen tråd).
-   Bygges av make_fiende3.py (gcc -m32, fast adresse). Alle adresser kommer fra fiende_adr.h. */
+   Runde 4: ditt skip har egen helse, lagret på selve skipet i savegamen; tar skade av land, sammenstøt og treff; ror-tilstand for RC-skip.
+   Bygges av make_fiende4.py (gcc -m32, fast adresse). Alle adresser kommer fra fiende_adr.h. */
 #include "fiende_adr.h"
 typedef unsigned int u32;
 #define I(p,o) (*(int*)((char*)(p)+(o)))
@@ -22,7 +23,8 @@ typedef struct Mk Mk;
 typedef struct { char *sek; int init; u32 tprev; u32 seed; char *own[NO]; int nown; char *sown[NSL];
                  int c_hp, c_dmg, c_avst, c_oml, c_arc, c_akt, c_fart, c_skade, c_v, c_g; int idbrann;
                  float mat[16]; float m2[16]; float pp[12], ep[12], hp_[12]; En e[NE]; float zref; int zinit;
-                 int idtreff, idb1, idb2, idroyk, iddod, idsk[6][3]; float l[3]; Mk *mk; int lydinit, c_lyd, c_vol; float bvol, bpan; } Data;
+                 int idtreff, idb1, idb2, idroyk, iddod, idsk[6][3]; float l[3]; Mk *mk; int lydinit, c_lyd, c_vol; float bvol, bpan;
+                 En my; float gref, vfor, vmin; u32 tg, tslag, tstoet, tskrap; int c_shp, c_land, c_treff; } Data;
 #define D ((Data*)DATA)
 
 static inline float fsq(float x){ __asm__("sqrtss %0,%0":"+x"(x)); return x; }
@@ -227,32 +229,52 @@ static void start(void){
     D->c_oml=ini(k,"fiende","omlading_ms",9000); D->c_arc=ini(k,"fiende","bredside",45); D->c_akt=ini(k,"fiende","aktiv_radius",2400);
     D->c_fart=ini(k,"fiende","fart",120); D->c_skade=ini(k,"fiende","skade",4);
     D->c_v=ini(k,"kanon","kulefart",900); D->c_g=ini(k,"kanon","tyngde",98);
+    D->c_shp=ini(k,"skiphelse","hp",100); D->c_land=ini(k,"skiphelse","land",100); D->c_treff=ini(k,"skiphelse","treff",3); if(D->c_shp<1) D->c_shp=1;
     D->c_lyd=ini(k,"lyd","paa",1); D->c_vol=ini(k,"lyd","volum",70); if(D->c_vol<0) D->c_vol=0; if(D->c_vol>200) D->c_vol=200;
     if(D->c_hp<1) D->c_hp=1; if(D->c_v<1) D->c_v=900;
 }
 static void aktiv(void){ if(D->c_akt>0&&G(AKTR)<D->c_akt) ((void(*)(int))AKTSET)(D->c_akt); }
+/* spillets eget navngitte lager på hvert objekt (obj+0x74); lagres og lastes med objektet (0x622520) */
+static int hent(char *o,const char *k,char *ut){ char *s=0; int i=0;
+    if(((int(TC*)(char*,const char*,char**))HENTATTR)(o,k,&s)&&s) for(;i<15&&s[13+i];i++) ut[i]=s[13+i];
+    ut[i]=0; ((void(TC*)(char**))STRFRI)(&s); return i; }
+static void sett(char *o,const char *k,const char *v){ ((void(TC*)(char*,const char*,const char*))SETTATTR)(o,k,v); }
+static void lagre(En *e){ char t[8]; int n=e->hp>0?(int)(e->hp+0.99f):0,i; if(!e->boat) return; if(n>9999) n=9999;
+    t[0]='0'+n/1000; t[1]='0'+n/100%10; t[2]='0'+n/10%10; t[3]='0'+n%10; t[4]=0; sett(e->boat,"RC_SKIP_HP",t);
+    for(i=0;i<6;i++) t[i]='0'+e->niva[i];
+    t[6]=0; sett(e->boat,"RC_SKIP_SONER",t); }
+static void les(En *e,int maks){ char t[16]; int i,n=0; e->hp=maks; if(hent(e->boat,"RC_SKIP_HP",t)==4){ for(i=0;i<4;i++) n=n*10+(t[i]-'0'); e->hp=n>maks?maks:n; }
+    if(hent(e->boat,"RC_SKIP_SONER",t)==6) for(i=0;i<6;i++) if(t[i]>='0'&&t[i]<='3') e->niva[i]=t[i]-'0'; }
+static void tom(En *e){ int i; for(i=0;i<(int)(sizeof(En)/4);i++) ((int*)e)[i]=0; }
 static char *hero(void){ return *(char**)HERO_PTR; }
 
+/* skadelag og brann på ditt skip: brann først når det er ille */
+static void mittvedl(void){ En *e=&D->my; float a=e->hp/D->c_shp; vedlike(e,e->boat,a<=0?0:a<=0.15f?0.4f:a<=0.3f?0.6f:1); }
 /* hver båts tick */
 void c_tick(char *b){
-    char *h=hero(),*a; int i,f; En *e;
+    char *h=hero(),*a,*sm,t[16]; int i,f,ror,rc; En *e; u32 T;
     start(); if(!h) return; aktiv();
-    if(P(h,0x140)==b){
-        for(i=0;i<NO;i++) if(D->own[i]==b) goto eget;
-        i=D->nown++&(NO-1); if(D->own[i]) rel(D->own[i]); D->own[i]=b; I(b,4)++;
-      eget:
-        for(i=0;i<NE;i++) if(D->e[i].boat==b) slippe(&D->e[i]);
-        return;
-    }
-    for(i=0;i<NO;i++) if(D->own[i]==b) return;          /* skip helten har styrt er aldri fiende */
+    a=P(b,0x178); rc=a&&shapes(a)>=100; ror=P(h,0x140)==b;
+    if(ror&&(sm=P(h,0x360))) F(sm,0x14c)=rc?1:0;        /* hero.smt: res1 = på RC-skip */
+    if(!rc) return;
+    if(D->my.boat&&!(I(D->my.boat,8)&1)) slippe(&D->my);
+    for(i=0;i<NO;i++) if(D->own[i]==b) goto eget;
+    if(ror) sett(b,"RC_SKIP_EIER","1"); else if(!hent(b,"RC_SKIP_EIER",t)) goto fremmed;
+    i=D->nown++&(NO-1); if(D->own[i]) rel(D->own[i]); D->own[i]=b; I(b,4)++;
+  eget:
+    if(ror) for(i=0;i<NE;i++) if(D->e[i].boat==b) slippe(&D->e[i]);
+    e=&D->my;
+    if(e->boat!=b){ if(e->boat&&!ror) return; if(e->boat) slippe(e); tom(e); e->boat=b; I(b,4)++; les(e,D->c_shp); }
+    T=now(); if(T-e->tved>1000){ e->tved=T; mittvedl(); }
+    return;                                              /* ditt skip er aldri fiende, heller ikke etter lasting */
+  fremmed:
     for(i=0;i<NE;i++) if(D->e[i].boat==b) return;
-    a=P(b,0x178); if(!a||shapes(a)<100) return;
     f=-1;
     for(i=0;i<NE;i++) if(D->e[i].boat&&!(I(D->e[i].boat,8)&1)) slippe(&D->e[i]);
     for(i=0;i<NE;i++) if(!D->e[i].boat){ f=i; break; }
     if(f<0) return;
-    e=&D->e[f]; for(i=0;i<(int)(sizeof(En)/4);i++) ((int*)e)[i]=0;
-    e->boat=b; I(b,4)++; e->hp=D->c_hp; e->circ=(f&1)?1:-1;
+    e=&D->e[f]; tom(e);
+    e->boat=b; I(b,4)++; les(e,D->c_hp); if(e->hp<=0){ e->dead=1; e->tdead=now()-60000; e->z0=F(b,0x60); } e->circ=(f&1)?1:-1;
     e->tlast=now()-D->c_oml+4000;
     if(!D->idbrann) D->idbrann=((int(*)(const char*))LOOKUP)("HIT_FIRE");
     GF(G_TZ)=G(AKTR); post(0x47455246,b,0);           /* FREG: aktivt område ved registrering */
@@ -301,6 +323,27 @@ static void skyt(En *e,char *s,float *tgt,float *pv){
     if(G(G_FX)>0) ((void(TC*)(char*,int,float*,int,int,int,int,int,int,int))EFFECT)(sek,G(G_FX),M,0,0,0,0,0,-1,0);
 }
 
+/* støt: brått farstap (land, stein, brygge, skip) og skraping mot bunnen. Vanlig bremsing er under 15 per s (målt), støt mer enn 20 på et øyeblikk */
+static const float kpt[6][2]={{0,285},{-18,200},{18,200},{-22,90},{22,90},{0,-20}};
+static void stoet(char *b,char *a,char *s,float *pv,u32 T,float dt){
+    En *e=&D->my; float v=fsq(pv[0]*pv[0]+pv[1]*pv[1]),c[3],best=0,d,sk=0,x,y,z; int i,full,kp=-1; char *t;
+    if(e->boat!=b) return;
+    if(e->hp<=0){ F(b,0x1dc)=0; G(G_COOLL)=G(G_COOLR)=T; if(!kinem(a)&&v>1){ float *q=getv(a,0xe8,c); setv(a,0xe0,pv[0]*0.97f,pv[1]*0.97f,q[2]); } return; }   /* vrak: ingen seil, ingen kanoner */
+    if(T-D->tg>300) { D->gref=v; D->tslag=0; }
+    D->tg=T; if(v>D->gref) D->gref=v; else { D->gref-=30*dt; if(D->gref<v) D->gref=v; }
+    for(i=0;i<6;i++){ lok(D->pp,kpt[i][0],kpt[i][1],-55,c); x=c[0]; y=c[1]; t=norm(s,&x,&y,&full); if(!full||!P(t,0x90)) continue;
+        z=(float)((long double(TC*)(char*,int,int))TERRH)(t,(int)x,(int)y)-c[2]; if(z>best){ best=z; kp=i; } }
+    if(!D->tslag&&D->gref-v>20&&T-D->tstoet>1200){ D->tslag=T; D->vfor=D->gref; D->vmin=v; }
+    if(D->tslag){ if(v<D->vmin) D->vmin=v;
+        if(T-D->tslag>250){ d=D->vfor-D->vmin; sk=clamp((d-15)*0.22f,2,30); D->tslag=0; D->tstoet=D->tskrap=T; D->gref=v;
+            c_spill(15,clamp(0.4f+d*0.008f,0,1.2f),0,1); c_spill(5,1,0,1); if(d>80) c_spill(14,0.8f,0,1); } }
+    else if(kp>=0&&v>12&&T-D->tskrap>1200){ D->tskrap=T; sk=1; c_spill(5,0.9f,0,1); c_spill(15,0.35f,0,0.8f); }
+    if(sk<=0||D->c_land<=0) return;
+    if(kp<0) kp=1+(rnd()>0);                             /* ikke land under: baugen tok støtet */
+    e->hp-=sk*D->c_land*0.01f; if(e->hp<0) e->hp=0;
+    if(sk>1){ i=(kpt[kp][1]>174?0:kpt[kp][1]>82?2:4)+(kpt[kp][0]>0?1:0); if(e->niva[i]<3) e->niva[i]++; lok(D->pp,kpt[kp][0],kpt[kp][1],-20,c); fx(D->idtreff,s,c[0],c[1],c[2]); }
+    e->bx=0; e->by=kpt[kp][1]*0.8f; e->tved=0; lagre(e); GF(G_TZ)=e->hp+1000*(int)(sk*10); post(0x4e555247,b,0);   /* GRUN */
+}
 /* fra spillerskipets tick, én gang per frame */
 void c_ai(char *pb){
     u32 T=now(); float dt=(T-D->tprev)*0.001f; int i; char *pa,*ps; float pv_[4],*pv;
@@ -309,13 +352,12 @@ void c_ai(char *pb){
     G(G_EIER)=(int)hero();
     pa=P(pb,0x178); ps=P(pb,0x24); if(!pa||!ps) return;
     lyd(pb,pa,T); D->bvol=0;
+    getpose(pa,D->pp); pv=getv(pa,0xe8,pv_); pv_[0]=pv[0]; pv_[1]=pv[1]; stoet(pb,pa,ps,pv_,T,dt);
     for(i=0;i<NE;i++) if(D->e[i].boat) break;
     if(i==NE) return;
-    getpose(pa,D->pp);
     /* flytehøyden: glidende snitt av spillerskipets egen høyde (spillet løfter bare skip nær helten) */
     if(!D->zinit||fabs_(D->pp[11]-D->zref)>60){ D->zinit=1; D->zref=D->pp[11]; }
     D->zref+=(D->pp[11]-D->zref)*clamp(dt*0.4f,0,1);
-    pv=getv(pa,0xe8,pv_); pv_[0]=pv[0]; pv_[1]=pv[1];
     for(i=0;i<NE;i++){
         En *e=&D->e[i]; char *b=e->boat,*a,*s; float *E=D->ep,c[3],pw[3],pc[3],dx,dy,d=99999,brg=0,h,fl,cx,cy,vmax,want,spd,tur,er,arc,off,lx,ly,zmin; int have,j,kin,full;
         if(!b) continue;
@@ -399,22 +441,25 @@ static float avst(char *m){                             /* fra heltens skip til 
     p[0]-=F(b,0x58); p[1]-=F(b,0x5c); return fsq(p[0]*p[0]+p[1]*p[1]); }
 static void slutt(char *m){ char *s=P(m,0x24); fx(D->idtreff>0?D->idtreff:G(G_FX3),s,F(m,0x58),F(m,0x5c),F(m,0x60)); I(m,0x1d0)=I(m,0x1d4)+1; }
 
+static void sone(En *e){ int z=(D->l[1]>174?0:D->l[1]>82?2:4)+(D->l[0]>0?1:0); if(e->niva[z]<3) e->niva[z]++;
+    if(!e->fxb[0]){ e->bx=clamp(D->l[0],-24,24); e->by=clamp(D->l[1],-10,250); } }
 /* vakta spør for hver kule hver frame: 1 = truffet et skip */
 int c_hit(char *m,int slot){
     char *h=hero(),*b,*a; int i,bk;
     if(D->sown[slot]==m){                               /* fiendens kule mot heltens skip */
-        if(!h||!(b=P(h,0x140))||!(a=P(b,0x178))||!iboks(a,P(b,0x24),P(m,0x24),m)) return 0;
+        if(!h||!(b=P(h,0x140))||!(a=P(b,0x178))||!(bk=iboks(a,P(b,0x24),P(m,0x24),m))) return 0;
         i=I(h,0x1c4)-(I(h,0x1c8)*D->c_skade+99)/100; if(i<1) i=1;
         if(I(h,0x1c4)>0) ((void(TC*)(char*,int))SETHP)(h,i);
-        GF(G_TZ)=i; post(0x52545046,m,slot); c_spill(13,1.0f,D->l[0]*0.01f,1); slutt(m); D->sown[slot]=0; return 1;
+        if(D->my.boat==b&&D->my.hp>0){ D->my.hp-=D->c_treff; if(D->my.hp<0) D->my.hp=0; if(bk==1) sone(&D->my); D->my.tved=0; lagre(&D->my); }
+        GF(G_TZ)=D->my.hp; post(0x52545046,m,slot); c_spill(13,1.0f,D->l[0]*0.01f,1); slutt(m); D->sown[slot]=0; return 1;
     }
     for(i=0;i<NE;i++){ En *e=&D->e[i];
         if(!e->boat||e->dead||!(I(e->boat,8)&1)||!(a=actor(e->boat))) continue;
         if(!(bk=iboks(a,P(e->boat,0x24),P(m,0x24),m))) continue;
         e->hp-=D->c_dmg; GF(G_TZ)=e->hp; post(0x46525446,m,slot); slutt(m);
         { float vv=clamp(1-avst(m)/1800,0.1f,1); c_spill(13,vv,0,1); if(e->hp<=0) c_spill(14,vv,0,1);
-          if(bk==1){ int z=(D->l[1]>174?0:D->l[1]>82?2:4)+(D->l[0]>0?1:0); if(e->niva[z]<3) e->niva[z]++; }
-          if(!e->fxb[0]){ e->bx=clamp(D->l[0],-24,24); e->by=clamp(D->l[1],-10,250); } e->tved=0; }
+          if(bk==1) sone(e);
+          e->tved=0; lagre(e); }
         if(e->hp<=0){ e->dead=1; e->rem=0; e->tdead=now(); e->z0=D->hp_[11]; { char *q=fest(D->iddod,e->boat,0,125,0); if(q) rel(q); } post(0x4b4e4553,m,slot); }
         return 1;
     }

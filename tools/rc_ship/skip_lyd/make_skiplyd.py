@@ -5,7 +5,7 @@ SRC, OUT = sys.argv[1:3]; SR = 22050
 # gruppe: (cue, antall, maks sekunder, mål-RMS, løkke)
 G = [('SHIP_KEEL_WATER_2_LOOP', 1, 22, .11, 1), ('SHIP_KEEL_WATER', 1, 20, .12, 1), ('SAILS_FLAP_LOOP', 1, 18, .08, 1), ('WIND_MOD_SOFT', 1, 14, .08, 1), ('SHIP_FLAMES_LOOP', 1, 14, .12, 1),
      ('SHIP_CREAK', 14, 6, .09, 0), ('SMALL_SIDE_SPLASH', 8, 2.5, .10, 0), ('MEDIUM_SIDE_SPLASH', 8, 3.5, .12, 0), ('LARGE_SIDE_SPLASH', 6, 4, .14, 0), ('SAILS_FLAP', 8, 3, .10, 0),
-     ('SAILS_MOUNT', 4, 2.5, .10, 0), ('SAILS_UNMOUNT', 4, 2, .10, 0), ('STERRIN_WHEEL', 4, 1.2, .08, 0), ('MISSILE_WOOD_HIT', 8, 2.7, .16, 0), ('MAST_BRAKE_FALL', 3, 5.5, .14, 0)]
+     ('SAILS_MOUNT', 4, 2.5, .10, 0), ('SAILS_UNMOUNT', 4, 2, .10, 0), ('STERRIN_WHEEL', 4, 1.2, .08, 0), ('MISSILE_WOOD_HIT', 8, 2.7, .16, 0), ('MAST_BRAKE_FALL', 3, 5.5, .14, 0), ('SHIP_COLLISION_SHIP', 6, 2, .20, 0)]
 def les(f): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-ac', '1', '-ar', str(SR), '-f', 's16le', '-'], capture_output=True, check=True).stdout, '<i2').astype(np.float64) / 32768
 recs, pcm = [], bytearray()
 for g, (cue, n, mx, rms, lk) in enumerate(G):

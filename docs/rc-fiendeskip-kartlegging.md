@@ -182,3 +182,23 @@ Styres av fart (vt+0xe8), svinghastighet (vt+0xec), ror (båt+0x32c) og seilfør
 
 **ANTATT til spilltest:** at .vdf-laget får riktig akseretning på skipet, styrken på brannen, lydbalansen.
 Angring: `angre_fiende3.bat` (tilbake til 2b, sletter ingenting).
+
+## 17. Runde 4: skipets helse, grunnstøting og ror-tilstand (26.12)
+
+Rancor: helten skal snu på roret som i RC (bare på RC-skip); skipet skal ta skade av land; helsa skal huskes; ødelagt skip = kjøp nytt; mannskap.
+Bygger: `tools/exe_chain/make_fiende4.py` + `fiende.c` (runde 3 ligger i `fiende3.c`). 134/134, spilltest gjenstår.
+
+**Lagring (BEVIST statisk):** alle objekter har et navngitt tekstlager på obj+0x74: sett `0x6234d0(navn, verdi)`, hent `0x6222b0(navn, &tekst)`, frigi `0x401310`.
+Det bygges opp igjen fra savegamen i `0x622520` (kalles for enheter, båter 0x7a9ca0, effekter og missiler). Spillet bruker det selv til `_HORSE_ARMOUR_` og `_LAST_BOAT_POS_`.
+Skipet bærer `RC_SKIP_EIER`, `RC_SKIP_HP` (4 siffer) og `RC_SKIP_SONER` (6 siffer). Skip med EIER blir aldri fiende, heller ikke etter lasting.
+
+**Støt:** farten faller mer enn 20 på et øyeblikk; måles i 250 ms; skade = (fall - 15) * 0,22, 2-30. Vanlig bremsing er målt til høyst 13 per s (skip_fart.bin).
+Skraping: terreng over kjølen i minst 12 i fart = 1 per 1,2 s. Fiendetreff: 3 per kule. Brann ved 30 / 15 %. Helse 0 = vrak: ingen seil, ingen kanoner, brenner.
+`skip.ini` `[skiphelse] hp=100 land=100 treff=3`. Loggpost `GRUN`.
+
+**Ror:** RCs `SM_STATE_ShipIdle` = `SHIPS\CREW_WHEEL\ANI_CREW_WHEEL.chm`, 861 bilder. TW2s armbevegelser legges bare på i tilstand 71 (`0x50bc84`).
+`tools/rc_ship/mannskap/make_ror.py` lager en ny tilstand (878) som velges når `res1` > 0,5; exe-en setter res1 (helt+0x360 -> +0x14c) bare på RC-skip. Mangler .chm-fila.
+
+**Mannskap (kartlagt):** RCs CREW_* er `PRESETS\CREW_nn.cmp?...\ANI_CREW_*.chm`; TW2s effektklasser støtter `modell?animasjon` (SHORT_BOW).
+Butikker: `TwoWorlds2Shops.eco`, `ec.CreateUnitShop`, `ec.AddObjectToShop`, `ec.SetUnitShopCanSell`. UKJENT: hvordan en ny selger plasseres og varelista fylles.
+Uttrekk: `tools/rc_ship/mannskap/hent_mannskap_rc.*` (prøvd i PowerShell 7.4 mot et falskt arkiv).
