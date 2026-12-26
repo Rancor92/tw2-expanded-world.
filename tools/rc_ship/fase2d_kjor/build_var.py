@@ -327,6 +327,14 @@ if MODE == 'skonnert':
     klon('EXP_TRAP_BOMB_01', 'FX_RC_KANON_SKUDD', {2: ('S', 'MOD\\RC\\kanon_skudd.prt'), 4: ('R', 'SND_RC_KANON')})
     klon('EXP_TRAP_BOMB_01', 'FX_RC_KANON_LAND', {2: ('S', 'MOD\\RC\\kanon_land.prt'), 4: ('R', 'SND_RC_KANON_TREFF')})
     klon('EXP_TRAP_BOMB_01', 'FX_RC_KANON_VANN', {2: ('S', 'MOD\\RC\\kanon_vann.prt'), 4: ('R', 'SND_RC_KANON_VANN')})
+    # fiendeskip runde 3 (Rancor 26.12): RCs treff i treverk, skipsbrann, mastrøyk og stor eksplosjon (festes til skipet av exe-en)
+    klon('EXP_TRAP_BOMB_01', 'FX_RC_SKIP_TREFF', {2: ('S', 'MOD\\RC\\skip_treff.prt'), 4: ('R', 'SND_RC_KANON_TREFF')})
+    klon('TT_FIRE1', 'FX_RC_SKIP_BRANN1', {2: ('S', 'MOD\\RC\\skip_brann1.prt'), 4: ('R', None)})
+    klon('TT_FIRE1', 'FX_RC_SKIP_BRANN2', {2: ('S', 'MOD\\RC\\skip_brann2.prt'), 4: ('R', None)})
+    klon('TT_FIRE1', 'FX_RC_SKIP_ROYK', {2: ('S', 'MOD\\RC\\skip_royk.prt'), 4: ('R', None)})
+    for _s in range(1, 7):
+        for _d in (1, 2, 3): klon('AXE', 'FX_RC_SKADE_%d%d' % (_s, _d), {2: ('S', 'EQ\\RC_SKADE\\SKADE_%d%d.vdf' % (_s, _d)), 4: ('R', None)})
+    klon('EXP_TRAP_BOMB_01', 'FX_RC_SKIP_DOD', {2: ('S', 'MOD\\RC\\skip_dod.prt'), 4: ('R', 'SND_RC_KANON_TREFF')})
     klon('MIS_STONE', 'MIS_RC_KANONKULE', {33: ('RA', ['MIS_SMOKE_RC_KANON'] * 6), 34: ('RA', [None]), 35: None})   # treff-effektene lager exe-en
 local = {q['name']: i for i, q in enumerate(objs)}; tail = []; pool = bytearray(b'\0')
 def sidx(s):
@@ -368,6 +376,12 @@ if MODE == 'skonnert':                                              # de 5 tekst
     _r = lambda n: _prt.rc_to_tw2(open(os.path.join(_K, 'Particles', 'CANNON', n), 'rb').read())
     files += [('Particles\\MOD\\RC\\kanon_skudd.prt', _prt.merge(_r('shoot.prt'), _r('smoke.prt'))), ('Particles\\MOD\\RC\\kanon_land.prt', _r('expl_ground.prt')),
               ('Particles\\MOD\\RC\\kanon_vann.prt', _r('explw.prt'))]
+    _S = '/home/claude/skiprc'
+    _q = lambda n: _prt.rc_to_tw2(open(os.path.join(_S, 'Particles', n), 'rb').read())
+    files += [('Particles\\MOD\\RC\\skip_treff.prt', _prt.merge(_r('expl_ground.prt'), _q('SHIP/ship_crash.prt'))), ('Particles\\MOD\\RC\\skip_brann1.prt', _q('ShipBurn/ship_burn1.prt')),
+              ('Particles\\MOD\\RC\\skip_brann2.prt', _q('ShipBurn/ship_burnB1.prt')), ('Particles\\MOD\\RC\\skip_royk.prt', _q('SHIP/mast_smoke1.prt')), ('Particles\\MOD\\RC\\skip_dod.prt', _q('CANNON/ship_big_expl.prt'))]
+    for _t in ('RC/SMOKE03.DDS', 'RC/SMOKE_03.DDS', 'RC/water_splah.dds'):
+        files.append(('Textures\\PARTICLES\\' + _t.replace('/', '\\'), open(os.path.join(_S, 'Textures', 'PARTICLES', _t), 'rb').read()))
     for _t in ('RC/SMOKE_02.DDS', 'RC/fire_01.dds', 'particles_003.dds'):
         files.append(('Textures\\PARTICLES\\' + _t.replace('/', '\\'), open(os.path.join(_K, 'Textures', 'PARTICLES', _t), 'rb').read()))
 wd.pack(files, p)

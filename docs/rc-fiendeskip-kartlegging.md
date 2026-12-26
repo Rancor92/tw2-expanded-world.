@@ -160,3 +160,25 @@ UKJENT: hvorfor båtens tick først kom på ca. 1030 enheter når området er sa
 - Skrogdelene SHIP_01_1…6 (de skonnerten bruker) har skadetrinn _D1…_D3.vdf, og egen brann per del (ShipBurn\front/back/left/right_burta*).
 - ANTATT: hvordan RC styrer volum/valg etter fart og sving er ikke lest ut av koden; navnene viser inndelingen.
 **Uttrekk:** `tools/rc_ship/skip_rc/` (391 filer, 43,8 MB, leser bare RC) → `RCMusket_staging\skip_rc\samlet.bin/.tsv`.
+
+## 16. Runde 3: skrogskade, skipsbrann og seilelyder (26.12)
+
+Bestilling: «fysisk skade på skroget, evt at det brenner … lydeffekter når man seiler». Bygger: `tools/exe_chain/make_fiende3.py` + `fiende.c`
+(runde 2b ligger i `fiende2b.c`). 119/119 i emulering/simulering, spilltest gjenstår.
+
+**Skadelag (BEVIST statisk):**
+- RCs `SHIP_01_<sone>_D<1-3>.vdf` har egne lag med splintrede hull (`SHIP_DAMAGE_01`, `SHIP_DAMAGE_BURN_01`). `tools/rc_ship/skip_skade/make_skade.py`
+  tar ut bare disse lagene, legger dem i samme ramme som skonnertens .chv og 0,5 utenpå skroget -> `ZZ_RCSkonnert_4.wd`. Teksturene er halvert til 2048.
+- TW2 har 35 egne effektklasser (type 530) der ressursen er en ren .vdf (AXE, BOTTLE1 ...). `FX_RC_SKADE_<sone><nivå>` er klonet fra AXE.
+- Festing: `0x599e50(id, &båt+0x28, 0, båt, 1, 0, 1, -1, 0)`; fx+0xdc = matrise relativt til båten. Varighet -1 = lever til den fjernes (`0x710824`).
+- Tegning: effekter og vanlige objekter bruker samme komponentmatrise (comp+0xc) og sektorforskyvning (`0x440f90` / `0x4330e0` -> `0xb096a0`).
+- Soner: lokal y > 174 baug, > 82 midtskips, ellers akter; x < 0 -> 1/3/5, x > 0 -> 2/4/6. Hvert skrogtreff øker sonens nivå (1-3).
+
+**Brann:** ship_burn1 / ship_burnB1 ved HP <= 70 / 45 / 25 %, mastrøyk ved 45 %, ship_big_expl ved senking. Slukkes når skipet har sunket 70.
+
+**Lyd:** `tools/rc_ship/skip_lyd/make_skiplyd.py` lager `RCMusket\skiplyd.bin` (72 lyder, 15 grupper). Egen tråd og mikser via waveOut, 22050 Hz stereo.
+Styres av fart (vt+0xe8), svinghastighet (vt+0xec), ror (båt+0x32c) og seilføring (båt+0x1dc / +0x1e0). Tones ut når roret slippes eller spillet står.
+`skip.ini`: `[lyd] paa=1 volum=70`. Loggpost `LYDA` hvert 4. s (fart + 1000*seil*10 + 100000*(ror*50+30)).
+
+**ANTATT til spilltest:** at .vdf-laget får riktig akseretning på skipet, styrken på brannen, lydbalansen.
+Angring: `angre_fiende3.bat` (tilbake til 2b, sletter ingenting).

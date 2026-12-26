@@ -1245,7 +1245,7 @@ def bygg_c():
     ns = dict(DATA=CDATA, GTC=GTC, GMH=GMH, GPA=GPA, S_K32=S_K32, S_GPPI=S_GPPI, S_INI=S_INI, HERO_PTR=HERO_PTR, SEKKONV=SEKKONV, SETHP=SETHP, VCODE=VCODE,
               EFFECT=EFFECT, ALLOC=ALLOC, CTOR=CTOR, LAUNCH=LAUNCH, LOOKUP=LOOKUP, TERRH=TERRH, AKTR=AKTR, AKTSET=AKTSET, G_TZ=G_TZ, G_ID=G_ID, G_FX=G_FX, G_FX3=G_FX3,
               G_EIER=G_EIER, G_OVR=G_OVR, G_RNG=G_RNG, G_GST=G_GST, G_SALVEMS=G_SALVEMS, OVRCELL=OVRCELL, SL_M=SL_M, SL_WZ=SL_WZ, SL_AGE=SL_AGE, TAB=TAB, F_BOX=F_BOX, MAT=MAT)
-    open(d_ + '/fiende_adr.h', 'w').write(''.join('#define %s %#x\n' % kv for kv in ns.items())); shutil.copy(here + '/fiende.c', d_)
+    open(d_ + '/fiende_adr.h', 'w').write(''.join('#define %s %#x\n' % kv for kv in ns.items())); shutil.copy(here + '/fiende2b.c', d_ + '/fiende.c')
     open(d_ + '/l.ld', 'w').write('SECTIONS { . = %#x; .text : { *(.text*) *(.rodata*) *(.data*) *(.bss*) } /DISCARD/ : { *(.eh_frame*) *(.comment) *(.note*) } }' % CADR)
     run = lambda *c: subprocess.run(c, check=True, cwd=d_, capture_output=True, text=True).stdout
     run('gcc', '-m32', '-march=pentium4', '-mfpmath=sse', '-msse2', '-Os', '-ffreestanding', '-fno-pic', '-fno-pie', '-fno-stack-protector', '-fcf-protection=none', '-fno-asynchronous-unwind-tables',
