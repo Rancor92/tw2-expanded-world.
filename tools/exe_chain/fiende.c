@@ -18,7 +18,7 @@ typedef struct { char *boat; float hp; int dead; u32 tdead; float z0; int rem, s
                  u32 tst; float sx, sy; char *ssec; u32 trev, tfx, tlog; float want; u32 tturn; } En;
 typedef struct { char *sek; int init; u32 tprev; u32 seed; char *own[NO]; int nown; char *sown[NSL];
                  int c_hp, c_dmg, c_avst, c_oml, c_arc, c_akt, c_fart, c_skade, c_v, c_g; int idbrann;
-                 float mat[16]; float m2[16]; float pp[12], ep[12], hp_[12]; En e[NE]; } Data;
+                 float mat[16]; float m2[16]; float pp[12], ep[12], hp_[12]; En e[NE]; float zref; int zinit; } Data;
 #define D ((Data*)DATA)
 
 static inline float fsq(float x){ __asm__("sqrtss %0,%0":"+x"(x)); return x; }
@@ -121,7 +121,7 @@ void c_tick(char *b){
     e->boat=b; I(b,4)++; e->hp=D->c_hp; e->circ=(f&1)?1:-1;
     e->tlast=now()-D->c_oml+4000;
     if(!D->idbrann) D->idbrann=((int(*)(const char*))LOOKUP)("HIT_FIRE");
-    GF(G_TZ)=e->hp; post(0x47455246,b,0);
+    GF(G_TZ)=G(AKTR); post(0x47455246,b,0);           /* FREG: aktivt område ved registrering */
 }
 
 /* fri lengde i sjøen i retning a (0..900) */
@@ -176,14 +176,18 @@ void c_ai(char *pb){
     for(i=0;i<NE;i++) if(D->e[i].boat) break;
     if(i==NE) return;
     pa=P(pb,0x178); ps=P(pb,0x24); if(!pa||!ps) return;
-    getpose(pa,D->pp); pv=getv(pa,0xe8,pv_); pv_[0]=pv[0]; pv_[1]=pv[1];
+    getpose(pa,D->pp);
+    /* flytehøyden: glidende snitt av spillerskipets egen høyde (spillet løfter bare skip nær helten) */
+    if(!D->zinit||fabs_(D->pp[11]-D->zref)>60){ D->zinit=1; D->zref=D->pp[11]; }
+    D->zref+=(D->pp[11]-D->zref)*clamp(dt*0.4f,0,1);
+    pv=getv(pa,0xe8,pv_); pv_[0]=pv[0]; pv_[1]=pv[1];
     for(i=0;i<NE;i++){
-        En *e=&D->e[i]; char *b=e->boat,*a,*s; float *E=D->ep,c[3],pw[3],pc[3],v[4],w[4],*q,dx,dy,d=99999,brg=0,h,fl,cx,cy,vmax,want,spd,tur,er,arc,off,lx,ly,zmin; int have,j,kin,full;
+        En *e=&D->e[i]; char *b=e->boat,*a,*s; float *E=D->ep,c[3],pw[3],pc[3],dx,dy,d=99999,brg=0,h,fl,cx,cy,vmax,want,spd,tur,er,arc,off,lx,ly,zmin; int have,j,kin,full;
         if(!b) continue;
         if(!(I(b,8)&1)){ e->boat=0; rel(b); continue; }
         a=actor(b); s=P(b,0x24); if(!a||!s) continue;
         getpose(a,E); kin=kinem(a);
-        q=getv(a,0xe8,v); v[2]=q[2]; q=getv(a,0xec,w); w[0]=q[0]; w[1]=q[1];
+        
         cx=fwdx(E); cy=fwdy(E); fl=fsq(cx*cx+cy*cy); if(fl<0.05f) continue; cx/=fl; cy/=fl;
         if(e->dead){                                    /* synker: ned 330 enheter mens det krenger */
             if(T-e->tdead<6000&&T-e->tfx>700){ e->tfx=T; lok(E,rnd()*35,125+rnd()*140,10,c); fx(G(G_FX3),s,c[0],c[1],c[2]); }
@@ -228,7 +232,12 @@ void c_ai(char *pb){
         e->spd+=clamp(spd-e->spd,-22*dt,13*dt);
         er=wrap(want-h); tur=clamp(er*0.8f,-0.28f,0.28f)*(0.45f+0.55f*clamp(fabs_(e->spd)/60,0,1));
         e->yr+=clamp(tur-e->yr,-0.16f*dt,0.16f*dt);
-        if(!kin){ setv(a,0xe0,cx*e->spd,cy*e->spd,v[2]); setv(a,0xe4,w[0],w[1],e->yr); }
+        if(!kin){ /* høyde, rett kjøl og rolig gynging styres her, uten spillets flytefysikk */
+            float s_=T*0.001f+i*2.1f,ro=0.035f*fsin_(s_*0.9f)+e->yr*0.12f,st=0.012f*fsin_(s_*0.63f),ux,uy,vz;
+            ux=cy*ro-cx*st; uy=-cx*ro-cy*st;             /* ønsket opp-retning */
+            ux=E[2]-ux; uy=E[5]-uy;
+            vz=clamp((D->zref+1.5f*fsin_(s_*0.8f)-E[11])*2.0f,-30,30);
+            setv(a,0xe0,cx*e->spd,cy*e->spd,vz); setv(a,0xe4,clamp(uy*1.6f,-0.5f,0.5f),clamp(-ux*1.6f,-0.5f,0.5f),e->yr); }
         if(e->hp<=D->c_hp*0.5f&&T-e->tfx>900){ e->tfx=T; lok(E,rnd()*30,125+rnd()*120,8,pw); fx(D->idbrann,s,pw[0],pw[1],pw[2]); }
         if(T-e->tlog>2000){ e->tlog=T; GF(G_TZ)=(have?d:9999)+10000*e->state; post(0x56414e46,b,0); }
         /* --- skyting: egen oppførsel ved siden av styringen --- */

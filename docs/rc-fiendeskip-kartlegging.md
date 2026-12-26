@@ -142,3 +142,11 @@ heltens helse [helt+0x1c4], maks [helt+0x1c8], setter 0x533c00(hp).
 - skip.ini [fiende]: hp, dmg, avstand, omlading_ms, bredside, aktiv_radius, fart, skade.
 - Lukket simulering i emulator (to skip, to sektorer, land, kulebane) kjører den ekte exe-koden.
 ANTATT: at PhysX vekker skipet når farten settes, og at bølger/drag i spillet ikke motvirker styringen merkbart.
+
+## 14. Test runde 2 (26.12 09:45) og runde 2b
+**Rancor:** «wow. det funka. jeg sank skipet», men skipet ligger lavt til fysikken våkner. **Logg:** 5 FSKY, 6 FPTR, 10 FTRF, SENK; ingen krasj.
+Fienden seilte, sirklet (ca. 480–1050) og flyktet ved 30 HP, også over sektorgrensen. Høyden sto låst på −152,0 fra registrering
+(9 s mens den seilte), steg etter første treff til ca. −114; spillerens skip ligger på ca. −125. Registrert først på ca. 1030 enheter.
+**Runde 2b** (`make_fiende2b.py` → 9983b58a…, 107/107): høyde (glidende snitt av spillerskipets høyde), rett kjøl og gynging settes av
+fiende.c hver frame med samme fartskall som før; spillets flytefysikk trengs ikke. FREG-posten har nå aktivt område ([0xdd4888]) i +44.
+UKJENT: hvorfor båtens tick først kom på ca. 1030 enheter når området er satt til 2400 (mulig: synlighetsmasken [sektor+0x1c0] i 0x597caa).
