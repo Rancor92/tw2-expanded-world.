@@ -202,3 +202,15 @@ Skraping: terreng over kjølen i minst 12 i fart = 1 per 1,2 s. Fiendetreff: 3 p
 **Mannskap (kartlagt):** RCs CREW_* er `PRESETS\CREW_nn.cmp?...\ANI_CREW_*.chm`; TW2s effektklasser støtter `modell?animasjon` (SHORT_BOW).
 Butikker: `TwoWorlds2Shops.eco`, `ec.CreateUnitShop`, `ec.AddObjectToShop`, `ec.SetUnitShopCanSell`. UKJENT: hvordan en ny selger plasseres og varelista fylles.
 Uttrekk: `tools/rc_ship/mannskap/hent_mannskap_rc.*` (prøvd i PowerShell 7.4 mot et falskt arkiv).
+
+## 18. Runde 5: helten snur på RCs ror (26.12)
+
+`ANI_CREW_WHEEL.chm` (861 bilder) er målt med skjelettet: 0-198 rett fram (løkke, avvik 0,04), 246-328 snur til babord, 328-492 holder, 574-656 snur til styrbord, 672-861 holder.
+Alle knoklene finnes i TW2s bindpose. Fem tilstander `SM_STATE_MOD_RCShip*` (874-878) i `ZZ_RCSkonnert_5.wd` (`tools/rc_ship/mannskap/make_ror.py`); bare tillegg i hero.smt og HERO.act.
+`make_fiende5.py` (135/135): res1 = 0 ikke RC-skip, 1 rett fram, 2 babord, 3 styrbord, etter båt+0x32c med dødgang 0,14 / 0,06. Feil vei: `skip.ini` `[ror] snu=1`.
+Hoftene er flyttet (-1,4; 1,4; 2,7) i .chm-en: RCs rormann står i rattets origo (0; -175,3; 34,9), TW2s helt i (-1,4; -178; 33,5).
+HERO.act: length = hele fila, start = -fra * 100/7.
+
+**Mannskap:** TW2s effektklasser tar `.chv?.chm`, ikke `.cmp` (der er alle 356 klassene av type 274, enheter). Figurene må slås sammen til én .chv.
+Plassering finnes i RCs `Ship_11_2.cfg` (CREW_CANNON_* er barn av kanonene, CREW_LINES_* av tauene, CREW_STAND/SWEEP/DECK_* fritt på dekk).
+Første uttrekk manglet 39 teksturer (navn limt til «TexS0» ble ikke gjenkjent). Rettet; tillegget hentes av `hent_mannskap2_rc.*` (62 MB).

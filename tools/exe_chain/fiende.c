@@ -24,7 +24,7 @@ typedef struct { char *sek; int init; u32 tprev; u32 seed; char *own[NO]; int no
                  int c_hp, c_dmg, c_avst, c_oml, c_arc, c_akt, c_fart, c_skade, c_v, c_g; int idbrann;
                  float mat[16]; float m2[16]; float pp[12], ep[12], hp_[12]; En e[NE]; float zref; int zinit;
                  int idtreff, idb1, idb2, idroyk, iddod, idsk[6][3]; float l[3]; Mk *mk; int lydinit, c_lyd, c_vol; float bvol, bpan;
-                 En my; float gref, vfor, vmin; u32 tg, tslag, tstoet, tskrap; int c_shp, c_land, c_treff; } Data;
+                 En my; float gref, vfor, vmin; u32 tg, tslag, tstoet, tskrap; int c_shp, c_land, c_treff, c_snu; } Data;
 #define D ((Data*)DATA)
 
 static inline float fsq(float x){ __asm__("sqrtss %0,%0":"+x"(x)); return x; }
@@ -229,7 +229,7 @@ static void start(void){
     D->c_oml=ini(k,"fiende","omlading_ms",9000); D->c_arc=ini(k,"fiende","bredside",45); D->c_akt=ini(k,"fiende","aktiv_radius",2400);
     D->c_fart=ini(k,"fiende","fart",120); D->c_skade=ini(k,"fiende","skade",4);
     D->c_v=ini(k,"kanon","kulefart",900); D->c_g=ini(k,"kanon","tyngde",98);
-    D->c_shp=ini(k,"skiphelse","hp",100); D->c_land=ini(k,"skiphelse","land",100); D->c_treff=ini(k,"skiphelse","treff",3); if(D->c_shp<1) D->c_shp=1;
+    D->c_snu=ini(k,"ror","snu",0)?-1:1; D->c_shp=ini(k,"skiphelse","hp",100); D->c_land=ini(k,"skiphelse","land",100); D->c_treff=ini(k,"skiphelse","treff",3); if(D->c_shp<1) D->c_shp=1;
     D->c_lyd=ini(k,"lyd","paa",1); D->c_vol=ini(k,"lyd","volum",70); if(D->c_vol<0) D->c_vol=0; if(D->c_vol>200) D->c_vol=200;
     if(D->c_hp<1) D->c_hp=1; if(D->c_v<1) D->c_v=900;
 }
@@ -255,7 +255,8 @@ void c_tick(char *b){
     char *h=hero(),*a,*sm,t[16]; int i,f,ror,rc; En *e; u32 T;
     start(); if(!h) return; aktiv();
     a=P(b,0x178); rc=a&&shapes(a)>=100; ror=P(h,0x140)==b;
-    if(ror&&(sm=P(h,0x360))) F(sm,0x14c)=rc?1:0;        /* hero.smt: res1 = på RC-skip */
+    if(ror&&(sm=P(h,0x360))){                           /* hero.smt: res1 = 0 ikke RC-skip, 1 rett fram, 2 babord, 3 styrbord (0x32c > 0 gir moment om -z = styrbord) */
+        float u=F(b,0x32c)*D->c_snu,g=F(sm,0x14c)>1.5f?0.06f:0.14f; F(sm,0x14c)=!rc?0:u>g?3:u<-g?2:1; }
     if(!rc) return;
     if(D->my.boat&&!(I(D->my.boat,8)&1)) slippe(&D->my);
     for(i=0;i<NO;i++) if(D->own[i]==b) goto eget;

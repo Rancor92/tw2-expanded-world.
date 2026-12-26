@@ -31,7 +31,7 @@ try {
         if ($f[4] -notmatch '\.(cmp|chv|vdf|mtr)$') { continue }
         $ms = New-Object IO.MemoryStream(, $b); [void]$ms.Seek(2, 'Begin'); $ds = New-Object IO.Compression.DeflateStream($ms, [IO.Compression.CompressionMode]::Decompress)
         $ms2 = New-Object IO.MemoryStream; $ds.CopyTo($ms2); $t = $l1.GetString($ms2.ToArray()); $ds.Dispose()
-        foreach ($m in $rx.Matches($t)) { $q = $m.Value.Replace('/', '\'); $k = $q.Substring($q.LastIndexOf('\') + 1).ToLower()
+        foreach ($m in $rx.Matches($t)) { $q = $m.Value.Replace('/', '\'); $k = $q.Substring($q.LastIndexOf('\') + 1).ToLower() -replace '^(texs[0-9]|anifilename)', ''; if ($q.IndexOf('\') -lt 0) { $q = $k }
             if ($navn.ContainsKey($k)) { foreach ($x in $navn[$k]) { $sx = $x.Split("`t")[4]; if (-not $sett.ContainsKey($sx) -and ($q.IndexOf('\') -lt 0 -or $navn[$k].Count -eq 1 -or $sx.ToLower().EndsWith($q.Trim().ToLower()))) { $ko.Enqueue($x) } } }
             else { $mangler[$k] = $f[4] } } }
     $o.Dispose(); [IO.File]::WriteAllLines((Join-Path $ut 'samlet.tsv'), $r); [IO.File]::WriteAllLines((Join-Path $ut 'mangler.txt'), [string[]]@($mangler.Keys | ForEach-Object { "$_`t$($mangler[$_])" }))
