@@ -368,6 +368,15 @@ rep = {'par': dict(klasser=[q['name'] for q in chk['objs'][1:]], modeller=[parfm
 files = [('Parameters\\ZZ_RCSkonnert%s.par' % TAG[2] if TAG else 'Parameters\\ZZ_RCSkonnertVar.par', par)]
 FJERN_LOKKE = ENDELIG
 if MODE == 'skonnert': FJERN += ('CANNON_',)               # runde 13: kanonene tegnes som egne modeller (KANON.chv i ZZ_RCSkonnert_6.wd) så de kan rekylere; kollisjonen over er uendret
+def gloed():
+    """LANTERNE_GLOED.dds (512x512, DXT5): glassfeltene (alfa > 0 i BUILDING_GEN_WINDOWS_GLASS_01) varmt gule, blyrammene mørke"""
+    from PIL import Image; import io; from twx import dds as _dds
+    a_ = wd.Archive(os.path.join(W, 'tex_kjorbar_1.wd')); n_ = [n for n in a_.names() if n.upper().endswith('BUILDING_GEN_WINDOWS_GLASS_01.DDS')][0]
+    im = Image.open(io.BytesIO(a_.read(n_))).convert('RGBA').resize((512, 512), Image.LANCZOS); A = np.asarray(im).astype(float)
+    lum = A[..., :3].mean(2) / 255; al = A[..., 3]; msk = np.clip(al / max(1, np.percentile(al[al > 8], 90)), 0, 1)
+    varm = np.array([255, 178, 82.0]); ut = varm * ((0.85 + 0.3 * lum).clip(0, 1) * msk)[..., None] + A[..., :3] * 0.25 * (1 - msk)[..., None]
+    o = np.dstack([np.clip(ut, 0, 255), np.full(lum.shape, 255.0)]).astype(np.uint8)
+    return _dds.save_dxt5(Image.fromarray(o, 'RGBA'))
 LANT = ('163', '164')                                     # lanternene som henger fra mastene (LAMP_02); lanterna akter (LAMP_01) står fast
 def lanterner(meshes):
     """Lanterner (Rancor 26.12): tau, glass, lys og ramme i de to LAMP_02 tas ut av skipet (holderen på masta blir stående) og blir
@@ -395,6 +404,16 @@ def lanterner(meshes):
         p = (p - (H - O) @ AM) @ Qm.T; V[:, :12] = p.astype('<f4').view(np.uint8).reshape(-1, 12)
         for k in (28, 32): V[:, k:k + 4] = enc(dec(V[:, k:k + 4]) @ Qm.T, V[:, k + 3])
         ut.append(dict(m, V=V.tobytes(), name='LANTERNE_' + m['del_']))
+    # runde 15b (Rancor 26.12: «det manglet et emissive material på glasset»): TW2s chrome_hs bruker ikke RCs nattlys-plass (TexS4), så glasset og lyset
+    # får TW2s lysskygge hdrlight_hs (eneste tekstur TexS0, egen materialtype i den utsatte belysningen) med en varm tekstur laget av glassets egen alfamaske
+    for m in ut:
+        if m['del_'] not in ('Lampa_klosz', 'pCylinder1'): continue
+        mt = m['mat']; pp = {p[2]: p for p in mt[2] if p[0] == 'P'}
+        if b'GLASS' not in pp[b'TexS0'][3].upper(): continue
+        pp[b'ShaderName'][3] = b'hdrlight_hs.efx'; pp[b'TexS0'][3] = b'LANTERNE_GLOED.dds'
+        pp[b'SpecColor'][3] = struct.pack('<4f', 1.0, 0.85, 0.6, 200.0)
+        mt[2] = [p for p in mt[2] if not (p[0] == 'P' and p[2] in (b'TexS1', b'TexS2', b'TexS3', b'TexS4'))]
+        LANT_INFO.setdefault('glod', []).append(m['del_'])
     LANT_INFO['chv'] = build_chv(ut, False, b'Hips')
     for rid in LANT: LANT_INFO[rid].pop('Q')
     print('lanterner', {k: v for k, v in LANT_INFO.items() if k != 'chv'}, 'deler', len(ut), 'fjernet fra skipet', len(lam))
@@ -404,7 +423,7 @@ for cls, keep, with_boxes in VARIANTS:
     if MODE == 'skonnert': meshes = lanterner(meshes)
     chv = build_chv(meshes, with_boxes)
     files += [('Models\\EQ\\%s\\%s.chv' % (cls, cls), chv), ('Models\\EQ\\%s\\%s.phs' % (cls, cls), phs)]
-    if MODE == 'skonnert': files.append(('Models\\MOD\\RC\\LANTERNE.chv', LANT_INFO['chv'])); rep['lanterner'] = {k: v for k, v in LANT_INFO.items() if k != 'chv'}
+    if MODE == 'skonnert': files.append(('Models\\MOD\\RC\\LANTERNE.chv', LANT_INFO['chv'])); files.append(('Textures\\LANTERNE_GLOED.dds', gloed())); rep['lanterner'] = {k: v for k, v in LANT_INFO.items() if k != 'chv'}
     if TOSIDIG: print('tosidig seilduk (id, del, trekanter):', TOSIDIG)
     rep[cls] = dict(mesh_noder=len(meshes), punkter=int(sum(m['n'] for m in meshes)), treffbokser=len(deck_plates) + (len(obstacles) if with_boxes == 'dekk2' else 0) if with_boxes in ('dekk', 'dekk2') else len(hull_boxes) if with_boxes else 0,
                     min=pts.min(0).round(1).tolist(), max=pts.max(0).round(1).tolist(), chv_bytes=len(chv))
