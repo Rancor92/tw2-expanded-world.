@@ -98,3 +98,16 @@ Etter RC-mønsteret «sikt + skyt» (CShipAim + NpcFireCannonsBehaviour), uten s
 
 **For TW2:** runde 1 (stillestående fiende som skyter bredside) svarer til RCs Aim + skyting. Neste naturlige steg: Chase (seile mot
 spilleren til innen skuddhold) og Circle (holde 500–1500 unna med bredsiden mot), så Runaway ved lav HP.
+
+## 11. Test runde 1 (26.12 08:31) og runde 1b
+**Logg:** 2 FREG, 2 FSKY (fienden skjøt 2 salver på ca. 50 s), 10 FTRF → SENK. Treffene lå alle lavt (z −114..−88), dvs. skroget;
+etter SENK traff flere kuler skipet fysisk (SLUT 0x7b73d0) uten å telle (riktig, det var senket). Tre SLUT 0x7b73d0 rett etter en FSKY
+(x ~4910) var fiendens kuler som traff spillerens skip. BEVIST (logg).
+**Rancor:** master har ingen treffboks; skroget føles lite; fienden skjøt sjelden; skipene ligger dypt i vannet uten fysikk til spilleren
+er veldig nær.
+**Fysikk langt unna (kartlegging, ikke løst):** rutenettet er 160 enheter per rute (x/160 i 0x5979a8). 0x597820 merker aktive ruter
+(flagg 1) ut fra spillerens rute og en synlighetstabell ([sektor+0x1c0], 0x56e400), naboer får flagg 2; flagg 0x10 og deaktivering i
+0x622ed2. Radiusen er ikke en enkel konstant. UKJENT hvor den bestemmes. Fiender registreres derfor først når de har vært nær.
+**Runde 1b** (`make_fiende1b.py` → 926f7417…, emulert 105/105): tre treffbokser (skrog; master + gaffelseil x ±30, y −30..370,
+z 16..265; råseil foran x −82..80, y 210..238, z 16..226), bredside ±60° (var 40°), omlading 10 s (var 12). Backup av runde 1 i
+`RCMusket_backup\Skonnert_fiende1\`.
