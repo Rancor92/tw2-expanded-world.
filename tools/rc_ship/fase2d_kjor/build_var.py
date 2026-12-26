@@ -407,7 +407,8 @@ def lanterner(meshes):
     # runde 15b (Rancor 26.12: «det manglet et emissive material på glasset»): TW2s chrome_hs bruker ikke RCs nattlys-plass (TexS4), så glasset og lyset
     # får TW2s lysskygge hdrlight_hs (eneste tekstur TexS0, egen materialtype i den utsatte belysningen) med en varm tekstur laget av glassets egen alfamaske
     for m in ut:
-        if m['del_'] not in ('Lampa_klosz', 'pCylinder1'): continue
+        # 15c (Rancor 22:49: «på nært hold hvit og svart stygg tekstur»): det indre glasset polySurface843 (chrome_hs, HOUSE_FUR_GLASS) satt igjen inni lanterna
+        if m['del_'] not in ('Lampa_klosz', 'pCylinder1', 'polySurface843'): continue
         mt = m['mat']; pp = {p[2]: p for p in mt[2] if p[0] == 'P'}
         if b'GLASS' not in pp[b'TexS0'][3].upper(): continue
         pp[b'ShaderName'][3] = b'hdrlight_hs.efx'; pp[b'TexS0'][3] = b'LANTERNE_GLOED.dds'
