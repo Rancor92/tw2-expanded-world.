@@ -255,3 +255,15 @@ Runde 7 i spillet: innkjøringen gikk gjennom (`steg.bin` = ferdig, ingenting av
 - §21 antok at ombordkrasjen var samme krasj som 0xb1cfdb. Det var feil: to forskjellige krasjer.
 - Testriggen brukte samme feile adresse. HELT_SM leses nå ut av spillets egen instruksjon ved bygging.
 - `steg.bin` har nytt merke (STG2), så innkjøringen går én gang til. 152/152, exe 46faa7e4.
+
+## 23. Runde 10: årsaken til grafikkrasjen og hullene i havet
+
+Rancor: maks synsvidde gir hull i havet, og spillet krasjer når han treffer dem. Runde 9: innkjøringen gikk gjennom, krasj i 0xb1ce64 med `[0xe44c94] = 0x01010101`.
+
+- BEVIST: `.\Renderer\ReflectionsRender.cpp`, RenderWater (0xb64f70): merketabellen 0xe42480 har 0x2000 plasser, én per synlig havbit. Over det meldes "Table overload !" (0xb65e18), men løkka fortsetter: `mov byte [ecx+0xe42480],1` (0xb660b9). Fra bit 10 244 treffes grafikkpekerne 0xe44c84-.
+- BEVIST: bare 0x2000 byte nullstilles per bilde (0xb65dac), så biter over det beholder gamle merker og hoppes over i andre runde (0xb660c7) = hull. Begge deler er gjenskapt i emulator med spillets egen kode og 11 000 biter.
+- Feilen er i originalspillet. LOD-fiksen og synsvidden gir flere havbiter, men er ikke feilen i seg selv.
+- Rettet: tabellen flyttet til 0xf1c000 med 0x20000 plasser (.reloc og SizeOfImage utvidet, bare minne). 5 steder i koden. Vernet fra runde 8 beholdt.
+- ANTATT: at hullene Rancor ser er disse. UKJENT: ytelse med maks synsvidde.
+- Gjelder også `TwoWorlds2_RCMusket.exe` (uten skip) og bør inn i installeren.
+- 162/162, exe 5f473060.
