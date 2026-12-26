@@ -11,6 +11,7 @@ def ani(p):
             for c in it[2]:
                 if c[0]=='N':
                     Q={x[2].decode('latin1'):x[3] for x in c[2] if x[0]=='P'}
+                    if 'SelfMatrix' in Q: d['SM']=np.frombuffer(Q['SelfMatrix'][:64],'<f4').reshape(4,4).astype(float)      # bein uten spor: fast matrise
                     if 'FramedataROT' in Q:
                         for k in ('TRN','ROT','SCL'):
                             b=Q.get('Framedata'+k,b''); a=np.frombuffer(b[:len(b)//20*20],np.uint8).reshape(-1,20); d[k]=(a[:,:4].copy().view('<u4').ravel(),a[:,4:].copy().view('<f4').reshape(-1,4)) if k!='x' else 0
@@ -30,7 +31,7 @@ def pose(B,f):
     W={}
     def g(n):
         if n in W: return W[n]
-        d=B[n]; M=np.eye(4)
+        d=B[n]; M=d['SM'].copy() if 'SM' in d else np.eye(4)
         if 'ROT' in d:
             q=samp(d['ROT'],f); 
             if q is not None: M[:3,:3]=rot(q/np.linalg.norm(q))
@@ -39,3 +40,17 @@ def pose(B,f):
         if d['par'] in B: M=M@g(d['par'])
         W[n]=M; return M
     return {n:g(n)[3,:3] for n in B}
+def mats(B,f):
+    W={}
+    def g(n):
+        if n in W: return W[n]
+        d=B[n]; M=d['SM'].copy() if 'SM' in d else np.eye(4)
+        if 'ROT' in d:
+            q=samp(d['ROT'],f)
+            if q is not None: M[:3,:3]=rot(q/np.linalg.norm(q))
+            t=samp(d['TRN'],f)
+            if t is not None: M[3,:3]=t[:3]
+        if d['par'] in B: M=M@g(d['par'])
+        W[n]=M; return M
+    for n in B: g(n)
+    return W
