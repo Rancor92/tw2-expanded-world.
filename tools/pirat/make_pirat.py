@@ -88,7 +88,7 @@ nul = copy.deepcopy([x for x in mus['objs'] if x['name'].startswith('--NULL--')]
 W = 'WP_BOW_01-WP_MUSKET_01'; Q = 'AR_QUIVER_36-AR_BULLETS_01'
 objs = [nul, hent(mus, W, 'WP_RC_PIRATMUSKETT', {56: 100, 57: 100, 29: 8})]      # skade 100 som alle buer fiender bruker (spillerens muskett har 2200)
 F = {2: ('S', 'MOD\\RC\\MANN_[1-6].chv'), 18: ('R', 'WP_RC_PIRATMUSKETT'), 21: ('R', Q), 45: ('S', 'HUMAN_RC_MUSKET.act'), 1: ('R', None)}
-objs += [hent(base, 'BANDIT_05_V', 'RC_PIRAT_MUSKETT_01', F), hent(base, 'BANDIT_05_V', 'RC_PIRAT_MUSKETT_02', {**F, 25: 40, 26: 24140, 27: 804, 28: 1029})]      # 02: tallene til PotFFs SEAGUY_01 (nivå 40)
+objs += [hent(base, 'BANDIT_05_V', 'RC_PIRAT_MUSKETT_01', {**F, 27: 400}), hent(base, 'BANDIT_05_V', 'RC_PIRAT_MUSKETT_02', {**F, 25: 40, 26: 24140, 27: 804, 28: 1029})]      # 01: skade 400 (før 36: 27 per kule før rustning); mot helten styres skaden av exe-en (fiende.c c_pirat). 02: tallene til PotFFs SEAGUY_01 (nivå 40)
 assert all(x['vals'][23] == 20 for x in objs[2:])          # part 20 = bandittene, fiendtlig mot helten
 for x in objs[2:]: x['types'] = objs[2]['types']
 def bygg(objs):

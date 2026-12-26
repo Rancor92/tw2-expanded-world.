@@ -27,7 +27,8 @@ typedef struct { char *sek; int init; u32 tprev; u32 seed; char *own[NO]; int no
                  float mat[16]; float m2[16]; float pp[12], ep[12], hp_[12]; En e[NE]; float zref; int zinit;
                  int idtreff, idb1, idb2, idroyk, iddod, idsk[6][3]; float l[3]; Mk *mk; int lydinit, c_lyd, c_vol; float bvol, bpan;
                  En my; float gref, vfor, vmin; u32 tg, tslag, tstoet, tskrap; int c_shp, c_land, c_treff, c_snu, c_mann, nmann; int mid[10]; int trinn; u32 av, tpr; int vn, vok; char *vs[77];
-                 struct { char *b; u32 t; int id[6]; } ks[NKS]; u32 ktp; } Data;
+                 struct { char *b; u32 t; int id[6]; } ks[NKS]; u32 ktp;
+                 int p_init,p_min,p_max,p_el; struct { u32 m; int n; int r[12][5]; } pl; } Data;
 #define D ((Data*)DATA)
 
 static inline float fsq(float x){ __asm__("sqrtss %0,%0":"+x"(x)); return x; }
@@ -585,3 +586,22 @@ char *c_norm(char *b){
     float *M=(float*)MAT; int full; char *h=hero(),*s=P(b,0x24); if(!s&&h) s=P(h,0x24); if(!s) return 0;
     return D->sek=norm(s,&M[12],&M[13],&full);
 }
+
+/* Runde 14: muskettpiraten. Kroken står på spillets eget kall til skadeskriptet (0x525a88, 0x5d6670: rustning, blokkering og kroppsdel er regnet inn).
+   Skriptet kjøres som før. Bare når helten er truffet av en av våre pirater OG skriptet selv ga skade, holdes skaden innenfor min-maks prosent av heltens fulle helse.
+   0 skade (blokkert, udødelig) røres ikke. Siste 12 treff logges i RCMusket\\pirat.bin: treff nr., pirat, full helse, spillets skade, ny skade. */
+static int erpirat(char *u,const char *navn){ int id=((int(*)(const char*))LOOKUP)(navn); return id>0&&I(u,0xc)==id; }
+__attribute__((regparm(1),used)) void c_pirat(char *u,char *atk,char *def,int a,int b,int c,int *d,int *m,int *f){
+    int hv,mx,lo,hi,r,*q;
+    ((void(*)(char*,char*,int,int,int,int*,int*,int*))SKADE)(atk,def,a,b,c,d,m,f);
+    if(!u||!def||def!=P(HERO_PTR,0)||u==def||*d<=0) return;
+    hv=erpirat(u,"RC_PIRAT_MUSKETT_01")?1:erpirat(u,"RC_PIRAT_MUSKETT_02")?2:0; if(!hv) return;
+    if(!D->p_init){ int h=((int(SC*)(const char*))G(GMH))((const char*)S_K32),k=h?((int(SC*)(int,const char*))G(GPA))(h,(const char*)S_GPPI):0; D->p_init=1;
+        D->p_min=ini(k,"pirat","min",25); D->p_max=ini(k,"pirat","maks",40); D->p_el=ini(k,"pirat","elite",15); }
+    mx=I(def,0x1c8); if(mx<=0) return;
+    lo=D->p_min+(hv==2?D->p_el:0); hi=D->p_max+(hv==2?D->p_el:0); if(hi<lo) hi=lo;
+    lo=mx*lo/100; hi=mx*hi/100; r=*d; r=r<lo?lo:r>hi?hi:r; if(r<1) r=1;
+    q=D->pl.r[D->pl.n%12]; D->pl.m=0x54524950; D->pl.n++; q[0]=D->pl.n; q[1]=hv; q[2]=mx; q[3]=*d; q[4]=r; *d=r;
+    stegfil(&D->pl,1,"RCMusket\\pirat.bin",sizeof(D->pl));
+}
+__asm__(".text\n.globl c_pkrok\nc_pkrok:\n movl 0x10(%ebp),%eax\n jmp c_pirat\n");      /* 0x10(%ebp) = skytteren i spillets ramme 0x525950 */

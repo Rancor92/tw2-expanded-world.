@@ -20,3 +20,17 @@ Spawn: `Create RC_PIRAT_MUSKETT_01` (nivå 8, 1100 HP) eller `Create RC_PIRAT_MU
 - Flere filer kan ha samme `textid` (spillet gjør det selv, f.eks. FUNGUS_SPORE og HUMAN). Filnavnet er fortsatt `HUMAN_RC_MUSKET.act`.
 - Bare `textid` er endret. `make_pirat.py` stopper på navn utenfor lista.
 - Samme filelog viser at `ANI_KANONREKYL.chm` nå lastes mange ganger uten krasj (runde 13b).
+
+## Skade (runde 14, 26.12)
+Rancor: piraten «gir meg ekstremt lite damage. de må virkelig være en trussel».
+
+**Lest ut (RPGCompute.eco er vanlig x86-kode, ikke bytekode):**
+- Skuddskade fra fiende med bue-/armbrøsttype (skriptfunksjon 13, 0x1ccdd): `enhetens skade (felt 27) × våpenets skade / 100 × (100+tillegg) × 3 / 400`, så vanskelighetsgrad ×0,5 / ×1 / ×1,5 (0x1bfd0).
+  At faktorene er felt 27 og 56/57 er sluttet av plasseringen, importnavnene er ikke oppløst. Pirat 01 fikk da 36 × 100 % × 0,75 = 27 før rustning, pirat 02 603.
+- Treff (skriptfunksjon 40, 0x1e891): summen av `skade × (100 − vern %) / 100` per skadetype, vern stoppes ved 100.
+- Spillet kaller den fra 0x525a88 → 0x5d6670(angrep, mål, …, &skade, …). Skytteren er [ebp+0x10], fra missil+0x19c.
+
+**Endret:** kroken på 0x525a88 (`c_pirat` i fiende.c) kjører skriptet som før. Er målet helten, skytteren RC_PIRAT_MUSKETT_01/02 og svaret over 0,
+holdes skaden innenfor 25–40 % av full helse (01) eller 40–55 % (02). skip.ini `[pirat]` min / maks / elite. Følger ikke vanskelighetsgraden.
+Felt 27 for pirat 01: 36 → 400 (gjelder andre mål enn helten). De 12 siste treffene logges i `RCMusket\pirat.bin` ('PIRT', antall, så 5 tall per treff: nr, pirat, full helse, spillets skade, ny skade).
+Prøvd bare i emulering (192/192), ikke i spillet. Gjelder bare Skonnert-exe-en.
