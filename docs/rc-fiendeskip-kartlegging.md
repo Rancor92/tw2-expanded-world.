@@ -122,3 +122,23 @@ z 16..265; råseil foran x −82..80, y 210..238, z 16..226), bredside ±60° (v
   `aktiv_radius` (skip.ini [fiende], standard 2400) via 0x411720 hvis den er mindre. 0 = ikke rør. Backup av 1b i
   `RCMusket_backup\Skonnert_fiende1b\`.
 - ANTATT: at båtenes fysikk følger de aktive rutene (Rancors observasjon passer med det), og at ytelsen tåler 2400 (ca. 9× areal).
+
+## 13. Test 1c (26.12 08:50): rettelse av årsaken, og fiendeskip runde 2
+**Rettelse:** Loggen ble først tolket som 3000–4500 enheters avstand med land imellom. Det var feil. Skipene lå i hver sin sektor, og
+koordinatene er per sektor (5120). Alle 10 treff passer med 380–1490 enheter (kulealder 31–167 frames), ingen med 4100–5000. BEVIST.
+Feil i runde 1–1c (våre): (a) fiendens kuler ble laget i HELTENS sektor med fiendens koordinater, altså ca. 5000 unna skipet;
+(b) avstand/sikte ble regnet uten sektoromregning; (c) treffboksen ble testet uten omregning; (d) lagfx brukte heltens sektor, så
+treffeffekter i nabosektoren kom et annet sted.
+**Funnet (statisk):** 0x56e400 = sektor->omregn(pos, tilSektor, ut, sjekk), naboer i sektor+0x290 (vest) / 0x294 (øst) / 0x298 (sør) /
+0x29c (nord), størrelse +0x254/+0x258; 0x468a10 klemmer en posisjon inn i sektoren (derfor x = 5119 for skip laget over kanten);
+heltens helse [helt+0x1c4], maks [helt+0x1c8], setter 0x533c00(hp).
+**Runde 2** (`make_fiende2.py` + `fiende.c`, C med fast adresse 0xf16000 → e8d72b2f…, 105/105):
+- Oppførsel hver frame mens helten står ved roret: patrulje (> 3000), jage (> 1300), sikte (ladd innen 2000: bredsiden til),
+  sirkle (ca. 750), flykte (HP ≤ 30 %). Kurs velges blant 13 retninger etter fri sjø (terrenghøyde, 180–900 foran, 3 spor), rygger når fast.
+  Fart/sving settes med setLinearVelocity (vt+0xe0) / setAngularVelocity (vt+0xe4); vz og krenging beholdes.
+- Skudd: 3 per bredside, siktet med forhold og spredning, laget i riktig sektor. Omlading 9 s, rekkevidde 2500, ±45°.
+- Fiendetreff på skipet ditt: 4 % av maks helse per kule (aldri under 1), FPTR-post. Dine treff: 10 av 100 HP, ild ved ≤ 50 %, synker ved 0.
+- Skip helten har styrt, blir aldri fiende. Maks 4 fiender. FNAV-post hvert 2. s (10000·tilstand + avstand i +44).
+- skip.ini [fiende]: hp, dmg, avstand, omlading_ms, bredside, aktiv_radius, fart, skade.
+- Lukket simulering i emulator (to skip, to sektorer, land, kulebane) kjører den ekte exe-koden.
+ANTATT: at PhysX vekker skipet når farten settes, og at bølger/drag i spillet ikke motvirker styringen merkbart.
