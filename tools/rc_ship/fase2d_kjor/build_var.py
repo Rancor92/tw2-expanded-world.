@@ -142,7 +142,7 @@ def build_meshes(keep):
                         if p[0] == 'P' and p[2] == b'ShaderName':
                             cur = p[3].split(b'\0')[0].decode(); new = HS[cur.lower()]; p[3] = new.encode() + p[3][len(cur):]
                     name = Pp.get(b'Name', b'mesh').split(b'\0')[0]
-                    meshes.append(dict(name=(r[0] + '_' + name.decode('latin1'))[:60], faces=faces, nf=nf, n=n, V=Vn.tobytes(),
+                    meshes.append(dict(rid=r[1], part=r[0], del_=name.decode('latin1'), name=(r[0] + '_' + name.decode('latin1'))[:60], faces=faces, nf=nf, n=n, V=Vn.tobytes(),
                                        floor=Pp.get(b'Floor', bprops[b'Floor'][3]), mat=mt))
                     allpos.append(newpos)
                 walk(x[2])
@@ -174,7 +174,7 @@ if MODE == 'dekk2':
         if np.all(EXITP > lo - 3) and np.all(EXITP < hi + 3): obst_rep.append((r[1], r[0], 'utelatt: dekker utgangspunktet')); continue
         cen = (lo + hi) / 2 - O; e = (hi - lo) / 2
         obstacles.append((cen, np.eye(3), e)); obst_rep.append((r[1], r[0], lo.round(1).tolist(), hi.round(1).tolist()))
-def build_chv(meshes, with_boxes):
+def build_chv(meshes, with_boxes, bein=b'Hull'):
     sid = 1000; nid = 0; kids = []
     if with_boxes in ('dekk', 'dekk2'):
         for i, (c, R, e) in enumerate(deck_plates + (obstacles if with_boxes == 'dekk2' else [])):
@@ -194,7 +194,7 @@ def build_chv(meshes, with_boxes):
             kids.append(['N', nid, [P('Type', 18, i32(2)), P('SelfID', 18, i32(sid)), P('Name', 22, ('Box%d' % (i + 1)).encode()),
                                    P('TMin', 20, struct.pack('<4f', *q.min(0), 0)), P('TMax', 20, struct.pack('<4f', *q.max(0), 0)), P('BarrelBase', 18, i32(8388608))]])
             nid += 1; sid += 1
-    ident = struct.pack('<16f', *np.eye(4).ravel()); bone = b'Hull'.ljust(512, b'\0')
+    ident = struct.pack('<16f', *np.eye(4).ravel()); bone = bein.ljust(512, b'\0')
     for m in meshes:
         kids.append(['N', nid, [P('Type', 18, i32(1)), P('SubName', 22, b''), P('CloakMesh', 22, b''), P('Name', 22, m['name'].encode('latin1')),
                                P('SelfID', 18, i32(sid)), P('Floor', 17, m['floor']), P('LODLevel', 18, i32(0)), P('Faces', 23, m['faces']),
@@ -344,6 +344,7 @@ if MODE == 'skonnert':
     for _s in range(1, 7):
         for _d in (1, 2, 3): klon('AXE', 'FX_RC_SKADE_%d%d' % (_s, _d), {2: ('S', 'EQ\\RC_SKADE\\SKADE_%d%d.vdf' % (_s, _d)), 4: ('R', None)})
     klon('EXP_TRAP_BOMB_01', 'FX_RC_SKIP_DOD', {2: ('S', 'MOD\\RC\\skip_dod.prt'), 4: ('R', 'SND_RC_KANON_TREFF')})
+    klon('TT_FIRE1', 'FX_RC_LANTERNE_LYS', {2: ('S', 'DLC2\\InsideLights\\Generic.prt'), 4: ('R', None)})   # TW2s eget dynamiske lys (lysemitter, Update20), festes i lanterna av exe-en
     klon('MIS_STONE', 'MIS_RC_KANONKULE', {33: ('RA', ['MIS_SMOKE_RC_KANON'] * 6), 34: ('RA', [None]), 35: None})   # treff-effektene lager exe-en
 local = {q['name']: i for i, q in enumerate(objs)}; tail = []; pool = bytearray(b'\0')
 def sidx(s):
@@ -367,10 +368,43 @@ rep = {'par': dict(klasser=[q['name'] for q in chk['objs'][1:]], modeller=[parfm
 files = [('Parameters\\ZZ_RCSkonnert%s.par' % TAG[2] if TAG else 'Parameters\\ZZ_RCSkonnertVar.par', par)]
 FJERN_LOKKE = ENDELIG
 if MODE == 'skonnert': FJERN += ('CANNON_',)               # runde 13: kanonene tegnes som egne modeller (KANON.chv i ZZ_RCSkonnert_6.wd) så de kan rekylere; kollisjonen over er uendret
+LANT = ('163', '164')                                     # lanternene som henger fra mastene (LAMP_02); lanterna akter (LAMP_01) står fast
+def lanterner(meshes):
+    """Lanterner (Rancor 26.12): tau, glass, lys og ramme i de to LAMP_02 tas ut av skipet (holderen på masta blir stående) og blir
+    MOD\\RC\\LANTERNE.chv med origo i kroken (tauets øverste punkt), rettet opp så lanterna henger loddrett under kroken. Exe-en lar den svinge."""
+    global LANT_INFO
+    def cfg(p): return p @ AM + O
+    lam = [m for m in meshes if m['part'] == 'LAMP_02' and m['rid'] in LANT and m['del_'] != '$Merged$']
+    rest = [m for m in meshes if m not in lam]
+    LANT_INFO = {}
+    def pos(m): return np.frombuffer(m['V'], np.uint8).reshape(m['n'], 52)[:, :12].copy().view('<f4').reshape(-1, 3).astype(float)
+    for rid in LANT:
+        mm = {m['del_']: m for m in lam if m['rid'] == rid and m['del_'] != 'Lampa_klosz'}
+        tau = cfg(pos(mm['Lampa_Lina1'])); H = tau[tau[:, 2] > tau[:, 2].max() - 0.4].mean(0)
+        kl = np.vstack([cfg(pos(m)) for m in lam if m['rid'] == rid and m['del_'] == 'Lampa_klosz']); C = (kl.min(0) + kl.max(0)) / 2
+        lys = cfg(pos(mm['pCylinder1'])).mean(0)
+        a = (C - H) / np.linalg.norm(C - H); b = np.array([0, 0, -1.0]); v = np.cross(a, b); c = a @ b
+        K = np.array([[0, -v[2], v[1]], [v[2], 0, -v[0]], [-v[1], v[0], 0]]); Q = np.eye(3) + K + K @ K / (1 + c)      # Q @ a = b
+        LANT_INFO[rid] = dict(krok=(H - O).round(3).tolist(), lengde=round(float(np.linalg.norm(C - H)), 3), lys=round(float(-(Q @ (lys - H))[2]), 3),
+                              skjev_grader=round(float(np.degrees(np.arccos(np.clip(c, -1, 1)))), 2), Q=Q)
+    q = LANT_INFO[LANT[0]]; H = np.array(q['krok']) + O; Q = q['Q']; Qm = AM @ Q @ AM        # modellrom = cfg-ramme @ AM (radvektorer)
+    ut = []
+    for m in lam:
+        if m['rid'] != LANT[0]: continue
+        V = np.frombuffer(m['V'], np.uint8).reshape(m['n'], 52).copy(); p = V[:, :12].copy().view('<f4').reshape(-1, 3).astype(float)
+        p = (p - (H - O) @ AM) @ Qm.T; V[:, :12] = p.astype('<f4').view(np.uint8).reshape(-1, 12)
+        for k in (28, 32): V[:, k:k + 4] = enc(dec(V[:, k:k + 4]) @ Qm.T, V[:, k + 3])
+        ut.append(dict(m, V=V.tobytes(), name='LANTERNE_' + m['del_']))
+    LANT_INFO['chv'] = build_chv(ut, False, b'Hips')
+    for rid in LANT: LANT_INFO[rid].pop('Q')
+    print('lanterner', {k: v for k, v in LANT_INFO.items() if k != 'chv'}, 'deler', len(ut), 'fjernet fra skipet', len(lam))
+    return rest
 for cls, keep, with_boxes in VARIANTS:
     meshes, pts = build_meshes(keep)
+    if MODE == 'skonnert': meshes = lanterner(meshes)
     chv = build_chv(meshes, with_boxes)
     files += [('Models\\EQ\\%s\\%s.chv' % (cls, cls), chv), ('Models\\EQ\\%s\\%s.phs' % (cls, cls), phs)]
+    if MODE == 'skonnert': files.append(('Models\\MOD\\RC\\LANTERNE.chv', LANT_INFO['chv'])); rep['lanterner'] = {k: v for k, v in LANT_INFO.items() if k != 'chv'}
     if TOSIDIG: print('tosidig seilduk (id, del, trekanter):', TOSIDIG)
     rep[cls] = dict(mesh_noder=len(meshes), punkter=int(sum(m['n'] for m in meshes)), treffbokser=len(deck_plates) + (len(obstacles) if with_boxes == 'dekk2' else 0) if with_boxes in ('dekk', 'dekk2') else len(hull_boxes) if with_boxes else 0,
                     min=pts.min(0).round(1).tolist(), max=pts.max(0).round(1).tolist(), chv_bytes=len(chv))

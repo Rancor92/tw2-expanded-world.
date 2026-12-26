@@ -27,7 +27,7 @@ typedef struct { char *sek; int init; u32 tprev; u32 seed; char *own[NO]; int no
                  float mat[16]; float m2[16]; float pp[12], ep[12], hp_[12]; En e[NE]; float zref; int zinit;
                  int idtreff, idb1, idb2, idroyk, iddod, idsk[6][3]; float l[3]; Mk *mk; int lydinit, c_lyd, c_vol; float bvol, bpan;
                  En my; float gref, vfor, vmin; u32 tg, tslag, tstoet, tskrap; int c_shp, c_land, c_treff, c_snu, c_mann, nmann; int mid[10]; int trinn; u32 av, tpr; int vn, vok; char *vs[77];
-                 struct { char *b; u32 t; int id[6]; } ks[NKS]; u32 ktp;
+                 struct { char *b; u32 t; int id[6]; int lid[2]; char *lfx[2]; float lx[2][3], lq[2][3], lu[2][3]; u32 lt; int lok; } ks[NKS]; u32 ktp; int idlys;
                  int p_init,p_min,p_max,p_el; struct { u32 m; int n; int r[12][5]; } pl; } Data;
 #define D ((Data*)DATA)
 
@@ -314,21 +314,62 @@ static float ladebilde(u32 T,u32 t0,int k,int lade){
     int d=k*G(G_SALVEMS),si=(int)(T-t0)-d; lade-=d;
     return si<0||si>=lade?-1.0f:si<150?130+0.2f*si:160+257.0f*(si-150)/(lade-150); }
 /* kanonene er egne modeller på alle RC-skip (ruller inn ved skudd og skyves ut igjen, samme bilde som mannen) */
+static void lanterner(char *b,int i,u32 T,int *ny); static void lantbort(int i);
 static void kanoner(char *b,u32 T){
     int i,j,ny=0,l[2]; u32 t0[2]; float f; En *e=0;
     if(T-D->ktp>500) for(i=0;i<NKS;i++) D->ks[i].t=T;          /* pause/lasting */
     D->ktp=T;
-    for(i=0;i<NKS;i++) if(D->ks[i].b&&D->ks[i].b!=b&&T-D->ks[i].t>3000){ for(j=0;j<6;j++) modbort(&D->ks[i].id[j]); D->ks[i].b=0; }
+    for(i=0;i<NKS;i++) if(D->ks[i].b&&D->ks[i].b!=b&&T-D->ks[i].t>3000){ for(j=0;j<6;j++) modbort(&D->ks[i].id[j]); lantbort(i); D->ks[i].b=0; }
     if(!b) return;
     for(i=0;i<NKS;i++) if(D->ks[i].b==b) break;
-    if(!(I(b,8)&1)){ if(i<NKS){ for(j=0;j<6;j++) modbort(&D->ks[i].id[j]); D->ks[i].b=0; } return; }
+    if(!(I(b,8)&1)){ if(i<NKS){ for(j=0;j<6;j++) modbort(&D->ks[i].id[j]); lantbort(i); D->ks[i].b=0; } return; }
     if(!P(b,0x24)) return;
-    if(i==NKS){ for(i=0;i<NKS;i++) if(!D->ks[i].b) break; if(i==NKS) return; D->ks[i].b=b; for(j=0;j<6;j++) D->ks[i].id[j]=0; }
+    if(i==NKS){ for(i=0;i<NKS;i++) if(!D->ks[i].b) break; if(i==NKS) return; D->ks[i].b=b; for(j=0;j<6;j++) D->ks[i].id[j]=0; D->ks[i].lid[0]=D->ks[i].lid[1]=0; D->ks[i].lfx[0]=D->ks[i].lfx[1]=0; D->ks[i].lok=0; D->ks[i].lt=T; }
     D->ks[i].t=T; l[0]=l[1]=0; t0[0]=t0[1]=0;
     if(D->my.boat==b){ l[0]=l[1]=G(G_LADE)?G(G_LADE):10000; t0[0]=G(G_COOLL); t0[1]=G(G_COOLR); }
     else { for(j=0;j<NE;j++) if(D->e[j].boat==b) e=&D->e[j];
         if(e&&!e->dead&&e->side){ j=e->side>0; l[j]=D->c_oml<6000?D->c_oml:6000; t0[j]=e->tlast; } }
-    for(j=0;j<6;j++){ f=l[j&1]>1500?ladebilde(T,t0[j&1],j>>1,l[j&1]):-1; modsett(b,&PL[j],"MOD\\RC\\KANON.chv?MOD\\RC\\ANI_KANONREKYL.chm",&D->ks[i].id[j],&ny,f<0?0:f); } }
+    for(j=0;j<6;j++){ f=l[j&1]>1500?ladebilde(T,t0[j&1],j>>1,l[j&1]):-1; modsett(b,&PL[j],"MOD\\RC\\KANON.chv?MOD\\RC\\ANI_KANONREKYL.chm",&D->ks[i].id[j],&ny,f<0?0:f); }
+    lanterner(b,i,T,&ny); }
+/* Runde 15: lanternene på mastene (LAMP_02, MOD\\RC\\LANTERNE.chv med origo i kroken). Kroken følger skipet; lanterna er en pendel i verden
+   (Verlet: treghet, tyngde 98 enheter/s², demping), høyst 50 grader fra skipets loddlinje. Lyset (FX_RC_LANTERNE_LYS) sitter 9,35 under kroken langs pendelen. */
+static const float LK[2][3]={{-1.967f,62.432f,22.105f},{-1.667f,199.032f,38.405f}};   /* krokene, cfg - O (build_var.py: lanterner) */
+#define LLEN 7.988f
+#define LLYS 9.35f
+static void lantbort(int i){ int j; for(j=0;j<2;j++){ modbort(&D->ks[i].lid[j]); los(&D->ks[i].lfx[j]); } D->ks[i].lok=0; }
+static void lanterner(char *b,int i,u32 T,int *ny){
+    float *B=&F(b,0x28),*W=D->m2,p[3],d[3],u[3],dn,dt,k,l,c,cm=0.6428f,v[3],R[9],ax[3]; int j,m,n_; char *s=P(b,0x24),*f,*q;
+    dt=(T-D->ks[i].lt)*0.001f; D->ks[i].lt=T; if(dt>0.05f) dt=0.05f; if(dt<0) dt=0;
+    for(m=0;m<3;m++) ax[m]=-B[8+m];                              /* skipets loddlinje ned */
+    for(j=0;j<2;j++){ float *X=D->ks[i].lx[j],*Xp=D->ks[i].lq[j];
+        for(m=0;m<3;m++) p[m]=LK[j][0]*B[m]+LK[j][1]*B[4+m]+LK[j][2]*B[8+m]+B[12+m];
+        if(!D->ks[i].lok||fabs_(X[0]-p[0])+fabs_(X[1]-p[1])+fabs_(X[2]-p[2])>3*LLEN){ for(m=0;m<3;m++) Xp[m]=X[m]=p[m]+ax[m]*LLEN; }
+        k=0.99f-0.6f*dt;                                           /* demping */
+        for(m=0;m<3;m++){ float x=X[m]; X[m]+=(X[m]-Xp[m])*k; Xp[m]=x; } X[2]-=98.0f*dt*dt;
+        for(m=0;m<3;m++) d[m]=X[m]-p[m];
+        l=fsq(d[0]*d[0]+d[1]*d[1]+d[2]*d[2]); if(l<1e-4f){ for(m=0;m<3;m++) d[m]=ax[m]; l=1; }
+        for(m=0;m<3;m++) d[m]/=l;
+        c=d[0]*ax[0]+d[1]*ax[1]+d[2]*ax[2];
+        if(c<cm){ float t[3],tl; for(m=0;m<3;m++) t[m]=d[m]-c*ax[m]; tl=fsq(t[0]*t[0]+t[1]*t[1]+t[2]*t[2]); if(tl<1e-4f){ for(m=0;m<3;m++) t[m]=B[m]; tl=1; }
+            for(m=0;m<3;m++) d[m]=cm*ax[m]+0.7660f*t[m]/tl; }
+        for(m=0;m<3;m++) X[m]=p[m]+d[m]*LLEN;
+        for(m=0;m<3;m++) u[m]=d[0]*B[4*m]+d[1]*B[4*m+1]+d[2]*B[4*m+2];  /* retning i skipets ramme (radene i B er skipets akser) */
+        dn=fsq(u[0]*u[0]+u[1]*u[1]+u[2]*u[2]); for(m=0;m<3;m++){ u[m]/=dn; D->ks[i].lu[j][m]=u[m]; }
+        /* R tar (0,0,-1) til u; radene i W = bildet av skipets akser: W_r = sum_m R[m][r] B_m */
+        v[0]=u[1]; v[1]=-u[0]; v[2]=0; c=-u[2]; k=1/(1+c);       /* v = (0,0,-1) x u */
+        R[0]=1-k*v[1]*v[1]; R[1]=k*v[0]*v[1];   R[2]=v[1];
+        R[3]=k*v[0]*v[1];   R[4]=1-k*v[0]*v[0]; R[5]=-v[0];
+        R[6]=-v[1];         R[7]=v[0];          R[8]=1-k*(v[0]*v[0]+v[1]*v[1]);
+        for(n_=0;n_<3;n_++) for(m=0;m<3;m++) W[4*n_+m]=R[n_]*B[m]+R[3+n_]*B[4+m]+R[6+n_]*B[8+m];
+        W[3]=W[7]=W[11]=0; W[15]=1; for(m=0;m<3;m++) W[12+m]=p[m]; W[12]+=I(s,0x310); W[13]+=I(s,0x314);
+        q=D->ks[i].lid[j]?modell(D->ks[i].lid[j]-1):0;
+        if(!q){ if(!*ny){ *ny=1; n_=((int(*)(int,const char*,float*,int,int))MODNY)(4,"MOD\\RC\\LANTERNE.chv?MOD\\RC\\ANI_KANONREKYL.chm",W,0,0); D->ks[i].lid[j]=n_>=0?n_+1:0; if(n_>=0) ((void(*)(int,float))MODBILDE)(n_,0); } }
+        else { for(m=0;m<16;m++) F(q,8+4*m)=W[m]; ((void(*)(int))MODPLASS)(D->ks[i].lid[j]-1); ((void(*)(int,float))MODBILDE)(D->ks[i].lid[j]-1,0); }
+        if(!D->idlys) D->idlys=((int(*)(const char*))LOOKUP)("FX_RC_LANTERNE_LYS");
+        for(m=0;m<3;m++) v[m]=LK[j][m]+u[m]*LLYS;
+        if(D->idlys>0&&!lever(&D->ks[i].lfx[j])) D->ks[i].lfx[j]=fest(D->idlys,b,v[0],v[1],v[2]);
+        if((f=D->ks[i].lfx[j])&&P(f,0xd0)==b){ F(f,0xdc+48)=v[0]; F(f,0xdc+52)=v[1]; F(f,0xdc+56)=v[2]; folg(f,b); } }
+    D->ks[i].lok=1; }
 static void mannskap(char *b,u32 T){
     char t[16]; float f; int i,j,n,ny=0,lade; const Plass *q;
     if(!P(b,0x24)) return;

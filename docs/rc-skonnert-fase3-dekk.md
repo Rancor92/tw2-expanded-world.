@@ -329,3 +329,15 @@ ANTATT: at kulas posisjon [m+0x58] er i samme sektorkoordinater som høydekartet
 plask ute på havet (VANN med alder 176–329). Tre treff hadde bakke 268 mot kule −69: kula gikk inn i en bratt skrent, og effekten havnet
 oppe på kanten. **8b** (`make_kanon12b.py` → 7e78c7eb…, 83/83): ligger kula mer enn 30 enheter under bakken, settes effekten der kula er.
 Backup av runde 8 i `RCMusket_backup\Skonnert_kanon8\`.
+
+## Lanterner som svinger, med lys (runde 15, 26.12)
+Rancor: lanternene på mastene skal henge fra et korrekt ankerpunkt, svinge og gi lys. Valgt: RCs egen lanterne (ikke TW2s kjettinglanterner, som er festet i verden).
+- **Modell** (`build_var.py … skonnert`, funksjonen `lanterner`): i de to `LAMP_02` (id 163 stormasta, 164 formasta) tas tau, glass, lys og ramme ut av skipet; holderen på masta blir stående.
+  `Models\MOD\RC\LANTERNE.chv` har origo i kroken (tauets øverste punkt) og er rettet opp 12,8 grader så lanterna henger loddrett. Kroker (cfg − O): (−1,967; 62,432; 22,105) og (−1,667; 199,032; 38,405).
+  Lengde krok–lanterne 7,99, lyset 9,35 under kroken. Skinnet til beinet Hips og tegnes med `ANI_KANONREKYL.chm` bilde 0 (samme som kanonene).
+- **Lys:** klassen `FX_RC_LANTERNE_LYS` = TW2s `Particles\DLC2\InsideLights\Generic.prt` (fra Update20). BEVIST i exe: partikkelemittere med type 1 lager dynamisk lys
+  (0xab7419 → 0xab2fd0, lyset heter «ParticleLight», høyst 0x80); felt 10 i emitteren = 1 og felt 12–17 = 0,5 / 1,0 / 45 / 0 / 200 / 100 i InsideLights-filene. ANTATT: farge og at det synes utendørs.
+- **Exe** (`make_fiende14.py`, `fiende.c` `lanterner()`, kalles fra `kanoner()` for alle RC-skip): kroken følger skipet; lanterna er en pendel i verden (Verlet, tyngde 98, demping), høyst 50 grader fra skipets loddlinje.
+  Lyset festes til skipet (`fest`) og flyttes langs pendelen hver tikk. Fjernes sammen med kanonene. C-koden starter nå på 0xf15300 (var 0xf16000) fordi den ble for stor; 0xf15300–0xf16000 var ledig.
+- Emulert 202/202 (8 nye kontroller: festet i krokene, loddrett i ro, lys 9,35 under, svinger ut når skipet krenger 0,3 rad men aldri over 50 grader, henger loddrett i verden igjen etter 10 s, følger med på fiendeskip, fjernes og kommer tilbake etter lasting).
+- UKJENT: hvordan det ser ut i spillet, om lyset er sterkt nok / riktig farge, og om lanterna treffer masta når den svinger mye.
