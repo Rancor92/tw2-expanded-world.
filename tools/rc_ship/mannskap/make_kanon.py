@@ -27,8 +27,17 @@ def spor(nd, tr):
     q[b'FramedataTNM'][3] = struct.pack('<I', len(tr)); q[b'FramedataTRN'][3] = b''.join(struct.pack('<I4f', i, 0, 0, float(v), 1) for i, v in enumerate(tr))
     q[b'FramedataSNM'][3] = struct.pack('<I', 1); q[b'FramedataSCL'][3] = struct.pack('<I4f', 0, 1, 1, 1, 1)
     q[b'FramedataRNM'][3] = struct.pack('<I', 1); q[b'FramedataROT'][3] = struct.pack('<I4f', 0, 0, 0, 0, 1)
-spine[2] = [x for x in spine[2] if x[0] == 'P' or x[1] == 0xffffff01]; hips[2] = [x for x in hips[2] if x[0] == 'P' or x[1] == 0xffffff01 or x is spine]
+# alle underbeina MÅ bli stående: spillet (0xb14e48) åpner bein 0..ChildCount-1 og leser søppel hvis ett mangler (krasj 0xb964d0, 26.12 kl. 17:11)
 spor(hips, [0.0]); spor(spine, d)
+def beinfeil(it):
+    r = []
+    for x in it:
+        if x[0] != 'N': continue
+        c = [struct.unpack('<I', q[3])[0] for q in x[2] if q[0] == 'P' and q[2] == b'ChildCount']; n = sorted(q[1] for q in x[2] if q[0] == 'N' and q[1] < 0x1000)
+        if x[1] < 0x1000 and n != list(range(c[0] if c else 0)): r.append((c, n))
+        r += beinfeil(x[2])
+    return r
+assert not beinfeil([top]), beinfeil([top])
 chm = dump(mg, [top]); print('bilder', [struct.unpack('<I', x[3])[0] for x in top[2] if x[0] == 'P'])
 # modellen: skipets egen kanonnode (samme shader og format som i dag), regnet tilbake til kanonens eget akserom via RC-meshen
 smg, sr = load(wd.Archive(WD1).read('Models\\EQ\\RC_SKONNERT_01\\RC_SKONNERT_01.chv')); root = [x for x in sr if x[0] == 'N'][0]

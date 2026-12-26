@@ -301,3 +301,10 @@ Rancor: «Når mannskapet lader kanonen så skyver de den frem og tilbake på de
 - Skipet (wd_1, `build_var.py` skonnert): kanonene er ute av den synlige modellen, kollisjonen deres er uendret. Flyttet for å gi fri bane: haug 148 og 151 (opp på storluka), gangspill 172 (bak formasta), haug 146, tønne 154, to taukveiler. Storluka senket 1,3. `sjekk_rekyl.py`: bare hjulene går litt ned i lukekanten, og taubiter så vidt borti to av kanonene.
 - Dekksmann 8 og 10 flyttet. Nr. 10 (kosten) sto inni gangspillet.
 - Den nye skipspakka må brukes sammen med ny exe: med eldre exe har skipet ingen synlige kanoner.
+
+### 26b. Krasj ved skonnerten (runde 13b, 26.12)
+
+- Symptom: spillet krasjet hver gang Rancor nærmet seg en skonnert. Krasjlogg: 0xb964d0, lesing av ugyldig adresse, i lasteren for animasjonsspor (0xb96300).
+- BEVIST: et bein i .chm har `ChildCount`, og underbeina har nummer 0..ChildCount-1. Alle 157 originalfiler vi har følger regelen. `ANI_KANONREKYL.chm` fra runde 13 brøt den (Hips 3/1, Spine 1/0), fordi `make_kanon.py` fjernet bein uten å rette tallet. Lasteren åpner bein som ikke finnes, logger det og leser videre uten å stoppe.
+- Rettet: alle beina står, bare sporene til Hips og Spine er byttet. Strukturen er lik `ANI_KANON1.chm`, som virker i spillet. `make_kanon.py` stopper nå hvis regelen brytes.
+- Runde 13-testene fanget det ikke: emuleringen later som modellene lastes og leser aldri selve .chm-fila.
