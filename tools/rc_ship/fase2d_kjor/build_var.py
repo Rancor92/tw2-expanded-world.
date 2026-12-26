@@ -1,4 +1,4 @@
-"""Skonnert, diagnosepakke for vannhullet (fase 2d, variant B og C). Lager kun i en NY mappe EN wd med to nye klasser:
+r"""Skonnert, diagnosepakke for vannhullet (fase 2d, variant B og C). Lager kun i en NY mappe EN wd med to nye klasser:
 
   RC_SKONNERT_02  hele modellen som RC_SKONNERT_01, men UTEN Box-noder (treffbokser) i .chv
   RC_SKONNERT_03  bare skroget (SHIPS\\SHIP_01\\*), MED de samme 28 Box-nodene som RC_SKONNERT_01
@@ -70,14 +70,23 @@ if MODE == 'skonnert':                                    # kanoner runde 2 (Ran
     for _id, _tr, _yaw in (('241', ('-33.90000', '23.50000', '10.30000'), '-1.51403'), ('245', ('-24.70000', '78.40000', '13.40000'), '-1.51403'),
                            ('249', ('35.10000', '22.90000', '10.50000'), '1.57080'), ('253', ('25.90000', '77.50000', '13.40000'), '1.57080')):
         rows.append(_k[:1] + [_id] + _k[2:6] + list(_tr) + [_yaw] + _k[10:])
+FLYTT = {'148': (4.5, -18.6, -0.4), '151': (-1.0, -61.0, 1.5), 'CABSTAN_01': (0, -36.6, -2.1), '146': (0, 6, 0), '154': (0, 1.5, 0), 'HATCH_B': (0, 0, -1.3)} if MODE == 'skonnert' else {}
 lines = {r[1]: r for r in rows if r[1] != '-'}
+if MODE == 'skonnert':                                    # runde 13 (Rancor 26.12): kanonene ruller 15 enheter inn, så banen ryddes: haug 148/151 på storluka, gangspillet bak formasta, luka mellom kanon 2 senkes
+    _h = max((r for r in rows if r[0] == 'HATCH_03'), key=lambda r: float(r[7]))
+    for r in rows:
+        d = FLYTT.get(r[1]) or FLYTT.get(r[0]) or (FLYTT['HATCH_B'] if r is _h else None)
+        if d: r[6:9] = ['%.5f' % (float(v) + e) for v, e in zip(r[6:9], d)]; print('flyttet', r[0], r[1], r[6:9])
 def frame(r):
     tr = np.array(list(map(float, r[6:9]))); a = list(map(float, r[9:12])); s = float(r[12])
     F = np.eye(4); F[:3, :3] = asm.Rz(-a[0]) @ asm.Rx(a[1]) @ asm.Ry(-a[2]) * s; F[:3, 3] = tr
     if r[1] in VANT and r[2] in ('0', '-'):                       # vantkorreksjon (bare 'vant'): rotasjon rundt festet + skyv langs masta
         k = VANT[r[1]]; assert np.allclose(k['pivot'], tr)
         F[:3, :3] = np.array(k['R']) @ F[:3, :3]; F[:3, 3] = tr + np.array([0, 0, k['dz']])
-    return F if r[2] in ('0', '-') else frame(lines[r[2]]) @ F
+    if r[2] in ('0', '-'): return F
+    F = frame(lines[r[2]]) @ F
+    if MODE == 'skonnert' and r[0] == 'LINES_03': F[1, 3] -= 11 if F[0, 3] > 0 else 6       # taukveilene ved kanon 1 lå i rullebanen
+    return F
 def mat(v): return np.frombuffer(v[:64], np.float32).reshape(4, 4).astype(np.float64)
 def dec(b): return (b[:, [2, 1, 0]].astype(np.float64) - 127.5) / 127.5
 def enc(v, w): v = v / (np.linalg.norm(v, axis=1, keepdims=True) + 1e-12); out = np.empty((len(v), 4), np.uint8); out[:, [2, 1, 0]] = np.clip(np.round(v * 127.5 + 127.5), 0, 255); out[:, 3] = w; return out
@@ -357,6 +366,7 @@ chk = parfmt.parse_full(par); assert parfmt.build(chk) == par
 rep = {'par': dict(klasser=[q['name'] for q in chk['objs'][1:]], modeller=[parfmt.pstr(chk['pool'], q['vals'][2]) for q in chk['objs'][1:]], referanser=tail)}
 files = [('Parameters\\ZZ_RCSkonnert%s.par' % TAG[2] if TAG else 'Parameters\\ZZ_RCSkonnertVar.par', par)]
 FJERN_LOKKE = ENDELIG
+if MODE == 'skonnert': FJERN += ('CANNON_',)               # runde 13: kanonene tegnes som egne modeller (KANON.chv i ZZ_RCSkonnert_6.wd) så de kan rekylere; kollisjonen over er uendret
 for cls, keep, with_boxes in VARIANTS:
     meshes, pts = build_meshes(keep)
     chv = build_chv(meshes, with_boxes)

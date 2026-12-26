@@ -17,6 +17,7 @@ typedef unsigned int u32;
 #define NO 4
 #define NSL 8
 
+#define NKS 6
 typedef struct { char *boat; float hp; int dead; u32 tdead; float z0; int rem, side; u32 t0, tlast; float spd, yr; int circ, state;
                  u32 tst; float sx, sy; char *ssec; u32 trev, tfx, tlog; float want; u32 tturn;
                  int niva[6], satt[6]; char *fxs[6], *fxb[4], *fxr; float bx, by; u32 tved; } En;
@@ -25,7 +26,8 @@ typedef struct { char *sek; int init; u32 tprev; u32 seed; char *own[NO]; int no
                  int c_hp, c_dmg, c_avst, c_oml, c_arc, c_akt, c_fart, c_skade, c_v, c_g; int idbrann;
                  float mat[16]; float m2[16]; float pp[12], ep[12], hp_[12]; En e[NE]; float zref; int zinit;
                  int idtreff, idb1, idb2, idroyk, iddod, idsk[6][3]; float l[3]; Mk *mk; int lydinit, c_lyd, c_vol; float bvol, bpan;
-                 En my; float gref, vfor, vmin; u32 tg, tslag, tstoet, tskrap; int c_shp, c_land, c_treff, c_snu, c_mann, nmann; int mid[10]; int trinn; u32 av, tpr; int vn, vok; char *vs[77]; } Data;
+                 En my; float gref, vfor, vmin; u32 tg, tslag, tstoet, tskrap; int c_shp, c_land, c_treff, c_snu, c_mann, nmann; int mid[10]; int trinn; u32 av, tpr; int vn, vok; char *vs[77];
+                 struct { char *b; u32 t; int id[6]; } ks[NKS]; u32 ktp; } Data;
 #define D ((Data*)DATA)
 
 static inline float fsq(float x){ __asm__("sqrtss %0,%0":"+x"(x)); return x; }
@@ -291,26 +293,51 @@ static const Plass PL[10]={{-33.90f,94.90f,-15.80f,-0.08814f,0.99611f,0,130,"MOD
     {-26.30f,230.40f,-15.10f,0.05674f,0.99839f,0,130,"MOD\\RC\\MANN_5.chv?MOD\\RC\\ANI_KANON3.chm"},
     {24.30f,229.50f,-15.10f,-0.00000f,-1.00000f,1,130,"MOD\\RC\\MANN_6.chv?MOD\\RC\\ANI_KANON2.chm"},
     {-17.60f,35.50f,-4.10f,-0.04624f,0.99893f,2,133,"MOD\\RC\\MANN_3.chv?MOD\\RC\\ANI_SKRUBB.chm"},
-    {-0.10f,138.70f,-15.40f,1.00000f,-0.00000f,2,1215,"MOD\\RC\\MANN_5.chv?MOD\\RC\\ANI_STA.chm"},
+    {-0.10f,138.70f,-16.80f,1.00000f,-0.00000f,2,1215,"MOD\\RC\\MANN_5.chv?MOD\\RC\\ANI_STA.chm"},
     {21.00f,11.40f,-1.40f,-0.00000f,-1.00000f,2,1215,"MOD\\RC\\MANN_1.chv?MOD\\RC\\ANI_STA.chm"},
-    {-6.30f,229.40f,-13.80f,-0.65500f,-0.75563f,2,220,"MOD\\RC\\MANN_4.chv?MOD\\RC\\ANI_KOST.chm"}};
+    {-3.30f,152.90f,-15.00f,-0.65500f,-0.75563f,2,220,"MOD\\RC\\MANN_4.chv?MOD\\RC\\ANI_KOST.chm"}};
 static char *modell(int id){ char *p=*(char**)0xd6eff4; int n=G(0xd6eff8),i; for(i=0;i<n;i++,p+=100) if(I(p,0)==id) return p; return 0; }
-static void mannbort(void){ int i; for(i=0;i<10;i++) if(D->mid[i]){ if(modell(D->mid[i]-1)) ((void(*)(int))MODFJERN)(D->mid[i]-1); D->mid[i]=0; } }
+static void modbort(int *id){ if(*id){ if(modell(*id-1)) ((void(*)(int))MODFJERN)(*id-1); *id=0; } }
+static void mannbort(void){ int i; for(i=0;i<10;i++) modbort(&D->mid[i]); }
+/* plass i skipet -> modellens matrise; lager modellen hvis den mangler (høyst én ny per tikk) */
+static int modsett(char *b,const Plass *q,const char *sti,int *id,int *ny,float f){
+    char *s=P(b,0x24),*p; float *B=&F(b,0x28),*W=D->m2; int j,n;
+    for(j=0;j<3;j++){ W[j]=q->c*B[j]+q->s*B[4+j]; W[4+j]=-q->s*B[j]+q->c*B[4+j]; W[8+j]=B[8+j]; W[12+j]=q->x*B[j]+q->y*B[4+j]+q->z*B[8+j]+B[12+j]; }
+    W[3]=W[7]=W[11]=0; W[15]=1; W[12]+=I(s,0x310); W[13]+=I(s,0x314);
+    p=*id?modell(*id-1):0;
+    if(!p){ if(*ny) return 0; *ny=1; n=((int(*)(int,const char*,float*,int,int))MODNY)(4,sti,W,0,0); *id=n>=0?n+1:0; if(n<0) return 0; }
+    else { for(j=0;j<16;j++) F(p,8+4*j)=W[j]; ((void(*)(int))MODPLASS)(*id-1); }
+    ((void(*)(int,float))MODBILDE)(*id-1,f); return 1; }
+/* bilde i RCs ladeanimasjon for kanon k (0-2) når salven startet i t0: mannen hopper unna på 150 ms (130-160), resten følger ladetiden. -1 = ladd */
+static float ladebilde(u32 T,u32 t0,int k,int lade){
+    int d=k*G(G_SALVEMS),si=(int)(T-t0)-d; lade-=d;
+    return si<0||si>=lade?-1.0f:si<150?130+0.2f*si:160+257.0f*(si-150)/(lade-150); }
+/* kanonene er egne modeller på alle RC-skip (ruller inn ved skudd og skyves ut igjen, samme bilde som mannen) */
+static void kanoner(char *b,u32 T){
+    int i,j,ny=0,l[2]; u32 t0[2]; float f; En *e=0;
+    if(T-D->ktp>500) for(i=0;i<NKS;i++) D->ks[i].t=T;          /* pause/lasting */
+    D->ktp=T;
+    for(i=0;i<NKS;i++) if(D->ks[i].b&&D->ks[i].b!=b&&T-D->ks[i].t>3000){ for(j=0;j<6;j++) modbort(&D->ks[i].id[j]); D->ks[i].b=0; }
+    if(!b) return;
+    for(i=0;i<NKS;i++) if(D->ks[i].b==b) break;
+    if(!(I(b,8)&1)){ if(i<NKS){ for(j=0;j<6;j++) modbort(&D->ks[i].id[j]); D->ks[i].b=0; } return; }
+    if(!P(b,0x24)) return;
+    if(i==NKS){ for(i=0;i<NKS;i++) if(!D->ks[i].b) break; if(i==NKS) return; D->ks[i].b=b; for(j=0;j<6;j++) D->ks[i].id[j]=0; }
+    D->ks[i].t=T; l[0]=l[1]=0; t0[0]=t0[1]=0;
+    if(D->my.boat==b){ l[0]=l[1]=G(G_LADE)?G(G_LADE):10000; t0[0]=G(G_COOLL); t0[1]=G(G_COOLR); }
+    else { for(j=0;j<NE;j++) if(D->e[j].boat==b) e=&D->e[j];
+        if(e&&!e->dead&&e->side){ j=e->side>0; l[j]=D->c_oml<6000?D->c_oml:6000; t0[j]=e->tlast; } }
+    for(j=0;j<6;j++){ f=l[j&1]>1500?ladebilde(T,t0[j&1],j>>1,l[j&1]):-1; modsett(b,&PL[j],"MOD\\RC\\KANON.chv?MOD\\RC\\ANI_KANONREKYL.chm",&D->ks[i].id[j],&ny,f<0?0:f); } }
 static void mannskap(char *b,u32 T){
-    char *s=P(b,0x24),*p,t[16]; float *B=&F(b,0x28),*W=D->m2,f; int i,j,n,ny=0,id,lade; u32 si; const Plass *q;
-    if(!s) return;
+    char t[16]; float f; int i,j,n,ny=0,lade; const Plass *q;
+    if(!P(b,0x24)) return;
     if(!D->nmann){ i=hent(b,"RC_SKIP_MANN",t); n=0; if(i) for(j=0;j<i;j++) n=n*10+(t[j]-'0'); else n=D->c_mann; D->nmann=(n<0?0:n>10?10:n)+1; }
     n=D->my.hp>0?D->nmann-1:0; j=n>6?6:n; lade=10000-1000*j; G(G_LADE)=lade;     /* 0 mann 10 s, 6 eller flere 4 s */
     for(i=0;i<10;i++){ q=&PL[i];
-        if(i>=n){ if(D->mid[i]){ if(modell(D->mid[i]-1)) ((void(*)(int))MODFJERN)(D->mid[i]-1); D->mid[i]=0; } continue; }
-        for(j=0;j<3;j++){ W[j]=q->c*B[j]+q->s*B[4+j]; W[4+j]=-q->s*B[j]+q->c*B[4+j]; W[8+j]=B[8+j]; W[12+j]=q->x*B[j]+q->y*B[4+j]+q->z*B[8+j]+B[12+j]; }
-        W[3]=W[7]=W[11]=0; W[15]=1; W[12]+=I(s,0x310); W[13]+=I(s,0x314);
-        p=D->mid[i]?modell(D->mid[i]-1):0;
-        if(!p){ if(ny) continue; ny=1; id=((int(*)(int,const char*,float*,int,int))MODNY)(4,q->sti,W,0,0); D->mid[i]=id>=0?id+1:0; if(id<0) continue; }
-        else { for(j=0;j<16;j++) F(p,8+4*j)=W[j]; ((void(*)(int))MODPLASS)(D->mid[i]-1); }
-        if(q->slag<2){ si=T-(u32)G(q->slag?G_COOLR:G_COOLL); f=si<(u32)lade?130+287.0f*si/lade:(float)((T*3/100+i*37)%130); }
+        if(i>=n){ modbort(&D->mid[i]); continue; }
+        if(q->slag<2){ f=ladebilde(T,(u32)G(q->slag?G_COOLR:G_COOLL),i>>1,lade); if(f<0) f=(float)((T*3/100+i*37)%130); }
         else f=(float)((T*3/100+i*53)%q->len);
-        ((void(*)(int,float))MODBILDE)(D->mid[i]-1,f); }
+        modsett(b,q,q->sti,&D->mid[i],&ny,f); }
 }
 /* skadelag og brann på ditt skip: brann først når det er ille */
 static void mittvedl(void){ En *e=&D->my; float a=e->hp/D->c_shp; vedlike(e,e->boat,a<=0?0:a<=0.15f?0.4f:a<=0.3f?0.6f:1); }
@@ -341,6 +368,7 @@ void c_tick(char *b){
         float u=F(b,0x32c)*D->c_snu,g=F(sm,0x14c)>1.5f?0.06f:0.14f; F(sm,0x14c)=!rc?0:u>g?3:u<-g?2:1; }
     if(rc&&!P(h,0x140)&&paa(2)&&(sm=P(h,HELT_SM))&&P(h,0x24)&&P(b,0x24)){      /* nær et RC-skip: si fra på forhånd, så går han rett til rattet uten TW2s sittestilling */
         char *q=P(h,0x24),*s=P(b,0x24); float dx=F(h,0x58)+I(q,0x310)-F(b,0x58)-I(s,0x310),dy=F(h,0x5c)+I(q,0x314)-F(b,0x5c)-I(s,0x314); if(dx*dx+dy*dy<360000) F(sm,0x14c)=1; }
+    kanoner(rc?b:0,now());
     if(!rc||(ror&&!paa(1))) return;
     if(D->my.boat&&!(I(D->my.boat,8)&1)){ slippe(&D->my); mannbort(); D->nmann=0; }
     if(!(I(b,8)&1)) return;

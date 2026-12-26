@@ -289,3 +289,15 @@ Rancor etter runde 11: skademerkene er bra. Rormannen står fortsatt feil.
 - Kontroll: hendene har radius 5,3-6,4 fra navet når han holder rattet (krans 5,0, håndtak 6,2), og ligger 1 enhet bak rattplanet.
 - UKJENT: hvorfor figuren tegnes fra nullpunktet når FollowCarrier (0x539900) legger til (-3; -26; 5).
 - Bare ZZ_RCSkonnert_5.wd er ny (276c873d). Exe uendret a26ac414.
+
+## 26. Kanonene ruller (runde 13, 26.12)
+
+Rancor: «Når mannskapet lader kanonen så skyver de den frem og tilbake på dekk i rc. På vår skonnert er den statisk.»
+
+- BEVIST: RCs lademann skyver med fast grep i bilde 375–396. De tre ladeanimasjonene er like der (avvik 0,07). Hendene flytter seg 15,07 enheter, så kanonen må stå 15,07 inne ved bilde 375 og ute ved 396. Ved lading (284–308) står han rett foran munningen på en kanon som er trukket så langt inn.
+- ANTATT: selve rekylen (bilde 150–166) er vår egen kurve. RCs kode for kanonens flytting ble ikke funnet. 150 er valgt fordi mannen da er ute av banen.
+- `KANON.chv` + `ANI_KANONREKYL.chm` (wd_6, `mannskap/make_kanon.py`): skipets egen kanonnode, to bein. Løp og lavett ruller, kulehaug og dekksbolter står, de to tauene strekkes mellom.
+- Exe (`make_fiende12.py`, 183/183 PASS): `kanoner()` tegner 6 kanoner på hvert RC-skip (mitt, fiendens, parkerte), opptil 6 skip. Samme bilde for mann og kanon (`ladebilde`): mannen hopper unna på 150 ms, resten følger ladetiden, forskjøvet etter salven (200 ms per kanon). Uten mann ved kanonen ruller den likevel.
+- Skipet (wd_1, `build_var.py` skonnert): kanonene er ute av den synlige modellen, kollisjonen deres er uendret. Flyttet for å gi fri bane: haug 148 og 151 (opp på storluka), gangspill 172 (bak formasta), haug 146, tønne 154, to taukveiler. Storluka senket 1,3. `sjekk_rekyl.py`: bare hjulene går litt ned i lukekanten, og taubiter så vidt borti to av kanonene.
+- Dekksmann 8 og 10 flyttet. Nr. 10 (kosten) sto inni gangspillet.
+- Den nye skipspakka må brukes sammen med ny exe: med eldre exe har skipet ingen synlige kanoner.
