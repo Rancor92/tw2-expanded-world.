@@ -407,6 +407,20 @@ def lanterner(meshes):
         ut.append(dict(m, V=V.tobytes(), name='LANTERNE_' + m['del_']))
     # runde 15b (Rancor 26.12: «det manglet et emissive material på glasset»): TW2s chrome_hs bruker ikke RCs nattlys-plass (TexS4), så glasset og lyset
     # får TW2s lysskygge hdrlight_hs (eneste tekstur TexS0, egen materialtype i den utsatte belysningen) med en varm tekstur laget av glassets egen alfamaske
+    # 15f (Rancor 23:13, skjermbilde: bare taket og tauet synes, glass, lys og flamme borte): TW2 tegner hdrlight-flater som nattlys som slås av, slik
+    # vinduene i husene har et vanlig glass under (ANTATT). Glasset og flammen får derfor en tett kopi under med vanlig materiale (metal_hs, samme
+    # tekstur), krympet 2 % inn mot lanternas akse så den ikke kniver med lysflaten.
+    def _pp(m): return {p[2]: p for p in m['mat'][2] if p[0] == 'P'}
+    tre = [m for m in ut if m['del_'] == 'Lampa_klosz' and b'GLASS' not in _pp(m)[b'TexS0'][3].upper()][0]
+    under = []
+    for m in ut:
+        if m['del_'] not in ('Lampa_klosz', 'pCylinder1', 'polySurface843') or b'GLASS' not in _pp(m)[b'TexS0'][3].upper(): continue
+        k = copy.deepcopy(m); k['mat'] = copy.deepcopy(tre['mat']); k['name'] = m['name'] + '_U'
+        V = np.frombuffer(m['V'], np.uint8).reshape(-1, 52).copy()
+        P_ = V[:, :12].copy().view('<f4').reshape(-1, 3); P_[:, 0] *= 0.98; P_[:, 2] *= 0.98
+        V[:, :12] = P_.astype('<f4').view(np.uint8).reshape(-1, 12); k['V'] = V.tobytes()
+        _pp(k)[b'TexS0'][3] = b'LANTERNE_GLOED.dds'
+        under.append(k)
     for m in ut:
         # 15c (Rancor 22:49: «på nært hold hvit og svart stygg tekstur»): det indre glasset polySurface843 (chrome_hs, HOUSE_FUR_GLASS) satt igjen inni lanterna
         if m['del_'] not in ('Lampa_klosz', 'pCylinder1', 'polySurface843'): continue
@@ -416,6 +430,7 @@ def lanterner(meshes):
         pp[b'SpecColor'][3] = struct.pack('<4f', 1.0, 0.55, 0.2, 200.0)
         mt[2] = [p for p in mt[2] if not (p[0] == 'P' and p[2] in (b'TexS1', b'TexS2', b'TexS3', b'TexS4'))]
         LANT_INFO.setdefault('glod', []).append(m['del_'])
+    ut += under; LANT_INFO['under'] = [k['name'] for k in under]
     LANT_INFO['chv'] = build_chv(ut, False, b'Hips')
     for rid in LANT: LANT_INFO[rid].pop('Q')
     print('lanterner', {k: v for k, v in LANT_INFO.items() if k != 'chv'}, 'deler', len(ut), 'fjernet fra skipet', len(lam))
