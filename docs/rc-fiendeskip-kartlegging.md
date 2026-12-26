@@ -308,3 +308,9 @@ Rancor: «Når mannskapet lader kanonen så skyver de den frem og tilbake på de
 - BEVIST: et bein i .chm har `ChildCount`, og underbeina har nummer 0..ChildCount-1. Alle 157 originalfiler vi har følger regelen. `ANI_KANONREKYL.chm` fra runde 13 brøt den (Hips 3/1, Spine 1/0), fordi `make_kanon.py` fjernet bein uten å rette tallet. Lasteren åpner bein som ikke finnes, logger det og leser videre uten å stoppe.
 - Rettet: alle beina står, bare sporene til Hips og Spine er byttet. Strukturen er lik `ANI_KANON1.chm`, som virker i spillet. `make_kanon.py` stopper nå hvis regelen brytes.
 - Runde 13-testene fanget det ikke: emuleringen later som modellene lastes og leser aldri selve .chm-fila.
+
+## Neste: fiendeskip i nabosektor (plan, Rancor 26.12 23:29)
+Ønske: når spilleren seiler inn i en sektor, skal det være en sjanse for at et fiendeskip dukker opp i en nabosektor, men ikke i sektoren bak.
+- Kjent: sektorbytte (vt+0xac), naboer i sektor+0x290/294/298/29c, baugretningen fra båtmatrisen (+0x28). Skip laget med `Create RC_SKONNERT_01` får fiende-styringen (c_ai).
+- UKJENT, steg 1: funksjonen `Create` (0x74c4b0) bruker for å lage objektet, slik at det kan lages i en valgt sektor og på en valgt posisjon.
+- Deretter: velge et punkt på vann ved kanten som vender mot spilleren, rydde bort skip langt bak, og lese skip.ini `[fiendeskip]` sjanse / maks / pause.
