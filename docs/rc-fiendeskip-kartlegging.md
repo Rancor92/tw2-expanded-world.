@@ -111,3 +111,14 @@ er veldig nær.
 **Runde 1b** (`make_fiende1b.py` → 926f7417…, emulert 105/105): tre treffbokser (skrog; master + gaffelseil x ±30, y −30..370,
 z 16..265; råseil foran x −82..80, y 210..238, z 16..226), bredside ±60° (var 40°), omlading 10 s (var 12). Backup av runde 1 i
 `RCMusket_backup\Skonnert_fiende1\`.
+
+## 12. Det aktive området funnet (26.12) og runde 1c
+- Radiusen ligger i **[0xdd4888]** (enheter). Den settes til **800** (0x320) ved 0x41f428 når en verden lages/lastes, lagres i
+  lagringsfila (0x4202a6), og kan endres med spillets setter **0x411720(radius)** (cdecl; oppdaterer alle verdener via 0x56ef30).
+  Setteren brukes av en skriptfunksjon (0x625780, registrert ved 0x68571a). BEVIST (statisk).
+- 0x411770 gir radiusen: 3000 for verdener med et bestemt flagg, ellers [0xdd4888]. 0x4117c0 deler på 160 (ruter).
+  0x597820 merker ruter som aktive når «oktagonal» avstand max(|dx|,|dy|) + min/2 ≤ radius/160. BEVIST.
+- **Runde 1c** (`make_fiende1c.py` → 956a397f…, emulert 110/110): ved hver tick (båter og helten ved roret) settes radiusen til
+  `aktiv_radius` (skip.ini [fiende], standard 2400) via 0x411720 hvis den er mindre. 0 = ikke rør. Backup av 1b i
+  `RCMusket_backup\Skonnert_fiende1b\`.
+- ANTATT: at båtenes fysikk følger de aktive rutene (Rancors observasjon passer med det), og at ytelsen tåler 2400 (ca. 9× areal).
