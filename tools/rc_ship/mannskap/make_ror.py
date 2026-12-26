@@ -23,6 +23,8 @@ for x in (R0, VB, HB, VS, HS):
     if x not in (VB, HB): nye += L(x, VB, 'td and onboat and ' + BAB, 13)
     if x not in (VS, HS): nye += L(x, VS, 'td and onboat and ' + STY, 13)
 nye += L(VB, HB, 'pf', 0) + L(VS, HS, 'pf', 0)
+# runde 11: på RC-skip skal han ikke innom TW2s sittestilling (exe-en melder res1 = 1 når han er nær skipet)
+n_ = smt.count('expr="td and onboat" pri="9"'); assert n_ == 4, n_; smt = smt.replace('expr="td and onboat" pri="9"', 'expr="td and onboat and res1&lt;0.5" pri="9"')
 ank = '    <LINK srcTextId="SM_STATE_Idle" destTextId="SM_STATE_BoatSit">'; smt = en(smt, ank, nye + ank)
 rc = open(RC, 'rb').read().decode('latin1'); m = re.search(r'<ACTION stateNodeId="SM_STATE_ShipIdle"([^>]*)>', rc).group(1); ln = re.search(r'length="([\d.]+)"', m).group(1); assert ln == '861.00'
 FRA = {R0: ['SM_STATE_Idle', 'SM_STATE_BoatSit', 'SM_STATE_BoatIdle', 'SM_STATE_SwimmingIdle', 'SM_STATE_SwimmingWalk', 'SM_STATE_SwimmingRun', VB, HB, VS, HS], VB: [R0, VS, HS], VS: [R0, VB, HB], HB: [VB], HS: [VS]}
@@ -30,13 +32,14 @@ ny = ''
 for n_, _, a0, a1, lk in D:
     ny += nl.join(['    <ACTION stateNodeId="%s" file="MOD\\RC\\ANI_CREW_WHEEL.chm" date="2013-08-08 16:46:56" length="%.2f" from="%.2f" to="%.2f" start="%.2f"%s changeOrient="AACO_NEVER" linkedVelOrient="1" Layer3Vis="1">' % (n_, 861, a0, a1, -a0 * 100 / 7, ' loop="1"' if lk else ''),
         '        <VELOCITYMUL min="1.00" threshold="0.40" max="1.00" />', '        <HOTSPOT from="%.2f" to="%.2f" type="HST_BREAKABLE" />' % (a0, a1)]
-        + ['        <LINK srcTextId="%s"%s fadeIn="%.2f" />' % (x, ' startFrame="%.2f"' % a0 if a0 else '', 2 if x in (VB, VS) and n_ in (HB, HS) else 14) for x in FRA[n_]] + ['    </ACTION>', ''])
+        + ['        <LINK srcTextId="%s"%s fadeIn="%.2f" />' % (x, ' startFrame="%.2f"' % a0 if a0 else '', 2 if x in (VB, VS) and n_ in (HB, HS) else 6 if n_ == R0 and x not in (VB, HB, VS, HS) else 14) for x in FRA[n_]] + ['    </ACTION>', ''])
 ga = '    <ACTION stateNodeId="SM_STATE_BoatIdle"'; act = en(act, ga, ny + ga)
 for maal in ('SM_STATE_Idle', 'SM_STATE_BoatIdle'):          # overtoning tilbake hører hjemme i målets ACTION
     k = re.search(r'    <ACTION stateNodeId="%s"[^>]*>\r?\n(?:(?!    </ACTION>).*\r?\n)*?(?=        <LINK )' % maal, act).group(); act = en(act, k, k + ''.join('        <LINK srcTextId="%s" fadeIn="8.00" />%s' % (x[0], nl) for x in D))
 import xml.dom.minidom as x; x.parseString(smt.encode('latin1')); x.parseString(act.encode('latin1')); print('XML gyldig')
 if CHM == '-': sys.exit()
-def flytt(b, dx=-1.4, dy=1.4, dz=2.7):                       # RCs rormann står i rattets origo (0; -175,3; 34,9), TW2s helt i (-1,4; -178; 33,5): hoftene flyttes (chm: +x venstre, +y opp, +z fram)
+def flytt(b, dx=5.7, dy=1.4, dz=-14.5):       # runde 11: (-1,4; 1,4; 2,7) + (7,1; 0; -17,2), målt på skjermbilde 26.12 (skjelettet tilpasset skipets mål). TW2s egen båtanimasjon har avstanden bak til roret i seg, RCs har den ikke
+                                                     # RCs rormann står i rattets origo (0; -175,3; 34,9), TW2s helt i (-1,4; -178; 33,5): hoftene flyttes (chm: +x venstre, +y opp, +z fram)
     import struct
     from twx.tree import load, dump
     mg, r = load(b); n = [0]

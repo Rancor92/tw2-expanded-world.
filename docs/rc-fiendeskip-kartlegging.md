@@ -267,3 +267,14 @@ Rancor: maks synsvidde gir hull i havet, og spillet krasjer når han treffer dem
 - ANTATT: at hullene Rancor ser er disse. UKJENT: ytelse med maks synsvidde.
 - Gjelder også `TwoWorlds2_RCMusket.exe` (uten skip) og bør inn i installeren.
 - 162/162, exe 5f473060.
+
+## 24. Runde 11: rormannens plass, forsinkelsen, flimrende skademerker og lyden
+
+Rancor etter runde 10: ingen krasj; skade og animasjon vises. Rormannen står feil, kommer sent i riktig stilling, skademerkene flyter/flimrer i fart, lyden følger ikke fart og sving.
+
+- **Plass.** MÅLT på skjermbildet (kamera og skjelett tilpasset skipets mål, `maal_kamera.py`, `maal_rormann.py`): han står ca. (7; -17) feil i chm-akser, foran rattet mot styrbord. Med TW2s BOAT_IDLE satt han riktig bak rattet (skjermbilder 23.12). ANTATT: BOAT_IDLE har avstanden til roret i hoftesporet; fila er ikke lest (Graphics.wd er for stor for broen). Hoftene i ANI_CREW_WHEEL er flyttet til (5,7; 1,4; -14,5). Nøyaktighet ca. 2-3 enheter.
+- **Forsinkelse.** BEVIST: res1 ble først satt etter at han hadde tatt roret, så SM_STATE_BoatSit (sittende) vant første gang. Nå settes res1 = 1 når helten er innen 600 enheter fra et RC-skip, BoatSit krever res1 < 0,5, og overtoningen er 6 i stedet for 14.
+- **Skademerker.** BEVIST: festede effekter flyttes av sin egen tikk (0x7106b0: relativ matrise +0xdc * forelderens +0x28), uavhengig av skipets. Mannskapet settes i skipets tikk etter flyttingen og henger ikke etter. `folg()` gjør nå det samme regnestykket rett etter at skipet er flyttet (vt+0xb4 / vt+0xac ved sektorbytte). Avvik < 0,001 i emulator.
+- **Lyd.** BEVIST: båt+0x1dc er hvor mye seilet er tatt INN (1 ved stopp, 0 i fart), brukt omvendt før. Bruslaget var mettet av farten, så sving i full fart endret ingenting. Ny styring, målt: 58,5 / 62,0 / 64,9 / 69,3 dB ved fart 30/60/90/130, +9,5 dB ved sving i fart 60 og +4,8 dB i fart 130, med riktig side. Svinghastigheten måles på skipets egen matrise.
+- Dataområdet (Data) er flyttet fra 0xf1b300 til 0xf3c000 for å gi plass til kode.
+- 167/167, exe a26ac414, ZZ_RCSkonnert_5.wd 5e999a5f.

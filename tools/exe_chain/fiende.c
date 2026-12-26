@@ -92,7 +92,7 @@ struct Mk { char *bank; volatile int klar; volatile u32 tick; volatile float mas
             Lk l[NL]; Vx x[NV]; Whdr h[NB]; short buf[NB][NF*2]; float acc[NF*2]; int wo; u32 seed;
             int (SC*cf)(const char*,u32,u32,int,u32,u32,int); int (SC*rf)(int,void*,u32,u32*,int); u32 (SC*gs)(int,int); int (SC*ch)(int); void (SC*slp)(u32); void *(SC*va)(int,u32,u32,u32);
             int (SC*wopen)(int*,int,void*,int,int,int); int (SC*wprep)(int,void*,int); int (SC*wwrite)(int,void*,int);
-            u32 tlogg,tkn,tkry,tspl,tror,tseil,tflap,tboug; float ror,seil; int seilret; float yr; u32 tprev; };
+            u32 tlogg,tkn,tkry,tspl,tror,tseil,tflap,tboug; float ror,seil; int seilret; float yr; u32 tprev; float kurs; };
 __attribute__((noinline)) static float kne(float x){ float a=fabs_(x); if(a>16000) a=clamp(16000+(a-16000)*0.3f,0,31500); return x<0?-a:a; }   /* myk topp i stedet for klipping */
 __attribute__((noinline)) void c_mix(Mk *m,short *ut,int n){
     float ml,mr,*acc=m->acc; int i,k; float mal=(now()-m->tick<350)?m->master:0;
@@ -159,15 +159,16 @@ static void lyd(char *b,char *a,u32 T){
     if(!m||!m->klar) return;
     if(!m->tkn){ m->tkn=m->tprev=m->tror=m->tseil=T|1; m->tspl=m->tflap=T+1500; m->tkry=T+2500; m->tboug=T+4000; m->ror=F(b,0x32c); m->seil=-1; m->tlogg=T; }
     dt=(T-m->tprev)*0.001f; m->tprev=T; if(dt>0.25f||dt<=0) dt=0.03f;
-    q=getv(a,0xe8,t); v=fsq(q[0]*q[0]+q[1]*q[1]); q=getv(a,0xec,t); m->yr+=(q[2]-m->yr)*clamp(dt*3,0,1);
-    n=clamp(v/120,0,1.2f); sv=clamp(fabs_(m->yr)/0.12f,0,1.3f); side=m->yr>0?0.45f:-0.45f; e=sv*n;      /* sving mot babord: vannet presses ut på styrbord side */
-    ror=F(b,0x32c); mx=F(b,0x1e0); se=mx>0.01f?clamp(F(b,0x1dc)/mx,0,1):0;
+    q=getv(a,0xe8,t); v=fsq(q[0]*q[0]+q[1]*q[1]);
+    { float k=fatan2(F(b,0x3c),F(b,0x38)),dk=k-m->kurs; m->kurs=k; if(dk>PI) dk-=2*PI; if(dk<-PI) dk+=2*PI; m->yr+=(clamp(dk/dt,-1,1)-m->yr)*clamp(dt*3,0,1); }   /* svinghastighet målt på skipets egen retning */
+    n=clamp(v/130,0,1.1f); sv=clamp(fabs_(m->yr)/0.17f,0,1.3f); side=m->yr>0?0.45f:-0.45f; e=sv*(0.35f+0.65f*n)*clamp(n*4,0,1);      /* sving mot babord: vannet presses ut på styrbord side */
+    ror=F(b,0x32c); mx=F(b,0x1e0); se=mx>0.01f?1-clamp(F(b,0x1dc)/mx,0,1):0;      /* 0x1dc er hvor mye seilet er tatt INN (logg 26.12: 1 når skipet stopper, 0 i full fart) */
     m->master=D->c_vol*0.01f; m->tick=T;
     if(T-m->tlogg>4000){ m->tlogg=T; GF(G_TZ)=(int)clamp(v,0,999)+1000*(int)(se*10)+100000*(int)(clamp(ror,-0.6f,0.6f)*50+30); post(0x4144594c,b,0); }   /* LYDA: ror, seil, fart */
-    m->l[0].mv=0.10f+0.90f*clamp(n,0,1);  m->l[0].ms=0.85f+0.30f*n; m->l[0].mp=side*0.4f*clamp(e,0,1);  /* vannet langs kjølen */
-    m->l[1].mv=0.15f+0.75f*clamp(n*n+e*0.5f,0,1); m->l[1].ms=0.92f+0.16f*n; m->l[1].mp=0;
-    m->l[2].mv=se*(0.20f+0.35f*clamp(1-n*1.3f,0,1)+0.35f*clamp(sv,0,1)); m->l[2].ms=1; m->l[2].mp=0;       /* seilene slår når det er lite fart eller i sving */
-    m->l[3].mv=0.22f+0.40f*clamp(n,0,1); m->l[3].ms=0.95f+0.1f*n; m->l[3].mp=0;
+    m->l[0].mv=0.03f+n*(0.25f+0.62f*n);          m->l[0].ms=0.72f+0.50f*n; m->l[0].mp=side*0.5f*clamp(e,0,1);   /* vannet langs kjølen: svakt og mørkt sakte, sterkt og lyst fort */
+    m->l[1].mv=0.03f+0.22f*n*n+1.15f*e;           m->l[1].ms=0.78f+0.22f*n+0.25f*e; m->l[1].mp=side*0.8f*clamp(e,0,1);     /* brus mot skroget: mest i sving */
+    m->l[2].mv=se*(0.10f+0.45f*clamp(1-n*1.3f,0,1)+0.55f*clamp(sv,0,1)); m->l[2].ms=1; m->l[2].mp=0;                        /* seilene slår når det er lite fart eller i sving */
+    m->l[3].mv=0.10f+0.55f*n;                     m->l[3].ms=0.85f+0.35f*n; m->l[3].mp=0;
     m->l[4].mv=D->bvol; m->l[4].mp=D->bpan; m->l[4].ms=1;
     if((int)(T-m->tkry)>0){ c_spill(5,0.35f+0.65f*clamp(e+n*0.25f,0,1),rnd()*0.5f,1);           /* knirking: oftere og sterkere i sving */
         m->tkry=T+(u32)((9000-6800*clamp(e*1.3f+n*0.2f,0,1))*(1+rnd()*0.3f)); }
@@ -200,6 +201,14 @@ static char *fest(int id,char *b,float px,float py,float pz){
 }
 static void los(char **f){ char *o=*f; *f=0; if(!o) return; if(I(o,8)&1) ((void(TC*)(char*,int,int))I(P(o,0),0x90))(o,0,0); rel(o); }
 static int lever(char **f){ if(*f&&!(I(*f,8)&1)){ rel(*f); *f=0; } return *f!=0; }
+/* det spillet selv gjør med festede effekter (0x7106b0), men rett etter at skipet er flyttet: ellers henger de av og til ett bilde etter og flimrer */
+static void folg(char *f,char *b){
+    float *W=D->m2,*R,*B; int i,j; char *s; if(!f||!b||(I(f,8)&6)!=6||P(f,0xd0)!=b||!(I(f,0xc8)&1)||I(f,0xc8)&0x80||!(s=P(b,0x24))) return;
+    R=&F(f,0xdc); B=&F(b,0x28);
+    for(i=0;i<4;i++) for(j=0;j<4;j++) W[4*i+j]=R[4*i]*B[j]+R[4*i+1]*B[4+j]+R[4*i+2]*B[8+j]+R[4*i+3]*B[12+j];
+    ((void(TC*)(char*,float*))SEKTM)(s,W);
+    if(((int(TC*)(char*,char*))SAMMESEK)(f,b)) ((void(TC*)(char*,float*))I(P(f,0),0xb4))(f,W); else ((void(TC*)(char*,char*,float*))I(P(f,0),0xac))(f,s,W); }
+static void folgalle(En *e){ int i; char *b=e->boat; for(i=0;i<6;i++) folg(e->fxs[i],b); for(i=0;i<4;i++) folg(e->fxb[i],b); folg(e->fxr,b); }
 static void allelos(En *e){ int i; for(i=0;i<6;i++){ los(&e->fxs[i]); e->satt[i]=0; } for(i=0;i<4;i++) los(&e->fxb[i]); los(&e->fxr); }
 static void slippe(En *e){ char *b=e->boat; allelos(e); e->boat=0; rel(b); }
 /* holder skadelag, brann og røyk i takt med skaden (hvert sekund, og straks etter et treff) */
@@ -330,6 +339,8 @@ void c_tick(char *b){
     if(ror&&rc) innkjor(now());
     if(ror&&paa(2)&&(sm=P(h,HELT_SM))){                           /* hero.smt: res1 = 0 ikke RC-skip, 1 rett fram, 2 babord, 3 styrbord (0x32c > 0 gir moment om -z = styrbord) */
         float u=F(b,0x32c)*D->c_snu,g=F(sm,0x14c)>1.5f?0.06f:0.14f; F(sm,0x14c)=!rc?0:u>g?3:u<-g?2:1; }
+    if(rc&&!P(h,0x140)&&paa(2)&&(sm=P(h,HELT_SM))&&P(h,0x24)&&P(b,0x24)){      /* nær et RC-skip: si fra på forhånd, så går han rett til rattet uten TW2s sittestilling */
+        char *q=P(h,0x24),*s=P(b,0x24); float dx=F(h,0x58)+I(q,0x310)-F(b,0x58)-I(s,0x310),dy=F(h,0x5c)+I(q,0x314)-F(b,0x5c)-I(s,0x314); if(dx*dx+dy*dy<360000) F(sm,0x14c)=1; }
     if(!rc||(ror&&!paa(1))) return;
     if(D->my.boat&&!(I(D->my.boat,8)&1)){ slippe(&D->my); mannbort(); D->nmann=0; }
     if(!(I(b,8)&1)) return;
@@ -341,10 +352,10 @@ void c_tick(char *b){
     e=&D->my;
     if(e->boat!=b){ if(e->boat&&!ror) return; if(e->boat) slippe(e); mannbort(); D->nmann=0; tom(e); e->boat=b; I(b,4)++; les(e,D->c_shp); }
     T=now(); if(T-e->tved>1000){ e->tved=T; mittvedl(); }
-    if(paa(3)) mannskap(b,T);
+    folgalle(e); if(paa(3)) mannskap(b,T);
     return;                                              /* ditt skip er aldri fiende, heller ikke etter lasting */
   fremmed:
-    for(i=0;i<NE;i++) if(D->e[i].boat==b) return;
+    for(i=0;i<NE;i++) if(D->e[i].boat==b){ folgalle(&D->e[i]); return; }
     f=-1;
     for(i=0;i<NE;i++) if(D->e[i].boat&&!(I(D->e[i].boat,8)&1)) slippe(&D->e[i]);
     for(i=0;i<NE;i++) if(!D->e[i].boat){ f=i; break; }
