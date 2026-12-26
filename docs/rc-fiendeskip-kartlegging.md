@@ -235,3 +235,13 @@ Observert: spillet krasjet straks spilleren gikk ombord (runde 6, exe 49f47a6a).
 - UKJENT: selve årsaken. Figurlasteren 0xb04d60 er ikke kjørt ekte.
 - Runde 7: `kinst` kalles først av alt i `start()`. Lagring, rormann, mannskap og lyd slås på hver for seg, 6 s mellom. `RCMusket\steg.bin` ('STEG', steg, avslått-maske, ferdig) sier hva som er under prøve; står steget der ved neste start, slås bare den delen av. Avslutter man spillet midt i et steg, regnes det også som krasj. Slett `steg.bin` for å prøve alt på nytt.
 - 146/146, exe f5ce17bf.
+
+## 21. Runde 8: krasjen i 0xb1cfdb og vern om grafikkpekerne
+
+Runde 7 i spillet: innkjøringen gikk gjennom (`steg.bin` = ferdig, ingenting avslått), full kamp, grunnstøting (GRUN), krasj etter at roret ble sluppet.
+
+- BEVIST: krasj 0xc0000005 i 0xb1cfdb (setter grafikkparameter), kalt fra 0xb682e4 med `ecx = [0xe44d78] = 0x01010101`. Samme adresse i krasjen 25.12 kl. 23:21 (`[0xe44c84] = 0x01011e08`), altså før runde 3-7 fantes. Pekerne 0xe44c84-0xe44db4 settes én gang i 0xb669xx.
+- BEVIST: loggfila het `kanon_k` fordi telleren G_C1 lå inne i filnavnet (KD+0x50). Flyttet til KD+0x5c.
+- ANTATT: LOD-fiksen (loadlevelmargin 3000, aktiv siden 25.12 22:43) er utløsende; RC-kanoneffektene kom omtrent samtidig og er ikke utelukket. ANTATT: krasjen ved ombordstigning i runde 6 er den samme.
+- UKJENT: hva som skriver 0x01-bytene. (0xb562be, 0x01010101 * maske, er bare fargemasken.)
+- Runde 8: krok ved 0xb1cfd0 + sjekk hver tikk. Uleselig peker -> `RCMusket\vern.bin` (0xe44400-0xe44e00, første gang per økt) og siste friske verdi settes tilbake. 151/151, exe b5d8e398.

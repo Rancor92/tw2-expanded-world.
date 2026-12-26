@@ -25,7 +25,7 @@ typedef struct { char *sek; int init; u32 tprev; u32 seed; char *own[NO]; int no
                  int c_hp, c_dmg, c_avst, c_oml, c_arc, c_akt, c_fart, c_skade, c_v, c_g; int idbrann;
                  float mat[16]; float m2[16]; float pp[12], ep[12], hp_[12]; En e[NE]; float zref; int zinit;
                  int idtreff, idb1, idb2, idroyk, iddod, idsk[6][3]; float l[3]; Mk *mk; int lydinit, c_lyd, c_vol; float bvol, bpan;
-                 En my; float gref, vfor, vmin; u32 tg, tslag, tstoet, tskrap; int c_shp, c_land, c_treff, c_snu, c_mann, nmann; int mid[10]; int trinn; u32 av, tpr; } Data;
+                 En my; float gref, vfor, vmin; u32 tg, tslag, tstoet, tskrap; int c_shp, c_land, c_treff, c_snu, c_mann, nmann; int mid[10]; int trinn; u32 av, tpr; int vn, vok; char *vs[77]; } Data;
 #define D ((Data*)DATA)
 
 static inline float fsq(float x){ __asm__("sqrtss %0,%0":"+x"(x)); return x; }
@@ -239,24 +239,25 @@ static void start(void){
 #define PMS 6000
 typedef struct { u32 m; int steg; u32 av; int ok; } Steg;
 static int paa(int k){ return D->trinn>=k&&!((D->av>>k)&1); }
-static int stegfil(Steg *r,int skriv){
+static int stegfil(void *r,int skriv,const char *navn,u32 len){
     int k=((int(SC*)(const char*))G(GMH))((const char*)S_K32),f; u32 n=0; int (SC*gp)(int,const char*)=(int(SC*)(int,const char*))G(GPA);
     int cf,rw,ch; if(!k) return -1; cf=gp(k,"CreateFileA"); rw=gp(k,skriv?"WriteFile":"ReadFile"); ch=gp(k,"CloseHandle"); if(!cf||!rw||!ch||!gp(k,"WriteFile")) return -1;
-    f=((int(SC*)(const char*,u32,u32,int,u32,u32,int))cf)("RCMusket\\steg.bin",skriv?0x40000000u:0x80000000u,1,0,skriv?2:3,0x80,0); if(f==-1) return 0;
-    ((int(SC*)(int,void*,u32,u32*,int))rw)(f,r,16,&n,0); ((int(SC*)(int))ch)(f); return n==16; }
+    f=((int(SC*)(const char*,u32,u32,int,u32,u32,int))cf)(navn,skriv?0x40000000u:0x80000000u,1,0,skriv?2:3,0x80,0); if(f==-1) return 0;
+    ((int(SC*)(int,void*,u32,u32*,int))rw)(f,r,len,&n,0); ((int(SC*)(int))ch)(f); return n==len; }
+static const char SFIL[]="RCMusket\\steg.bin";
 static void nestesteg(int fra,u32 T){
     Steg r; while(fra<=4&&((D->av>>fra)&1)) fra++;
-    D->trinn=fra>4?9:fra; D->tpr=T; r.m=0x47455453; r.steg=fra>4?0:fra; r.av=D->av; r.ok=fra>4; stegfil(&r,1); }
+    D->trinn=fra>4?9:fra; D->tpr=T; r.m=0x47455453; r.steg=fra>4?0:fra; r.av=D->av; r.ok=fra>4; stegfil(&r,1,SFIL,16); }
 static void innkjor(u32 T){
     Steg r; int i;
     if(D->trinn==9) return;
-    if(!D->trinn){ i=stegfil(&r,0); if(i<0){ D->trinn=9; return; }
+    if(!D->trinn){ i=stegfil(&r,0,SFIL,16); if(i<0){ D->trinn=9; return; }
         if(!i||r.m!=0x47455453||r.steg<0||r.steg>4){ D->av=0; nestesteg(1,T); return; }
         D->av=r.av; if(r.steg){ D->av|=1u<<r.steg; nestesteg(r.steg+1,T); } else if(r.ok) D->trinn=9; else nestesteg(1,T);
         return; }
     if(T-D->tpr>PMS) nestesteg(D->trinn+1,T); }
 /* alt godkjent i en tidligere økt: slå på med en gang, også før roret tas */
-static void godkjent(void){ Steg r; if(stegfil(&r,0)==1&&r.m==0x47455453&&r.ok&&!r.steg){ D->av=r.av; D->trinn=9; } }
+static void godkjent(void){ Steg r; if(stegfil(&r,0,SFIL,16)==1&&r.m==0x47455453&&r.ok&&!r.steg){ D->av=r.av; D->trinn=9; } }
 static void aktiv(void){ if(D->c_akt>0&&G(AKTR)<D->c_akt) ((void(*)(int))AKTSET)(D->c_akt); }
 /* spillets eget navngitte lager på hvert objekt (obj+0x74); lagres og lastes med objektet (0x622520) */
 static int hent(char *o,const char *k,char *ut){ char *s=0; int i=0;
@@ -304,10 +305,27 @@ static void mannskap(char *b,u32 T){
 }
 /* skadelag og brann på ditt skip: brann først når det er ille */
 static void mittvedl(void){ En *e=&D->my; float a=e->hp/D->c_shp; vedlike(e,e->boat,a<=0?0:a<=0.15f?0.4f:a<=0.3f?0.6f:1); }
+/* vern: grafikkparametrene 0xe44c84-0xe44db4 (77 pekere, satt av 0xb66900) ble funnet overskrevet med 0x01-byte (krasj 0xb1cfdb). Friskt sett huskes hver tikk;
+   er en peker uleselig, dumpes 0xe44400-0xe44e00 til RCMusket\\vern.bin (første gang per økt) og den riktige settes tilbake. */
+#define VP ((char**)0xe44c84)
+static int daarlig(char *p){ int f=G(IBRP); return ((int)p&3)||(f&&((int(SC*)(void*,int))f)(p,0x40)); }
+char *c_vern(char *p){
+    int i,d=0; char *ut=p;
+    if(p&&!daarlig(p)) return p;
+    for(i=0;i<77;i++) if(D->vok&&VP[i]!=D->vs[i]&&daarlig(VP[i])){
+        if(!d++&&!D->vn++) stegfil((void*)0xe44400,1,"RCMusket\\vern.bin",0xa00);
+        if(VP[i]==p) ut=D->vs[i];
+        VP[i]=D->vs[i]; }
+    return ut==p&&p?0:ut; }
+static void vern(void){ int i,b=0; if(!G(IBRP)) return;
+    for(i=0;i<77;i++) if(!VP[i]) return; else if(VP[i]!=D->vs[i]&&daarlig(VP[i])) b=1;
+    if(b){ c_vern((char*)1); return; }
+    for(i=0;i<77;i++) D->vs[i]=VP[i];
+    D->vok=1; }
 /* hver båts tick */
 void c_tick(char *b){
     char *h=hero(),*a,*sm,t[16]; int i,f,ror,rc; En *e; u32 T;
-    if(!D->init){ start(); godkjent(); } if(!h) return; aktiv();
+    if(!D->init){ start(); godkjent(); } vern(); if(!h) return; aktiv();
     a=P(b,0x178); rc=a&&shapes(a)>=100; ror=P(h,0x140)==b;
     if(ror&&rc) innkjor(now());
     if(ror&&paa(2)&&(sm=P(h,0x360))){                           /* hero.smt: res1 = 0 ikke RC-skip, 1 rett fram, 2 babord, 3 styrbord (0x32c > 0 gir moment om -z = styrbord) */
