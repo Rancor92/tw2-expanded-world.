@@ -12,3 +12,11 @@ Spawn: `Create RC_PIRAT_MUSKETT_01` (nivå 8, 1100 HP) eller `Create RC_PIRAT_MU
 - Våpenet er en egen klasse med skade 100, som fiendenes buer (spillerens muskett har 2200).
 - ANTATT: motoren gir en NPC med armbrøstklasse våpenbevegelse 7. Ingen fiende i spillet har armbrøst. Blir det 5, brukes de samme bevegelsene.
 - UKJENT til test: skade per skudd, om kula slippes nøyaktig på rekylbildet, avstanden han skyter fra.
+
+## Krasj ved spawn (26.12 kl. 17:20), rettet i pirat2
+
+- Krasjlogg: 0x7c26a5, hodevridning (SCALLERS) i animasjonsmikseren, tom tabell.
+- BEVIST: spillet har faste lister over `textid` (0x7c7bee og 0x7c8ba1). Bare sett på lista får vridningstabellen `[sett+0x138]`. `ACT_SET_HUMAN_RC_MUSKET` sto ikke der, men fila hadde SCALLER-grupper. Kjørt gjennom spillets egen sjekk: gammelt navn avvist, `ACT_SET_HUMAN_GUARD` godtatt i begge lister.
+- Flere filer kan ha samme `textid` (spillet gjør det selv, f.eks. FUNGUS_SPORE og HUMAN). Filnavnet er fortsatt `HUMAN_RC_MUSKET.act`.
+- Bare `textid` er endret. `make_pirat.py` stopper på navn utenfor lista.
+- Samme filelog viser at `ANI_KANONREKYL.chm` nå lastes mange ganger uten krasj (runde 13b).

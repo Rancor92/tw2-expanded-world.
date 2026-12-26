@@ -68,8 +68,11 @@ for n in '57':
     for d in ('Walk', 'WalkBack', 'WalkLeft', 'WalkRight'): O[g + 'Tightened_' + d] = fra_helt(g + 'Tightened_' + d, 'STATE_Fight7Tightened_' + d)
     O[g + '_JumpBack'] = fra_helt(g + '_JumpBack', 'STATE_Fight7_JumpBack')
     a = H['SM_STATE_Arming7'].replace('SM_STATE_Arming7', 'SM_STATE_Arming' + n); O['SM_STATE_Arming' + n] = a
-top = re.search(r'.*?(?=    <ACTION )', hs, re.S)[0]; top = re.sub(r'textid="ACT_SET_HUMAN"', 'textid="ACT_SET_HUMAN_RC_MUSKET" baseFilename="HUMAN.act"', top)
+top = re.search(r'.*?(?=    <ACTION )', hs, re.S)[0]; top = re.sub(r'textid="ACT_SET_HUMAN"', 'textid="ACT_SET_HUMAN_GUARD" baseFilename="HUMAN.act"', top)
 xml = top + ''.join(O.values()) + '</SCRIPT>\n'
+# spillet har faste navnelister (0x7c7bee og 0x7c8ba1). Et sett med hodevridning (SCALLER) og ukjent navn krasjer i 0x7c26a5 (26.12 kl. 17:20)
+LISTE = {'ACT_SET_HERO', 'ACT_SET_HUMAN', 'ACT_SET_ORC_ASSASIN', 'ACT_SET_HUMAN_FEMALE', 'ACT_SET_HUMAN_GUARD', 'ACT_SET_HUMAN_STATUE'}
+assert re.search(r'<SCRIPT [^>]*?textid="([^"]*)"', xml)[1] in LISTE
 import xml.dom.minidom as X; X.parseString(xml.encode('latin1'))
 assert set(O) <= set(U) and set(O) <= ids and len(O) == 32, len(O)
 assert all(s in U or s in O for s in re.findall(r'srcTextId="([^"]*)"', xml)) and 'linkedVelOrient' not in xml
