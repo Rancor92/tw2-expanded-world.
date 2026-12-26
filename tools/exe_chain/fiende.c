@@ -25,7 +25,7 @@ typedef struct { char *sek; int init; u32 tprev; u32 seed; char *own[NO]; int no
                  int c_hp, c_dmg, c_avst, c_oml, c_arc, c_akt, c_fart, c_skade, c_v, c_g; int idbrann;
                  float mat[16]; float m2[16]; float pp[12], ep[12], hp_[12]; En e[NE]; float zref; int zinit;
                  int idtreff, idb1, idb2, idroyk, iddod, idsk[6][3]; float l[3]; Mk *mk; int lydinit, c_lyd, c_vol; float bvol, bpan;
-                 En my; float gref, vfor, vmin; u32 tg, tslag, tstoet, tskrap; int c_shp, c_land, c_treff, c_snu, c_mann, nmann; int mid[10]; } Data;
+                 En my; float gref, vfor, vmin; u32 tg, tslag, tstoet, tskrap; int c_shp, c_land, c_treff, c_snu, c_mann, nmann; int mid[10]; int trinn; u32 av, tpr; } Data;
 #define D ((Data*)DATA)
 
 static inline float fsq(float x){ __asm__("sqrtss %0,%0":"+x"(x)); return x; }
@@ -223,7 +223,7 @@ static void lok(float *m,float x,float y,float z,float *o){
 
 static int ini(int k,const char*sec,const char*key,int def){ return k?((int(SC*)(const char*,const char*,int,const char*))k)(sec,key,def,(const char*)S_INI):def; }
 static void start(void){
-    int k=0,h; if(D->init) return; D->init=1; D->seed=now()|1;
+    int k=0,h; if(D->init) return; D->init=1; ((void(*)(void))KINST)(); D->seed=now()|1;
     h=((int(SC*)(const char*))G(GMH))((const char*)S_K32);
     if(h) k=((int(SC*)(int,const char*))G(GPA))(h,(const char*)S_GPPI);
     D->c_hp=ini(k,"fiende","hp",100); D->c_dmg=ini(k,"fiende","dmg",10); D->c_avst=ini(k,"fiende","avstand",2500);
@@ -234,6 +234,29 @@ static void start(void){
     D->c_lyd=ini(k,"lyd","paa",1); D->c_vol=ini(k,"lyd","volum",70); if(D->c_vol<0) D->c_vol=0; if(D->c_vol>200) D->c_vol=200;
     if(D->c_hp<1) D->c_hp=1; if(D->c_v<1) D->c_v=900;
 }
+/* innkjøring: hver nye del slås på for seg (1 lagring/helse, 2 rormann, 3 mannskap, 4 lyd), 6 s hver ved roret. RCMusket\\steg.bin sier hvilken som er under prøve;
+   står den der ved neste start, krasjet spillet i den delen, og bare den slås av (av). 9 = ferdig. */
+#define PMS 6000
+typedef struct { u32 m; int steg; u32 av; int ok; } Steg;
+static int paa(int k){ return D->trinn>=k&&!((D->av>>k)&1); }
+static int stegfil(Steg *r,int skriv){
+    int k=((int(SC*)(const char*))G(GMH))((const char*)S_K32),f; u32 n=0; int (SC*gp)(int,const char*)=(int(SC*)(int,const char*))G(GPA);
+    int cf,rw,ch; if(!k) return -1; cf=gp(k,"CreateFileA"); rw=gp(k,skriv?"WriteFile":"ReadFile"); ch=gp(k,"CloseHandle"); if(!cf||!rw||!ch||!gp(k,"WriteFile")) return -1;
+    f=((int(SC*)(const char*,u32,u32,int,u32,u32,int))cf)("RCMusket\\steg.bin",skriv?0x40000000u:0x80000000u,1,0,skriv?2:3,0x80,0); if(f==-1) return 0;
+    ((int(SC*)(int,void*,u32,u32*,int))rw)(f,r,16,&n,0); ((int(SC*)(int))ch)(f); return n==16; }
+static void nestesteg(int fra,u32 T){
+    Steg r; while(fra<=4&&((D->av>>fra)&1)) fra++;
+    D->trinn=fra>4?9:fra; D->tpr=T; r.m=0x47455453; r.steg=fra>4?0:fra; r.av=D->av; r.ok=fra>4; stegfil(&r,1); }
+static void innkjor(u32 T){
+    Steg r; int i;
+    if(D->trinn==9) return;
+    if(!D->trinn){ i=stegfil(&r,0); if(i<0){ D->trinn=9; return; }
+        if(!i||r.m!=0x47455453||r.steg<0||r.steg>4){ D->av=0; nestesteg(1,T); return; }
+        D->av=r.av; if(r.steg){ D->av|=1u<<r.steg; nestesteg(r.steg+1,T); } else if(r.ok) D->trinn=9; else nestesteg(1,T);
+        return; }
+    if(T-D->tpr>PMS) nestesteg(D->trinn+1,T); }
+/* alt godkjent i en tidligere økt: slå på med en gang, også før roret tas */
+static void godkjent(void){ Steg r; if(stegfil(&r,0)==1&&r.m==0x47455453&&r.ok&&!r.steg){ D->av=r.av; D->trinn=9; } }
 static void aktiv(void){ if(D->c_akt>0&&G(AKTR)<D->c_akt) ((void(*)(int))AKTSET)(D->c_akt); }
 /* spillets eget navngitte lager på hvert objekt (obj+0x74); lagres og lastes med objektet (0x622520) */
 static int hent(char *o,const char *k,char *ut){ char *s=0; int i=0;
@@ -284,11 +307,12 @@ static void mittvedl(void){ En *e=&D->my; float a=e->hp/D->c_shp; vedlike(e,e->b
 /* hver båts tick */
 void c_tick(char *b){
     char *h=hero(),*a,*sm,t[16]; int i,f,ror,rc; En *e; u32 T;
-    start(); if(!h) return; aktiv();
+    if(!D->init){ start(); godkjent(); } if(!h) return; aktiv();
     a=P(b,0x178); rc=a&&shapes(a)>=100; ror=P(h,0x140)==b;
-    if(ror&&(sm=P(h,0x360))){                           /* hero.smt: res1 = 0 ikke RC-skip, 1 rett fram, 2 babord, 3 styrbord (0x32c > 0 gir moment om -z = styrbord) */
+    if(ror&&rc) innkjor(now());
+    if(ror&&paa(2)&&(sm=P(h,0x360))){                           /* hero.smt: res1 = 0 ikke RC-skip, 1 rett fram, 2 babord, 3 styrbord (0x32c > 0 gir moment om -z = styrbord) */
         float u=F(b,0x32c)*D->c_snu,g=F(sm,0x14c)>1.5f?0.06f:0.14f; F(sm,0x14c)=!rc?0:u>g?3:u<-g?2:1; }
-    if(!rc) return;
+    if(!rc||(ror&&!paa(1))) return;
     if(D->my.boat&&!(I(D->my.boat,8)&1)){ slippe(&D->my); mannbort(); D->nmann=0; }
     if(!(I(b,8)&1)) return;
     for(i=0;i<NO;i++) if(D->own[i]==b) goto eget;
@@ -299,7 +323,7 @@ void c_tick(char *b){
     e=&D->my;
     if(e->boat!=b){ if(e->boat&&!ror) return; if(e->boat) slippe(e); mannbort(); D->nmann=0; tom(e); e->boat=b; I(b,4)++; les(e,D->c_shp); }
     T=now(); if(T-e->tved>1000){ e->tved=T; mittvedl(); }
-    mannskap(b,T);
+    if(paa(3)) mannskap(b,T);
     return;                                              /* ditt skip er aldri fiende, heller ikke etter lasting */
   fremmed:
     for(i=0;i<NE;i++) if(D->e[i].boat==b) return;
@@ -385,7 +409,7 @@ void c_ai(char *pb){
     D->tprev=T; if(dt>0.1f) dt=0.1f; if(dt<0) dt=0;
     G(G_EIER)=(int)hero();
     pa=P(pb,0x178); ps=P(pb,0x24); if(!pa||!ps) return;
-    lyd(pb,pa,T); D->bvol=0;
+    if(paa(4)) lyd(pb,pa,T); D->bvol=0;
     getpose(pa,D->pp); pv=getv(pa,0xe8,pv_); pv_[0]=pv[0]; pv_[1]=pv[1]; stoet(pb,pa,ps,pv_,T,dt);
     for(i=0;i<NE;i++) if(D->e[i].boat) break;
     if(i==NE) return;

@@ -225,3 +225,13 @@ Første uttrekk manglet 39 teksturer (navn limt til «TexS0» ble ikke gjenkjent
 - Ladetid: 10 s uten mannskap, 1 s mindre per mann, 4 s med 6 eller flere (celle 0xf1bdf0). Plassene er fra RCs Ship_11_2.cfg; plass 7-10 er dekksfolk.
 - Antall: `RC_SKIP_MANN` på skipet hvis det er satt, ellers `skip.ini` `[mannskap] antall` (standard 4, midlertidig til selgeren finnes).
 - `make_fiende6.py`: 143/143. ANTATT: at modellista tåler å brukes fra skipets tikk, og at mannskapet ikke sitrer mot dekket.
+
+## 20. Runde 7: krasj ved ombordstigning i runde 6, tidlig krasjlogger og innkjøring
+
+Observert: spillet krasjet straks spilleren gikk ombord (runde 6, exe 49f47a6a). Ingen ny `kanon_krasj.bin`; siste leste filer `BOAT_GET_UP.chm`, `SWIMMING_IDLE.chm`, `Hint.dds`; ingen `MANN_*.chv` åpnet.
+
+- BEVIST: krasjloggeren ble installert i `leskanon`, etter `c_tick` og lyden i første tikk ved roret. Den kunne ikke fange en krasj der.
+- AVKREFTET som årsak: feiljustert SSE, minnevern/opptatt område 0xf16000-0xf1bdf4, navnelageret (0x6234d0/0x6222b0 kjørt ekte i emulator, FREG brukte 0x6222b0 i samme økt), argumentene til 0x4591d0 (kjørt ekte med laster-attrapper).
+- UKJENT: selve årsaken. Figurlasteren 0xb04d60 er ikke kjørt ekte.
+- Runde 7: `kinst` kalles først av alt i `start()`. Lagring, rormann, mannskap og lyd slås på hver for seg, 6 s mellom. `RCMusket\steg.bin` ('STEG', steg, avslått-maske, ferdig) sier hva som er under prøve; står steget der ved neste start, slås bare den delen av. Avslutter man spillet midt i et steg, regnes det også som krasj. Slett `steg.bin` for å prøve alt på nytt.
+- 146/146, exe f5ce17bf.
