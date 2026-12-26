@@ -150,3 +150,13 @@ Fienden seilte, sirklet (ca. 480–1050) og flyktet ved 30 HP, også over sektor
 **Runde 2b** (`make_fiende2b.py` → 9983b58a…, 107/107): høyde (glidende snitt av spillerskipets høyde), rett kjøl og gynging settes av
 fiende.c hver frame med samme fartskall som før; spillets flytefysikk trengs ikke. FREG-posten har nå aktivt område ([0xdd4888]) i +44.
 UKJENT: hvorfor båtens tick først kom på ca. 1030 enheter når området er satt til 2400 (mulig: synlighetsmasken [sektor+0x1c0] i 0x597caa).
+
+## 15. Test runde 2b, og RCs lyd-, brann- og skadesystem for skip (26.12)
+**Test 2b:** «fiendeskipet så bra ut»; registrert på ca. 1800 enheter (aktivt område 2400), z −123…−126 mens det seilte. 4 FSKY, 8 FPTR, SENK.
+**RC (BEVIST, filer og Main.par):**
+- Lydobjekter: CUE_SHIP = SHIP_KEEL_WATER_2_LOOP; CUE_SAIL = SAILS_FLAP, SAILS_MOUNT, SAILS_UNMOUNT, BOOM_MOVEMENT(_STOP);
+  CUE_WHEEL = STERRIN_WHEEL; CUE_SHIP_TURN_SPLASH = MEDIUM_SIDE_SPLASH; små/middels/store plask foran og på siden;
+  CUES_SHIP_BURN = FIRE_SHIP_L_START/LOOP/END. SHIP_CREAK (31 filer) finnes i lydbanken.
+- Skrogdelene SHIP_01_1…6 (de skonnerten bruker) har skadetrinn _D1…_D3.vdf, og egen brann per del (ShipBurn\front/back/left/right_burta*).
+- ANTATT: hvordan RC styrer volum/valg etter fart og sving er ikke lest ut av koden; navnene viser inndelingen.
+**Uttrekk:** `tools/rc_ship/skip_rc/` (391 filer, 43,8 MB, leser bare RC) → `RCMusket_staging\skip_rc\samlet.bin/.tsv`.
