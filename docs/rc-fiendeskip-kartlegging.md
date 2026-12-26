@@ -214,3 +214,14 @@ HERO.act: length = hele fila, start = -fra * 100/7.
 **Mannskap:** TW2s effektklasser tar `.chv?.chm`, ikke `.cmp` (der er alle 356 klassene av type 274, enheter). Figurene må slås sammen til én .chv.
 Plassering finnes i RCs `Ship_11_2.cfg` (CREW_CANNON_* er barn av kanonene, CREW_LINES_* av tauene, CREW_STAND/SWEEP/DECK_* fritt på dekk).
 Første uttrekk manglet 39 teksturer (navn limt til «TexS0» ble ikke gjenkjent). Rettet; tillegget hentes av `hent_mannskap2_rc.*` (62 MB).
+
+## 19. Runde 6: synlig mannskap (26.12)
+
+- Figurer: `make_mannskap.py` samler kropp, hode og hatt/hår fra RCs CREW_nn.cmp i én .chv per mann (6 stykker) -> `ZZ_RCSkonnert_6.wd`. Teksturer som TW2 har fra før, legges ikke inn.
+- Visning: spillets egen liste over frittstående modeller. `0x4591d0(4, "modell.chv?anim.chm", matrise, 0, 0)` -> id; `0x453030(id)` bruker matrisen i posten (liste 0xd6eff4, antall 0xd6eff8,
+  100 byte per post: id, modus, matrise +8); `0x451f30(id, bilde)`; `0x4521c0(id)` fjerner. Modus 4 sendes til tegning hver frame i `0x4532c0` (bryter 0xd6ed04 = 1).
+  Effekter driver ikke animasjonen selv; derfor denne veien. Verdensposisjon = sektor+0x310 / +0x314 + lokal posisjon.
+- `ANI_CREW_CANNON*.chm`: 0-130 sitter klar, 130-417 lader. Bildet følger den virkelige ladetiden per side.
+- Ladetid: 10 s uten mannskap, 1 s mindre per mann, 4 s med 6 eller flere (celle 0xf1bdf0). Plassene er fra RCs Ship_11_2.cfg; plass 7-10 er dekksfolk.
+- Antall: `RC_SKIP_MANN` på skipet hvis det er satt, ellers `skip.ini` `[mannskap] antall` (standard 4, midlertidig til selgeren finnes).
+- `make_fiende6.py`: 143/143. ANTATT: at modellista tåler å brukes fra skipets tikk, og at mannskapet ikke sitrer mot dekket.

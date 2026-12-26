@@ -1,7 +1,8 @@
 /* Fiendeskip for TW2: seiler (jage / sirkle / flykte / patrulje etter RCs oppførsler), skyter, tar skade, synker.
    Runde 3: skadelag på skroget, brann og røyk festet til skipet, og seilelyder (egen mikser i egen tråd).
+   Runde 6: synlig mannskap som lader kanonene; ladetiden følger antallet.
    Runde 4: ditt skip har egen helse, lagret på selve skipet i savegamen; tar skade av land, sammenstøt og treff; ror-tilstand for RC-skip.
-   Bygges av make_fiende4.py (gcc -m32, fast adresse). Alle adresser kommer fra fiende_adr.h. */
+   Bygges av make_fiende6.py (gcc -m32, fast adresse). Alle adresser kommer fra fiende_adr.h. */
 #include "fiende_adr.h"
 typedef unsigned int u32;
 #define I(p,o) (*(int*)((char*)(p)+(o)))
@@ -24,7 +25,7 @@ typedef struct { char *sek; int init; u32 tprev; u32 seed; char *own[NO]; int no
                  int c_hp, c_dmg, c_avst, c_oml, c_arc, c_akt, c_fart, c_skade, c_v, c_g; int idbrann;
                  float mat[16]; float m2[16]; float pp[12], ep[12], hp_[12]; En e[NE]; float zref; int zinit;
                  int idtreff, idb1, idb2, idroyk, iddod, idsk[6][3]; float l[3]; Mk *mk; int lydinit, c_lyd, c_vol; float bvol, bpan;
-                 En my; float gref, vfor, vmin; u32 tg, tslag, tstoet, tskrap; int c_shp, c_land, c_treff, c_snu; } Data;
+                 En my; float gref, vfor, vmin; u32 tg, tslag, tstoet, tskrap; int c_shp, c_land, c_treff, c_snu, c_mann, nmann; int mid[10]; } Data;
 #define D ((Data*)DATA)
 
 static inline float fsq(float x){ __asm__("sqrtss %0,%0":"+x"(x)); return x; }
@@ -229,7 +230,7 @@ static void start(void){
     D->c_oml=ini(k,"fiende","omlading_ms",9000); D->c_arc=ini(k,"fiende","bredside",45); D->c_akt=ini(k,"fiende","aktiv_radius",2400);
     D->c_fart=ini(k,"fiende","fart",120); D->c_skade=ini(k,"fiende","skade",4);
     D->c_v=ini(k,"kanon","kulefart",900); D->c_g=ini(k,"kanon","tyngde",98);
-    D->c_snu=ini(k,"ror","snu",0)?-1:1; D->c_shp=ini(k,"skiphelse","hp",100); D->c_land=ini(k,"skiphelse","land",100); D->c_treff=ini(k,"skiphelse","treff",3); if(D->c_shp<1) D->c_shp=1;
+    D->c_mann=ini(k,"mannskap","antall",4); D->c_snu=ini(k,"ror","snu",0)?-1:1; D->c_shp=ini(k,"skiphelse","hp",100); D->c_land=ini(k,"skiphelse","land",100); D->c_treff=ini(k,"skiphelse","treff",3); if(D->c_shp<1) D->c_shp=1;
     D->c_lyd=ini(k,"lyd","paa",1); D->c_vol=ini(k,"lyd","volum",70); if(D->c_vol<0) D->c_vol=0; if(D->c_vol>200) D->c_vol=200;
     if(D->c_hp<1) D->c_hp=1; if(D->c_v<1) D->c_v=900;
 }
@@ -248,6 +249,36 @@ static void les(En *e,int maks){ char t[16]; int i,n=0; e->hp=maks; if(hent(e->b
 static void tom(En *e){ int i; for(i=0;i<(int)(sizeof(En)/4);i++) ((int*)e)[i]=0; }
 static char *hero(void){ return *(char**)HERO_PTR; }
 
+/* mannskap: frittstående modeller i spillets egen liste (0x4591d0, modus 4 = tegnes hver frame), plass og bilde settes hver tikk */
+typedef struct { float x,y,z,c,s; int slag,len; const char *sti; } Plass;
+static const Plass PL[10]={{-33.90f,94.90f,-15.80f,-0.08814f,0.99611f,0,130,"MOD\\RC\\MANN_1.chv?MOD\\RC\\ANI_KANON1.chm"},
+    {30.70f,95.20f,-15.20f,-0.00000f,-1.00000f,1,130,"MOD\\RC\\MANN_2.chv?MOD\\RC\\ANI_KANON3.chm"},
+    {-35.50f,175.50f,-18.20f,0.05674f,0.99839f,0,130,"MOD\\RC\\MANN_3.chv?MOD\\RC\\ANI_KANON3.chm"},
+    {33.50f,174.90f,-18.00f,-0.00000f,-1.00000f,1,130,"MOD\\RC\\MANN_4.chv?MOD\\RC\\ANI_KANON2.chm"},
+    {-26.30f,230.40f,-15.10f,0.05674f,0.99839f,0,130,"MOD\\RC\\MANN_5.chv?MOD\\RC\\ANI_KANON3.chm"},
+    {24.30f,229.50f,-15.10f,-0.00000f,-1.00000f,1,130,"MOD\\RC\\MANN_6.chv?MOD\\RC\\ANI_KANON2.chm"},
+    {-17.60f,35.50f,-4.10f,-0.04624f,0.99893f,2,133,"MOD\\RC\\MANN_3.chv?MOD\\RC\\ANI_SKRUBB.chm"},
+    {-0.10f,138.70f,-15.40f,1.00000f,-0.00000f,2,1215,"MOD\\RC\\MANN_5.chv?MOD\\RC\\ANI_STA.chm"},
+    {21.00f,11.40f,-1.40f,-0.00000f,-1.00000f,2,1215,"MOD\\RC\\MANN_1.chv?MOD\\RC\\ANI_STA.chm"},
+    {-6.30f,229.40f,-13.80f,-0.65500f,-0.75563f,2,220,"MOD\\RC\\MANN_4.chv?MOD\\RC\\ANI_KOST.chm"}};
+static char *modell(int id){ char *p=*(char**)0xd6eff4; int n=G(0xd6eff8),i; for(i=0;i<n;i++,p+=100) if(I(p,0)==id) return p; return 0; }
+static void mannbort(void){ int i; for(i=0;i<10;i++) if(D->mid[i]){ if(modell(D->mid[i]-1)) ((void(*)(int))MODFJERN)(D->mid[i]-1); D->mid[i]=0; } }
+static void mannskap(char *b,u32 T){
+    char *s=P(b,0x24),*p,t[16]; float *B=&F(b,0x28),*W=D->m2,f; int i,j,n,ny=0,id,lade; u32 si; const Plass *q;
+    if(!s) return;
+    if(!D->nmann){ i=hent(b,"RC_SKIP_MANN",t); n=0; if(i) for(j=0;j<i;j++) n=n*10+(t[j]-'0'); else n=D->c_mann; D->nmann=(n<0?0:n>10?10:n)+1; }
+    n=D->my.hp>0?D->nmann-1:0; j=n>6?6:n; lade=10000-1000*j; G(G_LADE)=lade;     /* 0 mann 10 s, 6 eller flere 4 s */
+    for(i=0;i<10;i++){ q=&PL[i];
+        if(i>=n){ if(D->mid[i]){ if(modell(D->mid[i]-1)) ((void(*)(int))MODFJERN)(D->mid[i]-1); D->mid[i]=0; } continue; }
+        for(j=0;j<3;j++){ W[j]=q->c*B[j]+q->s*B[4+j]; W[4+j]=-q->s*B[j]+q->c*B[4+j]; W[8+j]=B[8+j]; W[12+j]=q->x*B[j]+q->y*B[4+j]+q->z*B[8+j]+B[12+j]; }
+        W[3]=W[7]=W[11]=0; W[15]=1; W[12]+=I(s,0x310); W[13]+=I(s,0x314);
+        p=D->mid[i]?modell(D->mid[i]-1):0;
+        if(!p){ if(ny) continue; ny=1; id=((int(*)(int,const char*,float*,int,int))MODNY)(4,q->sti,W,0,0); D->mid[i]=id>=0?id+1:0; if(id<0) continue; }
+        else { for(j=0;j<16;j++) F(p,8+4*j)=W[j]; ((void(*)(int))MODPLASS)(D->mid[i]-1); }
+        if(q->slag<2){ si=T-(u32)G(q->slag?G_COOLR:G_COOLL); f=si<(u32)lade?130+287.0f*si/lade:(float)((T*3/100+i*37)%130); }
+        else f=(float)((T*3/100+i*53)%q->len);
+        ((void(*)(int,float))MODBILDE)(D->mid[i]-1,f); }
+}
 /* skadelag og brann på ditt skip: brann først når det er ille */
 static void mittvedl(void){ En *e=&D->my; float a=e->hp/D->c_shp; vedlike(e,e->boat,a<=0?0:a<=0.15f?0.4f:a<=0.3f?0.6f:1); }
 /* hver båts tick */
@@ -258,15 +289,17 @@ void c_tick(char *b){
     if(ror&&(sm=P(h,0x360))){                           /* hero.smt: res1 = 0 ikke RC-skip, 1 rett fram, 2 babord, 3 styrbord (0x32c > 0 gir moment om -z = styrbord) */
         float u=F(b,0x32c)*D->c_snu,g=F(sm,0x14c)>1.5f?0.06f:0.14f; F(sm,0x14c)=!rc?0:u>g?3:u<-g?2:1; }
     if(!rc) return;
-    if(D->my.boat&&!(I(D->my.boat,8)&1)) slippe(&D->my);
+    if(D->my.boat&&!(I(D->my.boat,8)&1)){ slippe(&D->my); mannbort(); D->nmann=0; }
+    if(!(I(b,8)&1)) return;
     for(i=0;i<NO;i++) if(D->own[i]==b) goto eget;
     if(ror) sett(b,"RC_SKIP_EIER","1"); else if(!hent(b,"RC_SKIP_EIER",t)) goto fremmed;
     i=D->nown++&(NO-1); if(D->own[i]) rel(D->own[i]); D->own[i]=b; I(b,4)++;
   eget:
     if(ror) for(i=0;i<NE;i++) if(D->e[i].boat==b) slippe(&D->e[i]);
     e=&D->my;
-    if(e->boat!=b){ if(e->boat&&!ror) return; if(e->boat) slippe(e); tom(e); e->boat=b; I(b,4)++; les(e,D->c_shp); }
+    if(e->boat!=b){ if(e->boat&&!ror) return; if(e->boat) slippe(e); mannbort(); D->nmann=0; tom(e); e->boat=b; I(b,4)++; les(e,D->c_shp); }
     T=now(); if(T-e->tved>1000){ e->tved=T; mittvedl(); }
+    mannskap(b,T);
     return;                                              /* ditt skip er aldri fiende, heller ikke etter lasting */
   fremmed:
     for(i=0;i<NE;i++) if(D->e[i].boat==b) return;
