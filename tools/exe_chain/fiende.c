@@ -247,17 +247,17 @@ static int stegfil(void *r,int skriv,const char *navn,u32 len){
 static const char SFIL[]="RCMusket\\steg.bin";
 static void nestesteg(int fra,u32 T){
     Steg r; while(fra<=4&&((D->av>>fra)&1)) fra++;
-    D->trinn=fra>4?9:fra; D->tpr=T; r.m=0x47455453; r.steg=fra>4?0:fra; r.av=D->av; r.ok=fra>4; stegfil(&r,1,SFIL,16); }
+    D->trinn=fra>4?9:fra; D->tpr=T; r.m=0x32475453; r.steg=fra>4?0:fra; r.av=D->av; r.ok=fra>4; stegfil(&r,1,SFIL,16); }
 static void innkjor(u32 T){
     Steg r; int i;
     if(D->trinn==9) return;
     if(!D->trinn){ i=stegfil(&r,0,SFIL,16); if(i<0){ D->trinn=9; return; }
-        if(!i||r.m!=0x47455453||r.steg<0||r.steg>4){ D->av=0; nestesteg(1,T); return; }
+        if(!i||r.m!=0x32475453||r.steg<0||r.steg>4){ D->av=0; nestesteg(1,T); return; }
         D->av=r.av; if(r.steg){ D->av|=1u<<r.steg; nestesteg(r.steg+1,T); } else if(r.ok) D->trinn=9; else nestesteg(1,T);
         return; }
     if(T-D->tpr>PMS) nestesteg(D->trinn+1,T); }
 /* alt godkjent i en tidligere økt: slå på med en gang, også før roret tas */
-static void godkjent(void){ Steg r; if(stegfil(&r,0,SFIL,16)==1&&r.m==0x47455453&&r.ok&&!r.steg){ D->av=r.av; D->trinn=9; } }
+static void godkjent(void){ Steg r; if(stegfil(&r,0,SFIL,16)==1&&r.m==0x32475453&&r.ok&&!r.steg){ D->av=r.av; D->trinn=9; } }
 static void aktiv(void){ if(D->c_akt>0&&G(AKTR)<D->c_akt) ((void(*)(int))AKTSET)(D->c_akt); }
 /* spillets eget navngitte lager på hvert objekt (obj+0x74); lagres og lastes med objektet (0x622520) */
 static int hent(char *o,const char *k,char *ut){ char *s=0; int i=0;
@@ -328,7 +328,7 @@ void c_tick(char *b){
     if(!D->init){ start(); godkjent(); } vern(); if(!h) return; aktiv();
     a=P(b,0x178); rc=a&&shapes(a)>=100; ror=P(h,0x140)==b;
     if(ror&&rc) innkjor(now());
-    if(ror&&paa(2)&&(sm=P(h,0x360))){                           /* hero.smt: res1 = 0 ikke RC-skip, 1 rett fram, 2 babord, 3 styrbord (0x32c > 0 gir moment om -z = styrbord) */
+    if(ror&&paa(2)&&(sm=P(h,HELT_SM))){                           /* hero.smt: res1 = 0 ikke RC-skip, 1 rett fram, 2 babord, 3 styrbord (0x32c > 0 gir moment om -z = styrbord) */
         float u=F(b,0x32c)*D->c_snu,g=F(sm,0x14c)>1.5f?0.06f:0.14f; F(sm,0x14c)=!rc?0:u>g?3:u<-g?2:1; }
     if(!rc||(ror&&!paa(1))) return;
     if(D->my.boat&&!(I(D->my.boat,8)&1)){ slippe(&D->my); mannbort(); D->nmann=0; }

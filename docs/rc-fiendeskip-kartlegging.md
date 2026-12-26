@@ -197,7 +197,7 @@ Skraping: terreng over kjølen i minst 12 i fart = 1 per 1,2 s. Fiendetreff: 3 p
 `skip.ini` `[skiphelse] hp=100 land=100 treff=3`. Loggpost `GRUN`.
 
 **Ror:** RCs `SM_STATE_ShipIdle` = `SHIPS\CREW_WHEEL\ANI_CREW_WHEEL.chm`, 861 bilder. TW2s armbevegelser legges bare på i tilstand 71 (`0x50bc84`).
-`tools/rc_ship/mannskap/make_ror.py` lager en ny tilstand (878) som velges når `res1` > 0,5; exe-en setter res1 (helt+0x360 -> +0x14c) bare på RC-skip. Mangler .chm-fila.
+`tools/rc_ship/mannskap/make_ror.py` lager en ny tilstand (878) som velges når `res1` > 0,5; exe-en setter res1 (helt+0x3f8 -> +0x14c; +0x360 var feil, se §22) bare på RC-skip. Mangler .chm-fila.
 
 **Mannskap (kartlagt):** RCs CREW_* er `PRESETS\CREW_nn.cmp?...\ANI_CREW_*.chm`; TW2s effektklasser støtter `modell?animasjon` (SHORT_BOW).
 Butikker: `TwoWorlds2Shops.eco`, `ec.CreateUnitShop`, `ec.AddObjectToShop`, `ec.SetUnitShopCanSell`. UKJENT: hvordan en ny selger plasseres og varelista fylles.
@@ -245,3 +245,13 @@ Runde 7 i spillet: innkjøringen gikk gjennom (`steg.bin` = ferdig, ingenting av
 - ANTATT: LOD-fiksen (loadlevelmargin 3000, aktiv siden 25.12 22:43) er utløsende; RC-kanoneffektene kom omtrent samtidig og er ikke utelukket. ANTATT: krasjen ved ombordstigning i runde 6 er den samme.
 - UKJENT: hva som skriver 0x01-bytene. (0xb562be, 0x01010101 * maske, er bare fargemasken.)
 - Runde 8: krok ved 0xb1cfd0 + sjekk hver tikk. Uleselig peker -> `RCMusket\vern.bin` (0xe44400-0xe44e00, første gang per økt) og siste friske verdi settes tilbake. 151/151, exe b5d8e398.
+
+## 22. Runde 9: feil adresse for heltens tilstandsmaskin (ombordkrasjen)
+
+- BEVIST: krasj 0xc0000005 i vår egen `c_tick` (0xf18155, exe b5d8e398) straks roret ble tatt: `eax = [helt+0x360] = 0xd5f5ffff`, lest på +0x14c.
+- BEVIST: tilstandsmaskinen er `helt+0x3f8` (0x53a020: `mov ecx,[esi+0x3f8]` foran 0x89bc80, 47 andre lesere). `helt+0x360` er et annet felt. Feilen kom i runde 4.
+- BEVIST: når søppelverdien tilfeldigvis var lovlig, skrev vi 0,0-3,0 inn i fremmed minne hver tikk. Rormannen kan derfor aldri ha virket før runde 9.
+- BEVIST: variabelnumrene (navnetabell 0xa3eae2-0xa3ece0): sneak 12, onboat 56, res2 62, res1 63.
+- §21 antok at ombordkrasjen var samme krasj som 0xb1cfdb. Det var feil: to forskjellige krasjer.
+- Testriggen brukte samme feile adresse. HELT_SM leses nå ut av spillets egen instruksjon ved bygging.
+- `steg.bin` har nytt merke (STG2), så innkjøringen går én gang til. 152/152, exe 46faa7e4.

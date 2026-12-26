@@ -1,0 +1,2307 @@
+r"""Runde 9: heltens tilstandsmaskin er +0x3f8 (ikke +0x360), se docs 22. Bygger på runde 8:
+Runde 8: vern om grafikkpekerne (krasj 0xb1cfdb), rettet loggnavn. Bygger på runde 7:
+Runde 7: krasjloggeren først, og innkjøring av hver ny del (RCMusket\steg.bin). Bygger på runde 6:
+Runde 6: synlig mannskap og ladetid etter antall, se docs §19. Bygger på runde 5:
+Runde 5: rorets utslag til hero.smt (res1 = 1/2/3), se docs §18. Bygger på runde 4:
+Runde 4 (Rancor 26.12: skipet tar skade av land, helsa huskes, roranimasjon på RC-skip): se docs §17. Bygger på runde 3:
+Fiendeskip runde 3 (Rancor 26.12: «fysisk skade på skroget, evt at det brenner … lydeffekter når man seiler»): RCs skadelag (FX_RC_SKADE_*),
+skipsbrann og røyk festet til fiendeskipet, og seilelyder fra egen mikser styrt av fart, sving, ror og seil. Bygger på runde 2b:
+Fiendeskip runde 2b (Rancor 26.12: «det ligger veldig lavt i vannet før fysikken blir aktivert») – som runde 2, pluss: høyde, rett kjøl
+og gynging styres av vår kode, uavhengig av spillets flytefysikk.
+Runde 2 (Rancor 26.12: «Du skal fikse et skip som gir meg skade, mottar skade og kan seile rundt med logikken fra RC»).
+Fiendelogikken er skrevet om i C (fiende.c). Rettet: skudd, treffsjekk og effekter bruker nå riktig sektor (før: heltens sektor),
+sikting mot spillerens skip med forhold, seiling (jage/sirkle/flykte/patrulje, unngår land), skade på helten, synking.
+Bygger på kanoner runde 8b (se make_kanon12b.py) og runde 1c (aktivt område).
+usage: make_fiende9.py <TwoWorlds2_RCMusket_Skonnert.exe (07b4e4a4)> <ut>"""
+import struct, hashlib, sys, math, pefile, keystone
+from unicorn import Uc, UC_ARCH_X86, UC_MODE_32, UC_PROT_ALL
+from unicorn.x86_const import *
+IN, OUT = sys.argv[1:3]
+sha = lambda b: hashlib.sha256(b).hexdigest()
+data = bytearray(open(IN, 'rb').read()); orig = bytes(data)
+pe = pefile.PE(IN, fast_load=True); IB = pe.OPTIONAL_HEADER.ImageBase
+off = lambda v: pe.get_offset_from_rva(v - IB)
+res = []
+def check(n, ok, info=''): res.append(bool(ok)); print('PASS' if ok else 'FAIL', n, info)
+WSITE, WBACK, WZOOMSKIP = 0x4dfee0, 0x4dfee6, 0x4dff6f
+TSITE = 0x7abd4d
+GTC, GAKS, CREATE, WRITE, HERO_PTR = 0xc7c234, 0xc7c438, 0xc7c230, 0xc7c178, 0xdd4b6c
+LOOKUP, ALLOC, CTOR, SECTFN, LAUNCH, EFFECT = 0x4cb910, 0xa59e50, 0x7b50c0, 0x468a10, 0x7b8f80, 0x599e50
+LYD = 0xf10153
+CODE, DAT = 0xf11800, 0xf10c00
+G_ELEV, G_PREVL, G_PREVR, G_COOLL, G_COOLR, G_ID, G_LOGH, G_N, G_FX, G_I, G_CE, G_SE, G_LAUNCHED = DAT, DAT + 4, DAT + 8, DAT + 12, DAT + 16, DAT + 20, DAT + 24, DAT + 28, DAT + 32, DAT + 36, DAT + 40, DAT + 44, DAT + 48
+G_TRACK, G_TRN, G_TRLOGH, TRH, S_TRLOG = DAT + 52, DAT + 56, DAT + 60, DAT + 0x260, DAT + 0x280
+TRFRAMES = 240
+V = DAT + 0x300               # runde 3: tilstand og INI-verdier
+G_KINIT, G_REML, G_REMR, G_T0L, G_T0R, G_OVR, G_GST, G_RNG, G_SALVEMS, G_SAVEOVR, G_L0 = [V + 4 * i for i in range(11)]
+S_KSEC, S_KKEYS = DAT + 0x340, DAT + 0x350
+KDEF = dict(kulefart=900, tyngde=98, rekkevidde=8000, salve_ms=200, emax=20, vannjust=0)
+D2 = 0xf12400                 # runde 4: egen dataplass etter kodeområdet (DAT+0x400 er skip-koden)
+SL_M, SL_WZ, SL_AGE, MAT2, G_FX2, G_WZ, G_VJ, S_SPL, S_NAME2 = D2, D2 + 0x20, D2 + 0x40, D2 + 0x80, D2 + 0xc0, D2 + 0xc4, D2 + 0xc8, D2 + 0xd0, D2 + 0xf0
+G_FX3, S_TREFF = D2 + 0xcc, D2 + 0x100
+HCODE, SREC, POSE2, G_SLH, S_SLOG, ENDF = 0xf12600, D2 + 0x120, D2 + 0x180, D2 + 0x1b0, D2 + 0x1c0, 0x7b6810
+RECN = 80
+VCODE = 0xf12900
+KCODE = 0xf12b00
+KD = 0xf12e00
+G_PREVF, G_KINST, S_SUEF, S_IBRP, S_KLOG = KD, KD + 4, KD + 0x10, KD + 0x30, KD + 0x40
+KBUF = 0xf13000
+VTSTUB, VTE, VTORIG = 0xf12e80, 0xca46ec + 0x90, 0x7b0f40
+G_C1, G_C2 = KD + 0x5c, KD + 0x60      # sto på +0x50, midt i S_KLOG (derfor 'kanon_k')
+VT2, VTE2, VT2ORIG, KEEPC = 0xf12f00, 0xca46ec + 0x28, 0x7b0820, 0xf13700
+KS_ = 0xf13900
+SL_KM, SL_LX, SL_LY, SL_LZ, G_NKEEP, G_NTICK = KS_, KS_ + 0x20, KS_ + 0x40, KS_ + 0x60, KS_ + 0x80, KS_ + 0x84
+G_TZ, TERRH, TCODE, K_VEGG = KS_ + 0x90, 0x462780, 0xf13800, KS_ + 0x94
+FCODE, FD = 0xf14000, 0xf15000
+FREG, FAI, FVAKT, FNORM, G_SEK = FCODE, FCODE + 5, FCODE + 10, FCODE + 15, 0xf1b300
+S_OWN = 0xf1b300 + 0x24
+E_BOAT, E_HP, E_T0, E_REM, E_SIDE, E_ELEV, E_TLAST, E_DEAD = [FD + 8 * i for i in range(8)]
+G_OWN, G_EIER, F_INIT, F_HP, F_DMG, F_R2, F_OML, F_TAN, F_V, F_G = [FD + 0x40 + 4 * i for i in range(10)]
+F_MIN2, F_HALF, F_R2D, F_EMAX, F_ONE, F_ABSM = FD + 0x68, FD + 0x6c, FD + 0x70, FD + 0x74, FD + 0x78, FD + 0x7c
+F_BOX = FD + 0x280
+F_A, F_SAVEL, F_PB, F_SIDET, F_DEG = FD + 0xa0, FD + 0xa4, FD + 0xa8, FD + 0xac, FD + 0xb0
+POSEE, POSEP, POSEH = FD + 0x100, FD + 0x140, FD + 0x180
+NE = 2
+FDEF = dict(hp=100, dmg=10, avstand=5000, omlading_ms=10000, bredside=60, aktiv_radius=2400)
+AKTR, AKTSET, F_AKTR = 0xdd4888, 0x411720, FD + 0x2f0
+BOXES = [(-53.0, 50.0, -54.0, 308.0, -62.0, 30.0),    # skrog i .phs-ramma (cfg - O): SHIP x -50..47, y -46..300, z -61..16 (meshkilde) + litt
+         (-30.0, 30.0, -30.0, 370.0, 16.0, 265.0),    # master (x -23..20, z ..224, topp 261) og gaffelseil (x -5..2, y -26..367, z 34..206)
+         (-82.0, 80.0, 210.0, 238.0, 16.0, 226.0)]    # råseil foran (x -79..76, y 217..230, z 19..223)
+BOX = BOXES[0]
+FSTR = {FD + 0x200: b'fiende\0'}
+_q = FD + 0x210; FKEY = {}
+for _k in FDEF: FKEY[_k] = _q; FSTR[_q] = _k.encode() + b'\0'; _q += len(_k) + 1
+NSL, MAXAGE = 8, 3000
+KKOFF = {}; _p = 0
+for _k in KDEF: KKOFF[_k] = S_KKEYS + _p; _p += len(_k) + 1
+GMH, GPA, OVRCELL = 0xc7c2a8, 0xc7c2a4, 0xddf6c8
+S_K32, S_GPPI, S_INI = 0xf10ac0, 0xf10ad0, 0xf10af0      # strengene fra skip (make_skip.py)
+POSE, MAT, REC, WR, TMP = DAT + 0x40, DAT + 0x80, DAT + 0xc0, DAT + 0xe0, DAT + 0xe4
+K = DAT + 0x100        # konstanter
+S_NAME, S_WAV, S_LOG, S_FX = DAT + 0x180, DAT + 0x1a0, DAT + 0x1c0, DAT + 0x1e0
+TAB = DAT + 0x200           # munninger cfg - O: babord 3, styrbord 3
+KV = dict(STEP=1.0, EMAX=20.0, EMIN=0.0, DEG=math.pi / 180, ONE=1.0, S254=2.54, S2540=25.4, WL=28.5, VTOL=10.0)
+OO = (1.6, -152.0, 28.5)
+MUZ = {-1: [(-55.0, -57.1, 15.0), (-56.7, 23.5, 12.6), (-47.5, 78.4, 15.7)], 1: [(55.0, -56.8, 15.0), (57.8, 22.9, 12.2), (48.6, 77.5, 15.1)]}
+TABV = [c - o for side in (-1, 1) for m in MUZ[side] for c, o in zip(m, OO)]
+KOFF = {k: K + 4 * i for i, k in enumerate(KV)}
+STRS = {S_NAME: b'MIS_RC_KANONKULE\0', S_SPL: b'FX_RC_KANON_VANN\0', S_NAME2: b'MIS_STONE\0', S_TREFF: b'FX_RC_KANON_LAND\0', S_SLOG: b'RCMusket\\kanon_slutt.bin\0', S_SUEF: b'SetUnhandledExceptionFilter\0', S_IBRP: b'IsBadReadPtr\0', S_KLOG: b'RCMusket\\kanon_krasj.bin\0', S_WAV: b'RCMusket\\kanon.wav\0', S_LOG: b'RCMusket\\kanon.bin\0', S_FX: b'FX_RC_KANON_SKUDD\0', S_TRLOG: b'RCMusket\\kanon_spor.bin\0', S_KSEC: b'kanon\0', S_KKEYS: b''.join(k.encode() + b'\0' for k in KDEF)}
+COOL_MS, ELEV0 = 4000, 5.0
+G_LADE = 0xf1bdf0       # ladetid i ms, settes av mannskap() i fiende.c
+check('inn = TwoWorlds2_RCMusket_Skonnert.exe (07b4e4a4...)', sha(orig).startswith('07b4e4a4edcb6af4'))
+check('0x4dfee0 = mov eax,[esp+4] / test eax,eax / je 0x4dff6f', bytes(data[off(WSITE):off(WSITE) + 8]) == bytes.fromhex('8b44240485c00f84')
+      and WSITE + 12 + struct.unpack_from('<i', data, off(WSITE) + 8)[0] == WZOOMSKIP)
+check('0x4dfeec = mov ecx,[0xd717d4] (hjulretning)', bytes(data[off(0x4dfeec):off(0x4dfeec) + 6]) == bytes.fromhex('8b0dd417d700'))
+tj = bytes(data[off(TSITE):off(TSITE) + 6]); check('0x7abd4d = jmp kpre (skip)', tj[0] == 0xe9)
+OLDKPRE = TSITE + 5 + struct.unpack('<i', tj[1:5])[0]
+check('sjefsskuddet bruker samme kall: 0x4cb910 / 0xa59e50 / 0x7b50c0 / 0x7b8f80', all(
+    data[off(a)] == 0xe8 and a + 5 + struct.unpack_from('<i', data, off(a) + 1)[0] == t for a, t in ((0x82d7ea, LOOKUP), (0x82d79f, ALLOC), (0x82d7bc, CTOR), (0x82d7f5, LAUNCH), (0x82d78b, SECTFN))))
+check('treff-effekten bruker sektor->0x599e50(id, &matrise, 0,0,0,0,0,-1,0) (0x7b2d9c), og den rydder 9 argumenter (ret 0x24)',
+      data[off(0x7b2d9c)] == 0xe8 and 0x7b2d9c + 5 + struct.unpack_from('<i', data, off(0x7b2d9c) + 1)[0] == EFFECT and bytes(data[off(0x599e86):off(0x599e86) + 3]) == bytes.fromhex('c22400')
+      and bytes(data[off(0x7b2d86):off(0x7b2d9a)]) == bytes.fromhex('6a006aff6a006a006a006a006a008d44244c5057'))
+check('tyngdekraft-flagget: 0x7b3af6 test [mal+0x11],0x400 (mal = [missil+0x10]+0x20 -> felt 18 på +0x31)', bytes(data[off(0x7b3af6):off(0x7b3af6) + 7]) == bytes.fromhex('f7401100040000'))
+check('lyd-rutinen fra kant2 på 0xf10153', bytes(data[off(LYD):off(LYD) + 6]) == bytes.fromhex('60680009f100'))
+check('kode/data ledig', not any(data[off(CODE):off(CODE) + 0xc00]) and not any(data[off(DAT):off(DAT) + 0x400]) and not any(data[off(D2):off(D2) + 0x200]) and not any(data[off(HCODE):off(HCODE) + 0x500]) and not any(data[off(KD):off(KD) + 0x64]) and not any(data[off(VTSTUB):off(VTSTUB) + 0x80]) and not any(data[off(VT2):off(VT2) + 0x100]) and not any(data[off(KEEPC):off(KEEPC) + 0x200]) and not any(data[off(KS_):off(KS_) + 0x100]) and not any(data[off(KCODE):off(KCODE) + 0x300]) and not any(data[off(KBUF):off(KBUF) + 0x800]))
+check('0x7b6810 = mov eax, fs:[0] (avslutningen, 6 byte) og fortsetter på 0x7b6816 push -1', bytes(data[off(ENDF):off(ENDF) + 8]) == bytes.fromhex('64a1000000006aff'))
+check('skip-strengene finnes (kernel32.dll, GetPrivateProfileIntA, .\\RCMusket\\skip.ini)', bytes(data[off(S_K32):off(S_K32) + 13]) == b'kernel32.dll\0'
+      and bytes(data[off(S_GPPI):off(S_GPPI) + 22]) == b'GetPrivateProfileIntA\0' and bytes(data[off(S_INI):off(S_INI) + 20]) == b'.\\RCMusket\\skip.ini\0')
+check('fart-overstyringen: 0x7b3683 movss xmm0,[0xddf6c8]; rekkevidde 0x7b3a9b-0x7b3ab1 = 1,5·arg -> [m+0x1d4]; 0x7ba4b9 cmp [m+0x1d0],[m+0x1d4]',
+      bytes(data[off(0x7b3683):off(0x7b3683) + 8]) == bytes.fromhex('f30f1005c8f6dd00') and bytes(data[off(0x7ba4b9):off(0x7ba4b9) + 6]) == bytes.fromhex('3b86d4010000')
+      and bytes(data[off(0x7b3ab1):off(0x7b3ab1) + 6]) == bytes.fromhex('8986d4010000'))
+check('tyngden: 0x7b359b movss [ebx+0x88],xmm0 etter 0x7b9390; baneobjektet kobles til m+0x98 (0x7b3b6a -> 0xa0ea70: [arg+8] = bane)',
+      bytes(data[off(0x7b359b):off(0x7b359b) + 8]) == bytes.fromhex('f30f118388000000') and bytes(data[off(0xa0ea83):off(0xa0ea83) + 3]) == bytes.fromhex('894808'))
+ks = keystone.Ks(keystone.KS_ARCH_X86, keystone.KS_MODE_32)
+k = KOFF
+ASM = f"""
+kpre2:
+    pushad
+    push esi
+    call ktick
+    add esp, 4
+    popad
+    jmp {OLDKPRE:#x}
+erhelm:
+    mov eax, dword ptr [{HERO_PTR:#x}]
+    test eax, eax
+    jz eh_no
+    mov ecx, dword ptr [eax+0x140]
+    test ecx, ecx
+    jz eh_no
+    mov ecx, dword ptr [ecx+0x178]
+    test ecx, ecx
+    jz eh_no
+    mov edx, dword ptr [ecx]
+    call dword ptr [edx+0x4c]
+    cmp eax, 100
+    jb eh_no
+    mov eax, 1
+    ret
+eh_no:
+    xor eax, eax
+    ret
+wstub:
+    mov eax, dword ptr [esp+4]
+    test eax, eax
+    jz w_zoomskip
+    pushad
+    call erhelm
+    test eax, eax
+    popad
+    jz w_orig
+    cmp dword ptr [{G_ELEV:#x}+0x1fc], 0
+    jne w_have
+    mov dword ptr [{G_ELEV:#x}+0x1fc], 1
+    mov dword ptr [{G_ELEV:#x}], {struct.unpack('<I', struct.pack('<f', ELEV0))[0]:#x}
+w_have:
+    movss xmm0, dword ptr [{G_ELEV:#x}]
+    test eax, eax
+    jl w_down
+    addss xmm0, dword ptr [{k['STEP']:#x}]
+    minss xmm0, dword ptr [{k['EMAX']:#x}]
+    jmp w_set
+w_down:
+    subss xmm0, dword ptr [{k['STEP']:#x}]
+    maxss xmm0, dword ptr [{k['EMIN']:#x}]
+w_set:
+    movss dword ptr [{G_ELEV:#x}], xmm0
+w_zoomskip:
+    jmp {WZOOMSKIP:#x}
+w_orig:
+    mov eax, dword ptr [esp+4]
+    test eax, eax
+    jmp {WBACK:#x}
+ktick:
+    push ebx
+    push esi
+    push edi
+    mov esi, dword ptr [esp+16]
+    call {FREG:#x}
+    mov eax, dword ptr [{HERO_PTR:#x}]
+    test eax, eax
+    jz kt_end
+    cmp dword ptr [eax+0x140], esi
+    jne kt_end
+    mov ecx, dword ptr [esi+0x178]
+    test ecx, ecx
+    jz kt_end
+    mov edx, dword ptr [ecx]
+    call dword ptr [edx+0x4c]
+    cmp eax, 100
+    jb kt_end
+    cmp dword ptr [{G_ELEV:#x}+0x1fc], 0
+    jne kt_e
+    mov dword ptr [{G_ELEV:#x}+0x1fc], 1
+    mov dword ptr [{G_ELEV:#x}], {struct.unpack('<I', struct.pack('<f', ELEV0))[0]:#x}
+kt_e:
+    call spor
+    call {FVAKT:#x}
+    cmp dword ptr [{G_KINIT:#x}], 0
+    jne kt_ini
+    call leskanon
+kt_ini:
+    call {FAI:#x}
+    push 1
+    call dword ptr [{GAKS:#x}]
+    and eax, 0x8000
+    mov ebx, dword ptr [{G_PREVL:#x}]
+    mov dword ptr [{G_PREVL:#x}], eax
+    test eax, eax
+    jz kt_r
+    test ebx, ebx
+    jnz kt_r
+    push {G_COOLL:#x}
+    push -1
+    call skudd
+    add esp, 8
+kt_r:
+    push 2
+    call dword ptr [{GAKS:#x}]
+    and eax, 0x8000
+    mov ebx, dword ptr [{G_PREVR:#x}]
+    mov dword ptr [{G_PREVR:#x}], eax
+    test eax, eax
+    jz kt_salve
+    test ebx, ebx
+    jnz kt_salve
+    push {G_COOLR:#x}
+    push 1
+    call skudd
+    add esp, 8
+kt_salve:
+    push -1
+    push {G_REML:#x}
+    push {G_T0L:#x}
+    call salveside
+    add esp, 12
+    push 1
+    push {G_REMR:#x}
+    push {G_T0R:#x}
+    call salveside
+    add esp, 12
+kt_end:
+    pop edi
+    pop esi
+    pop ebx
+    ret
+skudd:
+    push ebp
+    mov ebp, esp
+    call dword ptr [{GTC:#x}]
+    mov ecx, dword ptr [ebp+12]
+    mov edx, eax
+    sub edx, dword ptr [ecx]
+    cmp dword ptr [ecx], 0
+    je sk_ok
+    cmp edx, dword ptr [{G_LADE:#x}]
+    jb sk_end
+sk_ok:
+    or eax, 1
+    mov dword ptr [ecx], eax
+    cmp dword ptr [{G_ID:#x}], 0
+    jne sk_id
+    push {S_NAME:#x}
+    call {LOOKUP:#x}
+    add esp, 4
+    test eax, eax
+    jg sk_id1
+    push {S_NAME2:#x}
+    call {LOOKUP:#x}
+    add esp, 4
+sk_id1:
+    mov dword ptr [{G_ID:#x}], eax
+sk_id:
+    cmp dword ptr [{G_ID:#x}], 0
+    jle sk_end
+    cmp dword ptr [{G_FX:#x}], 0
+    jne sk_fx
+    push {S_FX:#x}
+    call {LOOKUP:#x}
+    add esp, 4
+    test eax, eax
+    jg sk_fxset
+    or eax, -1
+sk_fxset:
+    mov dword ptr [{G_FX:#x}], eax
+sk_fx:
+    cmp dword ptr [{G_FX2:#x}], 0
+    jne sk_fx2
+    push {S_SPL:#x}
+    call {LOOKUP:#x}
+    add esp, 4
+    test eax, eax
+    jg sk_fx2set
+    or eax, -1
+sk_fx2set:
+    mov dword ptr [{G_FX2:#x}], eax
+sk_fx2:
+    cmp dword ptr [{G_FX3:#x}], 0
+    jne sk_fx3
+    push {S_TREFF:#x}
+    call {LOOKUP:#x}
+    add esp, 4
+    test eax, eax
+    jg sk_fx3set
+    or eax, -1
+sk_fx3set:
+    mov dword ptr [{G_FX3:#x}], eax
+sk_fx3:
+    mov ecx, dword ptr [ebp+12]
+    mov eax, dword ptr [ecx]
+    and eax, -2
+    cmp dword ptr [ebp+8], 0
+    jl sk_l
+    mov dword ptr [{G_T0R:#x}], eax
+    mov dword ptr [{G_REMR:#x}], 3
+    jmp sk_end
+sk_l:
+    mov dword ptr [{G_T0L:#x}], eax
+    mov dword ptr [{G_REML:#x}], 3
+sk_end:
+    pop ebp
+    ret
+salveside:
+    push ebp
+    mov ebp, esp
+ss_loop:
+    mov ecx, dword ptr [ebp+12]
+    cmp dword ptr [ecx], 0
+    je ss_end
+    call dword ptr [{GTC:#x}]
+    mov ecx, dword ptr [ebp+8]
+    sub eax, dword ptr [ecx]
+    mov ecx, dword ptr [ebp+12]
+    mov edx, 3
+    sub edx, dword ptr [ecx]
+    mov dword ptr [{G_I:#x}], edx
+    imul edx, dword ptr [{G_SALVEMS:#x}]
+    cmp eax, edx
+    jb ss_end
+    push dword ptr [ebp+16]
+    call fyr
+    add esp, 4
+    mov ecx, dword ptr [ebp+12]
+    dec dword ptr [ecx]
+    jmp ss_loop
+ss_end:
+    pop ebp
+    ret
+fyr:
+    push ebp
+    mov ebp, esp
+    cmp dword ptr [{G_ID:#x}], 0
+    jle fy_end
+    mov ecx, dword ptr [esi+0x178]
+    push {POSE:#x}
+    mov eax, dword ptr [ecx]
+    call dword ptr [eax+0x24]
+    movss xmm0, dword ptr [{POSE + 32:#x}]
+    mulss xmm0, dword ptr [{k['WL']:#x}]
+    movss xmm1, dword ptr [{POSE + 44:#x}]
+    subss xmm1, xmm0
+    addss xmm1, dword ptr [{G_VJ:#x}]
+    movss dword ptr [{G_WZ:#x}], xmm1
+    cvtsi2ss xmm7, dword ptr [ebp+8]
+    movss xmm0, dword ptr [{G_ELEV:#x}]
+    mulss xmm0, dword ptr [{k['DEG']:#x}]
+    movss dword ptr [{TMP:#x}], xmm0
+    fld dword ptr [{TMP:#x}]
+    fsincos
+    fstp dword ptr [{TMP:#x}]
+    movss xmm1, dword ptr [{TMP:#x}]
+    fstp dword ptr [{TMP:#x}]
+    movss xmm2, dword ptr [{TMP:#x}]
+    mulss xmm1, xmm7
+    movss dword ptr [{G_CE:#x}], xmm1
+    movss dword ptr [{G_SE:#x}], xmm2
+    mov eax, dword ptr [{G_LAUNCHED:#x}]
+    mov dword ptr [{G_L0:#x}], eax
+    mov eax, dword ptr [{G_I:#x}]
+    imul eax, eax, 12
+    cmp dword ptr [ebp+8], 0
+    jl fy_port
+    add eax, 36
+fy_port:
+    add eax, {TAB:#x}
+    push eax
+    call ettskudd
+    add esp, 4
+    mov eax, dword ptr [{G_LAUNCHED:#x}]
+    cmp eax, dword ptr [{G_L0:#x}]
+    je fy_end
+    cmp dword ptr [{G_FX:#x}], 0
+    jg fy_end
+    push {S_WAV:#x}
+    call {LYD:#x}
+    add esp, 4
+fy_end:
+    pop ebp
+    ret
+leskanon:
+    mov dword ptr [{G_KINIT:#x}], 1
+    call {KCODE:#x}
+    mov eax, {KDEF['kulefart']}
+    mov dword ptr [{TMP:#x}], eax
+    mov eax, {KDEF['tyngde']}
+    mov dword ptr [{TMP + 4:#x}], eax
+    mov eax, {KDEF['rekkevidde']}
+    mov dword ptr [{TMP + 8:#x}], eax
+    mov eax, {KDEF['salve_ms']}
+    mov dword ptr [{TMP + 12:#x}], eax
+    mov eax, {KDEF['emax']}
+    mov dword ptr [{TMP + 16:#x}], eax
+    mov eax, {KDEF['vannjust']}
+    mov dword ptr [{TMP + 20:#x}], eax
+    push {S_K32:#x}
+    call dword ptr [{GMH:#x}]
+    test eax, eax
+    jz lk_conv
+    push {S_GPPI:#x}
+    push eax
+    call dword ptr [{GPA:#x}]
+    test eax, eax
+    jz lk_conv
+    mov ebx, eax
+    push {S_INI:#x}
+    push {KDEF['kulefart']}
+    push {KKOFF['kulefart']:#x}
+    push {S_KSEC:#x}
+    call ebx
+    mov dword ptr [{TMP + 0:#x}], eax
+    push {S_INI:#x}
+    push {KDEF['tyngde']}
+    push {KKOFF['tyngde']:#x}
+    push {S_KSEC:#x}
+    call ebx
+    mov dword ptr [{TMP + 4:#x}], eax
+    push {S_INI:#x}
+    push {KDEF['rekkevidde']}
+    push {KKOFF['rekkevidde']:#x}
+    push {S_KSEC:#x}
+    call ebx
+    mov dword ptr [{TMP + 8:#x}], eax
+    push {S_INI:#x}
+    push {KDEF['salve_ms']}
+    push {KKOFF['salve_ms']:#x}
+    push {S_KSEC:#x}
+    call ebx
+    mov dword ptr [{TMP + 12:#x}], eax
+    push {S_INI:#x}
+    push {KDEF['emax']}
+    push {KKOFF['emax']:#x}
+    push {S_KSEC:#x}
+    call ebx
+    mov dword ptr [{TMP + 16:#x}], eax
+    push {S_INI:#x}
+    push {KDEF['vannjust']}
+    push {KKOFF['vannjust']:#x}
+    push {S_KSEC:#x}
+    call ebx
+    mov dword ptr [{TMP + 20:#x}], eax
+lk_conv:
+    cvtsi2ss xmm0, dword ptr [{TMP:#x}]
+    mulss xmm0, dword ptr [{k['S254']:#x}]
+    movss dword ptr [{G_OVR:#x}], xmm0
+    cvtsi2ss xmm0, dword ptr [{TMP + 4:#x}]
+    mulss xmm0, dword ptr [{k['S2540']:#x}]
+    movss dword ptr [{G_GST:#x}], xmm0
+    cvtsi2ss xmm0, dword ptr [{TMP + 8:#x}]
+    mulss xmm0, dword ptr [{k['S254']:#x}]
+    cvttss2si eax, xmm0
+    mov dword ptr [{G_RNG:#x}], eax
+    mov eax, dword ptr [{TMP + 12:#x}]
+    mov dword ptr [{G_SALVEMS:#x}], eax
+    cvtsi2ss xmm0, dword ptr [{TMP + 16:#x}]
+    movss dword ptr [{k['EMAX']:#x}], xmm0
+    cvtsi2ss xmm0, dword ptr [{TMP + 20:#x}]
+    movss dword ptr [{G_VJ:#x}], xmm0
+    ret
+ettskudd:
+    mov edx, dword ptr [esp+4]
+    movss xmm1, dword ptr [{G_CE:#x}]
+    movss xmm2, dword ptr [{G_SE:#x}]
+    movss xmm3, dword ptr [edx]
+    movss xmm4, dword ptr [edx+4]
+    movss xmm5, dword ptr [edx+8]
+    movss xmm0, dword ptr [{POSE + 0:#x}]
+    mulss xmm0, xmm1
+    movss xmm6, dword ptr [{POSE + 8:#x}]
+    mulss xmm6, xmm2
+    addss xmm0, xmm6
+    movss dword ptr [{MAT + 16:#x}], xmm0
+    movss xmm0, dword ptr [{POSE + 0:#x}]
+    mulss xmm0, xmm3
+    movss xmm6, dword ptr [{POSE + 4:#x}]
+    mulss xmm6, xmm4
+    addss xmm0, xmm6
+    movss xmm6, dword ptr [{POSE + 8:#x}]
+    mulss xmm6, xmm5
+    addss xmm0, xmm6
+    addss xmm0, dword ptr [{POSE + 36:#x}]
+    movss dword ptr [{MAT + 48:#x}], xmm0
+    movss xmm0, dword ptr [{POSE + 12:#x}]
+    mulss xmm0, xmm1
+    movss xmm6, dword ptr [{POSE + 20:#x}]
+    mulss xmm6, xmm2
+    addss xmm0, xmm6
+    movss dword ptr [{MAT + 20:#x}], xmm0
+    movss xmm0, dword ptr [{POSE + 12:#x}]
+    mulss xmm0, xmm3
+    movss xmm6, dword ptr [{POSE + 16:#x}]
+    mulss xmm6, xmm4
+    addss xmm0, xmm6
+    movss xmm6, dword ptr [{POSE + 20:#x}]
+    mulss xmm6, xmm5
+    addss xmm0, xmm6
+    addss xmm0, dword ptr [{POSE + 40:#x}]
+    movss dword ptr [{MAT + 52:#x}], xmm0
+    movss xmm0, dword ptr [{POSE + 24:#x}]
+    mulss xmm0, xmm1
+    movss xmm6, dword ptr [{POSE + 32:#x}]
+    mulss xmm6, xmm2
+    addss xmm0, xmm6
+    movss dword ptr [{MAT + 24:#x}], xmm0
+    movss xmm0, dword ptr [{POSE + 24:#x}]
+    mulss xmm0, xmm3
+    movss xmm6, dword ptr [{POSE + 28:#x}]
+    mulss xmm6, xmm4
+    addss xmm0, xmm6
+    movss xmm6, dword ptr [{POSE + 32:#x}]
+    mulss xmm6, xmm5
+    addss xmm0, xmm6
+    addss xmm0, dword ptr [{POSE + 44:#x}]
+    movss dword ptr [{MAT + 56:#x}], xmm0
+    movss xmm0, dword ptr [{MAT + 20:#x}]
+    movss dword ptr [{MAT:#x}], xmm0
+    movss xmm0, dword ptr [{MAT + 16:#x}]
+    xorps xmm6, xmm6
+    subss xmm6, xmm0
+    movss dword ptr [{MAT + 4:#x}], xmm6
+    mov dword ptr [{MAT + 8:#x}], 0
+    movss xmm0, dword ptr [{MAT:#x}]
+    mulss xmm0, xmm0
+    movss xmm6, dword ptr [{MAT + 4:#x}]
+    mulss xmm6, xmm6
+    addss xmm0, xmm6
+    sqrtss xmm0, xmm0
+    movss xmm6, dword ptr [{MAT:#x}]
+    divss xmm6, xmm0
+    movss dword ptr [{MAT:#x}], xmm6
+    movss xmm6, dword ptr [{MAT + 4:#x}]
+    divss xmm6, xmm0
+    movss dword ptr [{MAT + 4:#x}], xmm6
+    movss xmm0, dword ptr [{MAT + 4:#x}]
+    mulss xmm0, dword ptr [{MAT + 24:#x}]
+    movss dword ptr [{MAT + 32:#x}], xmm0
+    movss xmm0, dword ptr [{MAT:#x}]
+    mulss xmm0, dword ptr [{MAT + 24:#x}]
+    xorps xmm6, xmm6
+    subss xmm6, xmm0
+    movss dword ptr [{MAT + 36:#x}], xmm6
+    movss xmm0, dword ptr [{MAT:#x}]
+    mulss xmm0, dword ptr [{MAT + 20:#x}]
+    movss xmm6, dword ptr [{MAT + 4:#x}]
+    mulss xmm6, dword ptr [{MAT + 16:#x}]
+    subss xmm0, xmm6
+    movss dword ptr [{MAT + 40:#x}], xmm0
+    mov dword ptr [{MAT + 12:#x}], 0
+    mov dword ptr [{MAT + 28:#x}], 0
+    mov dword ptr [{MAT + 44:#x}], 0
+    mov dword ptr [{MAT + 60:#x}], 0x3f800000
+    call {FNORM:#x}
+    mov dword ptr [{G_SEK:#x}], eax
+    mov ecx, eax
+    test ecx, ecx
+    jz es_end
+    push {MAT:#x}
+    call {SECTFN:#x}
+    push 0xc7e7b0
+    push 0x264
+    push 0x240
+    call {ALLOC:#x}
+    add esp, 12
+    test eax, eax
+    jz es_end
+    mov ecx, eax
+    call {CTOR:#x}
+    mov ebx, eax
+    test ebx, ebx
+    jz es_end
+    push 0
+    push {MAT:#x}
+    push dword ptr [{G_SEK:#x}]
+    push dword ptr [{G_EIER:#x}]
+    push dword ptr [{G_ID:#x}]
+    mov eax, dword ptr [{OVRCELL:#x}]
+    mov dword ptr [{G_SAVEOVR:#x}], eax
+    mov eax, dword ptr [{G_OVR:#x}]
+    mov dword ptr [{OVRCELL:#x}], eax
+    mov ecx, ebx
+    call {LAUNCH:#x}
+    mov eax, dword ptr [{G_SAVEOVR:#x}]
+    mov dword ptr [{OVRCELL:#x}], eax
+    mov eax, dword ptr [{G_RNG:#x}]
+    mov dword ptr [ebx+0x1d4], eax
+    mov eax, dword ptr [ebx+0xa0]
+    test eax, eax
+    jz es_nog
+    mov edx, dword ptr [{G_GST:#x}]
+    mov dword ptr [eax+0x88], edx
+es_nog:
+    xor ecx, ecx
+es_sl:
+    cmp dword ptr [{SL_M:#x}+ecx*4], 0
+    je es_slfree
+    inc ecx
+    cmp ecx, {NSL}
+    jb es_sl
+    jmp es_sldone
+es_slfree:
+    mov dword ptr [{SL_M:#x}+ecx*4], ebx
+    inc dword ptr [ebx+4]
+    mov eax, dword ptr [{G_WZ:#x}]
+    mov dword ptr [{SL_WZ:#x}+ecx*4], eax
+    mov dword ptr [{SL_AGE:#x}+ecx*4], 0
+    mov dword ptr [{S_OWN:#x}+ecx*4], 0
+es_sldone:
+    inc dword ptr [{G_LAUNCHED:#x}]
+    call dword ptr [{GTC:#x}]
+    mov dword ptr [{REC:#x}], eax
+    mov eax, dword ptr [{G_I:#x}]
+    mov dword ptr [{REC + 4:#x}], eax
+    mov eax, dword ptr [{G_ELEV:#x}]
+    mov dword ptr [{REC + 8:#x}], eax
+    mov eax, dword ptr [{G_ID:#x}]
+    mov dword ptr [{REC + 12:#x}], eax
+    mov eax, dword ptr [{MAT + 48:#x}]
+    mov dword ptr [{REC + 16:#x}], eax
+    mov eax, dword ptr [{MAT + 52:#x}]
+    mov dword ptr [{REC + 20:#x}], eax
+    mov eax, dword ptr [{MAT + 56:#x}]
+    mov dword ptr [{REC + 24:#x}], eax
+    mov dword ptr [{REC + 28:#x}], ebx
+    cmp dword ptr [{G_I:#x}], 1
+    jne es_slipp
+    mov eax, dword ptr [{G_TRACK:#x}]
+    test eax, eax
+    jz es_tr
+    push ebx
+    mov ebx, eax
+    call relref
+    pop ebx
+es_tr:
+    mov dword ptr [{G_TRACK:#x}], ebx
+    mov dword ptr [{G_TRN:#x}], 0
+    jmp es_rel
+es_slipp:
+    call relref
+es_rel:
+    inc dword ptr [{G_N:#x}]
+    mov eax, dword ptr [{G_FX:#x}]
+    test eax, eax
+    jle es_log
+    mov ecx, dword ptr [{G_SEK:#x}]
+    test ecx, ecx
+    jz es_log
+    push 0
+    push -1
+    push 0
+    push 0
+    push 0
+    push 0
+    push 0
+    push {MAT:#x}
+    push eax
+    call {EFFECT:#x}
+es_log:
+    call kloggen
+es_end:
+    ret
+lagfx:
+    test eax, eax
+    jle lf_end
+    mov ecx, dword ptr [ebx+0x24]
+    test ecx, ecx
+    jnz lf_s
+    mov ecx, dword ptr [{HERO_PTR:#x}]
+    test ecx, ecx
+    jz lf_end
+    mov ecx, dword ptr [ecx+0x24]
+lf_s:
+    test ecx, ecx
+    jz lf_end
+    mov dword ptr [{MAT2:#x}], 0x3f800000
+    mov dword ptr [{MAT2 + 4:#x}], 0
+    mov dword ptr [{MAT2 + 8:#x}], 0
+    mov dword ptr [{MAT2 + 12:#x}], 0
+    mov dword ptr [{MAT2 + 16:#x}], 0
+    mov dword ptr [{MAT2 + 20:#x}], 0x3f800000
+    mov dword ptr [{MAT2 + 24:#x}], 0
+    mov dword ptr [{MAT2 + 28:#x}], 0
+    mov dword ptr [{MAT2 + 32:#x}], 0
+    mov dword ptr [{MAT2 + 36:#x}], 0
+    mov dword ptr [{MAT2 + 40:#x}], 0x3f800000
+    mov dword ptr [{MAT2 + 44:#x}], 0
+    mov dword ptr [{MAT2 + 56:#x}], edx
+    mov edx, dword ptr [ebx+0x58]
+    mov dword ptr [{MAT2 + 48:#x}], edx
+    mov edx, dword ptr [ebx+0x5c]
+    mov dword ptr [{MAT2 + 52:#x}], edx
+    mov dword ptr [{MAT2 + 60:#x}], 0x3f800000
+    push 0
+    push -1
+    push 0
+    push 0
+    push 0
+    push 0
+    push 0
+    push {MAT2:#x}
+    push eax
+    call {EFFECT:#x}
+lf_end:
+    ret
+relref:
+    add dword ptr [ebx+4], -1
+    jne rr_end
+    mov eax, dword ptr [ebx]
+    push 1
+    mov ecx, ebx
+    call dword ptr [eax+8]
+rr_end:
+    ret
+spor:
+    mov ebx, dword ptr [{G_TRACK:#x}]
+    test ebx, ebx
+    jz sp_end
+    mov eax, dword ptr [{G_TRLOGH:#x}]
+    test eax, eax
+    jnz sp_have
+    push 0
+    push 0x80
+    push 2
+    push 0
+    push 1
+    push 0x40000000
+    push {S_TRLOG:#x}
+    call dword ptr [{CREATE:#x}]
+    mov dword ptr [{G_TRLOGH:#x}], eax
+sp_have:
+    cmp dword ptr [{G_TRLOGH:#x}], -1
+    je sp_cnt
+    mov dword ptr [{TRH:#x}], 0x524f5053
+    call dword ptr [{GTC:#x}]
+    mov dword ptr [{TRH + 4:#x}], eax
+    mov eax, dword ptr [{G_TRN:#x}]
+    mov dword ptr [{TRH + 8:#x}], eax
+    mov dword ptr [{TRH + 12:#x}], ebx
+    push 0
+    push {WR:#x}
+    push 16
+    push {TRH:#x}
+    push dword ptr [{G_TRLOGH:#x}]
+    call dword ptr [{WRITE:#x}]
+    push 0
+    push {WR:#x}
+    push 0x240
+    push ebx
+    push dword ptr [{G_TRLOGH:#x}]
+    call dword ptr [{WRITE:#x}]
+sp_cnt:
+    inc dword ptr [{G_TRN:#x}]
+    cmp dword ptr [{G_TRN:#x}], {TRFRAMES}
+    jb sp_end
+    call relref
+    mov dword ptr [{G_TRACK:#x}], 0
+sp_end:
+    ret
+kloggen:
+    mov eax, dword ptr [{G_LOGH:#x}]
+    test eax, eax
+    jnz kl_have
+    push 0
+    push 0x80
+    push 2
+    push 0
+    push 1
+    push 0x40000000
+    push {S_LOG:#x}
+    call dword ptr [{CREATE:#x}]
+    cmp eax, -1
+    je kl_end
+    mov dword ptr [{G_LOGH:#x}], eax
+kl_have:
+    push 0
+    push {WR:#x}
+    push 32
+    push {REC:#x}
+    push eax
+    call dword ptr [{WRITE:#x}]
+kl_end:
+    ret
+"""
+enc, _ = ks.asm(ASM, CODE); code = bytes(enc)
+check('kode passer', len(code) < 0xc00, '%d byte' % len(code))
+def lab(name):
+    b = bytes(ks.asm(ASM + '\n    mov eax, ' + name, CODE)[0]); assert b[:len(code)] == code
+    return struct.unpack('<I', b[len(code) + 1:len(code) + 5])[0]
+L = {n: lab(n) for n in ('kpre2', 'wstub', 'ktick', 'skudd', 'erhelm', 'ettskudd', 'spor', 'leskanon', 'salveside', 'fyr', 'lagfx', 'relref')}
+new = bytearray(data)
+new[off(CODE):off(CODE) + len(code)] = code
+new[off(K):off(K) + 4 * len(KV)] = struct.pack('<%df' % len(KV), *KV.values())
+new[off(TAB):off(TAB) + 4 * len(TABV)] = struct.pack('<%df' % len(TABV), *TABV)
+for a, b in STRS.items(): new[off(a):off(a) + len(b)] = b
+new[off(TSITE):off(TSITE) + 5] = b'\xe9' + struct.pack('<i', L['kpre2'] - (TSITE + 5))
+new[off(WSITE):off(WSITE) + 6] = b'\xe9' + struct.pack('<i', L['wstub'] - (WSITE + 5)) + b'\x90'
+
+HASM = f"""
+slutt:
+    pushad
+    mov eax, ecx
+    cmp eax, dword ptr [{G_TRACK:#x}]
+    je sl_ours
+    xor edx, edx
+sl_l:
+    cmp eax, dword ptr [{SL_M:#x}+edx*4]
+    je sl_ours
+    inc edx
+    cmp edx, {NSL}
+    jb sl_l
+    jmp sl_out
+sl_ours:
+    test eax, eax
+    jz sl_out
+    mov ebx, eax
+    mov dword ptr [{SREC:#x}], 0x54554c53
+    call dword ptr [{GTC:#x}]
+    mov dword ptr [{SREC + 4:#x}], eax
+    mov eax, dword ptr [esp+32]
+    mov dword ptr [{SREC + 8:#x}], eax
+    mov dword ptr [{SREC + 12:#x}], ebx
+    mov eax, dword ptr [ebx+0x58]
+    mov dword ptr [{SREC + 16:#x}], eax
+    mov eax, dword ptr [ebx+0x5c]
+    mov dword ptr [{SREC + 20:#x}], eax
+    mov eax, dword ptr [ebx+0x60]
+    mov dword ptr [{SREC + 24:#x}], eax
+    mov eax, dword ptr [ebx+0x1d0]
+    mov dword ptr [{SREC + 28:#x}], eax
+    mov eax, dword ptr [ebx+0x1d4]
+    mov dword ptr [{SREC + 32:#x}], eax
+    mov eax, dword ptr [ebx+8]
+    mov dword ptr [{SREC + 36:#x}], eax
+    mov eax, dword ptr [esp+36]
+    mov dword ptr [{SREC + 40:#x}], eax
+    mov eax, dword ptr [esp+40]
+    mov dword ptr [{SREC + 44:#x}], eax
+    mov eax, dword ptr [esp+44]
+    mov dword ptr [{SREC + 48:#x}], eax
+    mov eax, dword ptr [esp+48]
+    mov dword ptr [{SREC + 52:#x}], eax
+    mov dword ptr [{SREC + 56:#x}], 0
+    mov dword ptr [{SREC + 60:#x}], 0
+    mov dword ptr [{SREC + 64:#x}], 0
+    mov dword ptr [{SREC + 68:#x}], -1
+    mov dword ptr [{SREC + 72:#x}], 0
+    mov dword ptr [{SREC + 76:#x}], 0
+    cmp dword ptr [esp+32], 0x7b73d0
+    jne sl_nv
+    mov eax, dword ptr [esp+40]
+    test eax, eax
+    jz sl_nv
+    mov eax, dword ptr [eax]
+    mov dword ptr [{SREC + 64:#x}], eax
+sl_nv:
+    xor edx, edx
+sl_ag:
+    cmp ebx, dword ptr [{SL_M:#x}+edx*4]
+    je sl_agf
+    inc edx
+    cmp edx, {NSL}
+    jb sl_ag
+    jmp sl_age_done
+sl_agf:
+    mov eax, dword ptr [{SL_AGE:#x}+edx*4]
+    mov dword ptr [{SREC + 68:#x}], eax
+sl_age_done:
+    mov eax, dword ptr [{HERO_PTR:#x}]
+    test eax, eax
+    jz sl_w
+    mov ecx, dword ptr [eax+0x140]
+    test ecx, ecx
+    jz sl_w
+    mov ecx, dword ptr [ecx+0x178]
+    test ecx, ecx
+    jz sl_w
+    push {POSE2:#x}
+    mov eax, dword ptr [ecx]
+    call dword ptr [eax+0x24]
+    mov eax, dword ptr [{POSE2 + 36:#x}]
+    mov dword ptr [{SREC + 56:#x}], eax
+    mov eax, dword ptr [{POSE2 + 40:#x}]
+    mov dword ptr [{SREC + 60:#x}], eax
+sl_w:
+    mov eax, dword ptr [{G_SLH:#x}]
+    test eax, eax
+    jnz sl_have
+    push 0
+    push 0x80
+    push 2
+    push 0
+    push 1
+    push 0x40000000
+    push {S_SLOG:#x}
+    call dword ptr [{CREATE:#x}]
+    mov dword ptr [{G_SLH:#x}], eax
+sl_have:
+    cmp eax, -1
+    je sl_out
+    push 0
+    push {WR:#x}
+    push {RECN}
+    push {SREC:#x}
+    push eax
+    call dword ptr [{WRITE:#x}]
+sl_out:
+    popad
+    mov eax, dword ptr fs:[0]
+    jmp {ENDF + 6:#x}
+"""
+hcode = bytes(ks.asm(HASM, HCODE)[0]); check('krokkoden passer', len(hcode) < 0x200, '%d byte' % len(hcode))
+new[off(HCODE):off(HCODE) + len(hcode)] = hcode
+new[off(ENDF):off(ENDF) + 6] = b'\xe9' + struct.pack('<i', HCODE - (ENDF + 5)) + b'\x90'
+VASM = f'''
+vannlogg:
+    push edx
+    mov dword ptr [{SREC:#x}], eax
+    call dword ptr [{GTC:#x}]
+    mov dword ptr [{SREC + 4:#x}], eax
+    pop edx
+    mov dword ptr [{SREC + 8:#x}], edx
+    mov dword ptr [{SREC + 12:#x}], ebx
+    mov eax, dword ptr [ebx+0x58]
+    mov dword ptr [{SREC + 16:#x}], eax
+    mov eax, dword ptr [ebx+0x5c]
+    mov dword ptr [{SREC + 20:#x}], eax
+    mov eax, dword ptr [ebx+0x60]
+    mov dword ptr [{SREC + 24:#x}], eax
+    mov eax, dword ptr [ebx+0x1d0]
+    mov dword ptr [{SREC + 28:#x}], eax
+    mov eax, dword ptr [ebx+0x1d4]
+    mov dword ptr [{SREC + 32:#x}], eax
+    mov eax, dword ptr [ebx+8]
+    mov dword ptr [{SREC + 36:#x}], eax
+    mov eax, dword ptr [{SL_WZ:#x}+edi*4]
+    mov dword ptr [{SREC + 40:#x}], eax
+    mov eax, dword ptr [{G_TZ:#x}]
+    mov dword ptr [{SREC + 44:#x}], eax
+    mov dword ptr [{SREC + 48:#x}], 0
+    mov dword ptr [{SREC + 52:#x}], 0
+    mov dword ptr [{SREC + 56:#x}], 0
+    mov dword ptr [{SREC + 60:#x}], 0
+    mov dword ptr [{SREC + 64:#x}], 0
+    mov eax, dword ptr [{SL_AGE:#x}+edi*4]
+    mov dword ptr [{SREC + 68:#x}], eax
+    mov eax, dword ptr [{G_C1:#x}]
+    mov dword ptr [{SREC + 72:#x}], eax
+    mov eax, dword ptr [{G_C2:#x}]
+    mov dword ptr [{SREC + 76:#x}], eax
+    mov dword ptr [{G_C1:#x}], 0
+    mov dword ptr [{G_C2:#x}], 0
+    mov eax, dword ptr [{G_SLH:#x}]
+    test eax, eax
+    jnz vl_have
+    push 0
+    push 0x80
+    push 2
+    push 0
+    push 1
+    push 0x40000000
+    push {S_SLOG:#x}
+    call dword ptr [{CREATE:#x}]
+    mov dword ptr [{G_SLH:#x}], eax
+vl_have:
+    cmp eax, -1
+    je vl_end
+    push 0
+    push {WR:#x}
+    push {RECN}
+    push {SREC:#x}
+    push eax
+    call dword ptr [{WRITE:#x}]
+vl_end:
+    ret
+'''
+vcode = bytes(ks.asm(VASM, VCODE)[0]); check('vann-loggkoden passer', len(vcode) < 0x200, '%d byte' % len(vcode))
+new[off(VCODE):off(VCODE) + len(vcode)] = vcode
+
+KASM = f"""
+kinst:
+    cmp dword ptr [{G_KINST:#x}], 0
+    jne ki_end
+    mov dword ptr [{G_KINST:#x}], 1
+    push {S_K32:#x}
+    call dword ptr [{GMH:#x}]
+    test eax, eax
+    jz ki_end
+    push eax
+    push {S_IBRP:#x}
+    push eax
+    call dword ptr [{GPA:#x}]
+    mov dword ptr [{KD + 8:#x}], eax
+    pop eax
+    push {S_SUEF:#x}
+    push eax
+    call dword ptr [{GPA:#x}]
+    test eax, eax
+    jz ki_end
+    push {KCODE + 0x100:#x}
+    call eax
+    mov dword ptr [{G_PREVF:#x}], eax
+ki_end:
+    ret
+"""
+KASM2 = f"""
+krasj:
+    push ebp
+    mov ebp, esp
+    pushad
+    mov esi, dword ptr [ebp+8]
+    mov edi, {KBUF:#x}
+    mov dword ptr [edi], 0x4a53524b
+    mov eax, dword ptr [esi]
+    mov ecx, dword ptr [eax]
+    mov dword ptr [edi+4], ecx
+    mov ecx, dword ptr [eax+12]
+    mov dword ptr [edi+8], ecx
+    mov ecx, dword ptr [eax+20]
+    mov dword ptr [edi+12], ecx
+    mov ecx, dword ptr [eax+24]
+    mov dword ptr [edi+16], ecx
+    mov eax, dword ptr [esi+4]
+    mov ecx, dword ptr [eax+0xb8]
+    mov dword ptr [edi+20], ecx
+    mov ecx, dword ptr [eax+0xc4]
+    mov dword ptr [edi+24], ecx
+    mov ecx, dword ptr [eax+0xb4]
+    mov dword ptr [edi+28], ecx
+    mov ecx, dword ptr [eax+0xb0]
+    mov dword ptr [edi+32], ecx
+    mov ecx, dword ptr [eax+0xa4]
+    mov dword ptr [edi+36], ecx
+    mov ecx, dword ptr [eax+0xac]
+    mov dword ptr [edi+40], ecx
+    mov ecx, dword ptr [eax+0xa8]
+    mov dword ptr [edi+44], ecx
+    mov ecx, dword ptr [eax+0xa0]
+    mov dword ptr [edi+48], ecx
+    mov ecx, dword ptr [eax+0x9c]
+    mov dword ptr [edi+52], ecx
+    mov ebx, dword ptr [eax+0xc4]
+    mov eax, dword ptr [{KD + 8:#x}]
+    test eax, eax
+    jz kr_nost
+    push 256
+    push ebx
+    call eax
+    test eax, eax
+    jnz kr_nost
+    mov esi, ebx
+    lea edi, [{KBUF + 64:#x}]
+    mov ecx, 64
+    rep movsd dword ptr es:[edi], dword ptr [esi]
+kr_nost:
+    mov esi, {D2:#x}
+    mov edi, {KBUF + 0x140:#x}
+    mov ecx, 0x90
+    rep movsd dword ptr es:[edi], dword ptr [esi]
+    mov esi, {DAT:#x}
+    mov edi, {KBUF + 0x380:#x}
+    mov ecx, 0xd0
+    rep movsd dword ptr es:[edi], dword ptr [esi]
+    push 0
+    push 0x80
+    push 2
+    push 0
+    push 1
+    push 0x40000000
+    push {S_KLOG:#x}
+    call dword ptr [{CREATE:#x}]
+    cmp eax, -1
+    je kr_chain
+    push 0
+    push {KD + 12:#x}
+    push 0x6c0
+    push {KBUF:#x}
+    push eax
+    call dword ptr [{WRITE:#x}]
+kr_chain:
+    popad
+    mov eax, dword ptr [{G_PREVF:#x}]
+    test eax, eax
+    jz kr_zero
+    push dword ptr [ebp+8]
+    call eax
+    pop ebp
+    ret 4
+kr_zero:
+    xor eax, eax
+    pop ebp
+    ret 4
+"""
+kcode = bytes(ks.asm(KASM, KCODE)[0]); kcode2 = bytes(ks.asm(KASM2, KCODE + 0x100)[0])
+check('alle strengadresser brukt i krasjloggeren er satt', all(x in STRS for x in (S_SUEF, S_IBRP, S_KLOG, S_K32 if False else S_SUEF)))
+check('krasjloggeren passer', len(kcode) < 0x100 and len(kcode2) < 0x200, '%d + %d byte' % (len(kcode), len(kcode2)))
+new[off(KCODE):off(KCODE) + len(kcode)] = kcode; new[off(KCODE + 0x100):off(KCODE + 0x100) + len(kcode2)] = kcode2
+KL = {'kinst': KCODE, 'krasj': KCODE + 0x100}
+REG = [('DAT', DAT, 0x380), ('CODE', CODE, len(code)), ('D2-data', D2, 0x1e0), ('SREC', SREC, RECN), ('HCODE', HCODE, len(hcode)), ('VCODE', VCODE, len(vcode)), ('KCODE', KCODE, len(kcode)), ('KCODE2', KCODE + 0x100, len(kcode2)), ('KD', KD, 0x60), ('KBUF', KBUF, 0x6c0), ('VTSTUB', VTSTUB, 0x80)]
+ovl = [(a[0], b[0]) for i, a in enumerate(REG) for b in REG[i + 1:] if a[1] < b[1] + b[2] and b[1] < a[1] + a[2] and not (a[0] == 'D2-data' and b[0] == 'SREC')]
+check('ingen av kode-/dataområdene overlapper (diagnose 2 krasjet fordi SREC (D2+0x1e0, 80 byte) skrev over starten av krokkoden 0xf12600)', not ovl, str(ovl))
+check('SREC ligger inne i D2-dataområdet og under 0xf12600', SREC >= D2 and SREC + RECN <= D2 + 0x180)
+
+VTASM = f"""
+    pushad
+    mov eax, ecx
+    test eax, eax
+    jz vt_out
+    cmp eax, dword ptr [{G_TRACK:#x}]
+    je vt_ours
+    xor edx, edx
+vt_l:
+    cmp eax, dword ptr [{SL_M:#x}+edx*4]
+    je vt_ours
+    inc edx
+    cmp edx, {NSL}
+    jb vt_l
+    jmp vt_out
+vt_ours:
+    mov ebx, eax
+    xor edi, edi
+vt_a:
+    cmp ebx, dword ptr [{SL_M:#x}+edi*4]
+    je vt_af
+    inc edi
+    cmp edi, {NSL}
+    jb vt_a
+    xor edi, edi
+vt_af:
+    mov ecx, dword ptr [esp+8]
+    lea eax, [esp+0x100000]
+    cmp ecx, esp
+    jbe vt_noc
+    cmp ecx, eax
+    jae vt_noc
+    mov edx, dword ptr [ecx+4]
+    mov dword ptr [{G_C1:#x}], edx
+    mov ecx, dword ptr [ecx]
+    cmp ecx, esp
+    jbe vt_noc
+    cmp ecx, eax
+    jae vt_noc
+    mov edx, dword ptr [ecx+4]
+    mov dword ptr [{G_C2:#x}], edx
+vt_noc:
+    mov eax, 0x4e524a46
+    mov edx, dword ptr [esp+32]
+    call {VCODE:#x}
+vt_out:
+    popad
+    jmp {VTORIG:#x}
+"""
+vtcode = bytes(ks.asm(VTASM, VTSTUB)[0]); check('fjern-stubben passer', len(vtcode) < 0x80, '%d byte' % len(vtcode))
+new[off(VTSTUB):off(VTSTUB) + len(vtcode)] = vtcode
+check('0xca46ec+0x90 = 0x7b0f40 (fjern fra verden), og 0x7b0f40 slutter med ret 8', struct.unpack_from('<I', data, off(VTE))[0] == VTORIG and bytes(data[off(0x7b0ffa):off(0x7b0ffa) + 3]) == bytes.fromhex('c20800'))
+new[off(VTE):off(VTE) + 4] = struct.pack('<I', VTSTUB)
+
+V2ASM = f"""
+    cmp dword ptr [esp+4], 2
+    je v2_orig
+    test ecx, ecx
+    jz v2_orig
+    xor edx, edx
+v2_l:
+    cmp ecx, dword ptr [{SL_M:#x}+edx*4]
+    je v2_ours
+    inc edx
+    cmp edx, {NSL}
+    jb v2_l
+    jmp v2_orig
+v2_ours:
+    mov dword ptr [{SL_KM:#x}+edx*4], ecx
+    mov eax, dword ptr [ecx+0x58]
+    mov dword ptr [{SL_LX:#x}+edx*4], eax
+    mov eax, dword ptr [ecx+0x5c]
+    mov dword ptr [{SL_LY:#x}+edx*4], eax
+    mov eax, dword ptr [ecx+0x60]
+    mov dword ptr [{SL_LZ:#x}+edx*4], eax
+    inc dword ptr [{G_NKEEP:#x}]
+    pushad
+    mov ebx, ecx
+    mov edi, edx
+    mov eax, 0x4f484542
+    mov edx, dword ptr [esp+32]
+    call {VCODE:#x}
+    popad
+    xor eax, eax
+    ret 4
+v2_orig:
+    jmp {VT2ORIG:#x}
+"""
+v2code = bytes(ks.asm(V2ASM, VT2)[0]); check('deaktiver-stubben passer', len(v2code) < 0x100, '%d byte' % len(v2code))
+KCASM = f"""
+    mov eax, dword ptr [{SL_KM:#x}+edi*4]
+    cmp eax, ebx
+    jne kc_end
+    cmp dword ptr [{SL_AGE:#x}+edi*4], {MAXAGE - 2}
+    jb kc_live
+    mov dword ptr [{SL_KM:#x}+edi*4], 0
+    mov eax, dword ptr [ebx]
+    push 0
+    push 1
+    mov ecx, ebx
+    call dword ptr [eax+0x90]
+    ret
+kc_live:
+    test byte ptr [ebx+8], 1
+    jz kc_save
+    mov eax, dword ptr [ebx+0x58]
+    cmp eax, dword ptr [{SL_LX:#x}+edi*4]
+    jne kc_save
+    mov eax, dword ptr [ebx+0x5c]
+    cmp eax, dword ptr [{SL_LY:#x}+edi*4]
+    jne kc_save
+    mov eax, dword ptr [ebx+0x60]
+    cmp eax, dword ptr [{SL_LZ:#x}+edi*4]
+    jne kc_save
+    mov eax, dword ptr [ebx]
+    mov ecx, ebx
+    call dword ptr [eax+0x20]
+    inc dword ptr [{G_NTICK:#x}]
+kc_save:
+    mov eax, dword ptr [ebx+0x58]
+    mov dword ptr [{SL_LX:#x}+edi*4], eax
+    mov eax, dword ptr [ebx+0x5c]
+    mov dword ptr [{SL_LY:#x}+edi*4], eax
+    mov eax, dword ptr [ebx+0x60]
+    mov dword ptr [{SL_LZ:#x}+edi*4], eax
+kc_end:
+    ret
+"""
+kccode = bytes(ks.asm(KCASM, KEEPC)[0]); check('beholde-koden passer', len(kccode) < 0x200, '%d byte' % len(kccode))
+NOWN_ = 4; CADR = 0xf16000; CDATA = 0xf1b300
+SEKKONV, SETHP = 0x56e400, 0x533c00
+HELT_SM = struct.unpack('<I', data[off(0x53a020) + 2:off(0x53a020) + 6])[0]     # leses ut av spillets egen instruksjon: mov ecx, [helt+X] foran tilstandsmaskinens oppdatering 0x89bc80
+check('heltens tilstandsmaskin: spillets egen kode foran 0x89bc80 (0x53a020) bruker +0x3f8', data[off(0x53a020):off(0x53a020) + 2] == b'\x8b\x8e' and HELT_SM == 0x3f8 and data[off(0x53a034)] == 0xe8, hex(HELT_SM))
+VSITE = 0xb1cfd0; check('krok ved 0xb1cfd0: originalbyte', data[off(VSITE):off(VSITE) + 7].hex() == '568bf185f60f84'); new[off(VSITE):off(VSITE) + 5] = b'\xe9' + struct.pack('<i', FCODE + 20 - (VSITE + 5))
+def bygg_c():
+    import subprocess, os, tempfile, shutil
+    d_ = tempfile.mkdtemp(); here = os.path.dirname(os.path.abspath(__file__))
+    ns = dict(DATA=CDATA, GTC=GTC, GMH=GMH, GPA=GPA, S_K32=S_K32, S_GPPI=S_GPPI, S_INI=S_INI, HERO_PTR=HERO_PTR, SEKKONV=SEKKONV, SETHP=SETHP, VCODE=VCODE,
+              EFFECT=EFFECT, ALLOC=ALLOC, CTOR=CTOR, LAUNCH=LAUNCH, LOOKUP=LOOKUP, TERRH=TERRH, AKTR=AKTR, AKTSET=AKTSET, G_TZ=G_TZ, G_ID=G_ID, G_FX=G_FX, G_FX3=G_FX3,
+              G_EIER=G_EIER, G_OVR=G_OVR, G_RNG=G_RNG, G_GST=G_GST, G_SALVEMS=G_SALVEMS, OVRCELL=OVRCELL, SL_M=SL_M, SL_WZ=SL_WZ, SL_AGE=SL_AGE, TAB=TAB, F_BOX=F_BOX, MAT=MAT, G_COOLL=G_COOLL, G_COOLR=G_COOLR, HENTATTR=0x6222b0, SETTATTR=0x6234d0, STRFRI=0x401310, G_LADE=G_LADE, MODNY=0x4591d0, MODPLASS=0x453030, MODBILDE=0x451f30, MODFJERN=0x4521c0, KINST=KCODE, IBRP=KD + 8, HELT_SM=HELT_SM)
+    open(d_ + '/fiende_adr.h', 'w').write(''.join('#define %s %#x\n' % kv for kv in ns.items())); shutil.copy(here + '/fiende.c', d_)
+    open(d_ + '/l.ld', 'w').write('SECTIONS { . = %#x; .text : { *(.text*) *(.rodata*) *(.data*) *(.bss*) } /DISCARD/ : { *(.eh_frame*) *(.comment) *(.note*) } }' % CADR)
+    run = lambda *c: subprocess.run(c, check=True, cwd=d_, capture_output=True, text=True).stdout
+    run('gcc', '-m32', '-march=pentium4', '-mfpmath=sse', '-msse2', '-Os', '-ffreestanding', '-fno-pic', '-fno-pie', '-fno-stack-protector', '-fcf-protection=none', '-fno-asynchronous-unwind-tables',
+        '-fno-tree-loop-distribute-patterns', '-mpreferred-stack-boundary=2', '-fno-strict-aliasing', '-fno-math-errno', '-fno-tree-vectorize', '-c', 'fiende.c', '-o', 'f.o')
+    run('ld', '-m', 'elf_i386', '-T', 'l.ld', '-e', 'c_ai', 'f.o', '-o', 'f.elf'); run('objcopy', '-O', 'binary', 'f.elf', 'f.bin')
+    sy = {l.split()[2]: int(l.split()[0], 16) for l in run('nm', 'f.elf').splitlines() if len(l.split()) == 3}
+    open(d_ + '/s.c', 'w').write(open(d_ + '/fiende.c').read() + '\nchar dstr_[sizeof(Data)]; char dtre_[__builtin_offsetof(Data,idtreff)]; char dmy_[__builtin_offsetof(Data,my)]; char dvs_[__builtin_offsetof(Data,vs)];'); run('gcc', '-m32', '-msse2', '-ffreestanding', '-fno-pic', '-w', '-c', 's.c', '-o', 's.o')
+    for z_ in ('dstr', 'dtre', 'dmy', 'dvs'): sy[z_] = [int(l.split()[1], 16) for l in run('nm', '-S', 's.o').splitlines() if l.endswith(' ' + z_ + '_')][0]
+    return open(d_ + '/f.bin', 'rb').read(), sy
+cbin, CS = bygg_c()
+CDATA_E = CDATA + 4 * (4 + NOWN_ + 1 + 8 + 10 + 1) + 64 + 64 + 3 * 48; E_STATE = 4 * 12
+check('C-koden passer', len(cbin) < CDATA - CADR, '%d byte' % len(cbin))
+check('C-områdene er ledige (0xf16000-0xf1bd00)', not any(data[off(CADR):off(CADR) + 0x5d00]))
+check('dataene får plass (0xf1b300-0xf1bd00)', CS['dstr'] <= 0xa00, '%d byte' % CS['dstr'])
+new[off(CADR):off(CADR) + len(cbin)] = cbin
+assert not any(data[off(G_LADE):off(G_LADE) + 4]); new[off(G_LADE):off(G_LADE) + 4] = struct.pack('<I', COOL_MS)
+FASM = f'''
+    jmp freg
+    jmp fai
+    jmp fvakt
+    jmp fnorm
+    jmp fvern
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+freg:
+    pushad
+    push esi
+    call {CS['c_tick']:#x}
+    add esp, 4
+    popad
+    ret
+fnorm:
+    push esi
+    call {CS['c_norm']:#x}
+    add esp, 4
+    ret
+fhit:
+    push edi
+    push ebx
+    call {CS['c_hit']:#x}
+    add esp, 8
+    ret
+fvern:
+    push esi
+    push edx
+    push ecx
+    call {CS['c_vern']:#x}
+    add esp, 4
+    pop edx
+    mov ecx, eax
+    mov esi, eax
+    test esi, esi
+    jmp {VSITE + 5:#x}
+flook:
+    push dword ptr [esp+4]
+    call {LOOKUP:#x}
+    add esp, 4
+    test eax, eax
+    jg fl_ok
+    or eax, -1
+fl_ok:
+    ret 4
+fai:
+    pushad
+    call fids
+    push esi
+    call {CS['c_ai']:#x}
+    add esp, 4
+    popad
+    ret
+fids:
+    cmp dword ptr [{G_ID:#x}], 0
+    jne fd_r
+    push {S_NAME:#x}
+    call {LOOKUP:#x}
+    add esp, 4
+    test eax, eax
+    jg fa_id1
+    push {S_NAME2:#x}
+    call {LOOKUP:#x}
+    add esp, 4
+fa_id1:
+    mov dword ptr [{G_ID:#x}], eax
+    push {S_FX:#x}
+    call flook
+    mov dword ptr [{G_FX:#x}], eax
+    push {S_SPL:#x}
+    call flook
+    mov dword ptr [{G_FX2:#x}], eax
+    push {S_TREFF:#x}
+    call flook
+    mov dword ptr [{G_FX3:#x}], eax
+fd_r:
+    ret
+fvakt:
+    pushad
+    call fids
+    popad
+    push edi
+    xor edi, edi
+vk_loop:
+    mov ebx, dword ptr [{SL_M:#x}+edi*4]
+    test ebx, ebx
+    jz vk_next
+    inc dword ptr [{SL_AGE:#x}+edi*4]
+    call {KEEPC:#x}
+    test byte ptr [ebx+8], 1
+    jnz vk_alive
+    mov eax, 0x4b4b4556
+    xor edx, edx
+    call {VCODE:#x}
+    jmp vk_rel
+vk_alive:
+    call fhit
+    test eax, eax
+    jnz vk_rel
+    test dword ptr [ebx+8], 0x8000
+    jnz vk_hit
+    movss xmm0, dword ptr [ebx+0x60]
+    comiss xmm0, dword ptr [{SL_WZ:#x}+edi*4]
+    ja vk_terr
+    mov eax, 0x4e4e4156
+    xor edx, edx
+    call {VCODE:#x}
+    mov eax, dword ptr [{G_FX2:#x}]
+    mov edx, dword ptr [{SL_WZ:#x}+edi*4]
+    call {L['lagfx']:#x}
+    mov eax, dword ptr [ebx+0x1d4]
+    inc eax
+    mov dword ptr [ebx+0x1d0], eax
+    jmp vk_rel
+vk_hit:
+    movss xmm0, dword ptr [ebx+0x60]
+    movss xmm1, dword ptr [{SL_WZ:#x}+edi*4]
+    addss xmm1, dword ptr [{k['VTOL']:#x}]
+    mov eax, dword ptr [{G_FX3:#x}]
+    comiss xmm0, xmm1
+    ja vk_land
+    mov eax, dword ptr [{G_FX2:#x}]
+vk_land:
+    mov edx, dword ptr [ebx+0x60]
+    call {L['lagfx']:#x}
+    jmp vk_rel
+vk_terr:
+    call {TCODE:#x}
+    test eax, eax
+    jnz vk_rel
+vk_age:
+    cmp dword ptr [{SL_AGE:#x}+edi*4], {MAXAGE}
+    jb vk_next
+vk_rel:
+    call {L['relref']:#x}
+    mov dword ptr [{SL_M:#x}+edi*4], 0
+vk_next:
+    inc edi
+    cmp edi, {NSL}
+    jb vk_loop
+    pop edi
+    ret
+'''
+fcode = bytes(ks.asm(FASM, FCODE)[0]); check('fiendekoden passer', len(fcode) < 0x1000, '%d byte' % len(fcode))
+check('hopptabellen har 5 byte per hopp', all(fcode[5 * k_] == 0xe9 for k_ in range(5)))
+check('fiende-områdene er ledige (0xf14000-0xf15300)', not any(data[off(FCODE):off(FCODE) + 0x1300]))
+new[off(FCODE):off(FCODE) + len(fcode)] = fcode
+FCONST = {F_MIN2: 40000.0, F_HALF: 0.5, F_R2D: 180.0 / math.pi, F_EMAX: KDEF['emax'] * 1.0, F_ONE: 1.0}
+for a_, v_ in FCONST.items(): new[off(a_):off(a_) + 4] = struct.pack('<f', v_)
+new[off(F_ABSM):off(F_ABSM) + 4] = struct.pack('<I', 0x7fffffff)
+new[off(F_BOX):off(F_BOX) + 24 * len(BOXES)] = b''.join(struct.pack('<6f', *bx) for bx in BOXES)
+for a_, b_ in FSTR.items(): new[off(a_):off(a_) + len(b_)] = b_
+TASM = f'''
+    mov ecx, dword ptr [ebx+0x24]
+    test ecx, ecx
+    jz tc_no
+    cmp dword ptr [ecx+0x90], 0
+    je tc_no
+    cvttss2si eax, dword ptr [ebx+0x5c]
+    cvttss2si edx, dword ptr [ebx+0x58]
+    cmp eax, 0
+    jl tc_no
+    cmp eax, 5110
+    jg tc_no
+    cmp edx, 0
+    jl tc_no
+    cmp edx, 5110
+    jg tc_no
+    push eax
+    push edx
+    call {TERRH:#x}
+    fstp dword ptr [{G_TZ:#x}]
+    movss xmm0, dword ptr [ebx+0x60]
+    comiss xmm0, dword ptr [{G_TZ:#x}]
+    ja tc_no
+    mov eax, 0x52524554
+    xor edx, edx
+    call {VCODE:#x}
+    movss xmm0, dword ptr [ebx+0x60]
+    movss xmm1, dword ptr [{G_TZ:#x}]
+    subss xmm1, dword ptr [{K_VEGG:#x}]
+    mov edx, dword ptr [{G_TZ:#x}]
+    comiss xmm0, xmm1
+    jae tc_fx
+    mov edx, dword ptr [ebx+0x60]
+tc_fx:
+    mov eax, dword ptr [{G_FX3:#x}]
+    call {L['lagfx']:#x}
+    mov eax, dword ptr [ebx+0x1d4]
+    inc eax
+    mov dword ptr [ebx+0x1d0], eax
+    mov eax, 1
+    ret
+tc_no:
+    xor eax, eax
+    ret
+'''
+tcode = bytes(ks.asm(TASM, TCODE)[0]); check('terrengkoden passer', len(tcode) < 0x100 and len(kccode) < 0x100, '%d byte' % len(tcode))
+new[off(TCODE):off(TCODE) + len(tcode)] = tcode
+new[off(K_VEGG):off(K_VEGG) + 4] = struct.pack('<f', 30.0)
+check('0xca46ec+0x28 = 0x7b0820 (deaktiver: grunn != 2 -> vt+0x90(1,0)), vt+0x20 = 0x7b9290 (oppdatering, ret uten argumenter)',
+      struct.unpack_from('<I', data, off(VTE2))[0] == VT2ORIG and bytes(data[off(VT2ORIG):off(VT2ORIG) + 24]) == bytes.fromhex('837c240402740e8b018b90900000006a006a01ffd233c0c2')
+      and struct.unpack_from('<I', data, off(0xca46ec + 0x20))[0] == 0x7b9290 and bytes(data[off(0x7b9323):off(0x7b9325)]) == bytes.fromhex('5ec3'))
+new[off(VT2):off(VT2) + len(v2code)] = v2code
+new[off(KEEPC):off(KEEPC) + len(kccode)] = kccode
+new[off(VTE2):off(VTE2) + 4] = struct.pack('<I', VT2)
+REG2 = REG + [('VT2', VT2, len(v2code)), ('KEEPC', KEEPC, len(kccode)), ('KS', KS_, 0x88)]
+ovl2 = [(a[0], b[0]) for i, a in enumerate(REG2) for b in REG2[i + 1:] if a[1] < b[1] + b[2] and b[1] < a[1] + a[2] and not (a[0] == 'D2-data' and b[0] == 'SREC')]
+check('ingen overlapp med de nye områdene (deaktiver-stubb, beholde-kode, data)', not ovl2, str(ovl2))
+# ---------------- emulering
+STOP, HEAP, STACK = 0x0f000000, 0x0c000000, 0x0b000000
+def world():
+    mu = Uc(UC_ARCH_X86, UC_MODE_32); p = pefile.PE(data=bytes(new))
+    mu.mem_map(IB, (p.OPTIONAL_HEADER.SizeOfImage + 0xfff) & ~0xfff)
+    for s in p.sections: mu.mem_write(IB + s.VirtualAddress, s.get_data()[:s.SizeOfRawData])
+    for b, n in ((STOP, 0x1000), (HEAP, 0x400000), (STACK, 0x100000)): mu.mem_map(b, n, UC_PROT_ALL)
+    mu.mem_write(STOP, b'\xf4'); mu.mem_write(CDATA + CS['dtre'], struct.pack('<i', -1))      # klassene er slått opp
+    for a_, b_ in ((0x6222b0, b'\x31\xc0\xc2\x08\0'), (0x6234d0, b'\xc2\x08\0'), (0x401310, b'\xc3')): mu.mem_write(a_, b_)      # tomt navnelager
+    return mu
+class Heap:
+    def __init__(s, mu): s.mu, s.p = mu, HEAP
+    def alloc(s, n, b=b''):
+        a = s.p; s.p += (n + 15) & ~15; s.mu.mem_write(a, b.ljust(n, b'\0')); return a
+    def fn(s, asm):
+        b = bytes(ks.asm(asm, s.p)[0]); return s.alloc(len(b) + 1, b)
+LOG = HEAP + 0x3f0000
+def rdu(mu, a): return struct.unpack('<I', mu.mem_read(a, 4))[0]
+def rdf(mu, a): return struct.unpack('<f', mu.mem_read(a, 4))[0]
+def cstr(mu, a): return bytes(mu.mem_read(a, 40)).split(b'\0')[0]
+def setup(mu, h, keys=(0, 0), tick=100000, nshapes=163, driver=True, yaw=0.0, pos=(2560, 2560, -126), tid=777, fxid=999, ini=None, mover=True, rcid=888, splid=555, trid=444):
+    W = LOG
+    def cnt(i): return 'inc dword ptr [%#x]\n' % (W + 4 * i)
+    mu.mem_write(W + 0x200, struct.pack('<2I', *keys))
+    gaks = h.fn(cnt(0) + 'mov eax, dword ptr [esp+4]\nmov eax, dword ptr [%#x+eax*4-4]\nret 4' % (W + 0x200))
+    mu.mem_write(W + 0x208, struct.pack('<I', tick))
+    gtc = h.fn(cnt(1) + 'mov eax, dword ptr [%#x]\nret' % (W + 0x208))
+    gppi = h.fn('mov eax, dword ptr [esp+8]\nmovzx eax, byte ptr [eax]\nmov edx, dword ptr [%#x+eax*8]\ntest edx, edx\njz gp_def\nmov eax, dword ptr [%#x+eax*8]\nret 16\ngp_def:\nmov eax, dword ptr [esp+12]\nret 16' % (W + 0x4800, W + 0x4804))
+    gmh = h.fn('mov eax, %d\nret 4' % (0 if ini is None else 0x1234)); gpa = h.fn('mov eax, dword ptr [esp+8]\ncmp byte ptr [eax], 0x47\nmov eax, 0\njne gpa_no\nmov eax, %#x\ngpa_no:\nret 8' % gppi)
+    for cell, f in ((GMH, gmh), (GPA, gpa)): mu.mem_write(cell, struct.pack('<I', f))
+    for kk, vv in (ini or {}).items(): mu.mem_write(W + 0x4800 + 8 * ord(kk[0]), struct.pack('<Ii', 1, vv))
+    for cell, f in ((GTC, gtc), (GAKS, gaks)): mu.mem_write(cell, struct.pack('<I', f))
+    # TW2-funksjonene erstattes med logg-stubber i en kopi av bildet (bare i emulatoren)
+    look = h.fn(cnt(2) + 'mov eax, dword ptr [esp+4]\ncmp byte ptr [eax], 0x46\njne lk_m\ncmp byte ptr [eax+12], 0x53\nje lk_fx\ncmp byte ptr [eax+12], 0x56\nje lk_sp\njmp lk_tr\nlk_m:\ncmp byte ptr [eax+4], 0x52\nje lk_rc\nmov dword ptr [%#x], eax\nmov eax, %d\nret\nlk_rc:\nmov dword ptr [%#x], eax\nmov eax, %d\nret\nlk_fx:\nmov dword ptr [%#x], eax\nmov eax, %d\nret\nlk_sp:\nmov dword ptr [%#x], eax\nmov eax, %d\nret\nlk_tr:\nmov dword ptr [%#x], eax\nmov eax, %d\nret' % (W + 0x40, tid, W + 0x38, rcid, W + 0x4c, fxid, W + 0x3c, splid, W + 0x34, trid))
+    alloc = h.fn(cnt(3) + 'mov eax, dword ptr [%#x]\nimul eax, eax, 0x300\nadd eax, %#x\nret' % (W + 4 * 3, W + 0x1000 - 0x300))
+    ctor = h.fn(cnt(4) + 'mov eax, ecx\nmov dword ptr [ecx+4], 1\nmov dword ptr [ecx+8], 0x83007\nmov dword ptr [ecx], %#x\nret' % (W + 0x1100))
+    sect = h.fn(cnt(5) + 'mov dword ptr [%#x], ecx\nret 4' % (W + 0x44))
+    launch = h.fn(cnt(6) + '\n'.join('mov eax, dword ptr [esp+%d]\nmov dword ptr [%#x], eax' % (4 + 4 * i, W + 0x50 + 4 * i) for i in range(5))
+                  + '\nmov dword ptr [%#x], ecx\nmov eax, dword ptr [%#x]\nmov edx, dword ptr [%#x]\nmov dword ptr [%#x+edx*4], eax\nmov dword ptr [ecx+0xa0], %#x\npush esi\npush edi\nmov esi, dword ptr [esp+24]\nmov edi, dword ptr [%#x]\nshl edi, 6\nadd edi, %#x\nmov ecx, 16\nrep movsd dword ptr es:[edi], dword ptr [esi]\npop edi\npop esi\nret 20' % (W + 0x64, OVRCELL, W + 4 * 6, W + 0x4000 - 4, (W + 0x1800) if mover else 0, W + 4 * 6, W + 0x2000 - 64))
+    rel = h.fn(cnt(7) + 'ret 4'); mu.mem_write(W + 0x1100 + 8, struct.pack('<I', rel))
+    eff = h.fn(cnt(11) + 'mov dword ptr [%#x], ecx\n' % (W + 0x58) + 'push esi\npush edi\nmov edi, dword ptr [%#x]\nshl edi, 6\nadd edi, %#x\nmov esi, dword ptr [esp+16]\nmov ecx, 16\nrep movsd dword ptr es:[edi], dword ptr [esi]\nmov edi, dword ptr [%#x]\nshl edi, 6\nadd edi, %#x\nmov ecx, 9\nlea esi, [esp+12]\nrep movsd dword ptr es:[edi], dword ptr [esi]\npop edi\npop esi\nret 0x24' % (W + 4 * 11, W + 0x3000 - 64, W + 4 * 11, W + 0x3800 - 64))
+    lyd = h.fn(cnt(8) + 'mov eax, dword ptr [esp+4]\nmov dword ptr [%#x], eax\nret' % (W + 0x48))
+    create = h.fn(cnt(9) + 'mov eax, 0x44\nret 28'); write = h.fn(cnt(10) + 'ret 20')
+    mu.mem_write(CREATE, struct.pack('<I', create)); mu.mem_write(WRITE, struct.pack('<I', write))
+    for addr, f in ((LOOKUP, look), (ALLOC, alloc), (CTOR, ctor), (SECTFN, sect), (LAUNCH, launch), (LYD, lyd), (EFFECT, eff)):
+        mu.mem_write(addr, b'\xe9' + struct.pack('<i', f - (addr + 5)))
+    c, s_ = math.cos(yaw), math.sin(yaw)
+    pose = (c, -s_, 0, s_, c, 0, 0, 0, 1) + tuple(pos)       # radvis; kolonne 1 = skipets framover-akse (-sin, cos, 0)
+    pb = h.alloc(48, struct.pack('<12f', *pose))
+    nb = h.fn('mov eax, %d\nret' % nshapes)
+    gp = h.fn('push esi\npush edi\nmov edi, dword ptr [esp+12]\nmov esi, %#x\nmov ecx, 12\nrep movsd dword ptr es:[edi], dword ptr [esi]\nmov eax, dword ptr [esp+12]\npop edi\npop esi\nret 4' % pb)
+    avt = h.alloc(0x200, b''.join(struct.pack('<I', {0x4c: nb, 0x24: gp}.get(o, 0xdeadbeef)) for o in range(0, 0x200, 4)))
+    act = h.alloc(16, struct.pack('<I', avt)); boat = h.alloc(0x400); mu.mem_write(boat + 0x178, struct.pack('<I', act))
+    sector = h.alloc(0x700); mu.mem_write(sector + 0x254, struct.pack('<2i2f', 5120, 5120, 5120.0, 5120.0))
+    hero = h.alloc(0x400); mu.mem_write(hero + 0x140, struct.pack('<I', boat if driver else 0)); mu.mem_write(hero + 0x24, struct.pack('<I', sector))
+    mu.mem_write(HERO_PTR, struct.pack('<I', hero))
+    return boat, hero, sector, pose
+def calls(mu): return [rdu(mu, LOG + 4 * i) for i in range(12)]
+def run_seq(times=(100000,), keys_seq=None, prev=(0, 0), cool=(0, 0), elev=None, ovr0=0.0, **kw):
+    mu = world(); h = Heap(mu); boat, hero, sector, pose = setup(mu, h, tick=times[0], **kw)
+    mu.mem_write(G_PREVL, struct.pack('<2I', *prev)); mu.mem_write(G_COOLL, struct.pack('<2I', *cool)); mu.mem_write(OVRCELL, struct.pack('<f', ovr0))
+    if elev is not None: mu.mem_write(G_ELEV, struct.pack('<f', elev)); mu.mem_write(G_ELEV + 0x1fc, struct.pack('<I', 1))
+    err = None; ok = True; per = []
+    for n, t in enumerate(times):
+        mu.mem_write(LOG + 0x208, struct.pack('<I', t))
+        if keys_seq is not None: mu.mem_write(LOG + 0x200, struct.pack('<2I', *keys_seq[n]))
+        sp = STACK + 0x80000; mu.mem_write(sp, struct.pack('<II', STOP, boat)); mu.reg_write(UC_X86_REG_ESP, sp)
+        for r_, v in ((UC_X86_REG_EBX, 0x1111), (UC_X86_REG_ESI, 0x2222), (UC_X86_REG_EDI, 0x3333), (UC_X86_REG_EBP, 0x4444)): mu.reg_write(r_, v)
+        try: mu.emu_start(L['ktick'], STOP, count=600000)
+        except Exception as ex: err = str(ex); ok = False; break
+        ok = ok and [mu.reg_read(r_) for r_ in (UC_X86_REG_EBX, UC_X86_REG_ESI, UC_X86_REG_EDI, UC_X86_REG_EBP, UC_X86_REG_ESP)] == [0x1111, 0x2222, 0x3333, 0x4444, sp + 4]
+        per.append(rdu(mu, LOG + 4 * 6))
+    return dict(mu=mu, boat=boat, hero=hero, sector=sector, pose=pose, err=err, ok=ok, per=per)
+O = (1.6, -152.0, 28.5)
+def expect(pose, side, elev, i=0):
+    R = [pose[0:3], pose[3:6], pose[6:9]]; t = pose[9:12]
+    loc = tuple(c - o for c, o in zip(MUZ[side][i], O))
+    p = [t[i] + sum(R[i][j] * loc[j] for j in range(3)) for i in range(3)]
+    d_l = (side * math.cos(math.radians(elev)), 0, math.sin(math.radians(elev)))
+    f = [sum(R[i][j] * d_l[j] for j in range(3)) for i in range(3)]
+    return p, f
+
+def mats(mu, base, n): return [struct.unpack('<16f', bytes(mu.mem_read(LOG + base + 64 * i, 64))) for i in range(n)]
+def okmat(M, p, f): return (max(abs(M[12 + i] - p[i]) for i in range(3)) < 1e-3 and max(abs(M[4 + i] - f[i]) for i in range(3)) < 1e-5 and abs(M[15] - 1) < 1e-6
+    and abs(sum(M[i] * M[4 + i] for i in range(3))) < 1e-5 and abs(sum(M[8 + i] * M[4 + i] for i in range(3))) < 1e-5 and abs(sum(M[i] * M[i] for i in range(3)) - 1) < 1e-5)
+SEQ = (100000, 100150, 100200, 100399, 100400, 100600)
+KS = [(0x8000, 0)] + [(0, 0)] * 5
+r = run_seq(times=SEQ, keys_seq=KS, ovr0=7.0); mu = r['mu']; c = calls(mu)
+check('venstre klikk: salve 1-2-3 med 200 ms mellom (kuler etter frame: %s), lyd og røyk per kule, MIS_STONE/EXPLOSION_DLC' % r['per'],
+      r['ok'] and r['per'] == [1, 1, 2, 2, 3, 3] and c[8] == 0 and c[11] == 3 and c[7] == 0 and rdu(mu, G_TRACK) == LOG + 0x1300
+      and cstr(mu, rdu(mu, LOG + 0x38)) == b'MIS_RC_KANONKULE' and cstr(mu, rdu(mu, LOG + 0x4c)) == b'FX_RC_KANON_SKUDD' and cstr(mu, rdu(mu, LOG + 0x3c)) == b'FX_RC_KANON_VANN'
+      and [rdu(mu, LOG + 0x1000 + 0x300 * i + 4) for i in range(3)] == [1, 2, 1] and [rdu(mu, SL_M + 4 * i) for i in range(4)] == [LOG + 0x1000, LOG + 0x1300, LOG + 0x1600, 0]
+      and rdu(mu, G_ID) == 888, '%s %s' % (c, r['err'] or ''))
+ML = mats(mu, 0x2000, 3); ex = [expect(r['pose'], -1, 5.0, i) for i in range(3)]
+check('babord: munning for kanon 1, 2, 3 i rekkefølge, retning ut til venstre 5°, ortonormal', r['ok'] and all(okmat(ML[i], *ex[i]) for i in range(3)), str([[round(x, 1) for x in M[12:15]] for M in ML]))
+OV = [struct.unpack('<f', bytes(mu.mem_read(LOG + 0x4000 + 4 * i, 4)))[0] for i in range(3)]
+check('fart: [0xddf6c8] = 900·2,54 under hver launch, tilbake til 7,0 etterpå', r['ok'] and all(abs(v - 2286.0) < 1e-3 for v in OV) and rdf(mu, OVRCELL) == 7.0, str(OV))
+check('rekkevidde [m+0x1d4] = 20320 (8000·2,54), tyngde [bane+0x88] = 2489,2 (98·25,4)', r['ok'] and rdu(mu, LOG + 0x1000 + 0x1d4) == 20320
+      and abs(rdf(mu, LOG + 0x1800 + 0x88) - 2489.2) < 1e-2, '%d %.2f' % (rdu(mu, LOG + 0x1000 + 0x1d4), rdf(mu, LOG + 0x1800 + 0x88)))
+r = run_seq(times=SEQ, keys_seq=KS, ini=dict(kulefart=1500, tyngde=50, rekkevidde=10000, salve_ms=300, emax=30)); mu = r['mu']
+OV = struct.unpack('<f', bytes(mu.mem_read(LOG + 0x4000, 4)))[0]
+check('INI [kanon] kulefart=1500 tyngde=50 rekkevidde=10000 salve_ms=300 emax=30 -> verdiene brukes (kuler etter frame: %s)' % r['per'],
+      r['ok'] and r['per'] == [1, 1, 1, 2, 2, 3] and abs(OV - 3810.0) < 1e-2 and rdu(mu, LOG + 0x1000 + 0x1d4) == 25400 and abs(rdf(mu, LOG + 0x1800 + 0x88) - 1270.0) < 1e-2
+      and rdf(mu, KOFF['EMAX']) == 30.0)
+r = run_seq(times=SEQ, keys_seq=KS, ini={}); check('INI-fila finnes, men uten [kanon] -> standardverdiene', r['ok'] and r['per'] == [1, 1, 2, 2, 3, 3] and rdu(r['mu'], LOG + 0x1000 + 0x1d4) == 20320)
+r = run_seq(times=SEQ, keys_seq=KS, mover=False); check('kula har ingen bane (m+0xa0 = 0) -> tyngden hoppes over, ingen krasj', r['ok'] and r['per'][-1] == 3)
+r = run_seq(times=SEQ, keys_seq=[(0, 0x8000)] + [(0, 0)] * 5, yaw=math.radians(30), elev=12.0); mu = r['mu']; ML = mats(mu, 0x2000, 3)
+check('høyre klikk: styrbord-salve, skipet dreid 30°, elevasjon 12°', r['ok'] and r['per'][-1] == 3 and all(okmat(ML[i], *expect(r['pose'], 1, 12.0, i)) for i in range(3)))
+r = run_seq(times=SEQ, keys_seq=[(0x8000, 0x8000)] + [(0, 0)] * 5); check('begge knapper -> to salver samtidig (6 kuler, lyden kommer fra effekten, ingen PlaySoundA)', r['ok'] and r['per'] == [2, 2, 4, 4, 6, 6] and calls(r['mu'])[8] == 0)
+r = run_seq(times=SEQ, keys_seq=[(0x8000, 0)] * 6, prev=(0x8000, 0)); check('knappen holdt hele tiden -> ingen salve', r['ok'] and r['per'][-1] == 0)
+r = run_seq(times=(100000, 100200, 100400, 103000, 103200, 103400, 104200), keys_seq=[(0x8000, 0), (0, 0), (0, 0), (0x8000, 0), (0, 0), (0, 0), (0x8000, 0)])
+check('nedkjøling 4 s: nytt klikk etter 3 s gir ingenting, etter 4,2 s ny salve (kuler etter frame: %s)' % r['per'], r['ok'] and r['per'] == [1, 2, 3, 3, 3, 3, 4])
+r = run_seq(keys_seq=[(0x8000, 0)], driver=False); check('helten ikke ved roret -> ingenting', r['ok'] and calls(r['mu'])[0] == 0 and r['per'] == [0])
+r = run_seq(keys_seq=[(0x8000, 0)], nshapes=19); check('TW2-båt (19 former) -> ingenting', r['ok'] and r['per'] == [0])
+r = run_seq(keys_seq=[(0x8000, 0)], tid=0, rcid=0); check('verken MIS_RC_KANONKULE eller MIS_STONE finnes -> ingen salve, ingen lyd', r['ok'] and r['per'] == [0] and calls(r['mu'])[8] == 0)
+r = run_seq(keys_seq=[(0x8000, 0)], rcid=0); check('MIS_RC_KANONKULE mangler -> reserve MIS_STONE (id 777)', r['ok'] and r['per'] == [1] and rdu(r['mu'], G_ID) == 777 and cstr(r['mu'], rdu(r['mu'], LOG + 0x40)) == b'MIS_STONE')
+r = run_seq(times=SEQ, keys_seq=KS, fxid=0); mu = r['mu']
+check('munningseffekten finnes ikke -> kulene går, ingen effekt-kall, kanon.wav med PlaySoundA (3 ganger), id huskes som -1', r['ok'] and r['per'][-1] == 3 and calls(mu)[11] == 0 and calls(mu)[8] == 3 and rdu(mu, G_FX) == 0xffffffff)
+
+r = run_seq(times=SEQ, keys_seq=KS, pos=(2560, 2560, -126), ini=dict(vannjust=-3)); mu = r['mu']
+check('vannhøyden for kulene = t_z - 28,5·R_zz + vannjust = -157,5', r['ok'] and all(abs(rdf(mu, SL_WZ + 4 * i) - (-126 - 28.5 - 3)) < 1e-4 for i in range(3)), str([rdf(mu, SL_WZ + 4 * i) for i in range(3)]))
+def run_vakt(z, flags=0, age=0, splid=555, terr=None, hm=True, xy=(2400.0, 2600.0)):
+    r = run_seq(times=SEQ, keys_seq=KS, splid=splid); mu = r['mu']
+    o = LOG + 0x1000
+    if terr is not None:
+        h = Heap(mu); h.p = HEAP + 0x300000; W_ = 513; raw = int(round(terr / 0.15625)) + 0x1000
+        hmap = h.alloc(W_ * W_ * 2, struct.pack('<H', raw) * (W_ * W_)) if hm else 0
+        sec = h.alloc(0x300); mu.mem_write(sec + 0x88, struct.pack('<I', W_)); mu.mem_write(sec + 0x90, struct.pack('<I', hmap)); mu.mem_write(sec + 0x270, struct.pack('<i', -9999))
+        mu.mem_write(o + 0x24, struct.pack('<I', sec))
+    else: mu.mem_write(o + 0x24, struct.pack('<I', 0))
+    mu.mem_write(o + 0x58, struct.pack('<3f', xy[0], xy[1], z)); mu.mem_write(o + 8, struct.pack('<I', 0x83007 | flags)); mu.mem_write(o + 0x1d4, struct.pack('<I', 20320))
+    mu.mem_write(SL_AGE, struct.pack('<I', age)); n0 = calls(mu)[11]
+    sp = STACK + 0x80000; mu.mem_write(sp, struct.pack('<II', STOP, r['boat'])); mu.reg_write(UC_X86_REG_ESP, sp); err = None
+    try: mu.emu_start(L['ktick'], STOP, count=600000)
+    except Exception as ex: err = str(ex)
+    return mu, o, err, calls(mu)[11] - n0
+wz = -126 - 28.5
+mu, o, err, ne = run_vakt(wz - 0.5); EM = struct.unpack('<16f', bytes(mu.mem_read(LOG + 0x3000 - 64 + 64 * calls(mu)[11], 64))); EA = struct.unpack('<9I', bytes(mu.mem_read(LOG + 0x3800 - 64 + 64 * calls(mu)[11], 36)))
+VR = struct.unpack('<4I3f3If5i2f4i'.replace('3If5i2f','3I f 5i 2f').replace(' ',''), bytes(mu.mem_read(SREC, 80))) if False else struct.unpack('<4I3f3I f I I I 2f 4i'.replace(' ', ''), bytes(mu.mem_read(SREC, 80)))
+check('vanntesten -> VANN-post (kule, posisjon, vannhøyde) skrives', VR[0] == 0x4e4e4156 and VR[3] == o and VR[6] == struct.unpack('<f', struct.pack('<f', wz - 0.5))[0] and abs(VR[10] - wz) < 1e-4, str(VR[:12]))
+check('kula under vannet -> SPLASH_WATER_4 (555) på (x, y, vannhøyden), kula avsluttes ([m+0x1d0] = grense+1), plassen og referansen slippes', err is None and ne == 1 and EA[0] == 555
+      and EM[12:16] == (2400.0, 2600.0, struct.unpack('<f', struct.pack('<f', wz))[0], 1.0) and EM[0] == EM[5] == EM[10] == 1.0 and rdu(mu, o + 0x1d0) == 20321 and rdu(mu, SL_M) == 0 and rdu(mu, o + 4) == 0, err or str(EM))
+mu, o, err, ne = run_vakt(wz + 5); check('kula over vannet -> ingenting, plassen beholdes', err is None and ne == 0 and rdu(mu, SL_M) == o and rdu(mu, o + 0x1d0) != 20321)
+mu, o, err, ne = run_vakt(wz + 3, flags=0x8000); EM = struct.unpack('<16f', bytes(mu.mem_read(LOG + 0x3000 - 64 + 64 * calls(mu)[11], 64))); EA = struct.unpack('<I', bytes(mu.mem_read(LOG + 0x3800 - 64 + 64 * calls(mu)[11], 4)))[0]
+check('treff ved vannflaten (z = vann+3, flagg 0x8000) -> SPLASH_WATER_4 der kula er, kula slippes', err is None and ne == 1 and EA == 555 and abs(EM[14] - (wz + 3)) < 1e-4 and EM[12:14] == (2400.0, 2600.0) and rdu(mu, SL_M) == 0 and rdu(mu, o + 0x1d0) != 20321)
+mu, o, err, ne = run_vakt(wz + 25, flags=0x8000); EA = struct.unpack('<I', bytes(mu.mem_read(LOG + 0x3800 - 64 + 64 * calls(mu)[11], 4)))[0]
+check('treff høyt over vannet (z = vann+25: land/skip) -> EXP_TRAP_BOMB_01 der kula er, kula slippes', err is None and ne == 1 and EA == 444 and rdu(mu, SL_M) == 0 and cstr(mu, rdu(mu, LOG + 0x34)) == b'FX_RC_KANON_LAND')
+def fxid(mu): return struct.unpack('<I', bytes(mu.mem_read(LOG + 0x3800 - 64 + 64 * calls(mu)[11], 4)))[0]
+def fxz(mu): return struct.unpack('<16f', bytes(mu.mem_read(LOG + 0x3000 - 64 + 64 * calls(mu)[11], 64)))[14]
+check('terrengfunksjonen 0x462780 er sektor->høyde(x, y): (ord & 0x7fff - 0x1000) * 0,15625, 10-enheters rutenett, ret 8', bytes(orig[off(0x462780):off(0x462780) + 6]) == bytes.fromhex('83b9900000000075') [:6] and abs(struct.unpack('<f', bytes(orig[off(0xc7f538):off(0xc7f538) + 4]))[0] - 0.15625) < 1e-9)
+mu, o, err, ne = run_vakt(-20.0, terr=-10.0); TR = struct.unpack('<I', bytes(mu.mem_read(SREC, 4)))[0]
+check('kula under terrenget (z -20, bakke -10, over vannet) -> TERR-post, FX_RC_KANON_LAND på bakkehøyden, kula avsluttes og slippes', err is None and ne == 1 and fxid(mu) == 444 and abs(fxz(mu) - (-10.0)) < 1e-4 and TR == 0x52524554 and abs(rdf(mu, SREC + 44) + 10.0) < 1e-4 and rdu(mu, o + 0x1d0) == 20321 and rdu(mu, SL_M) == 0, err or '')
+mu, o, err, ne = run_vakt(-69.0, terr=268.0); check('kula inn i en bratt skrent (z -69, bakken 268 her) -> eksplosjonen der kula er (z -69), ikke oppe på kanten', err is None and ne == 1 and fxid(mu) == 444 and abs(fxz(mu) + 69.0) < 1e-4 and rdu(mu, SL_M) == 0, err or str(fxz(mu)))
+mu, o, err, ne = run_vakt(5.0, terr=-10.0); check('kula over terrenget -> ingenting, følges videre', err is None and ne == 0 and rdu(mu, SL_M) == o and rdu(mu, o + 0x1d0) != 20321, err or '')
+mu, o, err, ne = run_vakt(-20.0, terr=-10.0, hm=False); check('sektor uten lastet høydekart -> terrengsjekken hoppes over (ingen gjetning)', err is None and ne == 0 and rdu(mu, SL_M) == o, err or '')
+mu, o, err, ne = run_vakt(-20.0, terr=-10.0, xy=(5300.0, 2600.0)); check('kula utenfor sektorens rutenett (x 5300) -> ingen oppslag utenfor kartet', err is None and ne == 0 and rdu(mu, SL_M) == o, err or '')
+mu, o, err, ne = run_vakt(wz - 0.5, terr=-10.0); check('kula under vannet over sjøbunn -> fortsatt plask (vann før terreng)', err is None and ne == 1 and fxid(mu) == 555, err or '')
+mu, o, err, ne = run_vakt(wz + 5, age=MAXAGE - 1); check('3000 frames -> slippes', err is None and ne == 0 and rdu(mu, SL_M) == 0)
+mu, o, err, ne = run_vakt(wz - 0.5, splid=0); check('plaskeffekten finnes ikke -> kula avsluttes likevel, ingen effekt-kall', err is None and ne == 0 and rdu(mu, o + 0x1d0) == 20321 and rdu(mu, SL_M) == 0)
+r = run_seq(times=(100000, 100200, 100400, 104500, 104700, 104900, 109000, 109200, 109400), keys_seq=[(0x8000, 0), (0, 0), (0, 0)] * 3); mu = r['mu']
+check('9 kuler, 8 plasser -> den niende følges ikke, ingen krasj', r['ok'] and r['per'][-1] == 9 and all(rdu(mu, SL_M + 4 * i) != 0 for i in range(8)))
+
+def run_slutt(ours=True):
+    mu = world(); h = Heap(mu); boat, hero, sector, pose = setup(mu, h)
+    mu.mem_map(0, 0x1000); mu.mem_write(0, struct.pack('<I', 0xfeedf00d))
+    o = h.alloc(0x240); mu.mem_write(o + 0x58, struct.pack('<3f', 1.0, 2.0, 3.0)); mu.mem_write(o + 0x1d0, struct.pack('<iiI', 150, 20320, 0x8b207)) if False else None
+    mu.mem_write(o + 0x1d0, struct.pack('<ii', 150, 20320)); mu.mem_write(o + 8, struct.pack('<I', 0x8b207))
+    if ours: mu.mem_write(SL_M + 8, struct.pack('<I', o))
+    sp = STACK + 0x80000; mu.mem_write(sp, struct.pack('<5I', 0x7ba523, 11, 22, 33, 44)); mu.reg_write(UC_X86_REG_ESP, sp); mu.reg_write(UC_X86_REG_ECX, o)
+    for r_, v in ((UC_X86_REG_EBX, 0x1111), (UC_X86_REG_ESI, 0x2222), (UC_X86_REG_EDI, 0x3333), (UC_X86_REG_EBP, 0x4444)): mu.reg_write(r_, v)
+    err = None
+    try: mu.emu_start(ENDF, ENDF + 6, count=100000)
+    except Exception as ex: err = str(ex)
+    regs = [mu.reg_read(r_) for r_ in (UC_X86_REG_EBX, UC_X86_REG_ESI, UC_X86_REG_EDI, UC_X86_REG_EBP, UC_X86_REG_ESP, UC_X86_REG_ECX, UC_X86_REG_EAX, UC_X86_REG_EIP)]
+    return mu, o, err, regs, pose, sp
+mu, o, err, regs, pose, sp = run_slutt(True); R_ = struct.unpack('<4I3f3I4I2f4i', bytes(mu.mem_read(SREC, 80)))
+check('avslutning av vår kule -> 64 byte (SLUT, tick, kaller 0x7ba523, missil, pos, 1d0/1d4, flagg, 4 arg, skipets x/y) skrives; registre urørt, eax = fs:[0], videre på 0x7b6816',
+      err is None and calls(mu)[10] == 1 and R_[0] == 0x54554c53 and R_[2] == 0x7ba523 and R_[3] == o and R_[4:7] == (1.0, 2.0, 3.0) and R_[7:10] == (150, 20320, 0x8b207)
+      and R_[10:14] == (11, 22, 33, 44) and abs(R_[14] - pose[9]) < 1e-3 and abs(R_[15] - pose[10]) < 1e-3
+      and regs[:6] == [0x1111, 0x2222, 0x3333, 0x4444, sp, o] and regs[6] == 0xfeedf00d and regs[7] == ENDF + 6 and R_[16] == 0 and R_[17] == 0, err or str(R_))
+mu, o, err, regs, pose, sp = run_slutt(False)
+check('avslutning av andre missiler -> ingenting skrives, samme videreføring', err is None and calls(mu)[10] == 0 and regs[6] == 0xfeedf00d and regs[7] == ENDF + 6 and regs[:6] == [0x1111, 0x2222, 0x3333, 0x4444, sp, o])
+
+def run_slutt2():
+    mu = world(); h = Heap(mu); boat, hero, sector, pose = setup(mu, h)
+    mu.mem_map(0, 0x1000); mu.mem_write(0, struct.pack('<I', 0xfeedf00d))
+    o = h.alloc(0x240); obj = h.alloc(16, struct.pack('<I', 0xca1234)); mu.mem_write(SL_M + 4, struct.pack('<I', o)); mu.mem_write(SL_AGE + 4, struct.pack('<I', 77))
+    sp = STACK + 0x80000; mu.mem_write(sp, struct.pack('<5I', 0x7b73d0, 0, obj, o + 0x38, 1)); mu.reg_write(UC_X86_REG_ESP, sp); mu.reg_write(UC_X86_REG_ECX, o)
+    err = None
+    try: mu.emu_start(ENDF, ENDF + 6, count=100000)
+    except Exception as ex: err = str(ex)
+    return mu, struct.unpack('<4I3f3I4I2f4i', bytes(mu.mem_read(SREC, 80))), err
+mu, R_, err = run_slutt2()
+check('treff-kalleren 0x7b73d0 -> posten har vtabellen til objektet (0xca1234) og kulas alder (77)', err is None and R_[2] == 0x7b73d0 and R_[16] == 0xca1234 and R_[17] == 77, err or str(R_))
+
+def run_krasj(readable=True, prev=True):
+    mu = world(); h = Heap(mu); setup(mu, h)
+    W = LOG
+    suef = h.fn('mov eax, dword ptr [esp+4]\nmov dword ptr [%#x], eax\nmov eax, %#x\nret 4' % (W + 0x5000, 0x77777777 if prev else 0))
+    ibrp = h.fn('mov eax, %d\nret 8' % (0 if readable else 1))
+    gpa = h.fn('mov eax, dword ptr [esp+8]\ncmp byte ptr [eax], 0x53\nje g_s\nmov eax, %#x\nret 8\ng_s:\nmov eax, %#x\nret 8' % (ibrp, suef))
+    gmh = h.fn('mov eax, 0x1234\nret 4')
+    mu.mem_write(GMH, struct.pack('<I', gmh)); mu.mem_write(GPA, struct.pack('<I', gpa))
+    sp = STACK + 0x80000; mu.mem_write(sp, struct.pack('<I', STOP)); mu.reg_write(UC_X86_REG_ESP, sp); err = None
+    try: mu.emu_start(KL['kinst'], STOP, count=100000)
+    except Exception as ex: err = str(ex)
+    inst = rdu(mu, W + 0x5000)
+    # simulert unntak: EXCEPTION_POINTERS -> record + context
+    prevf = h.fn('mov dword ptr [%#x], 1\nmov eax, 1\nret 4' % (W + 0x5004))
+    mu.mem_write(G_PREVF, struct.pack('<I', prevf if prev else 0))
+    stk = h.alloc(0x400, bytes(range(256)) * 4)
+    rec = h.alloc(0x50, struct.pack('<5I', 0xc0000005, 0, 0, 0xdeadbeef, 2) + struct.pack('<2I', 0, 0x1c))
+    ctx = h.alloc(0x2cc); mu.mem_write(ctx + 0xb8, struct.pack('<I', 0x7b1234)); mu.mem_write(ctx + 0xc4, struct.pack('<I', stk)); mu.mem_write(ctx + 0xb0, struct.pack('<I', 0xaaaa))
+    ep = h.alloc(8, struct.pack('<2I', rec, ctx))
+    mu.mem_write(sp, struct.pack('<II', STOP, ep)); mu.reg_write(UC_X86_REG_ESP, sp)
+    for r_, v in ((UC_X86_REG_EBX, 0x1111), (UC_X86_REG_ESI, 0x2222), (UC_X86_REG_EDI, 0x3333), (UC_X86_REG_EBP, 0x4444)): mu.reg_write(r_, v)
+    try: mu.emu_start(KL['krasj'], STOP, count=200000)
+    except Exception as ex: err = (err or '') + str(ex)
+    regs = [mu.reg_read(r_) for r_ in (UC_X86_REG_EBX, UC_X86_REG_ESI, UC_X86_REG_EDI, UC_X86_REG_EBP, UC_X86_REG_ESP, UC_X86_REG_EAX)]
+    return mu, inst, err, regs, sp, stk
+mu, inst, err, regs, sp, stk = run_krasj()
+K_ = struct.unpack('<16I', bytes(mu.mem_read(KBUF, 64)))
+check('krasjloggeren: filteret settes (SetUnhandledExceptionFilter(krasj)); ved unntak skrives KRSJ, kode, adresse, eip/esp/eax og 64 dword stakk, så kalles forrige filter og dets svar returneres',
+      err is None and inst == KL['krasj'] and K_[0] == 0x4a53524b and K_[1] == 0xc0000005 and K_[2] == 0xdeadbeef and K_[3] == 0 and K_[4] == 0x1c and K_[5] == 0x7b1234 and K_[6] == stk and K_[8] == 0xaaaa
+      and bytes(mu.mem_read(KBUF + 64, 256)) == bytes(range(256)) and calls(mu)[9] == 1 and calls(mu)[10] == 1 and rdu(mu, LOG + 0x5004) == 1 and regs[:5] == [0x1111, 0x2222, 0x3333, 0x4444, sp + 8] and regs[5] == 1, err or str(K_))
+mu, inst, err, regs, sp, stk = run_krasj(readable=False, prev=False)
+check('krasjloggeren: uleselig stakk -> hoppes over; uten forrige filter returneres 0 (EXCEPTION_CONTINUE_SEARCH)', err is None and not any(mu.mem_read(KBUF + 64, 256)) and regs[5] == 0 and regs[4] == sp + 8)
+
+def run_fjern(ours=True):
+    mu = world(); h = Heap(mu); setup(mu, h)
+    o = h.alloc(0x240); mu.mem_write(o + 0x58, struct.pack('<3f', 5.0, 6.0, 7.0)); mu.mem_write(o + 8, struct.pack('<I', 0x82000))
+    if ours: mu.mem_write(SL_M + 12, struct.pack('<I', o)); mu.mem_write(SL_AGE + 12, struct.pack('<I', 123))
+    mu.mem_write(VTORIG, b'\xf4')                          # stopp der originalen starter
+    sp = STACK + 0x80000; mu.mem_write(sp, struct.pack('<3I', 0x7b9321, 0, 0)); mu.reg_write(UC_X86_REG_ESP, sp); mu.reg_write(UC_X86_REG_ECX, o)
+    for r_, v in ((UC_X86_REG_EBX, 0x1111), (UC_X86_REG_ESI, 0x2222), (UC_X86_REG_EDI, 0x3333), (UC_X86_REG_EBP, 0x4444)): mu.reg_write(r_, v)
+    vt = rdu(mu, VTE); err = None
+    try: mu.emu_start(vt, VTORIG, count=100000)
+    except Exception as ex: err = str(ex)
+    regs = [mu.reg_read(r_) for r_ in (UC_X86_REG_EBX, UC_X86_REG_ESI, UC_X86_REG_EDI, UC_X86_REG_EBP, UC_X86_REG_ESP, UC_X86_REG_ECX, UC_X86_REG_EIP)]
+    return mu, o, err, regs, sp, struct.unpack('<4I3f13I', bytes(mu.mem_read(SREC, 80)))
+mu, o, err, regs, sp, R_ = run_fjern(True)
+check('fjern fra verden for vår kule -> FJRN-post (kule, posisjon, alder 123) og videre til 0x7b0f40 med urørte registre/stakk', err is None and calls(mu)[10] == 1
+      and R_[0] == 0x4e524a46 and R_[2] == 0x7b9321 and R_[3] == o and R_[4:7] == (5.0, 6.0, 7.0) and R_[17] == 123 and regs[:6] == [0x1111, 0x2222, 0x3333, 0x4444, sp, o] and regs[6] == VTORIG, err or str(R_[:18]))
+mu, o, err, regs, sp, R_ = run_fjern(False)
+check('fjern fra verden for andre objekter -> ingen post, rett videre', err is None and calls(mu)[10] == 0 and regs[6] == VTORIG and regs[:6] == [0x1111, 0x2222, 0x3333, 0x4444, sp, o])
+
+def run_vekk():
+    r = run_seq(times=SEQ, keys_seq=KS); mu = r['mu']; o = LOG + 0x1000
+    mu.mem_write(o + 0x58, struct.pack('<3f', 2400.0, 2600.0, -100.0)); mu.mem_write(o + 8, struct.pack('<I', 0x82000))
+    n0 = calls(mu)[10]
+    sp = STACK + 0x80000; mu.mem_write(sp, struct.pack('<II', STOP, r['boat'])); mu.reg_write(UC_X86_REG_ESP, sp); err = None
+    try: mu.emu_start(L['ktick'], STOP, count=600000)
+    except Exception as ex: err = str(ex)
+    return mu, o, err, calls(mu)[10] - n0
+mu, o, err, nw = run_vekk(); R_ = struct.unpack('<4I', bytes(mu.mem_read(SREC, 16)))
+check('kula er fjernet (flagg-bit 0 av) -> VEKK-post, plassen slippes, ingen effekt', err is None and nw >= 1 and R_[0] == 0x4b4b4556 and R_[3] == o and rdu(mu, SL_M) == 0, err or str(R_))
+
+def run_deakt(reason, ours=True):
+    mu = world(); h = Heap(mu); setup(mu, h)
+    o = h.alloc(0x240); mu.mem_write(o + 0x58, struct.pack('<3f', 5.0, 6.0, 7.0)); mu.mem_write(o + 8, struct.pack('<I', 0x83007))
+    if ours: mu.mem_write(SL_M + 8, struct.pack('<I', o))
+    mu.mem_write(VT2ORIG, b'\xf4')
+    sp = STACK + 0x80000; mu.mem_write(sp, struct.pack('<2I', STOP, reason)); mu.reg_write(UC_X86_REG_ESP, sp); mu.reg_write(UC_X86_REG_ECX, o)
+    for r_, v in ((UC_X86_REG_EBX, 0x1111), (UC_X86_REG_ESI, 0x2222), (UC_X86_REG_EDI, 0x3333), (UC_X86_REG_EBP, 0x4444)): mu.reg_write(r_, v)
+    err = None
+    try: mu.emu_start(rdu(mu, VTE2), VT2ORIG if reason == 2 or not ours else STOP, count=100000)
+    except Exception as ex: err = str(ex)
+    eip = mu.reg_read(UC_X86_REG_EIP)
+    regs = [mu.reg_read(r_) for r_ in (UC_X86_REG_EBX, UC_X86_REG_ESI, UC_X86_REG_EDI, UC_X86_REG_EBP, UC_X86_REG_ESP, UC_X86_REG_EAX)]
+    return mu, o, err, eip, regs, sp
+mu, o, err, eip, regs, sp = run_deakt(1)
+check('deaktiver(1) for vår kule -> beholdes (retur 0, ret 4), merkes i SL_KM, siste posisjon lagres, BEHO logges', err is None and eip == STOP and regs[4] == sp + 8 and regs[5] == 0
+      and regs[:4] == [0x1111, 0x2222, 0x3333, 0x4444] and rdu(mu, SL_KM + 8) == o and rdf(mu, SL_LZ + 8) == 7.0 and rdu(mu, G_NKEEP) == 1 and bytes(mu.mem_read(SREC, 4)) == b'BEHO', err or str((hex(eip), regs)))
+mu, o, err, eip, regs, sp = run_deakt(2); check('deaktiver(2) for vår kule -> originalen (0x7b0820)', eip == VT2ORIG and rdu(mu, SL_KM + 8) == 0)
+mu, o, err, eip, regs, sp = run_deakt(1, ours=False); check('deaktiver(1) for andre objekter -> originalen', eip == VT2ORIG and rdu(mu, G_NKEEP) == 0)
+def run_keep(moved, age=10, alive=True):
+    mu = world(); h = Heap(mu); setup(mu, h)
+    upd = h.fn('inc dword ptr [%#x]\nmov dword ptr [%#x], ecx\nxor eax, eax\nret' % (LOG + 0x5100, LOG + 0x5104))
+    rem = h.fn('inc dword ptr [%#x]\nmov eax, dword ptr [esp+4]\nmov dword ptr [%#x], eax\nmov eax, dword ptr [esp+8]\nmov dword ptr [%#x], eax\nret 8' % (LOG + 0x5110, LOG + 0x5114, LOG + 0x5118))
+    vt = h.alloc(0x100, b''.join(struct.pack('<I', {0x20: upd, 0x90: rem}.get(x, 0)) for x in range(0, 0x100, 4)))
+    o = h.alloc(0x240, struct.pack('<III', vt, 2, 0x83007 if alive else 0x82000)); mu.mem_write(o + 0x58, struct.pack('<3f', 5.0, 6.0, 7.0))
+    mu.mem_write(SL_M + 4, struct.pack('<I', o)); mu.mem_write(SL_KM + 4, struct.pack('<I', o)); mu.mem_write(SL_AGE + 4, struct.pack('<I', age))
+    mu.mem_write(SL_LX + 4, struct.pack('<f', 5.0 if not moved else 4.0)); mu.mem_write(SL_LY + 4, struct.pack('<f', 6.0)); mu.mem_write(SL_LZ + 4, struct.pack('<f', 7.0))
+    mu.reg_write(UC_X86_REG_EBX, o); mu.reg_write(UC_X86_REG_EDI, 1)
+    sp = STACK + 0x80000; mu.mem_write(sp, struct.pack('<I', STOP)); mu.reg_write(UC_X86_REG_ESP, sp); err = None
+    try: mu.emu_start(KEEPC, STOP, count=10000)
+    except Exception as ex: err = str(ex)
+    return mu, o, err
+mu, o, err = run_keep(False); check('beholdt kule står stille -> egen oppdatering vt+0x20 én gang (ecx = kula)', err is None and rdu(mu, LOG + 0x5100) == 1 and rdu(mu, LOG + 0x5104) == o and rdu(mu, G_NTICK) == 1, err or '')
+mu, o, err = run_keep(True); check('beholdt kule beveger seg (motoren oppdaterer den) -> ingen ekstra oppdatering, ny posisjon lagres', err is None and rdu(mu, LOG + 0x5100) == 0 and rdf(mu, SL_LX + 4) == 5.0)
+mu, o, err = run_keep(False, alive=False); check('beholdt kule er fjernet (bit 0 av) -> ingen oppdatering', err is None and rdu(mu, LOG + 0x5100) == 0)
+mu, o, err = run_keep(False, age=MAXAGE - 2); check('beholdt kule ved maks alder -> fjernes med vt+0x90(1, 0), merket slettes', err is None and rdu(mu, LOG + 0x5110) == 1 and rdu(mu, LOG + 0x5114) == 1 and rdu(mu, LOG + 0x5118) == 0 and rdu(mu, SL_KM + 4) == 0)
+def run_spor(track, trn):
+    mu = world(); h = Heap(mu); boat, hero, sector, pose = setup(mu, h)
+    obj = h.alloc(0x240, struct.pack('<II', LOG + 0x1100, 2) + bytes(range(256)) * 2); mu.mem_write(G_TRACK, struct.pack('<II', obj if track else 0, trn))
+    sp = STACK + 0x80000; mu.mem_write(sp, struct.pack('<II', STOP, boat)); mu.reg_write(UC_X86_REG_ESP, sp); err = None
+    try: mu.emu_start(L['ktick'], STOP, count=300000)
+    except Exception as ex: err = str(ex)
+    return mu, obj, err
+mu, obj, err = run_spor(True, 0)
+check('spor: en frame -> hode + 0x240 byte skrives, referansen holdes', err is None and calls(mu)[10] == 2 and rdu(mu, G_TRN) == 1 and rdu(mu, G_TRACK) == obj, err or '')
+mu, obj, err = run_spor(True, TRFRAMES - 1); check('spor: siste frame -> referansen slippes', err is None and rdu(mu, G_TRACK) == 0 and rdu(mu, obj + 4) == 1)
+# hjulet
+def run_wheel(wheel, driver=True, elev=None, nshapes=143):
+    mu = world(); h = Heap(mu); setup(mu, h, driver=driver, nshapes=nshapes)
+    if elev is not None: mu.mem_write(G_ELEV, struct.pack('<f', elev)); mu.mem_write(G_ELEV + 0x1fc, struct.pack('<I', 1))
+    mu.mem_write(0xdd82d8, struct.pack('<f', 7.0)); mu.mem_write(0xdd8300, struct.pack('<f', 0.0))
+    sp = STACK + 0x80000; mu.mem_write(sp, struct.pack('<Iiii', STOP, wheel, 3, 0)); mu.reg_write(UC_X86_REG_ESP, sp)
+    err = None
+    try: mu.emu_start(WSITE, STOP, count=100000)
+    except Exception as ex: err = str(ex)
+    return dict(err=err, zoom=rdf(mu, 0xdd82d8), elev=rdf(mu, G_ELEV), dx=rdf(mu, 0xdd8300), esp=mu.reg_read(UC_X86_REG_ESP) - sp)
+w = run_wheel(1); check('hjul opp ved roret: vinkel 5 -> 6, zoom urørt, musebevegelse behandlet', w['err'] is None and w['elev'] == 6.0 and w['zoom'] == 7.0 and w['dx'] == 3.0 and w['esp'] == 4, str(w))
+w = run_wheel(-1, elev=0.0); check('hjul ned ved 0° -> blir 0 (nedre grense)', w['err'] is None and w['elev'] == 0.0 and w['zoom'] == 7.0)
+w = run_wheel(1, elev=20.0); check('hjul opp ved 20° -> blir 20 (øvre grense)', w['err'] is None and w['elev'] == 20.0)
+w = run_wheel(1, driver=False); check('hjul uten ror -> TW2s zoom som før (zoom endret, vinkel ikke)', w['err'] is None and w['zoom'] != 7.0 and w['dx'] == 3.0 and w['esp'] == 4, str(w))
+w = run_wheel(1, nshapes=19); check('hjul ved roret på TW2-båt -> zoom som før', w['err'] is None and w['zoom'] != 7.0)
+w = run_wheel(0); check('ingen hjulbevegelse -> bare musebevegelsen, som før', w['err'] is None and w['zoom'] == 7.0 and w['dx'] == 3.0)
+
+# ---- sjøslag: hele fiendelogikken i lukket sløyfe (ekte exe-kode, fysikk og kulebane simulert i Python) ----
+class Slag:
+    """2x1 sektorer (A vest, B øst). Skip og kuler lever i sektorkoordinater; global x = sektor*5120 + x."""
+    def __init__(s, spiller, fiende, yaw_s=0.0, yaw_f=0.0, land=None, kin=False, hp=1000):
+        s.mu = mu = Uc(UC_ARCH_X86, UC_MODE_32); p = pefile.PE(data=bytes(new))
+        mu.mem_map(IB, (p.OPTIONAL_HEADER.SizeOfImage + 0xfff) & ~0xfff)
+        for q in p.sections: mu.mem_write(IB + q.VirtualAddress, q.get_data()[:q.SizeOfRawData])
+        for b, n in ((STOP, 0x1000), (HEAP, 0x2000000), (STACK, 0x100000)): mu.mem_map(b, n, UC_PROT_ALL)
+        mu.mem_write(STOP, b'\xf4'); s.h = h = Heap(mu); s.t = 100000; s.kuler = {}; s.fxl = []; s.launch = []; s.skudd_fra = []; s.sethp = 0
+        w = lambda a, *v: mu.mem_write(a, struct.pack('<%dI' % len(v), *[x & 0xffffffff for x in v]))
+        s.w = w; s.T = h.alloc(16); s.arg = h.alloc(64); s.pool = h.alloc(0x240 * 64); s.pn = 0
+        s.hook = {}
+        def native(nret, cb):
+            a = h.alloc(16, b'\x90' + (b'\xc2' + struct.pack('<H', nret) if nret else b'\xc3')); s.hook[a] = cb; return a
+        S = lambda i: struct.unpack('<I', mu.mem_read(mu.reg_read(UC_X86_REG_ESP) + 4 + 4 * i, 4))[0]
+        ecx = lambda: mu.reg_read(UC_X86_REG_ECX); ret = lambda v: mu.reg_write(UC_X86_REG_EAX, v & 0xffffffff)
+        fl = lambda a, n: struct.unpack('<%df' % n, mu.mem_read(a, 4 * n))
+        s.fl = fl
+        ids = {}
+        def look():
+            n = cstr(mu, S(0)).decode('latin1'); ids.setdefault(n, 100 + len(ids)); ret(ids[n])
+        s.ids = ids
+        def alloc(): s.pn += 1; a = s.pool + 0x240 * (s.pn % 64); mu.mem_write(a, b'\0' * 0x240); ret(a)
+        def ctor(): w(ecx(), s.mvt, 1, 0x83007); ret(ecx())
+        def launch():
+            m, idn, own, sek, mat = ecx(), S(0), S(1), S(2), S(3); M = fl(mat, 16); mv = h.alloc(0x100) if m not in s.kuler else s.kuler[m]['mv']
+            w(m + 0xa0, mv); w(m + 0x24, sek); mu.mem_write(m + 0x58, struct.pack('<3f', *M[12:15]))
+            v = rdf(mu, OVRCELL) / 2.54; s.kuler[m] = dict(v=[M[4] * v, M[5] * v, M[6] * v], mv=mv, own=own, liv=True); s.launch.append((s.t, own, s.glob(sek, M[12:15]), M[4:7], sek))
+        def eff():
+            s.fxl.append((s.t, S(0), s.glob(ecx(), fl(S(1) + 48, 3)), S(3)))
+            if not S(3): return ret(0)
+            assert [S(i) for i in (2, 4, 5, 6, 7, 8)] == [0, 1, 0, 1, 0xffffffff, 0], 'festeparametre'
+            o = h.alloc(0x130); w(o, s.fvt, 1, 0x83007); w(o + 0xd0, S(3)); mu.mem_write(o + 0xdc, struct.pack('<16f', *[float(i % 5 == 0) for i in range(16)])); s.fest[o] = dict(id=S(0), b=S(3), t=s.t, liv=True); ret(o)
+        s.fest = {}
+        def frem(): assert (S(0), S(1)) == (0, 0); s.fest[ecx()]['liv'] = False; w(ecx() + 8, 0x82006)
+        def fslipp(): s.fest[ecx()]['fri'] = True
+        def mrel(): pass
+        def sethp(): s.sethp += 1; w(ecx() + 0x1c4, S(0))
+        s.fvt = h.alloc(0x100); w(s.fvt + 8, native(4, fslipp)); w(s.fvt + 0x90, native(8, frem)); s.mvt = h.alloc(0x100); w(s.mvt + 8, native(4, mrel)); w(s.mvt + 0x20, native(0, lambda: None)); w(s.mvt + 0x90, native(8, lambda: None))
+        for cell, n, cb in ((GTC, 0, lambda: ret(s.t)), (GAKS, 4, lambda: ret(s.tast.get(S(0), 0))), (GMH, 4, lambda: ret(0)), (GPA, 8, lambda: ret(0)), (CREATE, 28, lambda: ret(0x44)), (WRITE, 20, lambda: s.logg(S(1), S(2)))):
+            w(cell, native(n, cb))
+        for a, n, cb in ((LOOKUP, 0, look), (ALLOC, 0, alloc), (CTOR, 0, ctor), (LAUNCH, 20, launch), (EFFECT, 0x24, eff), (LYD, 0, lambda: None)):
+            f = native(n, cb); mu.mem_write(a, b'\xe9' + struct.pack('<i', f - (a + 5)))
+        s.tast = {}; s.poster = []; s.lager = {}; s.modeller = {}; s.mliste = h.alloc(100 * 32); s.mn = 0; s.mfeil = 0; w(0xd6eff4, s.mliste, 0)
+        def skrivliste():
+            for i_, (id_, m_) in enumerate(s.modeller.items()): w(s.mliste + 100 * i_, id_, 4); mu.mem_write(s.mliste + 100 * i_ + 8, m_['mat'])
+            w(0xd6eff8, len(s.modeller))
+        def modny():
+            assert (S(0), S(3), S(4)) == (4, 0, 0); s.modeller[s.mn] = dict(sti=cstr(mu, S(1)).decode(), mat=bytes(mu.mem_read(S(2), 64)), b=None); s.mn += 1; skrivliste(); ret(s.mn - 1)
+        def modplass():
+            k_ = list(s.modeller).index(S(0)); s.modeller[S(0)]['mat'] = bytes(mu.mem_read(s.mliste + 100 * k_ + 8, 64)); ret(0)
+        def modbilde():
+            if S(0) not in s.modeller: s.mfeil += 1; return
+            s.modeller[S(0)]['b'] = fl(mu.reg_read(UC_X86_REG_ESP) + 8, 1)[0]
+        def modfjern(): s.modeller.pop(S(0)); skrivliste(); ret(0)
+        for a, cb in ((0x4591d0, modny), (0x453030, modplass), (0x451f30, modbilde), (0x4521c0, modfjern)):
+            f = native(0, cb); mu.mem_write(a, b'\xe9' + struct.pack('<i', f - (a + 5)))
+        def hentattr():
+            v = s.lager.get(ecx(), {}).get(cstr(mu, S(0)))
+            if v is None: return ret(0)
+            a_ = h.alloc(48); mu.mem_write(a_ + 1, struct.pack('<I', 2)); mu.mem_write(a_ + 9, struct.pack('<I', len(v))); mu.mem_write(a_ + 13, v + b'\0'); w(S(1), a_); s.str_ = getattr(s, 'str_', 0) + 1; ret(1)
+        def settattr(): s.lager.setdefault(ecx(), {})[cstr(mu, S(0))] = cstr(mu, S(1)); ret(0)
+        def strfri():
+            if rdu(mu, ecx()): s.str_ -= 1
+        for a, n, cb in ((0x6222b0, 8, hentattr), (0x6234d0, 8, settattr), (0x401310, 0, strfri)):
+            f = native(n, cb); mu.mem_write(a, b'\xe9' + struct.pack('<i', f - (a + 5)))
+        # sektorer
+        s.sek = [h.alloc(0x700), h.alloc(0x700)]
+        for i, q in enumerate(s.sek):
+            hm = bytearray(struct.pack('<H', 0x1000 - 3584) * (513 * 513))
+            if land:
+                for iy in range(513):
+                    for ix in range(513):
+                        if land(i * 5120 + ix * 10, iy * 10): struct.pack_into('<H', hm, 2 * (iy * 513 + ix), 0x1000 + 400)
+            w(q + 0x310, i * 5120, 0); w(q + 0x88, 513); w(q + 0x90, h.alloc(len(hm), bytes(hm))); mu.mem_write(q + 0x254, struct.pack('<2i2f', 5120, 5120, 5120.0, 5120.0))
+        w(s.sek[1] + 0x290, s.sek[0]); w(s.sek[0] + 0x294, s.sek[1])
+        s.byact = {}
+        nshapes = native(0, lambda: ret(163)); s.kin = kin
+        def gp(): b = s.byact[ecx()]; mu.mem_write(S(0), struct.pack('<12f', *s.pose(b))); ret(S(0))
+        def gv(): b = s.byact[ecx()]; mu.mem_write(S(0), struct.pack('<3f', *b['v'])); ret(S(0))
+        def gw(): b = s.byact[ecx()]; mu.mem_write(S(0), struct.pack('<3f', *b['w'])); ret(S(0))
+        def sv(): b = s.byact[ecx()]; b['v'] = list(fl(S(0), 3)); b['satt'] = b.get('satt', 0) + 1
+        def sw(): b = s.byact[ecx()]; b['w'] = list(fl(S(0), 3))
+        vt = h.alloc(0x200, struct.pack('<I', 0xdeadbeef) * 128)
+        for o_, n, cb in ((0x24, 4, gp), (0xe8, 4, gv), (0xec, 4, gw), (0xe0, 4, sv), (0xe4, 4, sw), (0x16c, 4, lambda: ret(int(s.kin)))): w(vt + o_, native(n, cb))
+        w(vt + 0x4c, nshapes)
+        def skip(gx, y, yaw):
+            act = h.alloc(16); w(act, vt); wr = h.alloc(16); w(wr, act); arr = h.alloc(16); w(arr, wr); ph = h.alloc(0x100); w(ph + 0x4c, arr, arr + 4)
+            b = h.alloc(0x400); w(b, s.mvt, 1, 0xf027); w(b + 0x9c, ph); w(b + 0x178, act)
+            d = dict(p=b, x=gx, y=y, z=-126.0, yaw=yaw, v=[0, 0, 0], w=[0, 0, 0], roll=0.0); s.byact[act] = d; s.sync(d); return d
+        s.S = skip(*spiller, yaw_s); s.F = skip(*fiende, yaw_f)
+        s.hero = h.alloc(0x1600); s.sm = h.alloc(0x400); w(s.hero + HELT_SM, s.sm); w(HERO_PTR, s.hero); w(s.hero + 0x140, s.S['p']); w(s.hero + 0x1c4, hp, hp)
+        w(0xd6d968, 0)
+        def hk(mu_, addr, size, ud):
+            cb = s.hook.get(addr)
+            if cb: cb()
+        from unicorn import UC_HOOK_CODE
+        lo = min(s.hook); hi = max(s.hook); mu.hook_add(UC_HOOK_CODE, hk, None, lo, hi + 1)
+    def logg(s, buf, n):
+        if n == 80: s.poster.append((s.t, bytes(s.mu.mem_read(buf, 80))))
+        s.mu.reg_write(UC_X86_REG_EAX, 1)
+    def glob(s, sek, p): return (p[0] + (5120 if sek == s.sek[1] else 0), p[1], p[2])
+    def sync(s, d):
+        i = 1 if d['x'] >= 5120 else 0; d['sek'] = i; s.w(d['p'] + 0x24, s.sek[i])
+        m = s.pose(d); s.mu.mem_write(d['p'] + 0x28, struct.pack('<16f', m[0], m[3], m[6], 0, m[1], m[4], m[7], 0, m[2], m[5], m[8], 0, m[9], m[10], m[11], 1))
+    def pose(s, d):
+        c, n = math.cos(d['yaw']), math.sin(d['yaw']); tx, ty = d.get('tx', 0.0), d.get('ty', 0.0); a = math.hypot(tx, ty)
+        R = ((c, -n, 0), (n, c, 0), (0, 0, 1))
+        if a > 1e-9:                                  # rotasjon a om verdensaksen (tx, ty, 0)
+            kx, ky = tx / a, ty / a; C, S_ = math.cos(a), math.sin(a); Q = ((C + kx * kx * (1 - C), kx * ky * (1 - C), ky * S_), (kx * ky * (1 - C), C + ky * ky * (1 - C), -kx * S_), (-ky * S_, kx * S_, C))
+            R = tuple(tuple(sum(Q[i][k] * R[k][j] for k in range(3)) for j in range(3)) for i in range(3))
+        return R[0] + R[1] + R[2] + (d['x'] - 5120 * d['sek'], d['y'], d['z'])
+    def senter(s, d, k=125): return (d['x'] - math.sin(d['yaw']) * k, d['y'] + math.cos(d['yaw']) * k)
+    def avst(s): a, b = s.senter(s.S), s.senter(s.F); return math.hypot(a[0] - b[0], a[1] - b[1])
+    def tikk(s, d):
+        mu = s.mu; sp = STACK + 0x80000; mu.mem_write(sp, struct.pack('<II', STOP, d['p'])); mu.reg_write(UC_X86_REG_ESP, sp)
+        for r_, v in ((UC_X86_REG_EBX, 0x1111), (UC_X86_REG_ESI, 0x2222), (UC_X86_REG_EDI, 0x3333), (UC_X86_REG_EBP, 0x4444)): mu.reg_write(r_, v)
+        mu.emu_start(L['ktick'], STOP, count=3000000)
+        assert [mu.reg_read(r_) for r_ in (UC_X86_REG_EBX, UC_X86_REG_ESI, UC_X86_REG_EDI, UC_X86_REG_EBP, UC_X86_REG_ESP)] == [0x1111, 0x2222, 0x3333, 0x4444, sp + 4], 'registre'
+    def steg(s, dt=0.032):
+        s.t += int(dt * 1000)
+        s.tikk(s.F); s.tikk(s.S)
+        for d in (s.S, s.F):
+            d['x'] += d['v'][0] * dt; d['y'] += d['v'][1] * dt; d['z'] += d['v'][2] * dt; d['yaw'] += d['w'][2] * dt; d['tx'] = d.get('tx', 0.0) + d['w'][0] * dt; d['ty'] = d.get('ty', 0.0) + d['w'][1] * dt; s.sync(d)
+        for m, k in list(s.kuler.items()):
+            if rdu(s.mu, m + 0x1d0) > rdu(s.mu, m + 0x1d4) > 0: del s.kuler[m]; continue
+            x, y, z = s.fl(m + 0x58, 3); sek = 1 if rdu(s.mu, m + 0x24) == s.sek[1] else 0
+            k['v'][2] -= 98.0 * dt; x += k['v'][0] * dt; y += k['v'][1] * dt; z += k['v'][2] * dt
+            if x < 0 and sek: x += 5120; sek = 0
+            elif x >= 5120 and not sek: x -= 5120; sek = 1
+            s.w(m + 0x24, s.sek[sek]); s.mu.mem_write(m + 0x58, struct.pack('<3f', x, y, z))
+    def fienden(s):
+        r = bytes(s.mu.mem_read(CDATA + EOFF, 112)); return dict(boat=struct.unpack('<I', r[:4])[0], hp=struct.unpack('<f', r[4:8])[0], dead=struct.unpack('<I', r[8:12])[0], state=struct.unpack('<i', r[ESTATE:ESTATE + 4])[0])
+    def antall(s, tag): return sum(1 for t, r in s.poster if r[:4] == tag)
+EOFF = CDATA_E - CDATA; ESTATE = E_STATE
+def kjor(sl, sek, hver=None, dt=0.032):
+    spor = []
+    for i in range(int(sek / dt)):
+        if hver: hver(sl, i * dt)
+        sl.steg(dt); spor.append((i * dt, sl.F['x'], sl.F['y'], sl.F['yaw'], sl.avst(), sl.fienden()['state'], sl.fienden()['hp']))
+    return spor
+def tegn(spor, sl): return 'avstand start %.0f slutt %.0f, tilstander %s, salver %d, treff på deg %d, helse %d' % (spor[0][4], spor[-1][4], sorted({q[5] for q in spor}), sl.antall(b'FSKY'), sl.antall(b'FPTR'), rdu(sl.mu, sl.hero + 0x1c4))
+if '--sim' in sys.argv or True:
+    # 1. nettopp Rancors test: spilleren i B (x 140), fienden i A (x 5119)
+    sl = Slag((5120 + 140, 2766), (5119, 3400), 0.0, math.radians(20)); sp = kjor(sl, 60)
+    fs = [q for q in sl.launch if q[1] == 0]; F0 = [q for q in fs]
+    check('sektorgrense (som testen 08:50): fienden seiler, skyter og treffer skipet ditt; helsa går ned', sl.antall(b'FSKY') >= 2 and sl.antall(b'FPTR') >= 2 and rdu(sl.mu, sl.hero + 0x1c4) < 1000 and max(abs(q[1] - 5119) + abs(q[2] - 3400) for q in sp) > 300, tegn(sp, sl))
+    # 2. jage -> sirkle over sektorgrensen
+    sl = Slag((6500, 2500), (4300, 2500), 0.0, 0.0); sp = kjor(sl, 150); d = [q[4] for q in sp]
+    check('jage: fra 2200 unna seiler den inn over sektorgrensen, og sirkler så 400-1300 unna', {1, 2} <= {q[5] for q in sp} and all(330 < x < 1500 for x in d[-1800:]) and max(q[1] for q in sp) > 5120, tegn(sp, sl) + ', siste minutt %.0f-%.0f' % (min(d[-1800:]), max(d[-1800:])))
+    check('sirkling: skyter bredsider jevnlig og treffer noe, ikke alt', sl.antall(b'FSKY') >= 6 and 0.15 < sl.antall(b'FPTR') / max(1, len([q for q in sl.launch if q[1] == 0])) < 0.98, '%d kuler, %d treff' % (len(sl.launch), sl.antall(b'FPTR')))
+    fart = max(math.hypot(sp[i + 30][1] - sp[i][1], sp[i + 30][2] - sp[i][2]) / (30 * 0.032) for i in range(0, len(sp) - 31, 10)); sving = max(abs(sp[i + 1][3] - sp[i][3]) / 0.032 for i in range(len(sp) - 1))
+    check('fart og sving holder seg i ro', fart < 125 and sving < 0.29, 'toppfart %.0f, sving %.2f rad/s' % (fart, sving))
+    # 3. spilleren seiler
+    def seil(q, t): q.S['v'] = [-math.sin(q.S['yaw']) * 80, math.cos(q.S['yaw']) * 80, 0]; q.S['w'] = [0, 0, 0.05]
+    sl = Slag((3000, 1500), (4300, 2500)); sp = kjor(sl, 120, seil)
+    check('spilleren seiler i 80: fienden henger med og treffer (forhold)', sl.antall(b'FSKY') >= 6 and sl.antall(b'FPTR') >= 4 and sp[-1][4] < 1900, tegn(sp, sl) + ', %d kuler' % len(sl.launch))
+    def rett(q, t): q.S['v'] = [0, 100, 0]; q.S['w'] = [0, 0, 0]
+    sl = Slag((3000, 200), (3900, 300)); sp = kjor(sl, 45, rett)
+    check('spilleren seiler rett fram i 100: fienden får av flere bredsider på veien', sl.antall(b'FSKY') >= 3 and sl.antall(b'FPTR') >= 1, tegn(sp, sl) + ', %d kuler' % len(sl.launch))
+    # 4. spillerens kanoner mot fienden på andre siden av sektorgrensen, til den synker
+    def lad(q, t): q.tast = {2: 0x8000} if int(t * 4) % 2 == 0 else {}
+    sl = Slag((4950, 2500), (5350, 2500), 0.0, 0.0); sl.w(CDATA + 0, 0)
+    def fast(q, t):
+        lad(q, t); f = q.F; f['x'], f['y'], f['yaw'], f['v'][0], f['v'][1], f['w'] = 5350, 2500, 0.0, 0, 0, [0, 0, 0]
+        if q.fienden()['dead']: f['x'] = 5350
+        q.mu.mem_write(G_ELEV, struct.pack('<f', 2.0))
+    sp = kjor(sl, 45, fast); eg = [q for q in sl.launch if q[1] != 0]
+    check('dine kuler over sektorgrensen treffer fienden: HP 100 -> 0, SENK', sl.antall(b'FTRF') == 10 and sl.antall(b'SENK') == 1 and sl.fienden()['dead'] == 1, '%d kuler, %d treff' % (len(eg), sl.antall(b'FTRF')))
+    tr = [struct.unpack('<3f', r[16:28]) for t, r in sl.poster if r[:4] == b'FTRF']; FX3 = [q for q in sl.fxl if q[1] in (sl.ids.get('FX_RC_KANON_LAND'), sl.ids.get('FX_RC_SKIP_TREFF'))]
+    check('treffeffekten kommer på fiendeskipet (før: i feil sektor, 5120 unna)', sum(5200 < q[2][0] < 5500 for q in FX3) >= 10 and all(4780 < q[2][0] < 5500 for q in FX3), str(sorted(round(q[2][0]) for q in FX3)))
+    check('munningen til dine skudd ligger ved skipet ditt i riktig sektor', all(abs(q[2][0] - 4950) < 80 for q in eg), str([round(q[2][0]) for q in eg[:3]]))
+    n = sl.antall(b'FSKY'); sp = kjor(sl, 30); check('senket: synker over 300 enheter og skyter ikke', sl.F['z'] < -430 and sl.antall(b'FSKY') == n, 'z %.0f' % sl.F['z'])
+    # runde 3: skadelag, brann, røyk
+    navn = {v: k_ for k_, v in sl.ids.items()}; F_ = [(navn[f['id']], f) for f in sl.fest.values() if f['b'] == sl.F['p']]
+    ska = [(n_, f) for n_, f in F_ if 'SKADE' in n_]; ant = lambda t: sum(1 for n_, f in F_ if t in n_)
+    check('skadelag: festet til fiendeskipet, nivå 1 -> 3 i truffet sone, gammelt lag fjernes', len(ska) >= 3 and all(f['b'] == sl.F['p'] for n_, f in F_) and any(n_.endswith('3') for n_, f in ska)
+          and all(sum(f['liv'] for n_, f in ska if n_[:-1] == z) == 1 for z in {n_[:-1] for n_, f in ska}), str([(n_[-2:], f['liv']) for n_, f in ska]))
+    check('treff på babord/styrbord side gir soner på den siden kulene kom fra', len({int(n_[-2]) % 2 for n_, f in ska}) == 1, str({n_[-2] for n_, f in ska}))
+    check('brann (4) og røyk etter hvert som HP faller, eksplosjon ved senking; brannen slukkes under vann og referansene slippes', ant('BRANN') == 4 and ant('ROYK') == 1 and ant('DOD') == 1
+          and all(not f['liv'] and f.get('fri') is None for n_, f in F_ if 'BRANN' in n_ or 'ROYK' in n_), str([(n_, f['liv']) for n_, f in F_ if 'SKADE' not in n_]))
+    check('referanser: hver fjernet effekt er sluppet én gang', all(rdu(sl.mu, o) and rdu(sl.mu, o + 4) == (1 if not f['liv'] or 'DOD' in navn[f['id']] else 2) for o, f in sl.fest.items()), str([rdu(sl.mu, o + 4) for o in sl.fest]))
+    check('treffeffekten på skipet er RCs treverk', sum(1 for q in sl.fxl if q[1] == sl.ids['FX_RC_SKIP_TREFF']) >= 9)
+    ig = lambda: sum(f['liv'] for f in sl.fest.values() if f['b'] == sl.F['p'] and navn[f['id']] != 'FX_RC_SKIP_DOD'); n_f = ig(); sl.w(sl.F['p'] + 8, 0xf026); sl.tikk(sl.S); check('skipet fjernes fra verden: skadelagene fjernes', n_f >= 1 and ig() == 0, '%d før' % n_f)
+    # høyde og kjøl uten flytefysikk (som loggen 09:45: fienden låst på z -152)
+    sl = Slag((3000, 2500), (4900, 2500)); sl.F['z'] = -152.0; sl.F['tx'], sl.F['ty'] = 0.25, -0.2; zz = []
+    kjor(sl, 40, lambda q, t: zz.append((t, q.F['z'], math.hypot(q.F.get('tx', 0), q.F.get('ty', 0)))))
+    check('skip langt unna (1900) på z -152 og skjevt: opp i samme høyde som ditt skip (-126) på under 5 s, rett kjøl, rolig gynging', all(abs(z + 126) < 4 and k < 0.09 for t, z, k in zz if t > 5) and max(z for t, z, k in zz if t > 10) - min(z for t, z, k in zz if t > 10) > 1, 'z etter 5 s %.1f, siste %.1f, krenging maks %.3f rad' % (next(z for t, z, k in zz if t > 5), zz[-1][1], max(k for t, z, k in zz if t > 5)))
+    sl = Slag((3000, 2500), (4900, 2500)); kjor(sl, 40, lambda q, t: q.F.__setitem__('z', q.F['z'] + 0.12)); check('med spillets oppdrift i tillegg (+0,12 per frame): fortsatt riktig høyde', abs(sl.F['z'] + 126) < 6, 'z %.1f' % sl.F['z'])
+    # 5. flykte ved lav HP
+    sl = Slag((3000, 2500), (3700, 2500)); kjor(sl, 1); sl.mu.mem_write(CDATA + EOFF + 4, struct.pack('<f', 20.0)); sp = kjor(sl, 40)
+    check('HP 20 %: flykter (tilstand 3), avstanden øker', 3 in {q[5] for q in sp} and sp[-1][4] > 1500 and sp[-1][4] > sp[0][4] + 600, tegn(sp, sl))
+    # 6. land imellom og rundt
+    oy = lambda x, y: (x - 4600) ** 2 + (y - 2600) ** 2 < 500 ** 2 or y > 4300 or y < 700
+    sl = Slag((5700, 2600), (3500, 2600), land=oy); sp = kjor(sl, 170)
+    ned = [q for q in sp if any(oy(q[1] - math.sin(q[3]) * k, q[2] + math.cos(q[3]) * k) for k in (0, 150, 290))]
+    check('øy mellom skipene: seiler rundt, går ikke på land, og kommer på skuddhold', len(ned) == 0 and min(q[4] for q in sp) < 1300 and sl.antall(b'FSKY') >= 1, tegn(sp, sl) + ', på land %d frames, nærmest %.0f' % (len(ned), min(q[4] for q in sp)))
+    # 7. fienden slippes inntil fjellet (som Rancors): kommer seg ut
+    fj = lambda x, y: x < 4900
+    sl = Slag((5900, 2900), (5119, 3100), 0.0, 0.0, land=fj); sp = kjor(sl, 90)
+    check('lagt inntil fjellvegg: kommer seg ut og skyter', max(q[1] for q in sp) > 5300 and sl.antall(b'FSKY') >= 1, tegn(sp, sl))
+    # 8. andre tilfeller
+    sl = Slag((3000, 2500), (3700, 2500), kin=True); sp = kjor(sl, 25); check('kinematisk (parkert) skip: flyttes ikke, ingen feil', 'satt' not in sl.F and abs(sl.F['x'] - 3700) < 1, tegn(sp, sl))
+    sl = Slag((3000, 2500), (3700, 2500)); kjor(sl, 1); sl.w(sl.hero + 0x140, sl.F['p']); sl.tikk(sl.F); sl.w(sl.hero + 0x140, sl.S['p']); sp = kjor(sl, 15)
+    check('et skip helten har styrt, blir aldri fiende igjen', sl.fienden()['boat'] == 0 and sl.antall(b'FSKY') == 0)
+    sl = Slag((3000, 2500), (3700, 2500)); kjor(sl, 1); rf = rdu(sl.mu, sl.F['p'] + 4); sl.w(sl.F['p'] + 8, 0xf026); sl.tikk(sl.S); check('fienden fjernes fra verden: plassen og referansen slippes', sl.fienden()['boat'] == 0 and rdu(sl.mu, sl.F['p'] + 4) == rf - 1)
+    sl = Slag((3000, 2500), (3700, 2500), hp=40); kjor(sl, 90); check('heltens helse går aldri under 1', rdu(sl.mu, sl.hero + 0x1c4) >= 1, str(rdu(sl.mu, sl.hero + 0x1c4)))
+# ---- runde 4: skipets helse, grunnstøting, lagring ----
+MY = CDATA + CS['dmy']
+def mitt(q): r = bytes(q.mu.mem_read(MY, 8)); return dict(boat=struct.unpack('<I', r[:4])[0], hp=struct.unpack('<f', r[4:])[0])
+def fart(v, yaw=0.0):
+    def f(q, t): q.S['v'] = [-math.sin(q.S['yaw']) * v(t), math.cos(q.S['yaw']) * v(t), 0]; q.S['w'] = [0, 0, 0]
+    return f
+FJERN = (3000 + 5100, 4900)
+def alene(**k): sl = Slag((3000, 600), FJERN, **k); sl.w(sl.F['p'] + 0x178, 0); return sl      # ingen fiende: aktøren mangler
+sl = alene(); kjor(sl, 40, fart(lambda t: min(130, 18 * t) if t < 12 else max(0, 130 - 13 * (t - 12))))
+check('vanlig seiling med brattest målte bremsing (13 per s): ingen skade', mitt(sl)['hp'] == 100 and sl.antall(b'GRUN') == 0, str(mitt(sl)))
+check('helten på RC-skip: res1 = 1 i tilstandsmaskinen', rdf(sl.mu, sl.sm + 0x14c) == 1.0)
+def rorprove(vals):
+    ut_ = []
+    for v_ in vals: sl.mu.mem_write(sl.S['p'] + 0x32c, struct.pack('<f', v_)); sl.steg(); ut_.append(int(rdf(sl.mu, sl.sm + 0x14c)))
+    return ut_
+rp = rorprove([0, .1, .2, .1, .05, -.1, -.2, -.1, -.03, .3, -.3, 0]); check('ror -> res1: rett 1, styrbord 3, babord 2, med dødgang så det ikke hakker', rp == [1, 1, 3, 3, 1, 1, 2, 2, 1, 3, 2, 1], str(rp))
+sl = alene(); kjor(sl, 20, fart(lambda t: min(130, 18 * t) if t < 12 else 0)); h1 = mitt(sl)['hp']
+check('bråstopp i 130: ett støt, 20-30 i skade, lagret på skipet', sl.antall(b'GRUN') == 1 and 70 <= h1 <= 80 and int(sl.lager[sl.S['p']][b'RC_SKIP_HP']) == math.ceil(h1), '%s %s' % (h1, sl.lager[sl.S['p']]))
+check('skadelag i baugen på ditt skip', sum(1 for f in sl.fest.values() if f['b'] == sl.S['p'] and f['liv']) == 1 and sl.lager[sl.S['p']][b'RC_SKIP_SONER'][:2] in (b'10', b'01'))
+sl = alene(); kjor(sl, 20, fart(lambda t: min(50, 18 * t) if t < 12 else 0)); check('bråstopp i 50: mindre skade', 90 <= mitt(sl)['hp'] <= 95, str(mitt(sl)['hp']))
+sl = alene(); kjor(sl, 14, fart(lambda t: 100 if 2 < t < 9 else 0)); check('tar roret / kort brudd: hver bråstopp gir bare ett støt', sl.antall(b'GRUN') == 1, str(sl.antall(b'GRUN')))
+sl = alene(land=lambda x, y: y > 2000); kjor(sl, 22, fart(lambda t: min(110, 18 * t) if t < 14 else 20)); g = [r for t, r in sl.poster if r[:4] == b'GRUN']
+check('kjører opp på en strand: støt og deretter skraping (1 om gangen)', len(g) >= 3 and mitt(sl)['hp'] < 85, '%d poster, hp %.0f' % (len(g), mitt(sl)['hp']))
+# lagring og lasting: nytt spill, samme lager på skipet
+def last(gml, hvem='S'):
+    ny = Slag((3000, 2500), (3700, 2500)); ny.lager[ny.S['p']] = dict(gml.lager[gml.S['p']]); return ny
+ny = last(sl); ny.w(ny.hero + 0x140, 0); [ (ny.tikk(ny.S), ny.__setattr__('t', ny.t + 500)) for _ in range(6)]
+check('lastet spill, helten står på land: ditt skip er IKKE fiende, helsa og skadelagene er tilbake', mitt(ny)['boat'] == ny.S['p'] and abs(mitt(ny)['hp'] - mitt(sl)['hp']) < 1 and rdu(ny.mu, CDATA + EOFF) != ny.S['p'] and any(f['b'] == ny.S['p'] and f['liv'] for f in ny.fest.values()), str(mitt(ny)))
+ny.w(ny.hero + 0x140, ny.S['p']); kjor(ny, 2); check('tar roret igjen: samme helse', abs(mitt(ny)['hp'] - mitt(sl)['hp']) < 1)
+# vrak
+sl = alene(); sl.lager[sl.S['p']] = {b'RC_SKIP_HP': b'0010', b'RC_SKIP_EIER': b'1'}
+def vr(q, t):
+    if t < 6: fart(lambda t: 120)(q, t)
+    elif t < 6.1: q.S['v'] = [0, 0, 0]
+    elif 9 < t < 9.05: q.S['v'] = [0, 60, 0]
+    q.mu.mem_write(q.S['p'] + 0x1dc, struct.pack('<f', 1.0)); q.tast = {1: 0x8000} if int(t * 4) % 2 == 0 else {}
+    q.vr = getattr(q, 'vr', []); q.vr.append((t, math.hypot(*q.S['v'][:2]), len(q.launch)))
+kjor(sl, 16, vr); n9 = [x[2] for x in sl.vr if x[0] < 6.6][-1]
+check('helse 10 og hardt støt: vrak, helse 0 lagret, seilene fires, farten dør ut, kanonene skyter ikke', mitt(sl)['hp'] == 0 and sl.lager[sl.S['p']][b'RC_SKIP_HP'] == b'0000' and rdf(sl.mu, sl.S['p'] + 0x1dc) == 0 and sl.vr[-1][1] < 2 and len(sl.launch) == n9 and n9 > 0, '%s, fart %.1f, skudd %d/%d' % (mitt(sl), sl.vr[-1][1], n9, len(sl.launch)))
+check('vraket brenner', sum(1 for f in sl.fest.values() if f['liv'] and f['b'] == sl.S['p']) >= 4)
+sl = Slag((3000, 2500), (3700, 2500)); kjor(sl, 60); n = sl.antall(b'FPTR'); check('fiendens treff går også ut over skipet ditt (3 per kule)', n >= 3 and mitt(sl)['hp'] == max(0, 100 - 3 * n), '%d treff, hp %.0f' % (n, mitt(sl)['hp']))
+check('ingen tekst fra lageret blir liggende', getattr(sl, 'str_', 0) == 0)
+sl = Slag((3000, 2500), (3700, 2500)); sl.lager[sl.F['p']] = {b'RC_SKIP_HP': b'0000', b'RC_SKIP_SONER': b'000000'}; kjor(sl, 20); check('senket fiende er fortsatt senket etter lasting', sl.fienden()['dead'] == 1 and sl.antall(b'FSKY') == 0)
+# ---- mannskap ----
+def mpos(q): return {m_['sti'][:15] + m_['sti'][-10:]: np_(m_['mat']) for m_ in q.modeller.values()}
+np_ = lambda b_: struct.unpack('<16f', b_)
+sl = alene(); kjor(sl, 2); check('mannskap: 4 mann (standard) på dekk, én ny per tikk, ladetid 6 s', len(sl.modeller) == 4 and rdu(sl.mu, G_LADE) == 6000 and sl.mfeil == 0, str([m_['sti'] for m_ in sl.modeller.values()]))
+sl.S['x'], sl.S['y'], sl.S['yaw'] = 5120 + 300.0, 1000.0, 0.7; sl.sync(sl.S); sl.steg(); O_ = (1.6, -152.0, 28.5); ok = []
+for m_, (kx, ky, kz) in zip(sl.modeller.values(), ((-32.3, -57.1, 12.7), (32.3, -56.8, 13.3), (-33.9, 23.5, 10.3), (35.1, 22.9, 10.5))):
+    M_ = np_(m_['mat']); lx, ly, lz = kx - O_[0], ky - O_[1], kz - O_[2]; c_, s_ = math.cos(.7), math.sin(.7)
+    gx, gy = 5420 + lx * c_ - ly * s_, 1000 + lx * s_ + ly * c_; fram = M_[4:6]; ut_ = (math.copysign(1, kx) * c_, math.copysign(1, kx) * s_)
+    ok.append(math.hypot(M_[12] - gx, M_[13] - gy) < .1 and abs(M_[14] - (sl.S['z'] + lz)) < 1 and fram[0] * ut_[0] + fram[1] * ut_[1] > .98 and abs(M_[0] * M_[5] - M_[1] * M_[4] - 1) < .01)
+check('hver mann står ved sin kanon i verdenskoordinater (også i nabosektoren) og vender ut mot rekka', all(ok), str(ok))
+b0 = [m_['b'] for m_ in sl.modeller.values()]; check('ladd kanon: sitter klar (bilde 0-130)', all(0 <= b_ < 130 for b_ in b0), str(b0))
+sl.w(G_COOLL, sl.t); fr = []
+for _ in range(220): sl.steg(); fr.append([m_['b'] for m_ in sl.modeller.values()])
+check('skudd til babord: babord mannskap lader fra bilde 130 til 417 på 6 s, styrbord sitter', fr[0][0] < 135 and 405 < max(f_[0] for f_ in fr) <= 417 and fr[-1][0] < 130 and all(f_[1] < 130 for f_ in fr) and all(fr[i_ + 1][0] > fr[i_][0] for i_ in range(150)))
+sl.w(0xd6eff8, 0); sl.modeller.clear(); kjor(sl, 1); check('spillet tømmer modellista (lasting): mannskapet settes på plass igjen, uten feil', len(sl.modeller) == 4 and sl.mfeil == 0)
+sl = alene(); sl.lager[sl.S['p']] = {b'RC_SKIP_MANN': b'10'}; kjor(sl, 2); check('10 mann lagret på skipet: 10 synlige, ladetid 4 s', len(sl.modeller) == 10 and rdu(sl.mu, G_LADE) == 4000)
+sl.w(sl.S['p'] + 8, 0xf026); sl.tikk(sl.S); check('skipet fjernes: mannskapet fjernes', len(sl.modeller) == 0)
+sl = alene(); sl.lager[sl.S['p']] = {b'RC_SKIP_HP': b'0000'}; kjor(sl, 1); check('vrak: ingen mannskap', len(sl.modeller) == 0)
+# ---- lyd: ekte kode for start, innlesing av banken, styring og miksing; waveOut og tråden er erstattet ----
+import os, wave, numpy as np
+BANK = os.environ.get('SKIPLYD', '/mnt/user-data/outputs/fiende3/skiplyd.bin'); bank = open(BANK, 'rb').read()
+class Lyd(Slag):
+    def __init__(s, *a, fil=bank, **k):
+        super().__init__(*a, **k); mu, h, w = s.mu, s.h, s.w; mu.mem_map(0x20000000, 0x4000000); s.va = 0x20000000; s.traad = None; s.kall = []
+        S = lambda i: struct.unpack('<I', mu.mem_read(mu.reg_read(UC_X86_REG_ESP) + 4 + 4 * i, 4))[0]; ret = lambda v: mu.reg_write(UC_X86_REG_EAX, v & 0xffffffff)
+        def valloc(): a = s.va; s.va += (S(1) + 0xffff) & ~0xffff; ret(a)
+        def les(): mu.mem_write(S(1), fil[:S(2)]); w(S(3), len(fil)); ret(1)
+        def tr(): s.traad = (S(2), S(3)); assert S(1) >= 0x8000 and S(4) == 0; ret(0x99)
+        def wopen():
+            f = bytes(mu.mem_read(S(2), 18)); s.kall.append('open'); s.fmt = struct.unpack('<HHIIHHH', f); w(S(0), 0x77); ret(0)
+        def wprep(): s.kall.append('prep'); w(S(1) + 16, 2); ret(0)
+        def wwrite(): s.kall.append('write'); ret(0)
+        def sover(): s.kall.append('sleep'); mu.emu_stop()
+        API = dict(VirtualAlloc=(16, valloc), CreateFileA=(28, lambda: ret(0x55 if fil else -1)), ReadFile=(20, les), GetFileSize=(8, lambda: ret(len(fil))), CloseHandle=(4, lambda: ret(1)), Sleep=(4, sover), CreateThread=(24, tr), SetThreadPriority=(8, lambda: ret(1)),
+                   waveOutOpen=(24, wopen), waveOutPrepareHeader=(12, wprep), waveOutWrite=(12, wwrite), GetPrivateProfileIntA=(16, lambda: ret(S(2))))
+        s.api = {}
+        for n_, (k_, cb) in API.items(): a_ = h.alloc(16, b'\x90' + b'\xc2' + struct.pack('<H', k_)); s.api[n_] = a_; s.hook[a_] = cb
+        g1 = h.alloc(16, b'\x90\xc2\x04\0'); s.hook[g1] = lambda: ret(0x7000 if cstr(mu, S(0)) == b'kernel32.dll' else 0x7100 if cstr(mu, S(0)) == b'winmm.dll' else 0)
+        g2 = h.alloc(16, b'\x90\xc2\x08\0'); s.hook[g2] = lambda: ret(s.api.get(cstr(mu, S(1)).decode(), 0))
+        w(GMH, g1); w(GPA, g2)
+        from unicorn import UC_HOOK_CODE
+        def hk(mu_, addr, size, ud):
+            cb = s.hook.get(addr)
+            if cb: cb()
+        mu.hook_add(UC_HOOK_CODE, hk, None, h.p - 0x1000 if False else min(list(s.api.values()) + [g1]), max(g2, *s.api.values()) + 1)
+    def kjtraad(s):                                    # kjører den ekte tråden til første Sleep
+        mu = s.mu; esp = STACK + 0xf0000; mu.mem_write(esp, struct.pack('<2I', STOP, s.traad[1])); mu.reg_write(UC_X86_REG_ESP, esp); mu.emu_start(s.traad[0], STOP, count=80000000)
+    def miks(s, n):
+        mu = s.mu; esp = STACK + 0xf0000; mu.mem_write(esp, struct.pack('<4I', STOP, s.traad[1], s.arg, n)); mu.reg_write(UC_X86_REG_ESP, esp); mu.emu_start(CS['c_mix'], STOP, count=80000000)
+        return np.frombuffer(bytes(mu.mem_read(s.arg, 4 * n)), '<i2').reshape(-1, 2).copy()
+sl = Lyd((3000, 2500), (3000 + 9000 - 5120 * 0, 2500)); sl.arg = sl.h.alloc(8192); sl.steg()
+for _ in range(3): sl.steg()
+check('lyd: tråden startes, og banken ligger på egen minneplass', sl.traad is not None)
+sl.kjtraad(); check('lydtråden: leser banken, åpner 22050 Hz stereo 16 bit, 6 buffere klargjøres og sendes', sl.kall[:7] == ['open'] + ['prep'] * 6 and sl.kall[7:13] == ['write'] * 6 and sl.fmt == (1, 2, 22050, 88200, 4, 16, 0), str((sl.kall[:14], sl.fmt)))
+LOGG = []; ut = []; acc = 0.0
+def cruise(q, t):                                      # 0-8 ligger stille, 8 seil opp, fart opp, 25-33 sving babord, 45-50 krapp styrbord, 58 seil ned
+    seil = 0.0 if t < 8 else 1.0 if t < 58 else 0.0; v = 0 if t < 8 else min(95, (t - 8) * 9) if t < 58 else max(0, 95 - (t - 58) * 12)
+    yr = 0.10 if 25 < t < 33 else -0.14 if 45 < t < 50 else 0.0; ror = yr * 4
+    d = q.S; d['v'] = [-math.sin(d['yaw']) * v, math.cos(d['yaw']) * v, 0]; d['w'] = [0, 0, yr]
+    old = getattr(q, 'ror_', 0.0); q.ror_ = old + max(-0.02, min(0.02, ror - old)); olds = getattr(q, 'seil_', 0.0); q.seil_ = olds + max(-0.02, min(0.02, seil - olds))
+    q.mu.mem_write(d['p'] + 0x32c, struct.pack('<f', q.ror_)); q.mu.mem_write(d['p'] + 0x1dc, struct.pack('<2f', q.seil_, 1.0))
+niv = []
+MIN = 70
+for i in range(int(MIN / 0.032)):
+    t = i * 0.032; cruise(sl, t); sl.steg(); acc += 0.032 * 22050
+    while acc >= 512: b_ = sl.miks(512); ut.append(b_); acc -= 512
+x = np.concatenate(ut).astype(float); rms = lambda a, b: float(np.sqrt((x[int(a * 22050):int(b * 22050)] ** 2).mean()))
+check('lydnivå: stille ved ro < fart < fart med sving; ingen klipping', 60 < rms(3, 8) < rms(20, 25) and rms(20, 25) < rms(27, 33) * 1.25 and abs(x).max() < 32000, 'ro %.0f, seil opp %.0f, fart %.0f, sving %.0f, krapp %.0f, topp %.0f' % (rms(3, 8), rms(8.5, 11), rms(20, 25), rms(27, 33), rms(45, 51), abs(x).max()))
+vx = [rdu(sl.mu, sl.traad[1] + k_) for k_ in (0,)]
+for _ in range(20): sl.t += 40; y = sl.miks(512)
+check('pause eller roret slippes: lyden tones ut til stillhet på under 0,5 s', abs(y).max() == 0 or abs(y).max() < 3, str(abs(y).max()))
+check('stillhet igjen -> lyden kommer tilbake når spillet går', (sl.steg(), [sl.steg() or sl.miks(512) for _ in range(20)][-1])[1].astype(float).std() > 20)
+s2 = Lyd((3000, 2500), (3700, 2500), fil=b''); [s2.steg() for _ in range(3)]
+if s2.traad: s2.kjtraad()
+kjor(s2, 5); check('mangler lydfila: ingen lyd, alt annet virker', s2.kall == [] or 'open' not in s2.kall)
+with wave.open('/mnt/user-data/outputs/fiende3/seileproeve.wav', 'wb') as wf_: wf_.setnchannels(2); wf_.setsampwidth(2); wf_.setframerate(22050); wf_.writeframes(np.concatenate(ut).tobytes())
+class Inn(Lyd):                                         # innkjøring med steg.bin
+    def __init__(s, disk, **k):
+        super().__init__((3000, 2500), (12000, 2500), **k); s.disk = disk; s.krasjinst = 0; mu = s.mu; S = lambda i: struct.unpack('<I', mu.mem_read(mu.reg_read(UC_X86_REG_ESP) + 4 + 4 * i, 4))[0]; ret = lambda v: mu.reg_write(UC_X86_REG_EAX, v & 0xffffffff)
+        gl = dict(s.hook); a = s.api
+        def cf():
+            if b'steg.bin' not in cstr(mu, S(0)): return gl[a['CreateFileA']]()
+            ret(0x66 if S(1) == 0x40000000 or s.disk else -1)
+        def rf():
+            if S(0) != 0x66: return gl[a['ReadFile']]()
+            mu.mem_write(S(1), s.disk[0]); s.w(S(3), 16); ret(1)
+        def wf(): assert S(0) == 0x66 and S(2) == 16; s.disk[:] = [bytes(mu.mem_read(S(1), 16))]; s.w(S(3), 16); ret(1)
+        s.hook[a['CreateFileA']] = cf; s.hook[a['ReadFile']] = rf; s.api['WriteFile'] = a['Sleep'] + 0; q = s.h.alloc(16, b'\x90\xc2\x14\0'); s.api['WriteFile'] = q
+        from unicorn import UC_HOOK_CODE
+        mu.hook_add(UC_HOOK_CODE, lambda *z: wf(), None, q, q)
+    def innsek(s, t):
+        for _ in range(int(t / 0.032)): s.steg()
+    innrec = lambda s: struct.unpack('<4I', s.disk[0]) if s.disk else None
+dk = []; q = Inn(dk); q.steg(); r1 = (q.innrec()[1], len(q.modeller), q.traad, bool(q.lager)); q.innsek(6.5); r2 = (q.innrec()[1], len(q.modeller), q.traad); q.innsek(6.5); r3 = (q.innrec()[1], len(q.modeller) > 0, q.traad); q.innsek(6.5); r4 = (q.innrec()[1], q.traad is not None); q.innsek(6.5); r5 = q.innrec()
+check('innkjøring: lagring, rormann, mannskap og lyd slås på hver for seg', r1 == (1, 0, None, True) and r2 == (2, 0, None) and r3 == (3, True, None) and r4 == (4, True) and r5 == (0x32475453, 0, 0, 1), str((r1, r2, r3, r4, r5)))
+q = Inn(list(dk)); q.steg(); q.steg(); q.steg(); check('neste økt: alt er på med en gang', len(q.modeller) > 0 and q.traad is not None)
+ok_ = []
+for k_ in (1, 2, 3, 4):
+    q = Inn([struct.pack('<4I', 0x32475453, k_, 0, 0)]); q.innsek(1); q.innsek(26); r = q.innrec(); ok_.append((r, bool(q.lager), len(q.modeller) > 0, q.traad is not None))
+check('krasj i del k: bare del k er av neste gang, resten virker', [x_[0] for x_ in ok_] == [(0x32475453, 0, 1 << k_, 1) for k_ in (1, 2, 3, 4)] and ok_[2][1:] == (True, False, True) and ok_[3][1:] == (True, True, False) and ok_[1][1:] == (True, True, True), str(ok_))
+def vtest(odelagt, p_, ibrp=True):                    # kjører den ekte kroken 0xb1cfd0 -> fvern -> c_vern i egen emulator
+    from unicorn import Uc, UC_ARCH_X86, UC_MODE_32, UC_HOOK_CODE
+    from unicorn.x86_const import UC_X86_REG_ESP, UC_X86_REG_ECX, UC_X86_REG_EIP, UC_X86_REG_EAX, UC_X86_REG_EDX, UC_X86_REG_EBX, UC_X86_REG_ESI
+    import pefile; q = pefile.PE(data=bytes(new), fast_load=True); u = Uc(UC_ARCH_X86, UC_MODE_32); u.mem_map(0x400000, 0xb1c000)
+    for s_ in q.sections: u.mem_write(0x400000 + s_.VirtualAddress, s_.get_data()[:s_.SizeOfRawData])
+    u.mem_map(0x20000000, 0x10000); u.mem_map(0x21000000, 0x10000); W = lambda a, *v: u.mem_write(a, struct.pack('<%dI' % len(v), *v)); R_ = lambda a: struct.unpack('<I', u.mem_read(a, 4))[0]
+    ok_ = [0x20000000 + 0x80 * i_ for i_ in range(77)]; W(0xe44c84, *ok_)
+    W(0x21008000, 0); stub = {0x21009000: 8}; u.mem_write(0x21009000, b'\x90\xc2\x08\0'); W(KD + 8, 0x21009000 if ibrp else 0); W(GMH, 0); 
+    u.hook_add(UC_HOOK_CODE, lambda m_, a_, z_, d_: u.reg_write(UC_X86_REG_EAX, 0 if 0x20000000 <= R_(u.reg_read(UC_X86_REG_ESP) + 4) < 0x20010000 else 1), None, 0x21009001, 0x21009001)
+    W(GMH, 0x21009100); u.mem_write(0x21009100, b'\x31\xc0\xc2\x04\0')
+    def kjr(a, ecx, stopp):
+        W(0x2100f000, stopp, 0x1111, 0x2222); u.reg_write(UC_X86_REG_ESP, 0x2100f000); u.reg_write(UC_X86_REG_ECX, ecx); u.reg_write(UC_X86_REG_EDX, 0x77); u.reg_write(UC_X86_REG_EBX, 0x88); u.reg_write(UC_X86_REG_ESI, 0x99); u.emu_start(a, stopp, count=200000)
+    for i_, v_ in enumerate(ok_): W(CDATA + CS['dvs'] + 4 * i_, v_)
+    W(CDATA + CS['dvs'] - 4, 1)
+    for i_, v_ in odelagt.items(): W(0xe44c84 + 4 * i_, v_)
+    kjr(VSITE, p_, VSITE + 5)
+    return u.reg_read(UC_X86_REG_ESI), u.reg_read(UC_X86_REG_ECX), u.reg_read(UC_X86_REG_EDX), u.reg_read(UC_X86_REG_EBX), R_(u.reg_read(UC_X86_REG_ESP)), 0x2100f000 - u.reg_read(UC_X86_REG_ESP), [R_(0xe44c84 + 4 * i_) for i_ in range(77)] == ok_, ok_, R_(CDATA + CS['dvs'] - 8)
+r = vtest({}, 0x20000080); check('vern: frisk peker går urørt gjennom, registre og stabel som originalen', r[:7] == (0x20000080, 0x20000080, r[2], 0x88, 0x99, 4, True) and r[8] == 0, str(r[:7]))
+r = vtest({61: 0x01010101}, 0x01010101); check('vern: krasjen fra 11:42 (0xe44d78 = 01010101) -> riktig peker brukes og settes tilbake', r[0] == r[1] == r[7][61] and r[6] and r[8] == 1, str(r[:7]))
+r = vtest({0: 0x01011e08, 1: 0x01010101, 2: 0x01010101}, 0x01011e08); check('vern: krasjen fra 25.12 (0xe44c84 = 01011e08) og naboene settes tilbake', r[0] == r[7][0] and r[6])
+r = vtest({}, 0x30000000); check('vern: ukjent uleselig peker -> 0, og originalen hopper over (test esi, esi)', r[0] == 0 and r[6])
+diff = [i for i in range(len(orig)) if orig[i] != new[i]]
+allowed = set()
+for a, n in ((TSITE, 5), (VSITE, 5), (WSITE, 6), (CODE, len(code)), (ENDF, 6), (HCODE, len(hcode)), (VCODE, len(vcode)), (KCODE, len(kcode)), (KCODE + 0x100, len(kcode2)), (VTSTUB, len(vtcode)), (VTE, 4), (VT2, len(v2code)), (KEEPC, len(kccode)), (VTE2, 4), (K, 4 * len(KV)), (G_TZ, 0), (TCODE, len(tcode)), (K_VEGG, 4), (FCODE, len(fcode)), (FD, 0x300), (CADR, len(cbin)), (G_LADE, 4), (TAB, 4 * len(TABV)), (TRH, 0), (S_TRLOG, 0), (V, 0), (SL_M, 0)): allowed |= set(range(off(a), off(a) + n))
+for a, b in STRS.items(): allowed |= set(range(off(a), off(a) + len(b)))
+check('bare de to krokene, ny kode, konstanter og strenger endret', set(diff) <= allowed, '%d byte' % len(diff))
+print('resultat: %d/%d PASS' % (sum(res), len(res)))
+if not all(res): sys.exit('STOPP')
+open(OUT, 'xb').write(new); print('ut', OUT, sha(bytes(new)))
