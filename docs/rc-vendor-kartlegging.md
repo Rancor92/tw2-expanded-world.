@@ -54,3 +54,5 @@ UKJENT: argumentene a/b/c til 0x8af360 og n2 til 0x8b5bf0 (krever avgrenset disa
 - Ikke gjort ennå: kulene brukes ved skudd, kontraktene blir mannskap.
 
 - 24b (00:20 «kan ikke samhandles med»): c_vend kaller også 0x8b26e0(unit, 0) = ec.SetIsDialogUnit 0 (unit+0x360), som byens handelsmenn (0x6069a0). Uten det er +0x360 negativ og NPC-en er ikke en samtaleenhet.
+
+- 24c (00:28 «ikonet dukker opp, men ingenting skjedde»): samtale (0x62e9..) kaller unit+0x3f4 ->vt+0x54(helten); handleren har ikke noe samtaleobjekt. Krok 0x62ea84 -> talestub -> c_tale: RC_SHIP_VENDOR med butikk -> 0x85fa50([spiller+4], 0, unit) som ec.OpenHeroDialog (0x747ec6), retur 1. 254/254 PASS.

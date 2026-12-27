@@ -1297,6 +1297,10 @@ new[off(AVSK):off(AVSK) + 5] = b'\xe8' + struct.pack('<i', CS['avstub'] - (AVSK 
 VENDK = 0x8f6d54
 check('Create-kroken: originalbyte e8 (0x59b250) c2 1c 00 ved 0x8f6d54', data[off(VENDK)] == 0xe8 and struct.unpack_from('<i', data, off(VENDK) + 1)[0] + VENDK + 5 == 0x59b250 and bytes(data[off(VENDK) + 5:off(VENDK) + 8]) == b'\xc2\x1c\x00')
 new[off(VENDK):off(VENDK) + 8] = b'\xe9' + struct.pack('<i', CS['vendstub'] - (VENDK + 5)) + b'\x90' * 3
+# 24c: samtale med samtaleenhet (0x62ea84: mov ecx,[esi+0x3f4]) -> jmp talestub
+TALEK = 0x62ea84
+check('samtalekroken: originalbyte 8b8ef4030000 85c9 7416 ved 0x62ea84', bytes(data[off(TALEK):off(TALEK) + 10]) == bytes.fromhex('8b8ef403000085c97416'))
+new[off(TALEK):off(TALEK) + 6] = b'\xe9' + struct.pack('<i', CS['talestub'] - (TALEK + 5)) + b'\x90'
 HUDK = 0x80ceeb
 check('HUD-kroken: originalbyte 8b4c240c85c9 0f8e ved 0x80ceeb', bytes(data[off(HUDK):off(HUDK) + 8]) == bytes.fromhex('8b4c240c85c90f8e'))
 new[off(HUDK):off(HUDK) + 6] = b'\xe9' + struct.pack('<i', CS['hudstub'] - (HUDK + 5)) + b'\x90'
@@ -2016,7 +2020,7 @@ class Slag:
         def vare(): s.butikk.append(('vare', S(0), cstr(mu, S(1)).decode(), S(2), S(3)))
         def apne(): s.butikk.append(('apne', S(0), S(1)))
         def samtale(): s.butikk.append(('samtale', S(0), S(1)))
-        for a_, n_, cb_ in ((0x8af360, 16, lagbutikk), (0x8b5bf0, 16, vare), (0x8af530, 8, apne), (0x8b26e0, 8, samtale)):
+        for a_, n_, cb_ in ((0x8af360, 16, lagbutikk), (0x8b5bf0, 16, vare), (0x8af530, 8, apne), (0x8b26e0, 8, samtale), (0x85fa50, 12, lambda: s.butikk.append(('dialog', S(0), S(1), S(2))))):
             f_ = native(n_, cb_); mu.mem_write(a_, b'\xe9' + struct.pack('<i', f_ - (a_ + 5)))
         s.tin = []
         f_ = native(4, lambda: s.tin.append((s.t, ecx(), S(0)))); mu.mem_write(0x7079c0, b'\xe9' + struct.pack('<i', f_ - (0x7079c0 + 5)))   # 21b: tining av båten (tas opp)
@@ -2629,7 +2633,7 @@ check('ingen kamp: avstigning som før (0x52c7c0 med helten)', len(sl15.avstig) 
 check('avstigningskallet 0x52e2c5 går til avstub', struct.unpack_from('<i', new, off(0x52e2c5) + 1)[0] + 0x52e2c5 + 5 == CS['avstub'])
 diff = [i for i in range(len(orig)) if orig[i] != new[i]]
 allowed = set(HHDR) | set(range(off(0x525a88) + 1, off(0x525a88) + 5))
-for a, n in (*HSITES, (TSITE, 5), (VSITE, 5), (WSITE, 6), (CODE, len(code)), (ENDF, 6), (HCODE, len(hcode)), (VCODE, len(vcode)), (KCODE, len(kcode)), (KCODE + 0x100, len(kcode2)), (VTSTUB, len(vtcode)), (VTE, 4), (VT2, len(v2code)), (KEEPC, len(kccode)), (VTE2, 4), (K, 4 * len(KV)), (G_TZ, 0), (TCODE, len(tcode)), (K_VEGG, 4), (FCODE, len(fcode)), (FD, 0x300), (CADR, len(cbin)), (C2ADR, len(c2bin)), (C3ADR, len(c3bin)), (HUDK, 6), (AVSK, 5), (VENDK, 8), (G_LADE, 4), (TAB, 4 * len(TABV)), (TRH, 0), (S_TRLOG, 0), (V, 0), (SL_M, 0)): allowed |= set(range(off(a), off(a) + n))
+for a, n in (*HSITES, (TSITE, 5), (VSITE, 5), (WSITE, 6), (CODE, len(code)), (ENDF, 6), (HCODE, len(hcode)), (VCODE, len(vcode)), (KCODE, len(kcode)), (KCODE + 0x100, len(kcode2)), (VTSTUB, len(vtcode)), (VTE, 4), (VT2, len(v2code)), (KEEPC, len(kccode)), (VTE2, 4), (K, 4 * len(KV)), (G_TZ, 0), (TCODE, len(tcode)), (K_VEGG, 4), (FCODE, len(fcode)), (FD, 0x300), (CADR, len(cbin)), (C2ADR, len(c2bin)), (C3ADR, len(c3bin)), (HUDK, 6), (AVSK, 5), (VENDK, 8), (TALEK, 6), (G_LADE, 4), (TAB, 4 * len(TABV)), (TRH, 0), (S_TRLOG, 0), (V, 0), (SL_M, 0)): allowed |= set(range(off(a), off(a) + n))
 for a, b in STRS.items(): allowed |= set(range(off(a), off(a) + len(b)))
 # vendor steg 1: Create RC_SHIP_VENDOR gir butikk med kanonkuler og mannskap; andre objekter røres ikke
 def create16(q, navn):
@@ -2646,6 +2650,18 @@ o16b, d16b, b16b = create16(sl16, b'RC_SKONNERT_01')
 check('vendor: Create av noe annet (RC_SKONNERT_01) gir ingen butikk og samme retur', o16b and d16b == d16 and b16b == [], str(b16b))
 sl16.w(o16 + 0xc, rdu(sl16.mu, o16 + 0xc)); n16 = len(sl16.butikk); sl16.mu.reg_write(UC_X86_REG_EAX, 0)
 check('vendor: kroken 0x8f6d54 er jmp vendstub + 3 nop, 0x8f6d5c (xor eax,eax) urørt', new[off(VENDK)] == 0xe9 and struct.unpack_from('<i', new, off(VENDK) + 1)[0] + VENDK + 5 == CS['vendstub'] and bytes(new[off(VENDK) + 5:off(VENDK) + 10]) == b'\x90\x90\x90\x33\xc0')
+# 24c: samtale med handleren åpner handelsvinduet; andre samtaleenheter går videre som før
+def tale16(q, u):
+    for adr_, reg_ in ((0x62ea9a, b'\xb8\x9a\x00\x00\x00'), (0x62ea8a, b'\xbb\x8a\x00\x00\x00')):
+        q.mu.mem_write(adr_, reg_ + b'\xe9' + struct.pack('<i', STOP - (adr_ + 10)))
+    pl_ = q.h.alloc(16); p4_ = q.h.alloc(16); arr_ = q.h.alloc(16); q.w(pl_ + 4, p4_); q.w(arr_, pl_); q.w(0xd6d42c, 0); q.w(0xd6da34, 1); q.w(0xd6da30, arr_)
+    sp_ = STACK + 0x80000; q.mu.reg_write(UC_X86_REG_ESP, sp_); q.mu.reg_write(UC_X86_REG_ESI, u); q.mu.reg_write(UC_X86_REG_EAX, 0); q.mu.reg_write(UC_X86_REG_EBX, 0); n0 = len(q.butikk)
+    q.mu.emu_start(TALEK, STOP, count=400000)
+    return q.mu.reg_read(UC_X86_REG_EAX), q.mu.reg_read(UC_X86_REG_EBX), q.mu.reg_read(UC_X86_REG_ECX), q.mu.reg_read(UC_X86_REG_ESP) - sp_, q.mu.reg_read(UC_X86_REG_ESI), q.butikk[n0:], p4_
+r16 = tale16(sl16, o16)
+check('samtale (24c): handleren med butikk -> handelsvinduet åpnes (0x85fa50([spiller+4], 0, handleren)), retur 1 via 0x62ea9a, stakk og esi urørt', r16[0] == 0x9a and r16[3] == 0 and r16[4] == o16 and r16[5] == [('dialog', r16[6], 0, o16)], str(r16[:6]))
+sl16.w(o16b + 0x3f4, 0x1234); r16b = tale16(sl16, o16b)
+check('samtale (24c): annen samtaleenhet -> som før (ecx = unit+0x3f4, videre ved 0x62ea8a), ingen dialog', r16b[1] == 0x8a and r16b[2] == 0x1234 and r16b[3] == 0 and r16b[5] == [], str(r16b[:6]))
 check('bare de to krokene, ny kode, konstanter og strenger endret', set(diff) <= allowed, '%d byte' % len(diff))
 print('resultat: %d/%d PASS' % (sum(res), len(res)))
 if not all(res): sys.exit('STOPP')

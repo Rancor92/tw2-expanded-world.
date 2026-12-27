@@ -30,7 +30,7 @@ typedef struct { char *sek; int init; u32 tprev; u32 seed; char *own[NO]; int no
                  struct { char *b; u32 t; int id[6]; int lid[2]; char *lfx[2]; float lx[2][3], lq[2][3], lu[2][3]; u32 lt; int lok; } ks[NKS]; u32 ktp; int idlys;
                  int p_init,p_min,p_max,p_el; struct { u32 m; int n; int r[12][5]; } pl;
                  int f_init,f_sj,f_maks,f_pause,f_fjern,f_avst; char *fsek; u32 ft; char *sp[4]; struct { u32 m; int n; int r[16][6]; } fl;
-                 char *sfx[NKS][4]; int idsp[4], spon[NKS]; u32 snext[NKS][4]; int sint, c_senk, c_senkpaa, c_ksperr, c_kro; u32 tkamp; int nsperr, nvend;
+                 char *sfx[NKS][4]; int idsp[4], spon[NKS]; u32 snext[NKS][4]; int sint, c_senk, c_senkpaa, c_ksperr, c_kro; u32 tkamp; int nsperr, nvend, ntale;
                  float kz,kmax,kmin0,kbmax0; int kin,kopp,kned,kfart,kakt; u32 kt;
                  int hinit,hpaa,hx,hy,hsk; char *htex[2]; int hn; struct { int a,b,c,d,e,f,g,h; } hco[5]; struct { u32 m; int n,hud[4],r2d8[4],r2fc[4],r0[4],tex[4]; } hl; } Data;
 #define D ((Data*)DATA)
@@ -650,6 +650,18 @@ T3 void c_vend(char *o){ int id,h,kk;
     ((void(SC*)(char*,int))0x8b26e0)(o,0);
     D->nvend++; }
 __asm__(".section .t3,\"ax\",@progbits\n.globl vendstub\nvendstub:\n call 0x59b250\n push %eax\n push %eax\n call c_vend\n add $4,%esp\n pop %eax\n ret $0x1c\n.text\n");
+/* 24c (Rancor 00:28: «ikonet dukker opp, men ingenting skjedde da jeg trykket på det»). Samtale med en samtaleenhet (0x62e9..): spillet kaller
+   unit+0x3f4 (samtaleobjektet quest-systemet gir NPC-er) ->vt+0x54(helten). Handleren har ikke det. Kroken 0x62ea84 -> talestub -> c_tale(unit):
+   er det en RC_SHIP_VENDOR med butikk, åpnes handelsvinduet slik ec.OpenHeroDialog gjør med valgt enhet (0x747ec6: 0x85fa50([spiller+4], 0, unit)
+   -> 0x428640(idx)+0x24 ->vt+0x260(unit,1,1,0)), og samtalen regnes som utført (retur 1). Ellers som før. */
+T3 int c_tale(char *u){ int id,idx; char *pl;
+    if(!u) return 0;
+    id=((int(*)(const char*))LOOKUP)(VN0); if(id<=0||I(u,0xc)!=id||!P(u,0x198)) return 0;
+    idx=G(0xd6d42c); if(idx<0||idx>=G(0xd6da34)) return 0;
+    pl=P((char*)G(0xd6da30),4*idx); if(!pl||!P(pl,4)) return 0;
+    ((void(SC*)(char*,int,char*))0x85fa50)(P(pl,4),0,u);
+    D->ntale++; return 1; }
+__asm__(".section .t3,\"ax\",@progbits\n.globl talestub\ntalestub:\n pushal\n push %esi\n call c_tale\n add $4,%esp\n mov %eax,28(%esp)\n popal\n test %eax,%eax\n jnz 1f\n mov 0x3f4(%esi),%ecx\n jmp 0x62ea8a\n1:\n jmp 0x62ea9a\n.text\n");
 /* sunket fiende: borte fra spillet f_fjern sekunder etter at den gikk ned */
 T2 static void fjern(En *e){ char *b=e->boat; I(b,4)++; slippe(e); flogg(7,0,0,0,0); fobj_bort(b); rel(b); }
 
