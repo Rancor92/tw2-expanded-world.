@@ -338,3 +338,12 @@ Rancor: «Når mannskapet lader kanonen så skyver de den frem og tilbake på de
 - **17b** (Rancor 12:52: «musehjulet setter vinkel på kanon nå; piltastene opp og ned til kamerazoom»). Ved roret på et RC-skip settes `cam.mount.zoom.min` (0xd71918) og `BoatZoomMax` (0xd71758) begge til kz, så zoomen låses der (ANTATT at TW2 da holder kameraet på kz).
   Pil opp/ned flytter kz med 250 enheter/s innenfor 60–`avstand`. Når du går fra roret, får spillet tilbake sine egne verdier (30 / 100).
   skip.ini `[kamera]`: avstand 350, start 250, hoyde 60, fart 250, tast_inn 38, tast_ut 40. Emulator 227/227. UKJENT: om TW2 også bruker piltastene til noe ved roret.
+
+## Undersøkelse: RCs skips-HUD i TW2 (27.12, uten PC)
+- BEVIST (filer): RCs HUD er grensesnitt-partikler i `Interface\GameInterface.dat`, samme format som TW2s (begge har `Particles\Interface\...` og `progress…texture/coords`).
+  Skips-delene er `Particles\Interface\Screen\ShipBars{BKG,HPHull,HPSails,HPCrew,Flag,Attitude}.prt`, `ShipCannonAngle0–6.prt`, `ShipAmmoType0–3(_Current).prt`, `ShipIcon(WindDir).prt`, kompass `Dialogs\CompassShip/CompassNorthShip/CompassDirWind.prt`, bakgrunn `HUD_BkgShip1–3.prt`,
+  skipsstatus `Interface\ShipStatus\*.prt`. Filene og teksturene ligger lokalt i `/home/claude/icons/rc2/x` (Particles/Interface, Textures/PARTICLES/INTERFACE: Progress_Ship2.dds, ship_icon.dds, _TMP_Mockup_ShipStatus.dds).
+- Det som styrer dem (hvilke som vises, fylling av stolpene, vinkeltrinn) er RCs exe-kode. TW2s exe har ingen slik kode.
+- Veier: (A) tegne RC-partiklene selv fra fiende.c hver frame på faste skjermplasser. Krever en TW2-funksjon som tegner en grensesnitt-partikkel på en gitt plass. UKJENT. 0x459be0 er markør/sikte-tegningen og er allerede omkoblet (jmp 0x67f8e8).
+  (B) gjenbruke TW2s egne stolper, for eksempel hestens HP/utholdenhet, som vises om bord (TW2 regner båten som «mount»), og fylle dem med skipets helse og omlading. UKJENT om de vises om bord.
+- Neste steg: finn hvordan TW2 tegner én `progress`-stolpe og kompasset fra GameInterface.dat (avgrenset disassembly), og prøv (B) først fordi den er billigst.
