@@ -31,3 +31,14 @@ Rancor: «finn ut hvordan vendors funker. vi må lage en ny type vendor, som kan
 3. **Selgeren:** en egen NPC (for eksempel klonet `NPC_TRADER_01` → `RC_SKIPSHANDLER`) som får butikken med disse varene. Den plasseres ved en havn, eller lages med `Create` for testing.
 
 UKJENT: argumentene a/b/c til 0x8af360 og n2 til 0x8b5bf0 (krever avgrenset disassembly), om en butikk som er laget i løpet av spillet, blir lagret i lagrede spill, og hvordan TW2 henter ikon og navn for en ny gjenstand.
+
+## Tillegg 28.12 – argumentene (statisk, BEVIST)
+
+- `0x8af360(unit, a, b, c)` → `unit->0x5174f0(a, b, c, 0)`. Lager butikkobjektet (0x264 byte, ctor 0x5419b0)
+  bare hvis `unit+0x198 == 0`. a lagres som word på +0x18, b på +0x1c, c på +0x20. Betydningen av a/b/c: UKJENT
+  (konsollens standard 1 1 1 brukes).
+- `0x8b5bf0(unit, navn, n1, n2)` → `unit->0x5008f0(item, n1, n2)` → `shop->0x540f80(item, n1, n2, unit+0x18c, 0)`.
+  n2 er antall og må være > 0 (ellers ingenting). n1: ANTATT flagg (konsollens standard 0).
+- Altså: `ec.CreateUnitShop` først, så `ec.AddObjectToShop NAVN 0 ANTALL`.
+- Enkle stablebare gjenstander i .par har 52 felt (f.eks. LOCKPICK). Navn står i Language.wd →
+  `Language\GAME_DATA.lan` (LAN-format: id som ascii, tekst som UTF-16).
