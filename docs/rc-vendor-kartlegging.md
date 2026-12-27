@@ -1,0 +1,33 @@
+# Kartlegging: selgere (vendors) i TW2, for en skipshandler (27.12)
+
+Rancor: «finn ut hvordan vendors funker. vi må lage en ny type vendor, som kan selge crew, kanonkuler etc.»
+
+## Hvordan TW2 gjør det (BEVIST statisk)
+- Selgerne er vanlige NPC-enheter (`SHOPKEEPER_01..16`, `NPC_TRADER_01/02`, `MERCHANT_*` i TwoWorlds.par, 53 felt som andre NPC-er). Det er ingen egen «butikk-klasse».
+  Det som gjør en enhet til selger, er at den får en butikk påkoblet.
+- Varene og butikktypen settes av spillets skript `Scripts\Campaigns\Missions\TwoWorlds2Shops.eco` (x86-kode). Funksjonene er CreateShopUnit, CreatePotionShop, GetShopType, GetPriceType, CountItemsWithPriceType.
+  Varene velges etter prisgruppen på gjenstandene (`PRICETYPE1/2` i .par).
+- Motoren har egne funksjoner for dette. De brukes også av konsollkommandoene `ec.*`, som virker på valgt enhet (0x4f16d0):
+
+| Konsollkommando | Format | Motorfunksjon |
+|---|---|---|
+| ec.CreateUnitShop | `%d %d %d` (standard 1 1 1) | 0x8af360(enhet, a, b, c) |
+| ec.EnableShop | streng | 0x8af530(enhet, arg) |
+| ec.AddObjectToShop | `%s %d %d` (navn, antall, ?; standard 0, 1) | 0x8b5bf0(enhet, navn, n1, n2) |
+| ec.RemoveAllObjectsFromShop | – | 0x8b5ef0(enhet) |
+| ec.SetUnitShopCanBuy / CanSell | – | (0x73ecb0 / 0x73ed10) |
+| ec.IsObjectInInventory | – | (0x742dd0) |
+| ec.RemoveObjectFromInventory | – | (0x742e60) |
+
+- Altså kan exe-koden vår lage en selger selv: lage en NPC med sektorens 0x59b250 (som fiendeskipene), koble på butikk med 0x8af360 og legge inn varer med 0x8b5bf0.
+  Handelsvinduet, prisene og gullet er TW2s egne.
+
+## Det som må lages
+1. **Nye gjenstander i .par** (klonet fra en enkel ting, for eksempel en pil eller nøkkel, med egen ikon og pris):
+   `RC_MANNSKAP` (hyrekontrakt for 1 mann) og `RC_KANONKULE` (stabel med kuler). Senere `RC_KJETTINGKULE` og andre.
+2. **Exe-koden leser inventaret:**
+   - Mannskap: antallet kontrakter helten bærer, legges til mannskapet (eller brukes opp når han går om bord). I dag kommer mannskapet fra skip.ini `[mannskap] antall`.
+   - Kanonkuler: hver bredside bruker kuler fra inventaret. Uten kuler kan man ikke skyte. I dag er kulene uendelige.
+3. **Selgeren:** en egen NPC (for eksempel klonet `NPC_TRADER_01` → `RC_SKIPSHANDLER`) som får butikken med disse varene. Den plasseres ved en havn, eller lages med `Create` for testing.
+
+UKJENT: argumentene a/b/c til 0x8af360 og n2 til 0x8b5bf0 (krever avgrenset disassembly), om en butikk som er laget i løpet av spillet, blir lagret i lagrede spill, og hvordan TW2 henter ikon og navn for en ny gjenstand.
