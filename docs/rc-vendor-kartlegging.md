@@ -58,3 +58,6 @@ UKJENT: argumentene a/b/c til 0x8af360 og n2 til 0x8b5bf0 (krever avgrenset disa
 - 24c (00:28 «ikonet dukker opp, men ingenting skjedde»): samtale (0x62e9..) kaller unit+0x3f4 ->vt+0x54(helten); handleren har ikke noe samtaleobjekt. Krok 0x62ea84 -> talestub -> c_tale: RC_SHIP_VENDOR med butikk -> 0x85fa50([spiller+4], 0, unit) som ec.OpenHeroDialog (0x747ec6), retur 1. 254/254 PASS.
 
 - 24d (00:40 «vinduet popper opp umiddelbart, umulig å lukke, butikken tom»): 0x62e980 kalles også for markøren (0x657405, setter markør 0x64). c_tale åpner nå bare når returen er 0x64dead/0x64df91 (trykket) og den som snakker er helten, høyst hvert 2. s. Logg RCMusket\vendor.bin: m VEND, laget, butikk, antall varer etter lag/vare1/vare2 (butikk+8), nett-flagg, kall, åpnet, siste retur, tid. 259/259 PASS.
+
+- Logg fra 24d-testen: laget 2, butikk 1, varer 0 -> 1 -> 2, nett 0. Varene kommer inn; vinduet i 24c var ikke butikken (ANTATT). Trykket nådde ikke c_tale med retur 0x64dead.
+- 24e: vendor.bin har nå de 6 første ulike returadressene til 0x62e980 for handleren (r[6][2] = adresse, antall). 259/259 PASS.

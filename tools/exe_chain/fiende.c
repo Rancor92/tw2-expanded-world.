@@ -30,7 +30,7 @@ typedef struct { char *sek; int init; u32 tprev; u32 seed; char *own[NO]; int no
                  struct { char *b; u32 t; int id[6]; int lid[2]; char *lfx[2]; float lx[2][3], lq[2][3], lu[2][3]; u32 lt; int lok; } ks[NKS]; u32 ktp; int idlys;
                  int p_init,p_min,p_max,p_el; struct { u32 m; int n; int r[12][5]; } pl;
                  int f_init,f_sj,f_maks,f_pause,f_fjern,f_avst; char *fsek; u32 ft; char *sp[4]; struct { u32 m; int n; int r[16][6]; } fl;
-                 char *sfx[NKS][4]; int idsp[4], spon[NKS]; u32 snext[NKS][4]; int sint, c_senk, c_senkpaa, c_ksperr, c_kro; u32 tkamp; int nsperr, nvend, ntale; struct { int m, laget, butikk, v0, v1, v2, nett, n, ntale, vare; u32 ra, t; } vl;
+                 char *sfx[NKS][4]; int idsp[4], spon[NKS]; u32 snext[NKS][4]; int sint, c_senk, c_senkpaa, c_ksperr, c_kro; u32 tkamp; int nsperr, nvend, ntale; struct { int m, laget, butikk, v0, v1, v2, nett, n, ntale, vare; u32 ra, t; u32 r[6][2]; } vl;
                  float kz,kmax,kmin0,kbmax0; int kin,kopp,kned,kfart,kakt; u32 kt;
                  int hinit,hpaa,hx,hy,hsk; char *htex[2]; int hn; struct { int a,b,c,d,e,f,g,h; } hco[5]; struct { u32 m; int n,hud[4],r2d8[4],r2fc[4],r0[4],tex[4]; } hl; } Data;
 #define D ((Data*)DATA)
@@ -660,6 +660,8 @@ T3 int c_tale(char *u,char *h,u32 ra){ int id,idx; char *pl;
     if(!u) return 0;
     id=((int(*)(const char*))LOOKUP)(VN0); if(id<=0||I(u,0xc)!=id||!P(u,0x198)) return 0;
     D->vl.ra=ra; D->vl.n++;
+    { int k; for(k=0;k<6&&D->vl.r[k][0]&&D->vl.r[k][0]!=ra;k++);
+      if(k<6){ if(!D->vl.r[k][0]){ D->vl.r[k][0]=ra; D->vl.r[k][1]++; stegfil(&D->vl,1,VLF,sizeof(D->vl)); } else D->vl.r[k][1]++; } }
     /* 24d (Rancor 00:40: «trade vinduet popper opp umiddelbart, umulig å lukke»): 0x62e980 kalles også for markøren hver gang (0x657405).
        Bare spillerens trykk (retur til 0x64dead eller 0x64df91, nettversjonen) med helten som den som snakker åpner vinduet, høyst én gang per 2 s. */
     if((ra!=0x64dead&&ra!=0x64df91)||h!=hero()||now()-D->vl.t<2000) return 0;
