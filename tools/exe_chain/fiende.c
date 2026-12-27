@@ -28,7 +28,8 @@ typedef struct { char *sek; int init; u32 tprev; u32 seed; char *own[NO]; int no
                  int idtreff, idb1, idb2, idroyk, iddod, idsk[6][3]; float l[3]; Mk *mk; int lydinit, c_lyd, c_vol; float bvol, bpan;
                  En my; float gref, vfor, vmin; u32 tg, tslag, tstoet, tskrap; int c_shp, c_land, c_treff, c_snu, c_mann, nmann; int mid[10]; int trinn; u32 av, tpr; int vn, vok; char *vs[77];
                  struct { char *b; u32 t; int id[6]; int lid[2]; char *lfx[2]; float lx[2][3], lq[2][3], lu[2][3]; u32 lt; int lok; } ks[NKS]; u32 ktp; int idlys;
-                 int p_init,p_min,p_max,p_el; struct { u32 m; int n; int r[12][5]; } pl; } Data;
+                 int p_init,p_min,p_max,p_el; struct { u32 m; int n; int r[12][5]; } pl;
+                 int f_init,f_sj,f_maks,f_pause,f_fjern,f_avst; char *fsek; u32 ft; char *sp[4]; struct { u32 m; int n; int r[16][6]; } fl; } Data;
 #define D ((Data*)DATA)
 
 static inline float fsq(float x){ __asm__("sqrtss %0,%0":"+x"(x)); return x; }
@@ -502,6 +503,59 @@ static void stoet(char *b,char *a,char *s,float *pv,u32 T,float dt){
     e->bx=0; e->by=kpt[kp][1]*0.8f; e->tved=0; lagre(e); GF(G_TZ)=e->hp+1000*(int)(sk*10); post(0x4e555247,b,0);   /* GRUN */
 }
 /* fra spillerskipets tick, én gang per frame */
+/* Runde 16: fiendeskip i nabosektor. Ved sektorbytte (spilleren ved roret): sjanse for et nytt RC_SKONNERT_01 i en nabosektor som ikke ligger bak
+   (retning til naboens origo mot baugen, prikkprodukt >= -0,3). Plassen er naboens kant mot spilleren, 700 inn, på sjø (høydekartet lastet, 5 punkter under
+   flytehøyden - 120), minst f_avst unna. Laget med sektorens egen metode 0x59b250 (det samme Create gjør via 0x8f6d10). Inntil f_maks levende fiender. */
+#define LAG 0x59b250
+#define T2 __attribute__((section(".t2"),noinline))
+T2 static void fobj_bort(char *o){ if(I(o,8)&1) ((void(TC*)(char*,int,int))I(P(o,0),0x90))(o,0,0); }
+T2 static void flogg(int kode,int k,float x,float y,float z){ int i=D->fl.n++%16; D->fl.m=0x4b534e46; D->fl.r[i][0]=now(); D->fl.r[i][1]=kode; D->fl.r[i][2]=k; D->fl.r[i][3]=(int)x; D->fl.r[i][4]=(int)y; D->fl.r[i][5]=(int)z;
+    stegfil(&D->fl,1,"RCMusket\\fiendeskip.bin",sizeof(D->fl)); }
+T2 static int sjo(char *n,float x,float y,float zmax){ static const float o[5][2]={{0,0},{220,0},{-220,0},{0,220},{0,-220}}; int k;
+    if(!P(n,0x90)) return 0;
+    for(k=0;k<5;k++){ float px=x+o[k][0],py=y+o[k][1]; if(px<1||py<1||px>F(n,0x25c)-1||py>F(n,0x260)-1) return 0;
+        if((float)((long double(TC*)(char*,int,int))TERRH)(n,(int)px,(int)py)>zmax) return 0; }
+    return 1; }
+T2 static int erfiende(char *o){ int i; for(i=0;i<NE;i++) if(D->e[i].boat==o) return 1; return 0; }
+T2 static void nabofiende(char *pb,char *ps,u32 T){
+    int i,k,nk=0,cnt=0,kand[4]; float cx,cy,fl,gx,gy,zmax;
+    if(!D->f_init){ int h=((int(SC*)(const char*))G(GMH))((const char*)S_K32),kk=h?((int(SC*)(int,const char*))G(GPA))(h,(const char*)S_GPPI):0; D->f_init=1;
+        D->f_sj=ini(kk,"fiendeskip","sjanse",30); D->f_maks=ini(kk,"fiendeskip","maks",3); D->f_pause=ini(kk,"fiendeskip","pause",30);
+        D->f_fjern=ini(kk,"fiendeskip","fjern_sunket",20); D->f_avst=ini(kk,"fiendeskip","min_avstand",1600); if(D->f_maks>NE) D->f_maks=NE; D->ft=T-600000; }
+    /* rydde: borte fra verden, eller aldri engasjert og mer enn én sektor unna */
+    for(i=0;i<4;i++){ char *o=D->sp[i],*s; if(!o) continue;
+        if(!(I(o,8)&1)){ D->sp[i]=0; rel(o); continue; }
+        s=P(o,0x24); if(s&&!erfiende(o)){ int dx=I(s,0x310)-I(ps,0x310),dy=I(s,0x314)-I(ps,0x314),w=(int)F(ps,0x25c)*3/2;
+            if(dx>w||dx<-w||dy>w||dy<-w){ flogg(9,i,(float)dx,(float)dy,0); fobj_bort(o); D->sp[i]=0; rel(o); } } }
+    if(ps==D->fsek) return;
+    i=!D->fsek; D->fsek=ps; if(i) return;                                   /* første gang: ingen sektorbytte ennå */
+    for(i=0;i<NE;i++) if(D->e[i].boat&&!D->e[i].dead&&(I(D->e[i].boat,8)&1)) cnt++;
+    for(i=0;i<4;i++) if(D->sp[i]&&!erfiende(D->sp[i])) cnt++;
+    if(cnt>=D->f_maks){ flogg(1,cnt,0,0,0); return; }
+    if(T-D->ft<(u32)D->f_pause*1000){ flogg(2,(int)(T-D->ft),0,0,0); return; }
+    if((rnd()+1)*50>=D->f_sj){ flogg(3,0,0,0,0); return; }
+    cx=fwdx(D->pp); cy=fwdy(D->pp); fl=fsq(cx*cx+cy*cy); if(fl<0.05f) return; cx/=fl; cy/=fl;
+    for(k=0;k<4;k++){ char *n=P(ps,0x290+4*k); float dx,dy,d; if(!n) continue;
+        dx=(float)(I(n,0x310)-I(ps,0x310)); dy=(float)(I(n,0x314)-I(ps,0x314)); d=fsq(dx*dx+dy*dy); if(d<1) continue;
+        if((dx*cx+dy*cy)/d>=-0.3f) kand[nk++]=k; }
+    if(!nk){ flogg(4,0,0,0,0); return; }
+    gx=F(pb,0x58)+I(ps,0x310); gy=F(pb,0x5c)+I(ps,0x314); zmax=F(pb,0x60)-120;
+    for(i=0;i<nk;i++){ int kk=kand[((int)((rnd()+1)*50)+i)%nk]; char *n=P(ps,0x290+4*kk); float dx=(float)(I(n,0x310)-I(ps,0x310)),dy=(float)(I(n,0x314)-I(ps,0x314)),d=fsq(dx*dx+dy*dy),px,py,W=F(n,0x25c),H=F(n,0x260); int j;
+        static const float lat[5]={0,900,-900,1800,-1800};
+        dx/=d; dy/=d; px=-dy; py=dx;
+        for(j=0;j<5;j++){ float x=gx-I(n,0x310)+px*lat[j],y=gy-I(n,0x314)+py*lat[j],ex,ey; char *o;
+            x=clamp(x,700,W-700); y=clamp(y,700,H-700);
+            ex=x+I(n,0x310)-gx; ey=y+I(n,0x314)-gy; if(ex*ex+ey*ey<(float)D->f_avst*D->f_avst) continue;
+            if(!sjo(n,x,y,zmax)) continue;
+            o=((char*(TC*)(char*,const char*,float,float,float,int,int,int,int))LAG)(n,"RC_SKONNERT_01",x,y,F(pb,0x60),0,1,-1,1);
+            flogg(o?8:5,kk,x,y,zmax);
+            if(!o) return;
+            for(k=0;k<4;k++) if(!D->sp[k]){ D->sp[k]=o; I(o,4)++; break; }
+            D->ft=T; return; } }
+    flogg(6,nk,gx,gy,zmax); }
+/* sunket fiende: borte fra spillet f_fjern sekunder etter at den gikk ned */
+T2 static void fjern(En *e){ char *b=e->boat; I(b,4)++; slippe(e); flogg(7,0,0,0,0); fobj_bort(b); rel(b); }
+
 void c_ai(char *pb){
     u32 T=now(); float dt=(T-D->tprev)*0.001f; int i; char *pa,*ps; float pv_[4],*pv;
     static const float cand[13]={0,20,-20,40,-40,60,-60,85,-85,115,-115,150,180};
@@ -510,6 +564,7 @@ void c_ai(char *pb){
     pa=P(pb,0x178); ps=P(pb,0x24); if(!pa||!ps) return;
     if(paa(4)) lyd(pb,pa,T); D->bvol=0;
     getpose(pa,D->pp); pv=getv(pa,0xe8,pv_); pv_[0]=pv[0]; pv_[1]=pv[1]; stoet(pb,pa,ps,pv_,T,dt);
+    nabofiende(pb,ps,T);
     for(i=0;i<NE;i++) if(D->e[i].boat) break;
     if(i==NE) return;
     /* flytehøyden: glidende snitt av spillerskipets egen høyde (spillet løfter bare skip nær helten) */
@@ -527,6 +582,7 @@ void c_ai(char *pb){
         if(e->fxb[0]){ float q[3]; lok(D->pp,0,125,-15,pw); lok(E,0,125,0,c); if(conv(s,ps,c,q)){ float x=q[0]-pw[0],y=q[1]-pw[1],dd=fsq(x*x+y*y),vv=clamp(1-dd/1500,0,1); vv*=vv*1.1f;
             if(vv>D->bvol){ D->bvol=vv; D->bpan=clamp((D->pp[0]*x+D->pp[3]*y)/(dd+1),-0.7f,0.7f); } } }
         if(e->dead){                                    /* synker: ned 330 enheter mens det krenger */
+            if(T-e->tdead>(u32)D->f_fjern*1000){ fjern(e); continue; }
             if(T-e->tdead<6000&&T-e->tfx>700){ e->tfx=T; lok(E,rnd()*35,125+rnd()*140,10,c); fx(G(G_FX3),s,c[0],c[1],c[2]); }
             if(!kin){
                 int ned=E[11]>e->z0-330; float kr=T-e->tdead<9000?0.07f:0;

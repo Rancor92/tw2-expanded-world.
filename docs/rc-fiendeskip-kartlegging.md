@@ -314,3 +314,13 @@ Rancor: «Når mannskapet lader kanonen så skyver de den frem og tilbake på de
 - Kjent: sektorbytte (vt+0xac), naboer i sektor+0x290/294/298/29c, baugretningen fra båtmatrisen (+0x28). Skip laget med `Create RC_SKONNERT_01` får fiende-styringen (c_ai).
 - UKJENT, steg 1: funksjonen `Create` (0x74c4b0) bruker for å lage objektet, slik at det kan lages i en valgt sektor og på en valgt posisjon.
 - Deretter: velge et punkt på vann ved kanten som vender mot spilleren, rydde bort skip langt bak, og lese skip.ini `[fiendeskip]` sjanse / maks / pause.
+
+## Runde 16: fiendeskip i nabosektor og fjerning av sunkne skip (27.12)
+- BEVIST (statisk): `Create` (0x74c4b0) kaller `0x8f6d10(lag, navn, x, y, z, 0, 1)`, som kaller sektorens metode `0x59b250(navn, x, y, z (float), 0, 1, -1, 1)` (thiscall, ret 0x20) på `[lag+0x70]`.
+  `0x59b250` sjekker at punktet ligger i sektoren (0..[+0x25c], 0..[+0x260]), og gjør z = 0 om til bakkehøyde (0x587f00). Vi kaller den direkte med nabosektoren som `this`.
+- BEVIST (statisk): `CBoat` vt+0x90 (0x7aa8a0) fjerner skipets underobjekter og kaller grunnklassens 0x709370. Den setter flagg 0x10 og tar objektet ut av sektoren; det er samme kall som `los()` bruker på effekter.
+- Koden (`fiende.c`, `nabofiende`, `fjern`, i egen del `.t2` på 0xf14240 fordi C-området var fullt): ved sektorbytte mens du står ved roret. Naboer med retning mot baugen ≥ −0,3. Plassen er naboens kant mot deg, 700 inn, sidelengs 0 / ±900 / ±1800. Det må være sjø i fem punkter (høydekartet lastet, terreng < flytehøyden − 120), og minst `min_avstand` fra deg.
+  Skip som aldri ble fiender og ligger mer enn 1,5 sektor unna, fjernes. Sunkne fiender fjernes `fjern_sunket` s etter senking.
+- skip.ini `[fiendeskip]`: sjanse 30, maks 3, pause 30, min_avstand 1600, fjern_sunket 20. Loggen ligger i `RCMusket\fiendeskip.bin` (FNSK, 16 × 6 int: tid, kode, nabo/antall, x, y, z).
+  Koder: 1 maks, 2 pause, 3 sjanse, 4 ingen nabo foran, 5 laging ga 0, 6 ingen sjø, 7 sunket fjernet, 8 laget, 9 ryddet.
+- Emulator: 216/216 (make_fiende16.py). ANTATT: at det går trygt å lage og fjerne objekter midt i båtens tikk i spillet.
