@@ -375,3 +375,6 @@ Rancor: «Når mannskapet lader kanonen så skyver de den frem og tilbake på de
 - **19b** (Rancor 22:15: «den tegner ut fra hvordan høyde kanoner har, men skipet brenner og er fullt av hull og viser full helse»). BEVIST (0x8044a5–0x8044f5, 0x80cbd0–0x80ce84): hud+0x530 = helt+0x1c4, hud+0x538 = helt.0x4fe960(), hud+0x544/0x548 = helt+0x1d8/0x1d4.
   Den røde kula er +0x2c8 i to lag: tekstur +0x344, andel max(0, [esp+8] − [esp+0x2c]) / [esp+4], og tekstur +0x348. Her er [esp+4] = maks, [esp+8] = nå og [esp+0x2c] = delgrense.
   +0x2d8 var en annen stolpe. c_hudv setter nå L[1] / L[2] / L[11] (skipets maks og nå, delgrense i samme forhold som heltens) og lar +0x2d8 være. Emulator 235/235.
+- **Testlogg 27.12 22:32:** `fiendeskip.bin` viser 4 forsøk. Ett skip ble laget i nabosektoren øst (x 700, y 3520, z −247), ett forsøk stoppet på land (kode 6), to ble nei på sjansen. Det krasjet ikke.
+  I `filelog.txt` ble sprut-.prt-ene lest 3881 ganger (baugen 1611): effektene brenner ut på brøkdelen av et sekund og ble festet på nytt hver frame.
+- **19c:** ny festing av sprut tidligst skip.ini `[sprut] intervall` ms (500) etter forrige på samme punkt. sprut() og sprutbort() er flyttet til `.t3` (hovedområdet 26656 / 27136). Emulator 236/236.

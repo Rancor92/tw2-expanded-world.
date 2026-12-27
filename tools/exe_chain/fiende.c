@@ -30,7 +30,7 @@ typedef struct { char *sek; int init; u32 tprev; u32 seed; char *own[NO]; int no
                  struct { char *b; u32 t; int id[6]; int lid[2]; char *lfx[2]; float lx[2][3], lq[2][3], lu[2][3]; u32 lt; int lok; } ks[NKS]; u32 ktp; int idlys;
                  int p_init,p_min,p_max,p_el; struct { u32 m; int n; int r[12][5]; } pl;
                  int f_init,f_sj,f_maks,f_pause,f_fjern,f_avst; char *fsek; u32 ft; char *sp[4]; struct { u32 m; int n; int r[16][6]; } fl;
-                 char *sfx[NKS][4]; int idsp[4], spon[NKS];
+                 char *sfx[NKS][4]; int idsp[4], spon[NKS]; u32 snext[NKS][4]; int sint;
                  float kz,kmax,kmin0,kbmax0; int kin,kopp,kned,kfart,kakt; u32 kt;
                  int hinit,hpaa,hx,hy,hsk; char *htex[2]; int hn; struct { int a,b,c,d,e,f,g,h; } hco[5]; struct { u32 m; int n,hud[4],r2d8[4],r2fc[4],r0[4],tex[4]; } hl; } Data;
 #define D ((Data*)DATA)
@@ -252,7 +252,7 @@ static void start(void){
       D->kmax=av>=60?(float)av:350; D->kz=(float)ini(k,"kamera","start",250); if(D->kz>D->kmax) D->kz=D->kmax; if(D->kz<60) D->kz=60;
       D->kopp=ini(k,"kamera","tast_inn",0x26); D->kned=ini(k,"kamera","tast_ut",0x28); D->kfart=ini(k,"kamera","fart",250); D->kin=1;
       if(ho>=0) GF(0xd71788)=(float)ho; }
-    D->hpaa=ini(k,"hud","paa",1);
+    D->hpaa=ini(k,"hud","paa",1); D->sint=ini(k,"sprut","intervall",500);
     D->c_lyd=ini(k,"lyd","paa",1); D->c_vol=ini(k,"lyd","volum",70); if(D->c_vol<0) D->c_vol=0; if(D->c_vol>200) D->c_vol=200;
     if(D->c_hp<1) D->c_hp=1; if(D->c_v<1) D->c_v=900;
 }
@@ -517,6 +517,7 @@ static void stoet(char *b,char *a,char *s,float *pv,u32 T,float dt){
    (retning til naboens origo mot baugen, prikkprodukt >= -0,3). Plassen er naboens kant mot spilleren, 700 inn, på sjø (høydekartet lastet, 5 punkter under
    flytehøyden - 120), minst f_avst unna. Laget med sektorens egen metode 0x59b250 (det samme Create gjør via 0x8f6d10). Inntil f_maks levende fiender. */
 #define LAG 0x59b250
+#define T3 __attribute__((section(".t3"),noinline))
 #define T2 __attribute__((section(".t2"),noinline))
 T2 static void fobj_bort(char *o){ if(I(o,8)&1) ((void(TC*)(char*,int,int))I(P(o,0),0x90))(o,0,0); }
 T2 static void flogg(int kode,int k,float x,float y,float z){ int i=D->fl.n++%16; D->fl.m=0x4b534e46; D->fl.r[i][0]=now(); D->fl.r[i][1]=kode; D->fl.r[i][2]=k; D->fl.r[i][3]=(int)x; D->fl.r[i][4]=(int)y; D->fl.r[i][5]=(int)z;
@@ -567,14 +568,16 @@ T2 static void nabofiende(char *pb,char *ps,u32 T){
    regnet om til båtens ramme (cfg - O: -x - 1,6, z + 152, y - 28,5; vannlinja = vdf y 0). På over 35 i fart (vannrett), av under 20. En effekt som er brent ut, festes på nytt. */
 static const float SPP[4][3]={{-1.6f,296.87f,-28.5f},{-31.70f,249.96f,-28.5f},{28.50f,249.96f,-28.5f},{-1.6f,2.28f,-28.5f}};
 static const char *const SPN[4]={"FX_RC_SPRUT_BAUG","FX_RC_SPRUT_V","FX_RC_SPRUT_H","FX_RC_SPRUT_AKTER"};
-static void sprutbort(int i){ int k; for(k=0;k<4;k++) los(&D->sfx[i][k]); D->spon[i]=0; }
-static void sprut(char *b,int i){ char *a=P(b,0x178); float v_[4],*v,s; int k;
+T3 static void sprutbort(int i){ int k; for(k=0;k<4;k++) los(&D->sfx[i][k]); D->spon[i]=0; }
+T3 static void sprut(char *b,int i){ char *a=P(b,0x178); float v_[4],*v,s; int k; u32 T=now();
     if(!a||!actor(b)) return;
     v=getv(a,0xe8,v_); s=v[0]*v[0]+v[1]*v[1];
     if(s>35*35) D->spon[i]=1; else if(s<20*20&&D->spon[i]) sprutbort(i);
     if(!D->spon[i]) return;
     for(k=0;k<4;k++){ if(!D->idsp[k]) D->idsp[k]=((int(*)(const char*))LOOKUP)(SPN[k]);
-        if(D->idsp[k]>0&&!lever(&D->sfx[i][k])) D->sfx[i][k]=fest(D->idsp[k],b,SPP[k][0],SPP[k][1],SPP[k][2]); } }
+        /* 19c: RC-spruten brenner ut på brøkdelen av et sekund, og hver ny festing leser .prt-fila fra disken (filelog: 1611 ganger for baugen i én test).
+           Ny festing tidligst skip.ini [sprut] intervall ms (standard 500) etter forrige på samme punkt. */
+        if(D->idsp[k]>0&&!lever(&D->sfx[i][k])&&(int)(T-D->snext[i][k])>=0){ D->sfx[i][k]=fest(D->idsp[k],b,SPP[k][0],SPP[k][1],SPP[k][2]); D->snext[i][k]=T+D->sint; } } }
 /* Runde 17b (Rancor 27.12: «musehjulet setter vinkel på kanon nå; piltastene opp og ned til kamerazoom»): ved roret på et RC-skip låses TW2s båtzoom
    (cam.mount.zoom.min 0xd71918 = interface.Camera.BoatZoomMax 0xd71758 = kz), og piltastene flytter kz (fart enheter/s, 60..avstand). Ellers tilbake til spillets verdier. */
 static void kamera(int paa){ u32 T=now(); float dt=(T-D->kt)*0.001f; short (SC*ks)(int)=(short(SC*)(int))G(GAKS);
@@ -587,7 +590,6 @@ static void kamera(int paa){ u32 T=now(); float dt=(T-D->kt)*0.001f; short (SC*k
    Runde 18 (RCs bredsidehjul tegnet selv) er tatt bort. Kroken 0x80ceeb i TW2s HUD-tegning (etter at verdiene er lest inn, før heltens helsekule)
    kaller c_hudv(L) med funksjonens lokale tall: L[1] = maks helse, L[2] = helse, L[11] = delgrense (den røde kula +0x2c8), L[6] = maks og L[15] = nå for hestestolpen (+0x2fc).
    Ved roret på ditt RC-skip byttes de: kula = skrogets helse (c_shp / my.hp), hestestolpen = kanonvinkelen (G_ELEV mellom KEMIN og KEMAX) i prosent. Bare det som tegnes endres. */
-#define T3 __attribute__((section(".t3"),noinline))
 T3 void c_hudv(int *L){ char *h=hero(),*b=D->my.boat; float e,e0,e1; int p;
     if(!h||!b||P(h,0x140)!=b||!D->hpaa) return;
     /* 19b: den røde kula er +0x2c8 (lag 1 = (nå - x) / maks, lag 2 opp til nå), med maks [esp+4] = L[1], nå [esp+8] = L[2], x [esp+0x2c] = L[11] = min(hud+0x538, nå).

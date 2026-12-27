@@ -2530,7 +2530,11 @@ S9 = sp9(sl9); pos9 = {k_: struct.unpack('<3f', sl9.mu.mem_read(o_ + 0xdc + 48, 
 check('sprut: fire effekter i fart 60 (baug, venstre, høyre, akter) ved RCs WATER-punkter, vannlinja -28,5', sorted(S9) == ['FX_RC_SPRUT_AKTER', 'FX_RC_SPRUT_BAUG', 'FX_RC_SPRUT_H', 'FX_RC_SPRUT_V']
       and np.allclose(pos9['FX_RC_SPRUT_BAUG'], (-1.6, 296.87, -28.5), atol=0.01) and pos9['FX_RC_SPRUT_V'][0] < -30 and pos9['FX_RC_SPRUT_H'][0] > 27 and np.allclose(pos9['FX_RC_SPRUT_AKTER'], (-1.6, 2.28, -28.5), atol=0.01), str(pos9))
 o_b = S9['FX_RC_SPRUT_BAUG'][0]; sl9.w(o_b + 8, 0x82006); sl9.fest[o_b]['liv'] = False      # brent ut av seg selv
-kjor(sl9, 0.5, lambda q, t: q.S.__setitem__('v', [0, 60, 0])); S9b = sp9(sl9)
+n9 = sum(1 for f_ in sl9.fest.values() if f_['id'] == sl9.ids.get('FX_RC_SPRUT_BAUG') and f_['b'] == sl9.S['p'])
+kjor(sl9, 2.0, lambda q, t: (q.S.__setitem__('v', [0, 60, 0]), [q.w(o_ + 8, 0x82006) or q.fest[o_].__setitem__('liv', False) for o_, f_ in list(q.fest.items()) if f_['liv'] and f_['id'] == q.ids.get('FX_RC_SPRUT_BAUG')]))
+n9b = sum(1 for f_ in sl9.fest.values() if f_['id'] == sl9.ids.get('FX_RC_SPRUT_BAUG') and f_['b'] == sl9.S['p']) - n9
+check('sprut: brenner den ut hver frame, festes den høyst 2 ganger per sekund (4-5 på 2 s, ikke ~60)', 3 <= n9b <= 5, str(n9b))
+kjor(sl9, 0.6, lambda q, t: q.S.__setitem__('v', [0, 60, 0])); S9b = sp9(sl9)
 check('sprut: en effekt som er brent ut festes på nytt, de andre står', 'FX_RC_SPRUT_BAUG' in S9b and S9b['FX_RC_SPRUT_BAUG'][0] != o_b and S9b['FX_RC_SPRUT_V'][0] == S9['FX_RC_SPRUT_V'][0])
 kjor(sl9, 0.5, lambda q, t: q.S.__setitem__('v', [0, 28, 0])); check('sprut: står i fart 28 (mellom 20 og 35)', len(sp9(sl9)) == 4)
 kjor(sl9, 0.5, lambda q, t: q.S.__setitem__('v', [0, 10, 0])); check('sprut: tas bort under 20', not sp9(sl9))

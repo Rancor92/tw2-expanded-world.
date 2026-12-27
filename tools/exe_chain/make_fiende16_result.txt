@@ -25,11 +25,11 @@ PASS beholde-koden passer 136 byte
 PASS siste seksjon er .reloc, skrivbar, og bildet slutter på 0xf1c000 
 PASS heltens tilstandsmaskin: spillets egen kode foran 0x89bc80 (0x53a020) bruker +0x3f8 0x3f8
 PASS krok ved 0xb1cfd0: originalbyte 
-PASS C-koden passer 27008 byte
+PASS C-koden passer 26656 byte
 PASS C-områdene er ledige (0xf15300-0xf1bd00), og fiendedataene (FD, 0x2f4 byte brukt) slutter før 
-PASS dataene får plass (0xf3c000-0xf3d000) 3836 byte
+PASS dataene får plass (0xf3c000-0xf3d000) 3936 byte
 PASS C-del 2 (.t2) passer og området var ledig 2000 byte
-PASS C-del 3 (.t3, HUD) passer og området var ledig 268 byte
+PASS C-del 3 (.t3, HUD) passer og området var ledig 669 byte
 PASS HUD-kroken: originalbyte 8b4c240c85c9 0f8e ved 0x80ceeb 
 PASS krok ved 0x525a88: spillets eget kall til skadeskriptet, og skytteren leses fra [ebp+0x10] like etter (0x525b37) 
 PASS fiendekoden passer 573 byte
@@ -227,6 +227,7 @@ PASS (fjerning) fienden er senket
 PASS sunket skip fjernes fra verden ca. 20 s etter senking (vt+0x90), effekter og referanser sluppet fjernet etter 20032 ms[('FX_RC_SKIP_DOD', True, 118912)]
 PASS sprut: ingen ved stillstand 
 PASS sprut: fire effekter i fart 60 (baug, venstre, høyre, akter) ved RCs WATER-punkter, vannlinja -28,5 {'FX_RC_SPRUT_BAUG': (-1.600000023841858, 296.8699951171875, -28.5), 'FX_RC_SPRUT_V': (-31.700000762939453, 249.9600067138672, -28.5), 'FX_RC_SPRUT_H': (28.5, 249.9600067138672, -28.5), 'FX_RC_SPRUT_AKTER': (-1.600000023841858, 2.2799999713897705, -28.5)}
+PASS sprut: brenner den ut hver frame, festes den høyst 2 ganger per sekund (4-5 på 2 s, ikke ~60) 4
 PASS sprut: en effekt som er brent ut festes på nytt, de andre står 
 PASS sprut: står i fart 28 (mellom 20 og 35) 
 PASS sprut: tas bort under 20 
@@ -242,6 +243,6 @@ PASS HUD: laveste vinkel gir 1 % (så stolpen tegnes), høyeste 100 % (1, 100)
 PASS HUD: ingenting endres når du ikke står ved roret 
 PASS HUD: kroken 0x80ceeb hopper til hudstub 
 PASS HUD: 0x80d0b4 (runde 18) er urørt 
-PASS bare de to krokene, ny kode, konstanter og strenger endret 30392 byte
-resultat: 235/235 PASS
-ut /tmp/r19b.exe 8537551ded72ce8b2943623e588da4d14de4a8876ab16bafc9ff46c0a7293668
+PASS bare de to krokene, ny kode, konstanter og strenger endret 30412 byte
+resultat: 236/236 PASS
+ut /tmp/r19c.exe eccaee97b9d76fde5a8d1a17b93a05d9d5b9cbcf7947e8831d618a5f9bf9842f
