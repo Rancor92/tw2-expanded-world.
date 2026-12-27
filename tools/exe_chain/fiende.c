@@ -30,7 +30,8 @@ typedef struct { char *sek; int init; u32 tprev; u32 seed; char *own[NO]; int no
                  struct { char *b; u32 t; int id[6]; int lid[2]; char *lfx[2]; float lx[2][3], lq[2][3], lu[2][3]; u32 lt; int lok; } ks[NKS]; u32 ktp; int idlys;
                  int p_init,p_min,p_max,p_el; struct { u32 m; int n; int r[12][5]; } pl;
                  int f_init,f_sj,f_maks,f_pause,f_fjern,f_avst; char *fsek; u32 ft; char *sp[4]; struct { u32 m; int n; int r[16][6]; } fl;
-                 char *sfx[NKS][4]; int idsp[4], spon[NKS]; } Data;
+                 char *sfx[NKS][4]; int idsp[4], spon[NKS];
+                 float kz,kmax,kmin0,kbmax0; int kin,kopp,kned,kfart,kakt; u32 kt; } Data;
 #define D ((Data*)DATA)
 
 static inline float fsq(float x){ __asm__("sqrtss %0,%0":"+x"(x)); return x; }
@@ -246,7 +247,10 @@ static void start(void){
     D->c_v=ini(k,"kanon","kulefart",900); D->c_g=ini(k,"kanon","tyngde",98);
     D->c_mann=ini(k,"mannskap","antall",4); D->c_snu=ini(k,"ror","snu",0)?-1:1; D->c_shp=ini(k,"skiphelse","hp",100); D->c_land=ini(k,"skiphelse","land",100); D->c_treff=ini(k,"skiphelse","treff",3); if(D->c_shp<1) D->c_shp=1;
     /* runde 17: kameraet om bord (TW2s interface.Camera.BoatZoomMax 0xd71758 = 100, AddZOnBoat 0xd71788 = 48; brukt i 0x4e48e9 når helten er om bord) */
-    { int av=ini(k,"kamera","avstand",350),ho=ini(k,"kamera","hoyde",60); if(av>=30) GF(0xd71758)=(float)av; if(ho>=0) GF(0xd71788)=(float)ho; }
+    { int av=ini(k,"kamera","avstand",350),ho=ini(k,"kamera","hoyde",60); D->kmin0=GF(0xd71918); D->kbmax0=GF(0xd71758);
+      D->kmax=av>=60?(float)av:350; D->kz=(float)ini(k,"kamera","start",250); if(D->kz>D->kmax) D->kz=D->kmax; if(D->kz<60) D->kz=60;
+      D->kopp=ini(k,"kamera","tast_inn",0x26); D->kned=ini(k,"kamera","tast_ut",0x28); D->kfart=ini(k,"kamera","fart",250); D->kin=1;
+      if(ho>=0) GF(0xd71788)=(float)ho; }
     D->c_lyd=ini(k,"lyd","paa",1); D->c_vol=ini(k,"lyd","volum",70); if(D->c_vol<0) D->c_vol=0; if(D->c_vol>200) D->c_vol=200;
     if(D->c_hp<1) D->c_hp=1; if(D->c_v<1) D->c_v=900;
 }
@@ -318,7 +322,7 @@ static float ladebilde(u32 T,u32 t0,int k,int lade){
     int d=k*G(G_SALVEMS),si=(int)(T-t0)-d; lade-=d;
     return si<0||si>=lade?-1.0f:si<150?130+0.2f*si:160+257.0f*(si-150)/(lade-150); }
 /* kanonene er egne modeller på alle RC-skip (ruller inn ved skudd og skyves ut igjen, samme bilde som mannen) */
-static void lanterner(char *b,int i,u32 T,int *ny); static void lantbort(int i); static void sprut(char *b,int i); static void sprutbort(int i);
+static void lanterner(char *b,int i,u32 T,int *ny); static void lantbort(int i); static void sprut(char *b,int i); static void sprutbort(int i); static void kamera(int paa);
 static void kanoner(char *b,u32 T){
     int i,j,ny=0,l[2]; u32 t0[2]; float f; En *e=0;
     if(T-D->ktp>500) for(i=0;i<NKS;i++) D->ks[i].t=T;          /* pause/lasting */
@@ -410,6 +414,7 @@ void c_tick(char *b){
     if(!D->init){ start(); godkjent(); } vern(); if(!h) return; aktiv();
     a=P(b,0x178); rc=a&&shapes(a)>=100; ror=P(h,0x140)==b;
     if(ror&&rc) innkjor(now());
+    if(ror||!P(h,0x140)) kamera(ror&&rc);
     if(ror&&paa(2)&&(sm=P(h,HELT_SM))){                           /* hero.smt: res1 = 0 ikke RC-skip, 1 rett fram, 2 babord, 3 styrbord (0x32c > 0 gir moment om -z = styrbord) */
         float u=F(b,0x32c)*D->c_snu,g=F(sm,0x14c)>1.5f?0.06f:0.14f; F(sm,0x14c)=!rc?0:u>g?3:u<-g?2:1; }
     if(rc&&!P(h,0x140)&&paa(2)&&(sm=P(h,HELT_SM))&&P(h,0x24)&&P(b,0x24)){      /* nær et RC-skip: si fra på forhånd, så går han rett til rattet uten TW2s sittestilling */
@@ -568,6 +573,14 @@ T2 static void sprut(char *b,int i){ char *a=P(b,0x178); float v_[4],*v,s; int k
     if(!D->spon[i]) return;
     for(k=0;k<4;k++){ if(!D->idsp[k]) D->idsp[k]=((int(*)(const char*))LOOKUP)(SPN[k]);
         if(D->idsp[k]>0&&!lever(&D->sfx[i][k])) D->sfx[i][k]=fest(D->idsp[k],b,SPP[k][0],SPP[k][1],SPP[k][2]); } }
+/* Runde 17b (Rancor 27.12: «musehjulet setter vinkel på kanon nå; piltastene opp og ned til kamerazoom»): ved roret på et RC-skip låses TW2s båtzoom
+   (cam.mount.zoom.min 0xd71918 = interface.Camera.BoatZoomMax 0xd71758 = kz), og piltastene flytter kz (fart enheter/s, 60..avstand). Ellers tilbake til spillets verdier. */
+T2 static void kamera(int paa){ u32 T=now(); float dt=(T-D->kt)*0.001f; short (SC*ks)(int)=(short(SC*)(int))G(GAKS);
+    D->kt=T; if(!D->kin) return; if(dt>0.1f||dt<0) dt=0;
+    if(!paa){ if(D->kakt){ D->kakt=0; GF(0xd71918)=D->kmin0; GF(0xd71758)=D->kbmax0; } return; }
+    if(ks(D->kopp)&0x8000) D->kz-=D->kfart*dt;
+    if(ks(D->kned)&0x8000) D->kz+=D->kfart*dt;
+    D->kz=clamp(D->kz,60,D->kmax); D->kakt=1; GF(0xd71918)=D->kz; GF(0xd71758)=D->kz; }
 /* sunket fiende: borte fra spillet f_fjern sekunder etter at den gikk ned */
 T2 static void fjern(En *e){ char *b=e->boat; I(b,4)++; slippe(e); flogg(7,0,0,0,0); fobj_bort(b); rel(b); }
 

@@ -335,3 +335,6 @@ Rancor: «Når mannskapet lader kanonen så skyver de den frem og tilbake på de
 - RC: `camera.Ship.OffsetZ 25`, `MaxZoom 20` (dm) i autoexecCommon.con, men det er heltens kamera. RCs seilekamera i koden er ikke lest.
 - fiende.c `start()` skriver skip.ini `[kamera]` avstand (350) og hoyde (60) til de to variablene. Emulator 224/224.
 - UKJENT: om kameraet trekkes inn av kollisjon med rigg og seil, og om omdreiningspunktet bør være skipets midte i stedet for helten (krever endring i kamerakoden).
+- **17b** (Rancor 12:52: «musehjulet setter vinkel på kanon nå; piltastene opp og ned til kamerazoom»). Ved roret på et RC-skip settes `cam.mount.zoom.min` (0xd71918) og `BoatZoomMax` (0xd71758) begge til kz, så zoomen låses der (ANTATT at TW2 da holder kameraet på kz).
+  Pil opp/ned flytter kz med 250 enheter/s innenfor 60–`avstand`. Når du går fra roret, får spillet tilbake sine egne verdier (30 / 100).
+  skip.ini `[kamera]`: avstand 350, start 250, hoyde 60, fart 250, tast_inn 38, tast_ut 40. Emulator 227/227. UKJENT: om TW2 også bruker piltastene til noe ved roret.

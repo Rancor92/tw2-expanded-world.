@@ -1265,7 +1265,7 @@ VSITE = 0xb1cfd0; check('krok ved 0xb1cfd0: originalbyte', data[off(VSITE):off(V
 def bygg_c():
     import subprocess, os, tempfile, shutil
     d_ = tempfile.mkdtemp(); here = os.path.dirname(os.path.abspath(__file__))
-    ns = dict(DATA=CDATA, GTC=GTC, GMH=GMH, GPA=GPA, S_K32=S_K32, S_GPPI=S_GPPI, S_INI=S_INI, HERO_PTR=HERO_PTR, SEKKONV=SEKKONV, SETHP=SETHP, SKADE=0x5d6670, VCODE=VCODE,
+    ns = dict(DATA=CDATA, GTC=GTC, GAKS=GAKS, GMH=GMH, GPA=GPA, S_K32=S_K32, S_GPPI=S_GPPI, S_INI=S_INI, HERO_PTR=HERO_PTR, SEKKONV=SEKKONV, SETHP=SETHP, SKADE=0x5d6670, VCODE=VCODE,
               EFFECT=EFFECT, ALLOC=ALLOC, CTOR=CTOR, LAUNCH=LAUNCH, LOOKUP=LOOKUP, TERRH=TERRH, AKTR=AKTR, AKTSET=AKTSET, G_TZ=G_TZ, G_ID=G_ID, G_FX=G_FX, G_FX3=G_FX3,
               G_EIER=G_EIER, G_OVR=G_OVR, G_RNG=G_RNG, G_GST=G_GST, G_SALVEMS=G_SALVEMS, OVRCELL=OVRCELL, SL_M=SL_M, SL_WZ=SL_WZ, SL_AGE=SL_AGE, TAB=TAB, F_BOX=F_BOX, MAT=MAT, G_COOLL=G_COOLL, G_COOLR=G_COOLR, HENTATTR=0x6222b0, SETTATTR=0x6234d0, STRFRI=0x401310, G_LADE=G_LADE, MODNY=0x4591d0, MODPLASS=0x453030, MODBILDE=0x451f30, MODFJERN=0x4521c0, KINST=KCODE, IBRP=KD + 8, HELT_SM=HELT_SM, SEKTM=0x468a10, SAMMESEK=0x4fd650)
     open(d_ + '/fiende_adr.h', 'w').write(''.join('#define %s %#x\n' % kv for kv in ns.items())); shutil.copy(here + '/fiende.c', d_)
@@ -2532,7 +2532,16 @@ kjor(sl9, 0.5, lambda q, t: q.S.__setitem__('v', [0, 28, 0])); check('sprut: kom
 
 # runde 17: kameraet om bord
 sl10 = Slag((3000, 2500), (3700, 2500)); sl10.t += 32; sl10.tikk(sl10.S)
-check('kamera om bord: BoatZoomMax 100 -> 350 og AddZOnBoat 48 -> 60 (skip.ini [kamera])', (round(rdf(sl10.mu, 0xd71758)), round(rdf(sl10.mu, 0xd71788))) == (350, 60), str((rdf(sl10.mu, 0xd71758), rdf(sl10.mu, 0xd71788))))
+check('kamera ved roret: zoomen låst på start 250 (zoom.min = BoatZoomMax = 250), blikkhøyde 60', (round(rdf(sl10.mu, 0xd71918)), round(rdf(sl10.mu, 0xd71758)), round(rdf(sl10.mu, 0xd71788))) == (250, 250, 60), str((rdf(sl10.mu, 0xd71918), rdf(sl10.mu, 0xd71758), rdf(sl10.mu, 0xd71788))))
+for _ in range(20): sl10.tast = {0x28: 0x8000}; sl10.t += 32; sl10.tikk(sl10.S)
+z_ut = rdf(sl10.mu, 0xd71758); sl10.tast = {0x26: 0x8000}
+for _ in range(10): sl10.t += 32; sl10.tikk(sl10.S)
+z_inn = rdf(sl10.mu, 0xd71758)
+check('pil ned zoomer ut (250 enheter/s, høyst 350), pil opp zoomer inn', 330 <= z_ut <= 350 and abs(z_inn - (z_ut - 80)) < 10 and rdf(sl10.mu, 0xd71918) == z_inn, '%.0f / %.0f' % (z_ut, z_inn))
+for _ in range(60): sl10.t += 32; sl10.tikk(sl10.S)
+check('zoom inn stopper på 60', abs(rdf(sl10.mu, 0xd71758) - 60) < 0.01)
+sl10.tast = {}; sl10.w(sl10.hero + 0x140, 0); sl10.t += 32; sl10.tikk(sl10.S)
+check('går fra roret: spillets egne verdier tilbake (zoom.min 30, BoatZoomMax 100)', (rdf(sl10.mu, 0xd71918), rdf(sl10.mu, 0xd71758)) == (30.0, 100.0), str((rdf(sl10.mu, 0xd71918), rdf(sl10.mu, 0xd71758))))
 check('originalen: BoatZoomMax 100, AddZOnBoat 48', struct.unpack_from('<2f', data, off(0xd71758))[0] == 100.0 and struct.unpack_from('<f', data, off(0xd71788))[0] == 48.0)
 diff = [i for i in range(len(orig)) if orig[i] != new[i]]
 allowed = set(HHDR) | set(range(off(0x525a88) + 1, off(0x525a88) + 5))

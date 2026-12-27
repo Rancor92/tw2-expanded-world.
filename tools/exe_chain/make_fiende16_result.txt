@@ -25,10 +25,10 @@ PASS beholde-koden passer 136 byte
 PASS siste seksjon er .reloc, skrivbar, og bildet slutter på 0xf1c000 
 PASS heltens tilstandsmaskin: spillets egen kode foran 0x89bc80 (0x53a020) bruker +0x3f8 0x3f8
 PASS krok ved 0xb1cfd0: originalbyte 
-PASS C-koden passer 25968 byte
+PASS C-koden passer 26224 byte
 PASS C-områdene er ledige (0xf15300-0xf1bd00), og fiendedataene (FD, 0x2f4 byte brukt) slutter før 
-PASS dataene får plass (0xf3c000-0xf3d000) 3516 byte
-PASS C-del 2 (.t2) passer og området var ledig 2352 byte
+PASS dataene får plass (0xf3c000-0xf3d000) 3556 byte
+PASS C-del 2 (.t2) passer og området var ledig 2684 byte
 PASS krok ved 0x525a88: spillets eget kall til skadeskriptet, og skytteren leses fra [ebp+0x10] like etter (0x525b37) 
 PASS fiendekoden passer 573 byte
 PASS hopptabellen har 5 byte per hopp 
@@ -36,7 +36,7 @@ PASS fiende-områdene er ledige (0xf14000-0xf15300)
 PASS terrengkoden passer 165 byte
 PASS 0xca46ec+0x28 = 0x7b0820 (deaktiver: grunn != 2 -> vt+0x90(1,0)), vt+0x20 = 0x7b9290 (oppdatering, ret uten argumenter) 
 PASS ingen overlapp med de nye områdene (deaktiver-stubb, beholde-kode, data) []
-PASS venstre klikk: salve 1-2-3 med 200 ms mellom (kuler etter frame: [1, 1, 2, 2, 3, 3]), lyd og røyk per kule, MIS_STONE/EXPLOSION_DLC [12, 33, 4, 3, 3, 3, 3, 0, 0, 2, 9, 3] 
+PASS venstre klikk: salve 1-2-3 med 200 ms mellom (kuler etter frame: [1, 1, 2, 2, 3, 3]), lyd og røyk per kule, MIS_STONE/EXPLOSION_DLC [24, 39, 4, 3, 3, 3, 3, 0, 0, 2, 9, 3] 
 PASS babord: munning for kanon 1, 2, 3 i rekkefølge, retning ut til venstre 5°, ortonormal [[2503.4, 2654.9, -139.5], [2501.7, 2735.5, -141.9], [2510.9, 2790.4, -138.8]]
 PASS fart: [0xddf6c8] = 900·2,54 under hver launch, tilbake til 7,0 etterpå [2286.0, 2286.0, 2286.0]
 PASS rekkevidde [m+0x1d4] = 20320 (8000·2,54), tyngde [bane+0x88] = 2489,2 (98·25,4) 20320 2489.20
@@ -229,8 +229,11 @@ PASS sprut: en effekt som er brent ut festes på nytt, de andre står
 PASS sprut: står i fart 28 (mellom 20 og 35) 
 PASS sprut: tas bort under 20 
 PASS sprut: kommer ikke tilbake før over 35 
-PASS kamera om bord: BoatZoomMax 100 -> 350 og AddZOnBoat 48 -> 60 (skip.ini [kamera]) (350.0, 60.0)
+PASS kamera ved roret: zoomen låst på start 250 (zoom.min = BoatZoomMax = 250), blikkhøyde 60 (250.0, 250.0, 60.0)
+PASS pil ned zoomer ut (250 enheter/s, høyst 350), pil opp zoomer inn 350 / 270
+PASS zoom inn stopper på 60 
+PASS går fra roret: spillets egne verdier tilbake (zoom.min 30, BoatZoomMax 100) (30.0, 100.0)
 PASS originalen: BoatZoomMax 100, AddZOnBoat 48 
-PASS bare de to krokene, ny kode, konstanter og strenger endret 29545 byte
-resultat: 224/224 PASS
-ut /tmp/r17.exe 87e59aee0f57ed854afe48b848d7f327a5b5dfbbbed0e6e5f8fee84e08c20dd7
+PASS bare de to krokene, ny kode, konstanter og strenger endret 30057 byte
+resultat: 227/227 PASS
+ut /tmp/r17b.exe 5d29155aaa5cfb3af7fc6d19845e3f86d8f9d6ab7a1c40c777310dcc2e1d2f35
