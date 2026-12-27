@@ -706,8 +706,10 @@ int c_hit(char *m,int slot){
     char *h=hero(),*b,*a; int i,bk;
     if(D->sown[slot]==m){                               /* fiendens kule mot heltens skip */
         if(!h||!(b=P(h,0x140))||!(a=P(b,0x178))||!(bk=iboks(a,P(b,0x24),P(m,0x24),m))) return 0;
-        i=I(h,0x1c4)-(I(h,0x1c8)*D->c_skade+99)/100; if(i<1) i=1;
-        if(I(h,0x1c4)>0) ((void(TC*)(char*,int))SETHP)(h,i);
+        /* runde 20 (Rancor 27.12: «helsen til spilleren kan aldri bli 0. Drep helten når helsen er 0 selv om man seiler»): før stoppet helsa på 1.
+           Når treffet tar resten, kalles spillets egen død 0x513000 (thiscall: skade = resten av helsa med 0x5357f0, så vt+0x110; samme vei som 0x51a0d1). */
+        i=I(h,0x1c4)-(I(h,0x1c8)*D->c_skade+99)/100;
+        if(I(h,0x1c4)>0){ if(i<=0) ((void(TC*)(char*))0x513000)(h); else ((void(TC*)(char*,int))SETHP)(h,i); }
         if(D->my.boat==b&&D->my.hp>0){ D->my.hp-=D->c_treff; if(D->my.hp<0) D->my.hp=0; if(bk==1) sone(&D->my); D->my.tved=0; lagre(&D->my); }
         GF(G_TZ)=D->my.hp; post(0x52545046,m,slot); c_spill(13,1.0f,D->l[0]*0.01f,1); slutt(m); D->sown[slot]=0; return 1;
     }

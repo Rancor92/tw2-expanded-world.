@@ -2162,7 +2162,11 @@ if '--sim' in sys.argv or True:
     sl = Slag((3000, 2500), (3700, 2500)); kjor(sl, 1); sl.w(sl.hero + 0x140, sl.F['p']); sl.tikk(sl.F); sl.w(sl.hero + 0x140, sl.S['p']); sp = kjor(sl, 15)
     check('et skip helten har styrt, blir aldri fiende igjen', sl.fienden()['boat'] == 0 and sl.antall(b'FSKY') == 0)
     sl = Slag((3000, 2500), (3700, 2500)); kjor(sl, 1); rf = rdu(sl.mu, sl.F['p'] + 4); sl.w(sl.F['p'] + 8, 0xf026); sl.tikk(sl.S); check('fienden fjernes fra verden: plassen og referansen slippes', sl.fienden()['boat'] == 0 and rdu(sl.mu, sl.F['p'] + 4) == rf - 1)
-    sl = Slag((3000, 2500), (3700, 2500), hp=40); kjor(sl, 90); check('heltens helse går aldri under 1', rdu(sl.mu, sl.hero + 0x1c4) >= 1, str(rdu(sl.mu, sl.hero + 0x1c4)))
+    sl = Slag((3000, 2500), (3700, 2500), hp=8); drept = []
+    f_ = sl.h.alloc(16, b'\x90\xc3'); sl.hook[f_] = lambda: (drept.append((sl.t, sl.mu.reg_read(UC_X86_REG_ECX), rdu(sl.mu, sl.hero + 0x1c4))), sl.w(sl.hero + 0x1c4, 0)); sl.mu.mem_write(0x513000, b'\xe9' + struct.pack('<i', f_ - (0x513000 + 5)))
+    from unicorn import UC_HOOK_CODE as _HC; sl.mu.hook_add(_HC, lambda mu_, ad, sz, ud: sl.hook[ad]() if ad == f_ else None, None, f_, f_ + 1)
+    kjor(sl, 90)
+    check('runde 20: når et treff tar resten av heltens helse, kalles spillets død 0x513000 (this = helten) én gang, og helsa blir 0', len(drept) == 1 and drept[0][1] == sl.hero and rdu(sl.mu, sl.hero + 0x1c4) == 0 and drept[0][2] > 0, str(drept) + ' hp %d' % rdu(sl.mu, sl.hero + 0x1c4))
 # ---- runde 4: skipets helse, grunnstøting, lagring ----
 MY = CDATA + CS['dmy']
 def mitt(q): r = bytes(q.mu.mem_read(MY, 8)); return dict(boat=struct.unpack('<I', r[:4])[0], hp=struct.unpack('<f', r[4:])[0])

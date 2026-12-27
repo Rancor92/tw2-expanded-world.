@@ -378,3 +378,9 @@ Rancor: «Når mannskapet lader kanonen så skyver de den frem og tilbake på de
 - **Testlogg 27.12 22:32:** `fiendeskip.bin` viser 4 forsøk. Ett skip ble laget i nabosektoren øst (x 700, y 3520, z −247), ett forsøk stoppet på land (kode 6), to ble nei på sjansen. Det krasjet ikke.
   I `filelog.txt` ble sprut-.prt-ene lest 3881 ganger (baugen 1611): effektene brenner ut på brøkdelen av et sekund og ble festet på nytt hver frame.
 - **19c:** ny festing av sprut tidligst skip.ini `[sprut] intervall` ms (500) etter forrige på samme punkt. sprut() og sprutbort() er flyttet til `.t3` (hovedområdet 26656 / 27136). Emulator 236/236.
+
+## Runde 20: helten kan dø om bord (27.12)
+- Testlogg 22:31 (`kanon_slutt.bin`, FPTR-poster: skipets helse i felt 10): skipet ble truffet 47 ganger, og skrogets helse gikk 33 → 0 og ble stående på 0. Heltens helse ble stoppet på 1 av `c_hit` (`if(i<1) i=1`), så helten kunne aldri dø.
+- BEVIST (statisk): 0x513000 (thiscall, ingen argumenter) er spillets død for en enhet. Den gjør skade = resten av helsa med 0x5357f0 og kaller vt+0x110. Spillet bruker den selv i 0x51a0d1 når helsa når 0.
+- `c_hit`: tar treffet resten, kalles 0x513000(helten). Ellers SETHP som før. Emulator 236/236 (helten med 8 i helse dør én gang av treffene, helsa blir 0).
+- UKJENT: om skipets 0 i helse også skal senke skipet ditt (det skjer ikke i dag).
