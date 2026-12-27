@@ -25,12 +25,12 @@ PASS beholde-koden passer 136 byte
 PASS siste seksjon er .reloc, skrivbar, og bildet slutter på 0xf1c000 
 PASS heltens tilstandsmaskin: spillets egen kode foran 0x89bc80 (0x53a020) bruker +0x3f8 0x3f8
 PASS krok ved 0xb1cfd0: originalbyte 
-PASS C-koden passer 27104 byte
+PASS C-koden passer 27008 byte
 PASS C-områdene er ledige (0xf15300-0xf1bd00), og fiendedataene (FD, 0x2f4 byte brukt) slutter før 
 PASS dataene får plass (0xf3c000-0xf3d000) 3836 byte
 PASS C-del 2 (.t2) passer og området var ledig 2000 byte
-PASS C-del 3 (.t3, HUD) passer og området var ledig 2070 byte
-PASS HUD-kroken: originalbyte 8b44241c85c0 7e57 ved 0x80d0b4 
+PASS C-del 3 (.t3, HUD) passer og området var ledig 224 byte
+PASS HUD-kroken: originalbyte 8b4c240c85c9 0f8e ved 0x80ceeb 
 PASS krok ved 0x525a88: spillets eget kall til skadeskriptet, og skytteren leses fra [ebp+0x10] like etter (0x525b37) 
 PASS fiendekoden passer 573 byte
 PASS hopptabellen har 5 byte per hopp 
@@ -236,12 +236,11 @@ PASS pil ned zoomer ut (250 enheter/s, høyst 350), pil opp zoomer inn 350 / 270
 PASS zoom inn stopper på 60 
 PASS går fra roret: spillets egne verdier tilbake (zoom.min 30, BoatZoomMax 100) (30.0, 100.0)
 PASS originalen: BoatZoomMax 100, AddZOnBoat 48 
-PASS HUD: to RC-teksturer lastet (RC_HUD2, RC_DIALOGS) med (0, 0, 1), fem coords tolket av TW2s egen tolker (skala 1/362, 1/259, 1/259, 1/100, 1/100 som RC, nullterminert) [(b'Textures\\Interface\\RC_HUD2.dds', 0, 0, 1, 202439872), (b'Textures\\Interface\\RC_DIALOGS.dds', 0, 0, 1, 202440000)]
-PASS HUD: fem deler tegnet med 0x807cd0 (this = hud): hjul, venstre/høyre omlading, skrog, mannskap [(0, 0, 362, 362), (264, 504, 524, 764), (264, 504, 524, 764), (940, 688, 952, 694), (940, 708, 952, 714)]
-PASS HUD: andelene: venstre 5/10 s = 0,5, høyre ferdig ladd = 1, hjulet 1, start 0 [1.0, 0.5, 1.0, 1.0, 0.833]
-PASS HUD: plass til venstre for helsekula (+0x2d8, målt i spillet 4778,1188-4906,1420), bunnen i flukt, 346 piksler ved 1440 linjer; ringene inne i hjulet (4398, 1074, 4744, 1420) (4431, 1114, 4679, 1362)
-PASS HUD: ingenting når du ikke står ved roret 
-PASS HUD: kroken 0x80d0b4 hopper til hudstub 
-PASS bare de to krokene, ny kode, konstanter og strenger endret 32026 byte
-resultat: 235/235 PASS
-ut /tmp/r18c.exe 6cb88552ad2fc1ec367ffce6500d65594ef84388d5a4d6f45a104d129bf9545f
+PASS HUD ved roret: helsekula = skipets skrog (maks c_shp, nå my.hp), hestestolpen = kanonvinkel 10 av 0-20 = 50 %, manaen urørt [0, 0, 0, 100, 80, 0, 100, 0, 0, 0, 0, 0, 100, 40, 0, 50]
+PASS HUD: laveste vinkel gir 1 % (så stolpen tegnes), høyeste 100 % (1, 100)
+PASS HUD: ingenting endres når du ikke står ved roret 
+PASS HUD: kroken 0x80ceeb hopper til hudstub 
+PASS HUD: 0x80d0b4 (runde 18) er urørt 
+PASS bare de to krokene, ny kode, konstanter og strenger endret 30347 byte
+resultat: 234/234 PASS
+ut /tmp/r19.exe 80c782bf41b9c76ff2bff210819682411b8c41fbbc3c4987a00ef2e331b63835

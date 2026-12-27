@@ -252,7 +252,7 @@ static void start(void){
       D->kmax=av>=60?(float)av:350; D->kz=(float)ini(k,"kamera","start",250); if(D->kz>D->kmax) D->kz=D->kmax; if(D->kz<60) D->kz=60;
       D->kopp=ini(k,"kamera","tast_inn",0x26); D->kned=ini(k,"kamera","tast_ut",0x28); D->kfart=ini(k,"kamera","fart",250); D->kin=1;
       if(ho>=0) GF(0xd71788)=(float)ho; }
-    D->hpaa=ini(k,"hud","paa",1); D->hx=ini(k,"hud","flytt_x",0); D->hy=ini(k,"hud","flytt_y",0); D->hsk=ini(k,"hud","storrelse",260);
+    D->hpaa=ini(k,"hud","paa",1);
     D->c_lyd=ini(k,"lyd","paa",1); D->c_vol=ini(k,"lyd","volum",70); if(D->c_vol<0) D->c_vol=0; if(D->c_vol>200) D->c_vol=200;
     if(D->c_hp<1) D->c_hp=1; if(D->c_v<1) D->c_v=900;
 }
@@ -583,51 +583,17 @@ static void kamera(int paa){ u32 T=now(); float dt=(T-D->kt)*0.001f; short (SC*k
     if(ks(D->kopp)&0x8000) D->kz-=D->kfart*dt;
     if(ks(D->kned)&0x8000) D->kz+=D->kfart*dt;
     D->kz=clamp(D->kz,60,D->kmax); D->kakt=1; GF(0xd71918)=D->kz; GF(0xd71758)=D->kz; }
-/* Runde 18: RCs skips-HUD (bredsidehjulet). Kroken i TW2s HUD-tegning (0x80d0b4, rett etter hestens stolper) kaller c_hud(hud) hver frame.
-   Hver del tegnes med TW2s egen stolpefunksjon 0x807cd0(hud, skjermrekt, tekstur, uv-rekt, coords, 0, andel), tekstur fra 0x968dd0(sti, 0, 0, 1),
-   coords tolket av TW2s egen tolker 0x8124d0 fra RCs GameInterface.dat-tekst (samme format). Bare ved roret på ditt RC-skip. */
+/* Runde 19 (Rancor 27.12: «bruke TW2s egne HUD-elementer: hestens stolpe viser kanonvinkelen, heltens helse viser skipets når man er i kontroll»).
+   Runde 18 (RCs bredsidehjul tegnet selv) er tatt bort. Kroken 0x80ceeb i TW2s HUD-tegning (etter at verdiene er lest inn, før heltens helsekule)
+   kaller c_hudv(L) med funksjonens lokale tall: L[3] = maks helse og L[12] = helse (kula +0x2d8), L[6] = maks og L[15] = nå for hestestolpen (+0x2fc).
+   Ved roret på ditt RC-skip byttes de: kula = skrogets helse (c_shp / my.hp), hestestolpen = kanonvinkelen (G_ELEV mellom KEMIN og KEMAX) i prosent. Bare det som tegnes endres. */
 #define T3 __attribute__((section(".t3"),noinline))
-#define T3D __attribute__((section(".t3d")))
-#define HBAR 0x807cd0
-#define HTEX 0x968dd0
-#define HCOP 0x8124d0
-static const char HC0[] T3D="0,0 0,362 0 362,0 362,362 100";                                       /* bakgrunn (hele hjulet) */
-static const char HC1[] T3D="126,186 126,259 0 102,179 60,250 16 90,169 31,228 25 81,158 10,199 33 75,145 0,165 40 72,130 0,130 50 75,115 0,95 58 80,101 10,61 66 90,90 33,32 75 102,81 62,12 83 126,73 126,0 100";   /* RC progressship1leftcoords */
-static const char HC2[] T3D="131,186 131,259 0 158,177 200,249 16 168,169 229,228 25 178,157 250,199 33 183,144 259,164 41 185,130 259,130 50 183,115 259,95 58 178,101 249,62 66 169,91 229,31 75 157,81 199,7 83 131,73 131,0 100"; /* ...rightcoords */
-static const char HC3[] T3D="0,0 0,100 0 100,0 100,100 100";                                       /* stolpe venstre -> høyre */
-static const char *const HCO[5] T3D={HC0,HC1,HC2,HC3,HC3};
-static const char HP0[] T3D="Textures\\Interface\\RC_HUD2.dds"; static const char HP1[] T3D="Textures\\Interface\\RC_DIALOGS.dds";
-static const int HUV[5][4] T3D={{0,0,362,362},{264,504,524,764},{264,504,524,764},{940,688,952,694},{940,708,952,714}};
-static const float HSK[5] T3D={1/362.0f,1/259.0f,1/259.0f,1/100.0f,1/100.0f};   /* 18b: ProgressCoordsScale = 1/N (RC: femte tall i texture-linja) */
-static const char HLF[] T3D="RCMusket\\hud.bin";
-static const int HTX[5] T3D={0,0,0,1,1};
-T3 static void hcoords(int k){ char cb[600],*c=cb; const char *t=HCO[k]; int n=0; char *ref;
-    while(t[n]&&n<560) n++;
-    for(ref=c;ref<c+0x10;ref++) *ref=0; *(int*)(c+9)=n; { int i; for(i=0;i<n;i++) c[0xd+i]=t[i]; c[0xd+n]=0; }
-    ref=c; ((void(*)(char**,float,void*))HCOP)(&ref,HSK[k],&D->hco[k]); }
-T3 void c_hud(char *hud){ char *h=hero(),*b=D->my.boat; int k,x,y,s,W,H; float f[5]; u32 T=now(),l;
+T3 void c_hudv(int *L){ char *h=hero(),*b=D->my.boat; float e,e0,e1; int p;
     if(!h||!b||P(h,0x140)!=b||!D->hpaa) return;
-    if(!D->hinit){ D->hinit=1;
-        D->htex[0]=((char*(*)(const char*,int,int,int))HTEX)(HP0,0,0,1);
-        D->htex[1]=((char*(*)(const char*,int,int,int))HTEX)(HP1,0,0,1);
-        for(k=0;k<5;k++) hcoords(k); }
-    if(!D->htex[0]||!D->htex[1]) return;
-    if(D->hl.n<3){ int j; D->hl.m=0x44554848; D->hl.n++; for(j=0;j<4;j++){ D->hl.hud[j]=I(hud,0x24+4*j); D->hl.r2d8[j]=I(hud,0x2d8+4*j); D->hl.r2fc[j]=I(hud,0x2fc+4*j); }
-        D->hl.tex[0]=I(D->htex[0],0x58); D->hl.tex[1]=I(D->htex[0],0x5c); D->hl.tex[2]=I(D->htex[1],0x58); D->hl.tex[3]=I(D->htex[1],0x5c); }
-    /* 18c: tegnerommet er skjermpiksler, ikke HUD-rektet (+0x24 var 2560x1440 på en 5120x1440-skjerm). Hjulet settes til venstre for heltens helsekule (+0x2d8), bunnen i flukt. */
-    W=I(hud,0x2e0)-I(hud,0x2d8); H=I(hud,0x30)-I(hud,0x28); if(W<=0||H<200) return;
-    s=H*D->hsk/1080; if(s<10) s=10;                                  /* hjulets størrelse i piksler (skip.ini [hud] storrelse ved 1080 linjer) */
-    x=I(hud,0x2d8)-s-s/10+D->hx*H/1080; y=I(hud,0x2e4)-s+D->hy*H/1080;
-    l=G(G_LADE)?G(G_LADE):10000;
-    f[0]=1; f[1]=clamp((float)(T-G(G_COOLL))/l,0,1); f[2]=clamp((float)(T-G(G_COOLR))/l,0,1);
-    f[3]=D->c_shp>0?clamp(D->my.hp/D->c_shp,0,1):0; f[4]=D->nmann>0?clamp(D->nmann/6.0f,0,1):0;
-    for(k=0;k<5;k++){ int r[4],uv[4],j; for(j=0;j<4;j++) uv[j]=HUV[k][j];
-        if(k==0){ r[0]=x; r[1]=y; r[2]=x+s; r[3]=y+s; if(D->hl.n<3){ int j; for(j=0;j<4;j++) D->hl.r0[j]=r[j]; stegfil(&D->hl,1,HLF,sizeof(D->hl)); } }
-        else if(k<3){ int o=s*35/362,o2=s*42/362,z=s*260/362; r[0]=x+o; r[1]=y+o2; r[2]=r[0]+z; r[3]=r[1]+z; }
-        else { r[0]=x+s/8; r[2]=x+s*7/8; r[1]=y+s+(k-3)*s/18+s/40; r[3]=r[1]+s/24; }
-        if(D->hco[k].c<=0||D->hco[k].c>0x12) continue;
-        ((void(TC*)(char*,int*,char*,int*,void*,float,float))HBAR)(hud,r,D->htex[HTX[k]],uv,&D->hco[k],0.0f,f[k]); } }
-__asm__(".section .t3,\"ax\",@progbits\n.globl hudstub\nhudstub:\n pushal\n push %esi\n call c_hud\n add $4,%esp\n popal\n mov 0x1c(%esp),%eax\n test %eax,%eax\n jmp 0x80d0ba\n.text\n");
+    if(D->c_shp>=1){ L[3]=(int)D->c_shp; p=(int)D->my.hp; if(p<1&&D->my.hp>0) p=1; L[12]=p; }
+    e0=GF(KEMIN); e1=GF(KEMAX); e=GF(G_ELEV);
+    if(e1>e0){ p=(int)(100*(e-e0)/(e1-e0)+0.5f); if(p<1) p=1; if(p>100) p=100; L[6]=100; L[15]=p; } }
+__asm__(".section .t3,\"ax\",@progbits\n.globl hudstub\nhudstub:\n pushal\n lea 0x20(%esp),%eax\n push %eax\n call c_hudv\n add $4,%esp\n popal\n mov 0xc(%esp),%ecx\n test %ecx,%ecx\n jmp 0x80cef1\n.text\n");
 /* sunket fiende: borte fra spillet f_fjern sekunder etter at den gikk ned */
 T2 static void fjern(En *e){ char *b=e->boat; I(b,4)++; slippe(e); flogg(7,0,0,0,0); fobj_bort(b); rel(b); }
 
