@@ -2574,8 +2574,8 @@ def kallhud():
     sp_ = STACK + 0x80000; sl11.mu.mem_write(sp_, struct.pack('<II', STOP, hud_)); sl11.mu.reg_write(UC_X86_REG_ESP, sp_); sl11.mu.emu_start(CS['c_hud'], STOP, count=2000000)
 sl11.w(G_COOLL, sl11.t - 5000); sl11.w(G_COOLR, sl11.t - 20000); sl11.w(G_LADE, 10000); kallhud()
 B = hlog['bar']
-check('HUD: to RC-teksturer lastet (RC_HUD2, RC_DIALOGS) med (0, 0, 1), fem coords tolket av TW2s egen tolker (skala 1, nullterminert)', [t[0] for t in hlog['tex']] == [b'Textures\\Interface\\RC_HUD2.dds', b'Textures\\Interface\\RC_DIALOGS.dds'] and all(t[1:4] == (0, 0, 1) for t in hlog['tex'])
-      and len(hlog['cop']) == 5 and all(c[1] == 1.0 and c[3] == b'\0' for c in hlog['cop']) and hlog['cop'][1][0].startswith(b'126,186 126,259 0 102,179'), str(hlog['tex'])[:200])
+check('HUD: to RC-teksturer lastet (RC_HUD2, RC_DIALOGS) med (0, 0, 1), fem coords tolket av TW2s egen tolker (skala 1/362, 1/259, 1/259, 1/100, 1/100 som RC, nullterminert)', [t[0] for t in hlog['tex']] == [b'Textures\\Interface\\RC_HUD2.dds', b'Textures\\Interface\\RC_DIALOGS.dds'] and all(t[1:4] == (0, 0, 1) for t in hlog['tex'])
+      and len(hlog['cop']) == 5 and [round(1 / c[1]) for c in hlog['cop']] == [362, 259, 259, 100, 100] and all(c[3] == b'\0' for c in hlog['cop']) and hlog['cop'][1][0].startswith(b'126,186 126,259 0 102,179'), str(hlog['tex'])[:200])
 check('HUD: fem deler tegnet med 0x807cd0 (this = hud): hjul, venstre/høyre omlading, skrog, mannskap', len(B) == 5 and all(b_[0] == hud_ for b_ in B) and [b_[3] for b_ in B] == [(0, 0, 362, 362), (264, 504, 524, 764), (264, 504, 524, 764), (940, 688, 952, 694), (940, 708, 952, 714)], str([b_[3] for b_ in B]))
 if len(B) == 5:
     check('HUD: andelene: venstre 5/10 s = 0,5, høyre ferdig ladd = 1, hjulet 1, start 0', abs(B[1][6] - 0.5) < 0.01 and B[2][6] == 1.0 and B[0][6] == 1.0 and all(b_[5] == 0.0 for b_ in B), str([round(b_[6], 3) for b_ in B]))

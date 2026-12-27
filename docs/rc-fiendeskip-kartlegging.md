@@ -358,3 +358,7 @@ Rancor: «Når mannskapet lader kanonen så skyver de den frem og tilbake på de
   Teksturene `Textures\Interface\RC_HUD2.dds` og `RC_DIALOGS.dds` ligger i ZZ_RCSkonnert_1.wd. skip.ini `[hud]`: paa 1, x 88, y 72 (prosent av skjermen), storrelse 260 (piksler ved 1080 linjer).
 - Emulator 235/235 (de tre TW2-funksjonene erstattet med opptak). Hovedområdet for C-koden er nesten fullt: 27104 av 27136 byte.
 - ANTATT: at coords-punktene er i piksler på skjermrekta med skala 1. At kroken nås hver frame også om bord. Rekkefølgen på tegningen (over eller under TW2s egne elementer) er UKJENT.
+- **18b** (Rancor 19:38: «HUD ER HELT FEIL», skjermbilde: et stort svart felt dekket nedre høyre del av skjermen, med hele HUD2-teksturen i hjørnet). Årsak (BEVIST): coords-skalaen. Spillet gir tolkeren `1/ProgressCoordsScale` (0x8173f4: standard 100, 1/N ved 0x81741b), så punktene blir andeler av skjermrekta.
+  Vi ga 1, og da ble flatene 100–362 ganger for store. RC har N som femte tall i texture-linja (259 for ringene, 100 for stolpene). Nå 1/362, 1/259, 1/259, 1/100, 1/100.
+  Plasseringen: hjulets hjørne havnet ca. (2090, 870) på 5120×1440 (skjermbildet halvert), ikke ved 88 %/72 %. HUD-rektet (+0x24) er altså ikke hele skjermen.
+  `RCMusket\hud.bin` (HHUD) logger nå hud-rektet, heltestolpens rekt (+0x2d8), hestestolpens rekt (+0x2fc), hjulets rekt og teksturstørrelsene. ANTATT: at det svarte var del av de for store flatene, ikke manglende gjennomsiktighet.

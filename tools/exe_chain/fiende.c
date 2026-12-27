@@ -32,7 +32,7 @@ typedef struct { char *sek; int init; u32 tprev; u32 seed; char *own[NO]; int no
                  int f_init,f_sj,f_maks,f_pause,f_fjern,f_avst; char *fsek; u32 ft; char *sp[4]; struct { u32 m; int n; int r[16][6]; } fl;
                  char *sfx[NKS][4]; int idsp[4], spon[NKS];
                  float kz,kmax,kmin0,kbmax0; int kin,kopp,kned,kfart,kakt; u32 kt;
-                 int hinit,hpaa,hx,hy,hsk; char *htex[2]; int hn; struct { int a,b,c,d,e,f,g,h; } hco[5]; } Data;
+                 int hinit,hpaa,hx,hy,hsk; char *htex[2]; int hn; struct { int a,b,c,d,e,f,g,h; } hco[5]; struct { u32 m; int n,hud[4],r2d8[4],r2fc[4],r0[4],tex[4]; } hl; } Data;
 #define D ((Data*)DATA)
 
 static inline float fsq(float x){ __asm__("sqrtss %0,%0":"+x"(x)); return x; }
@@ -598,11 +598,13 @@ static const char HC3[] T3D="0,0 0,100 0 100,0 100,100 100";                    
 static const char *const HCO[5] T3D={HC0,HC1,HC2,HC3,HC3};
 static const char HP0[] T3D="Textures\\Interface\\RC_HUD2.dds"; static const char HP1[] T3D="Textures\\Interface\\RC_DIALOGS.dds";
 static const int HUV[5][4] T3D={{0,0,362,362},{264,504,524,764},{264,504,524,764},{940,688,952,694},{940,708,952,714}};
+static const float HSK[5] T3D={1/362.0f,1/259.0f,1/259.0f,1/100.0f,1/100.0f};   /* 18b: ProgressCoordsScale = 1/N (RC: femte tall i texture-linja) */
+static const char HLF[] T3D="RCMusket\\hud.bin";
 static const int HTX[5] T3D={0,0,0,1,1};
 T3 static void hcoords(int k){ char cb[600],*c=cb; const char *t=HCO[k]; int n=0; char *ref;
     while(t[n]&&n<560) n++;
     for(ref=c;ref<c+0x10;ref++) *ref=0; *(int*)(c+9)=n; { int i; for(i=0;i<n;i++) c[0xd+i]=t[i]; c[0xd+n]=0; }
-    ref=c; ((void(*)(char**,float,void*))HCOP)(&ref,1.0f,&D->hco[k]); }
+    ref=c; ((void(*)(char**,float,void*))HCOP)(&ref,HSK[k],&D->hco[k]); }
 T3 void c_hud(char *hud){ char *h=hero(),*b=D->my.boat; int k,x,y,s,W,H; float f[5]; u32 T=now(),l;
     if(!h||!b||P(h,0x140)!=b||!D->hpaa) return;
     if(!D->hinit){ D->hinit=1;
@@ -610,6 +612,8 @@ T3 void c_hud(char *hud){ char *h=hero(),*b=D->my.boat; int k,x,y,s,W,H; float f
         D->htex[1]=((char*(*)(const char*,int,int,int))HTEX)(HP1,0,0,1);
         for(k=0;k<5;k++) hcoords(k); }
     if(!D->htex[0]||!D->htex[1]) return;
+    if(D->hl.n<3){ int j; D->hl.m=0x44554848; D->hl.n++; for(j=0;j<4;j++){ D->hl.hud[j]=I(hud,0x24+4*j); D->hl.r2d8[j]=I(hud,0x2d8+4*j); D->hl.r2fc[j]=I(hud,0x2fc+4*j); }
+        D->hl.tex[0]=I(D->htex[0],0x58); D->hl.tex[1]=I(D->htex[0],0x5c); D->hl.tex[2]=I(D->htex[1],0x58); D->hl.tex[3]=I(D->htex[1],0x5c); }
     W=I(hud,0x2c)-I(hud,0x24); H=I(hud,0x30)-I(hud,0x28); if(W<200||H<200) return;
     s=H*D->hsk/1080; if(s<10) s=10;                                  /* hjulets størrelse i piksler (skip.ini [hud] storrelse ved 1080 linjer) */
     x=I(hud,0x24)+W*D->hx/100-s/2; y=I(hud,0x28)+H*D->hy/100-s/2;
@@ -617,7 +621,7 @@ T3 void c_hud(char *hud){ char *h=hero(),*b=D->my.boat; int k,x,y,s,W,H; float f
     f[0]=1; f[1]=clamp((float)(T-G(G_COOLL))/l,0,1); f[2]=clamp((float)(T-G(G_COOLR))/l,0,1);
     f[3]=D->c_shp>0?clamp(D->my.hp/D->c_shp,0,1):0; f[4]=D->nmann>0?clamp(D->nmann/6.0f,0,1):0;
     for(k=0;k<5;k++){ int r[4],uv[4],j; for(j=0;j<4;j++) uv[j]=HUV[k][j];
-        if(k==0){ r[0]=x; r[1]=y; r[2]=x+s; r[3]=y+s; }
+        if(k==0){ r[0]=x; r[1]=y; r[2]=x+s; r[3]=y+s; if(D->hl.n<3){ int j; for(j=0;j<4;j++) D->hl.r0[j]=r[j]; stegfil(&D->hl,1,HLF,sizeof(D->hl)); } }
         else if(k<3){ int o=s*35/362,o2=s*42/362,z=s*260/362; r[0]=x+o; r[1]=y+o2; r[2]=r[0]+z; r[3]=r[1]+z; }
         else { r[0]=x+s/8; r[2]=x+s*7/8; r[1]=y+s+(k-3)*s/18+s/40; r[3]=r[1]+s/24; }
         if(D->hco[k].c<=0||D->hco[k].c>0x12) continue;

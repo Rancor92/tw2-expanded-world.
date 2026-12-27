@@ -27,9 +27,9 @@ PASS heltens tilstandsmaskin: spillets egen kode foran 0x89bc80 (0x53a020) bruke
 PASS krok ved 0xb1cfd0: originalbyte 
 PASS C-koden passer 27104 byte
 PASS C-områdene er ledige (0xf15300-0xf1bd00), og fiendedataene (FD, 0x2f4 byte brukt) slutter før 
-PASS dataene får plass (0xf3c000-0xf3d000) 3748 byte
+PASS dataene får plass (0xf3c000-0xf3d000) 3836 byte
 PASS C-del 2 (.t2) passer og området var ledig 2000 byte
-PASS C-del 3 (.t3, HUD) passer og området var ledig 1846 byte
+PASS C-del 3 (.t3, HUD) passer og området var ledig 2070 byte
 PASS HUD-kroken: originalbyte 8b44241c85c0 7e57 ved 0x80d0b4 
 PASS krok ved 0x525a88: spillets eget kall til skadeskriptet, og skytteren leses fra [ebp+0x10] like etter (0x525b37) 
 PASS fiendekoden passer 573 byte
@@ -104,7 +104,7 @@ PASS treffeffekten kommer på fiendeskipet (før: i feil sektor, 5120 unna) [497
 PASS munningen til dine skudd ligger ved skipet ditt i riktig sektor [5003, 5006, 4997]
 PASS senket: synker over 300 enheter og skyter ikke z -455
 PASS skadelag: festet til fiendeskipet, nivå 1 -> 3 i truffet sone, gammelt lag fjernes [('31', False), ('11', False), ('12', False), ('32', False), ('13', True), ('33', True)]
-PASS treff på babord/styrbord side gir soner på den siden kulene kom fra {'3', '1'}
+PASS treff på babord/styrbord side gir soner på den siden kulene kom fra {'1', '3'}
 PASS brann (4) og røyk etter hvert som HP faller, eksplosjon ved senking; brannen slukkes under vann og referansene slippes [('FX_RC_LANTERNE_LYS', True), ('FX_RC_LANTERNE_LYS', True), ('FX_RC_SKIP_BRANN1', False), ('FX_RC_SKIP_BRANN2', False), ('FX_RC_SKIP_ROYK', False), ('FX_RC_SKIP_BRANN1', False), ('FX_RC_SKIP_DOD', True), ('FX_RC_SKIP_BRANN2', False)]
 PASS referanser: hver fjernet effekt er sluppet én gang [2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 2, 1, 2, 1, 1, 2, 1, 1, 1]
 PASS treffeffekten på skipet er RCs treverk 
@@ -236,12 +236,12 @@ PASS pil ned zoomer ut (250 enheter/s, høyst 350), pil opp zoomer inn 350 / 270
 PASS zoom inn stopper på 60 
 PASS går fra roret: spillets egne verdier tilbake (zoom.min 30, BoatZoomMax 100) (30.0, 100.0)
 PASS originalen: BoatZoomMax 100, AddZOnBoat 48 
-PASS HUD: to RC-teksturer lastet (RC_HUD2, RC_DIALOGS) med (0, 0, 1), fem coords tolket av TW2s egen tolker (skala 1, nullterminert) [(b'Textures\\Interface\\RC_HUD2.dds', 0, 0, 1, 202439872), (b'Textures\\Interface\\RC_DIALOGS.dds', 0, 0, 1, 202440000)]
+PASS HUD: to RC-teksturer lastet (RC_HUD2, RC_DIALOGS) med (0, 0, 1), fem coords tolket av TW2s egen tolker (skala 1/362, 1/259, 1/259, 1/100, 1/100 som RC, nullterminert) [(b'Textures\\Interface\\RC_HUD2.dds', 0, 0, 1, 202439872), (b'Textures\\Interface\\RC_DIALOGS.dds', 0, 0, 1, 202440000)]
 PASS HUD: fem deler tegnet med 0x807cd0 (this = hud): hjul, venstre/høyre omlading, skrog, mannskap [(0, 0, 362, 362), (264, 504, 524, 764), (264, 504, 524, 764), (940, 688, 952, 694), (940, 708, 952, 714)]
 PASS HUD: andelene: venstre 5/10 s = 0,5, høyre ferdig ladd = 1, hjulet 1, start 0 [1.0, 0.5, 1.0, 1.0, 0.833]
 PASS HUD: plass nede til høyre (x 88 %, y 72 % av 1920x1080), 260 piksler; ringene inne i hjulet (1559, 647, 1819, 907) (1584, 677, 1770, 863)
 PASS HUD: ingenting når du ikke står ved roret 
 PASS HUD: kroken 0x80d0b4 hopper til hudstub 
-PASS bare de to krokene, ny kode, konstanter og strenger endret 31829 byte
+PASS bare de to krokene, ny kode, konstanter og strenger endret 32027 byte
 resultat: 235/235 PASS
-ut /tmp/r18.exe b53217f4417e0c94033a8ce0a3409dc014ebf9a6339afa5b79e0f9564fd56c8c
+ut /tmp/r18b.exe ab74411d3eb347d36ad1c653a49e4b495276924b48e437819ad90aa5fe512b89
