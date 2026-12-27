@@ -245,6 +245,8 @@ static void start(void){
     D->c_fart=ini(k,"fiende","fart",120); D->c_skade=ini(k,"fiende","skade",4);
     D->c_v=ini(k,"kanon","kulefart",900); D->c_g=ini(k,"kanon","tyngde",98);
     D->c_mann=ini(k,"mannskap","antall",4); D->c_snu=ini(k,"ror","snu",0)?-1:1; D->c_shp=ini(k,"skiphelse","hp",100); D->c_land=ini(k,"skiphelse","land",100); D->c_treff=ini(k,"skiphelse","treff",3); if(D->c_shp<1) D->c_shp=1;
+    /* runde 17: kameraet om bord (TW2s interface.Camera.BoatZoomMax 0xd71758 = 100, AddZOnBoat 0xd71788 = 48; brukt i 0x4e48e9 når helten er om bord) */
+    { int av=ini(k,"kamera","avstand",350),ho=ini(k,"kamera","hoyde",60); if(av>=30) GF(0xd71758)=(float)av; if(ho>=0) GF(0xd71788)=(float)ho; }
     D->c_lyd=ini(k,"lyd","paa",1); D->c_vol=ini(k,"lyd","volum",70); if(D->c_vol<0) D->c_vol=0; if(D->c_vol>200) D->c_vol=200;
     if(D->c_hp<1) D->c_hp=1; if(D->c_v<1) D->c_v=900;
 }

@@ -2529,6 +2529,11 @@ check('sprut: en effekt som er brent ut festes på nytt, de andre står', 'FX_RC
 kjor(sl9, 0.5, lambda q, t: q.S.__setitem__('v', [0, 28, 0])); check('sprut: står i fart 28 (mellom 20 og 35)', len(sp9(sl9)) == 4)
 kjor(sl9, 0.5, lambda q, t: q.S.__setitem__('v', [0, 10, 0])); check('sprut: tas bort under 20', not sp9(sl9))
 kjor(sl9, 0.5, lambda q, t: q.S.__setitem__('v', [0, 28, 0])); check('sprut: kommer ikke tilbake før over 35', not sp9(sl9))
+
+# runde 17: kameraet om bord
+sl10 = Slag((3000, 2500), (3700, 2500)); sl10.t += 32; sl10.tikk(sl10.S)
+check('kamera om bord: BoatZoomMax 100 -> 350 og AddZOnBoat 48 -> 60 (skip.ini [kamera])', (round(rdf(sl10.mu, 0xd71758)), round(rdf(sl10.mu, 0xd71788))) == (350, 60), str((rdf(sl10.mu, 0xd71758), rdf(sl10.mu, 0xd71788))))
+check('originalen: BoatZoomMax 100, AddZOnBoat 48', struct.unpack_from('<2f', data, off(0xd71758))[0] == 100.0 and struct.unpack_from('<f', data, off(0xd71788))[0] == 48.0)
 diff = [i for i in range(len(orig)) if orig[i] != new[i]]
 allowed = set(HHDR) | set(range(off(0x525a88) + 1, off(0x525a88) + 5))
 for a, n in (*HSITES, (TSITE, 5), (VSITE, 5), (WSITE, 6), (CODE, len(code)), (ENDF, 6), (HCODE, len(hcode)), (VCODE, len(vcode)), (KCODE, len(kcode)), (KCODE + 0x100, len(kcode2)), (VTSTUB, len(vtcode)), (VTE, 4), (VT2, len(v2code)), (KEEPC, len(kccode)), (VTE2, 4), (K, 4 * len(KV)), (G_TZ, 0), (TCODE, len(tcode)), (K_VEGG, 4), (FCODE, len(fcode)), (FD, 0x300), (CADR, len(cbin)), (C2ADR, len(c2bin)), (G_LADE, 4), (TAB, 4 * len(TABV)), (TRH, 0), (S_TRLOG, 0), (V, 0), (SL_M, 0)): allowed |= set(range(off(a), off(a) + n))

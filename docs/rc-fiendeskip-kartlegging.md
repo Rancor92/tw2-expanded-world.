@@ -329,3 +329,9 @@ Rancor: «Når mannskapet lader kanonen så skyver de den frem og tilbake på de
   Effektene er FX_RC_SPRUT_BAUG / _V / _H / _AKTER (TT_FIRE1-kloner) med `SHIP\splash1`, `splashLeft`, `splashRight` og `splashBack` konvertert med `twx.prt.rc_to_tw2`. Teksturen FIRE_NEW\FIRE_FLAMES.DDS er lagt på egen sti, `RC\SPRUT_FIRE_FLAMES.DDS`, så TW2s egen ikke byttes ut.
   Fest/løs: `sprut()` i `kanoner()` for hvert RC-skip. Den slås på over 35 i vannrett fart og av under 20. En effekt som er brent ut, festes på nytt. ANTATT: vannlinja (vdf y 0 = cfg z 0), og hvordan RC skalerer spruten etter fart (ikke lest).
   Emulator 222/222.
+
+## Runde 17: kameraet om bord (27.12, Rancor: «fritt kamera rundt skipet», nå «for nært»)
+- BEVIST (statisk): om bord bruker TW2 `cam.mount.*` (0xd718f8–0xd7191c: FOV 55, zoom.min 30 …) og maks zoom fra `interface.Camera.BoatZoomMax` (0xd71758 = 100, lest i 0x4e48e9). Blikkhøyden er `interface.Camera.AddZOnBoat` (0xd71788 = 48). Ingen av TW2s .con-filer setter dem.
+- RC: `camera.Ship.OffsetZ 25`, `MaxZoom 20` (dm) i autoexecCommon.con, men det er heltens kamera. RCs seilekamera i koden er ikke lest.
+- fiende.c `start()` skriver skip.ini `[kamera]` avstand (350) og hoyde (60) til de to variablene. Emulator 224/224.
+- UKJENT: om kameraet trekkes inn av kollisjon med rigg og seil, og om omdreiningspunktet bør være skipets midte i stedet for helten (krever endring i kamerakoden).
