@@ -384,3 +384,15 @@ Rancor: «Når mannskapet lader kanonen så skyver de den frem og tilbake på de
 - BEVIST (statisk): 0x513000 (thiscall, ingen argumenter) er spillets død for en enhet. Den gjør skade = resten av helsa med 0x5357f0 og kaller vt+0x110. Spillet bruker den selv i 0x51a0d1 når helsa når 0.
 - `c_hit`: tar treffet resten, kalles 0x513000(helten). Ellers SETHP som før. Emulator 236/236 (helten med 8 i helse dør én gang av treffene, helsa blir 0).
 - UKJENT: om skipets 0 i helse også skal senke skipet ditt (det skjer ikke i dag).
+
+## Runde 21: ditt skip synker (27.12)
+- Rancor: helten og skipet skal ha hver sin helse. Helten kan fylle opp med drikk og magi, skipet skal etter hvert repareres på et skipsverft.
+  Skjermen viser allerede skipets helse ved roret og heltens ellers (runde 19b). Selve helsen var hele tiden adskilt: `D->my.hp` for skipet og helt+0x1c4 for helten.
+  Kanontreff på skipet tar fortsatt `[fiende] skade` % av heltens helse.
+- `senkeget()` (.t3) i `c_tick` for ditt skip. Ved helse ≤ `[skiphelse] synk_ved` (0) og `synk=1` merkes skipet sunket, og helse 0 lagres.
+  Helten tas fra roret med spillerens egen avstigning 0x52c7c0 (thiscall, ingen argumenter; går via kant-sperra 0xf10100).
+  Skipet synker som fiendene: eksplosjoner de første 6 s, ned 330 og krengning de første 9 s. Det fjernes etter `[fiendeskip] fjern_sunket` (20 s). Mannskapet fjernes, og ingen nye mannskapsoppgaver gis.
+  Branner og røyk følger fortsatt skipet. Det gamle «vraket» (firte seil ved helse 0) er erstattet.
+- Emulator 240/240.
+- NB: skipet Rancor seilte i testen 22:31 har helse 0 lagret (FPTR-postene). Det vil synke med en gang det lastes.
+- UKJENT: hvordan helten lander i vannet ved avstigning fra et synkende skip, og om kant-sperra kan stoppe avstigningen. Den prøves da på nytt hver frame.

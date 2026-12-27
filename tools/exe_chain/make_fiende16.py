@@ -1998,6 +1998,9 @@ class Slag:
             n_ = ecx(); s.laget.append((n_, cstr(mu, S(0)), fl(mu.reg_read(UC_X86_REG_ESP) + 8, 3), [S(i) for i in (4, 5, 6, 7)]))
             o = h.alloc(0x400); w(o, s.mvt, 1, 0xf027); w(o + 0x24, n_); ret(o)
         f_ = native(0x20, lag); mu.mem_write(0x59b250, b'\xe9' + struct.pack('<i', f_ - (0x59b250 + 5)))
+        s.avstig = []
+        def avst_(): s.avstig.append((s.t, ecx())); w(ecx() + 0x140, 0)
+        f_ = native(0, avst_); mu.mem_write(0x52c7c0, b'\xe9' + struct.pack('<i', f_ - (0x52c7c0 + 5)))   # runde 21: spillerens avstigning (tas opp)
         s.tast = {}; s.poster = []; s.lager = {}; s.modeller = {}; s.mliste = h.alloc(100 * 64); s.mn = 0; s.mfeil = 0; w(0xd6eff4, s.mliste, 0)
         def skrivliste():
             for i_, (id_, m_) in enumerate(s.modeller.items()): w(s.mliste + 100 * i_, id_, 4); mu.mem_write(s.mliste + 100 * i_ + 8, m_['mat'])
@@ -2073,7 +2076,8 @@ class Slag:
     def tikk(s, d):
         mu = s.mu; sp = STACK + 0x80000; mu.mem_write(sp, struct.pack('<II', STOP, d['p'])); mu.reg_write(UC_X86_REG_ESP, sp)
         for r_, v in ((UC_X86_REG_EBX, 0x1111), (UC_X86_REG_ESI, 0x2222), (UC_X86_REG_EDI, 0x3333), (UC_X86_REG_EBP, 0x4444)): mu.reg_write(r_, v)
-        mu.emu_start(L['ktick'], STOP, count=3000000)
+        try: mu.emu_start(L['ktick'], STOP, count=3000000)
+        except Exception: print('KRASJ eip %#x esp %#x' % (mu.reg_read(UC_X86_REG_EIP), mu.reg_read(UC_X86_REG_ESP)), [hex(struct.unpack('<I', mu.mem_read(mu.reg_read(UC_X86_REG_ESP) + 4 * i, 4))[0]) for i in range(6)]); raise
         assert [mu.reg_read(r_) for r_ in (UC_X86_REG_EBX, UC_X86_REG_ESI, UC_X86_REG_EDI, UC_X86_REG_EBP, UC_X86_REG_ESP)] == [0x1111, 0x2222, 0x3333, 0x4444, sp + 4], 'registre'
     def steg(s, dt=0.032):
         s.t += int(dt * 1000)
@@ -2169,7 +2173,7 @@ if '--sim' in sys.argv or True:
     check('runde 20: når et treff tar resten av heltens helse, kalles spillets død 0x513000 (this = helten) én gang, og helsa blir 0', len(drept) == 1 and drept[0][1] == sl.hero and rdu(sl.mu, sl.hero + 0x1c4) == 0 and drept[0][2] > 0, str(drept) + ' hp %d' % rdu(sl.mu, sl.hero + 0x1c4))
 # ---- runde 4: skipets helse, grunnstøting, lagring ----
 MY = CDATA + CS['dmy']
-def mitt(q): r = bytes(q.mu.mem_read(MY, 8)); return dict(boat=struct.unpack('<I', r[:4])[0], hp=struct.unpack('<f', r[4:])[0])
+def mitt(q): r = bytes(q.mu.mem_read(MY, 12)); return dict(boat=struct.unpack('<I', r[:4])[0], hp=struct.unpack('<f', r[4:8])[0], dead=struct.unpack('<i', r[8:])[0])
 def fart(v, yaw=0.0):
     def f(q, t): q.S['v'] = [-math.sin(q.S['yaw']) * v(t), math.cos(q.S['yaw']) * v(t), 0]; q.S['w'] = [0, 0, 0]
     return f
@@ -2205,8 +2209,8 @@ def vr(q, t):
     q.mu.mem_write(q.S['p'] + 0x1dc, struct.pack('<f', 1.0)); q.tast = {1: 0x8000} if int(t * 4) % 2 == 0 else {}
     q.vr = getattr(q, 'vr', []); q.vr.append((t, math.hypot(*q.S['v'][:2]), len(q.launch)))
 kjor(sl, 16, vr); n9 = [x[2] for x in sl.vr if x[0] < 6.6][-1]
-check('helse 10 og hardt støt: vrak, helse 0 lagret, seilene fires, farten dør ut, kanonene skyter ikke', mitt(sl)['hp'] == 0 and sl.lager[sl.S['p']][b'RC_SKIP_HP'] == b'0000' and rdf(sl.mu, sl.S['p'] + 0x1dc) == 0 and sl.vr[-1][1] < 2 and len(sl.launch) == n9 and n9 > 0, '%s, fart %.1f, skudd %d/%d' % (mitt(sl), sl.vr[-1][1], n9, len(sl.launch)))
-check('vraket brenner', sum(1 for f in sl.fest.values() if f['liv'] and f['b'] == sl.S['p']) >= 4)
+check('helse 10 og hardt støt: helse 0 lagret, skipet synker (runde 21, før: vrak med firte seil), helten tas fra roret, farten dør ut, kanonene skyter ikke', mitt(sl)['hp'] == 0 and sl.lager[sl.S['p']][b'RC_SKIP_HP'] == b'0000' and mitt(sl)['dead'] == 1 and len(sl.avstig) == 1 and sl.vr[-1][1] < 2 and len(sl.launch) == n9 and n9 > 0, '%s, fart %.1f, skudd %d/%d' % (mitt(sl), sl.vr[-1][1], n9, len(sl.launch)))
+check('det synkende skipet brenner', sum(1 for f in sl.fest.values() if f['liv'] and f['b'] == sl.S['p']) >= 4)
 sl = Slag((3000, 2500), (3700, 2500)); kjor(sl, 60); n = sl.antall(b'FPTR'); check('fiendens treff går også ut over skipet ditt (3 per kule)', n >= 3 and mitt(sl)['hp'] == max(0, 100 - 3 * n), '%d treff, hp %.0f' % (n, mitt(sl)['hp']))
 check('ingen tekst fra lageret blir liggende', getattr(sl, 'str_', 0) == 0)
 sl = Slag((3000, 2500), (3700, 2500)); sl.lager[sl.F['p']] = {b'RC_SKIP_HP': b'0000', b'RC_SKIP_SONER': b'000000'}; kjor(sl, 20); check('senket fiende er fortsatt senket etter lasting', sl.fienden()['dead'] == 1 and sl.antall(b'FSKY') == 0)
@@ -2575,6 +2579,19 @@ check('HUD: laveste vinkel gir 1 % (så stolpen tegnes), høyeste 100 %', L2[15]
 sl11.w(sl11.hero + 0x140, 0); L4 = kallv(L0); check('HUD: ingenting endres når du ikke står ved roret', L4 == L0)
 check('HUD: kroken 0x80ceeb hopper til hudstub', struct.unpack_from('<i', new, off(0x80ceeb) + 1)[0] + 0x80ceeb + 5 == CS['hudstub'] and new[off(0x80ceeb)] == 0xe9 and new[off(0x80ceeb) + 5] == 0x90)
 check('HUD: 0x80d0b4 (runde 18) er urørt', bytes(new[off(0x80d0b4):off(0x80d0b4) + 6]) == bytes(data[off(0x80d0b4):off(0x80d0b4) + 6]))
+
+# runde 21: ditt skip synker ved 0 i helse
+sl12 = Slag((3000, 2500), (3700, 2500)); fset(sl12, sj=0, fjern=20); av12 = []
+av12 = sl12.avstig
+kjor(sl12, 1)
+check('synk: ditt skip med full helse synker ikke', not av12 and rdu(sl12.mu, CDATA + CS['dmy'] + 8) == 0)
+sl12.w(CDATA + CS['dmy'] + 4, 0); t12 = sl12.t; kjor(sl12, 3)
+S12 = sl12.S
+check('synk: helse 0 -> skipet merkes sunket, helten tas fra roret (0x52c7c0, this = helten) én gang, og skipet får fart nedover', rdu(sl12.mu, CDATA + CS['dmy'] + 8) == 1 and len(av12) == 1 and av12[0][1] == sl12.hero and S12['v'][2] < -3, str((av12, S12['v'])))
+kjor(sl12, 18.5)
+check('synk: skipet fjernes ca. 20 s etter (vt+0x90), og ditt skip slippes', S12['p'] in sl12.fjernet and rdu(sl12.mu, CDATA + CS['dmy']) == 0, str(sl12.fjernet))
+sl13 = Slag((3000, 2500), (3700, 2500)); fset(sl13, sj=0); kjor(sl13, 0.5); sl13.w(CDATA + CS['dmy'] + 4, struct.unpack('<I', struct.pack('<f', 3.0))[0]); kjor(sl13, 1)
+check('synk: helse 3 (over synk_ved 0) synker ikke', rdu(sl13.mu, CDATA + CS['dmy'] + 8) == 0)
 diff = [i for i in range(len(orig)) if orig[i] != new[i]]
 allowed = set(HHDR) | set(range(off(0x525a88) + 1, off(0x525a88) + 5))
 for a, n in (*HSITES, (TSITE, 5), (VSITE, 5), (WSITE, 6), (CODE, len(code)), (ENDF, 6), (HCODE, len(hcode)), (VCODE, len(vcode)), (KCODE, len(kcode)), (KCODE + 0x100, len(kcode2)), (VTSTUB, len(vtcode)), (VTE, 4), (VT2, len(v2code)), (KEEPC, len(kccode)), (VTE2, 4), (K, 4 * len(KV)), (G_TZ, 0), (TCODE, len(tcode)), (K_VEGG, 4), (FCODE, len(fcode)), (FD, 0x300), (CADR, len(cbin)), (C2ADR, len(c2bin)), (C3ADR, len(c3bin)), (HUDK, 6), (G_LADE, 4), (TAB, 4 * len(TABV)), (TRH, 0), (S_TRLOG, 0), (V, 0), (SL_M, 0)): allowed |= set(range(off(a), off(a) + n))

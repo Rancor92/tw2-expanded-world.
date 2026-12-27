@@ -30,7 +30,7 @@ typedef struct { char *sek; int init; u32 tprev; u32 seed; char *own[NO]; int no
                  struct { char *b; u32 t; int id[6]; int lid[2]; char *lfx[2]; float lx[2][3], lq[2][3], lu[2][3]; u32 lt; int lok; } ks[NKS]; u32 ktp; int idlys;
                  int p_init,p_min,p_max,p_el; struct { u32 m; int n; int r[12][5]; } pl;
                  int f_init,f_sj,f_maks,f_pause,f_fjern,f_avst; char *fsek; u32 ft; char *sp[4]; struct { u32 m; int n; int r[16][6]; } fl;
-                 char *sfx[NKS][4]; int idsp[4], spon[NKS]; u32 snext[NKS][4]; int sint;
+                 char *sfx[NKS][4]; int idsp[4], spon[NKS]; u32 snext[NKS][4]; int sint, c_senk, c_senkpaa;
                  float kz,kmax,kmin0,kbmax0; int kin,kopp,kned,kfart,kakt; u32 kt;
                  int hinit,hpaa,hx,hy,hsk; char *htex[2]; int hn; struct { int a,b,c,d,e,f,g,h; } hco[5]; struct { u32 m; int n,hud[4],r2d8[4],r2fc[4],r0[4],tex[4]; } hl; } Data;
 #define D ((Data*)DATA)
@@ -252,7 +252,7 @@ static void start(void){
       D->kmax=av>=60?(float)av:350; D->kz=(float)ini(k,"kamera","start",250); if(D->kz>D->kmax) D->kz=D->kmax; if(D->kz<60) D->kz=60;
       D->kopp=ini(k,"kamera","tast_inn",0x26); D->kned=ini(k,"kamera","tast_ut",0x28); D->kfart=ini(k,"kamera","fart",250); D->kin=1;
       if(ho>=0) GF(0xd71788)=(float)ho; }
-    D->hpaa=ini(k,"hud","paa",1); D->sint=ini(k,"sprut","intervall",500);
+    D->hpaa=ini(k,"hud","paa",1); D->sint=ini(k,"sprut","intervall",500); D->c_senkpaa=ini(k,"skiphelse","synk",1); D->c_senk=ini(k,"skiphelse","synk_ved",0);
     D->c_lyd=ini(k,"lyd","paa",1); D->c_vol=ini(k,"lyd","volum",70); if(D->c_vol<0) D->c_vol=0; if(D->c_vol>200) D->c_vol=200;
     if(D->c_hp<1) D->c_hp=1; if(D->c_v<1) D->c_v=900;
 }
@@ -324,7 +324,7 @@ static float ladebilde(u32 T,u32 t0,int k,int lade){
     int d=k*G(G_SALVEMS),si=(int)(T-t0)-d; lade-=d;
     return si<0||si>=lade?-1.0f:si<150?130+0.2f*si:160+257.0f*(si-150)/(lade-150); }
 /* kanonene er egne modeller på alle RC-skip (ruller inn ved skudd og skyves ut igjen, samme bilde som mannen) */
-static void lanterner(char *b,int i,u32 T,int *ny); static void lantbort(int i); static void sprut(char *b,int i); static void sprutbort(int i); static void kamera(int paa);
+static void lanterner(char *b,int i,u32 T,int *ny); static void lantbort(int i); static void sprut(char *b,int i); static void sprutbort(int i); static void kamera(int paa); static int senkeget(char *b,u32 T);
 static void kanoner(char *b,u32 T){
     int i,j,ny=0,l[2]; u32 t0[2]; float f; En *e=0;
     if(T-D->ktp>500) for(i=0;i<NKS;i++) D->ks[i].t=T;          /* pause/lasting */
@@ -432,8 +432,8 @@ void c_tick(char *b){
     if(ror) for(i=0;i<NE;i++) if(D->e[i].boat==b) slippe(&D->e[i]);
     e=&D->my;
     if(e->boat!=b){ if(e->boat&&!ror) return; if(e->boat) slippe(e); mannbort(); D->nmann=0; tom(e); e->boat=b; I(b,4)++; les(e,D->c_shp); }
-    T=now(); if(T-e->tved>1000){ e->tved=T; mittvedl(); }
-    folgalle(e); if(paa(3)) mannskap(b,T);
+    T=now(); i=senkeget(b,T); if(i==2) return; if(T-e->tved>1000){ e->tved=T; mittvedl(); }
+    folgalle(e); if(!i&&paa(3)) mannskap(b,T);
     return;                                              /* ditt skip er aldri fiende, heller ikke etter lasting */
   fremmed:
     for(i=0;i<NE;i++) if(D->e[i].boat==b){ folgalle(&D->e[i]); return; }
@@ -598,6 +598,20 @@ T3 void c_hudv(int *L){ char *h=hero(),*b=D->my.boat; float e,e0,e1; int p;
     e0=GF(KEMIN); e1=GF(KEMAX); e=GF(G_ELEV);
     if(e1>e0){ p=(int)(100*(e-e0)/(e1-e0)+0.5f); if(p<1) p=1; if(p>100) p=100; L[6]=100; L[15]=p; } }
 __asm__(".section .t3,\"ax\",@progbits\n.globl hudstub\nhudstub:\n pushal\n lea 0x20(%esp),%eax\n push %eax\n call c_hudv\n add $4,%esp\n popal\n mov 0xc(%esp),%ecx\n test %ecx,%ecx\n jmp 0x80cef1\n.text\n");
+/* Runde 21 (Rancor 27.12: «kan vi få skuta til å synke når den har lav helse»; skipsverft kommer senere): når ditt skip har helse <= skip.ini [skiphelse] synk_ved
+   (standard 0) synker det som fiendene: helten tas fra roret med spillerens egen avstigning 0x52c7c0, eksplosjoner de første 6 s, ned 330 og krengning,
+   og skipet fjernes etter [fiendeskip] fjern_sunket s. Gir 1 når skipet er sunket/synker (resten av oppdateringen hoppes over). */
+T3 static int senkeget(char *b,u32 T){ En *e=&D->my; char *a=P(b,0x178),*h=hero(),*s=P(b,0x24); float E[16],c[3],cx,cy,kr; int kin,ned;
+    if(!e->dead){ if(!D->c_senkpaa||e->hp>D->c_senk||!e->boat) return 0; e->dead=1; e->tdead=T; e->z0=F(b,0x60); e->hp=0; lagre(e); }
+    if(h&&P(h,0x140)==b) ((void(TC*)(char*))0x52c7c0)(h);
+    if(T-e->tdead>(u32)D->f_fjern*1000){ I(b,4)++; slippe(e); mannbort(); D->nmann=0; flogg(10,0,0,0,0); fobj_bort(b); rel(b); return 2; }
+    if(!a) return 1;
+    getpose(a,E); cx=fwdx(E); cy=fwdy(E);
+    if(T-e->tdead<6000&&T-e->tfx>700&&s){ e->tfx=T; lok(E,rnd()*35,125+rnd()*140,10,c); fx(G(G_FX3),s,c[0],c[1],c[2]); }
+    kin=kinem(a);
+    if(!kin){ ned=E[11]>e->z0-330; kr=T-e->tdead<9000?0.07f:0;
+        setv(a,0xe0,0,0,ned?-(4+clamp((T-e->tdead)*0.003f,0,24)):0); setv(a,0xe4,cx*kr,cy*kr,0); }
+    return 1; }
 /* sunket fiende: borte fra spillet f_fjern sekunder etter at den gikk ned */
 T2 static void fjern(En *e){ char *b=e->boat; I(b,4)++; slippe(e); flogg(7,0,0,0,0); fobj_bort(b); rel(b); }
 
