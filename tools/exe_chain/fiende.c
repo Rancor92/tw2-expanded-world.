@@ -30,7 +30,7 @@ typedef struct { char *sek; int init; u32 tprev; u32 seed; char *own[NO]; int no
                  struct { char *b; u32 t; int id[6]; int lid[2]; char *lfx[2]; float lx[2][3], lq[2][3], lu[2][3]; u32 lt; int lok; } ks[NKS]; u32 ktp; int idlys;
                  int p_init,p_min,p_max,p_el; struct { u32 m; int n; int r[12][5]; } pl;
                  int f_init,f_sj,f_maks,f_pause,f_fjern,f_avst; char *fsek; u32 ft; char *sp[4]; struct { u32 m; int n; int r[16][6]; } fl;
-                 char *sfx[NKS][4]; int idsp[4], spon[NKS]; u32 snext[NKS][4]; int sint, c_senk, c_senkpaa;
+                 char *sfx[NKS][4]; int idsp[4], spon[NKS]; u32 snext[NKS][4]; int sint, c_senk, c_senkpaa, c_ksperr, c_kro; u32 tkamp; int nsperr;
                  float kz,kmax,kmin0,kbmax0; int kin,kopp,kned,kfart,kakt; u32 kt;
                  int hinit,hpaa,hx,hy,hsk; char *htex[2]; int hn; struct { int a,b,c,d,e,f,g,h; } hco[5]; struct { u32 m; int n,hud[4],r2d8[4],r2fc[4],r0[4],tex[4]; } hl; } Data;
 #define D ((Data*)DATA)
@@ -252,7 +252,7 @@ static void start(void){
       D->kmax=av>=60?(float)av:350; D->kz=(float)ini(k,"kamera","start",250); if(D->kz>D->kmax) D->kz=D->kmax; if(D->kz<60) D->kz=60;
       D->kopp=ini(k,"kamera","tast_inn",0x26); D->kned=ini(k,"kamera","tast_ut",0x28); D->kfart=ini(k,"kamera","fart",250); D->kin=1;
       if(ho>=0) GF(0xd71788)=(float)ho; }
-    D->hpaa=ini(k,"hud","paa",1); D->sint=ini(k,"sprut","intervall",500); D->c_senkpaa=ini(k,"skiphelse","synk",1); D->c_senk=ini(k,"skiphelse","synk_ved",0);
+    D->hpaa=ini(k,"hud","paa",1); D->sint=ini(k,"sprut","intervall",500); D->c_senkpaa=ini(k,"skiphelse","synk",1); D->c_senk=ini(k,"skiphelse","synk_ved",0); D->c_ksperr=ini(k,"kamp","sperr_roret",1); D->c_kro=ini(k,"kamp","ro_sekunder",8);
     D->c_lyd=ini(k,"lyd","paa",1); D->c_vol=ini(k,"lyd","volum",70); if(D->c_vol<0) D->c_vol=0; if(D->c_vol>200) D->c_vol=200;
     if(D->c_hp<1) D->c_hp=1; if(D->c_v<1) D->c_v=900;
 }
@@ -518,6 +518,7 @@ static void stoet(char *b,char *a,char *s,float *pv,u32 T,float dt){
    flytehøyden - 120), minst f_avst unna. Laget med sektorens egen metode 0x59b250 (det samme Create gjør via 0x8f6d10). Inntil f_maks levende fiender. */
 #define LAG 0x59b250
 #define T3 __attribute__((section(".t3"),noinline))
+#define T3D __attribute__((section(".t3d")))
 #define T2 __attribute__((section(".t2"),noinline))
 T2 static void fobj_bort(char *o){ if(I(o,8)&1) ((void(TC*)(char*,int,int))I(P(o,0),0x90))(o,0,0); }
 T2 static void flogg(int kode,int k,float x,float y,float z){ int i=D->fl.n++%16; D->fl.m=0x4b534e46; D->fl.r[i][0]=now(); D->fl.r[i][1]=kode; D->fl.r[i][2]=k; D->fl.r[i][3]=(int)x; D->fl.r[i][4]=(int)y; D->fl.r[i][5]=(int)z;
@@ -615,6 +616,20 @@ T3 static int senkeget(char *b,u32 T){ En *e=&D->my; char *a=P(b,0x178),*h=hero(
     if(!kin){ ned=E[11]>e->z0-330; kr=T-e->tdead<9000?0.07f:0;
         setv(a,0xe0,0,0,ned?-(4+clamp((T-e->tdead)*0.003f,0,24)):0); setv(a,0xe4,cx*kr,cy*kr,0); }
     return 1; }
+/* Runde 23 (Rancor 27.12: «gjør det umulig å gå fra roret når man er i skipskamp»). Spillerens avstigning (kommando 0x1b: 0x52e2c5 call 0x52c7c0)
+   går nå via avstub -> c_avstig(helten). Kamp = et levende fiendeskip som har deg som mål (tilstand 1, 2 eller 4; 3 = flykter teller ikke), eller treff på
+   skipet ditt de siste [kamp] ro_sekunder (8). Da skjer ingenting, bortsett fra klikket dry.wav (som kant-sperra). Tvungen avstigning (synking) kaller 0x52c7c0 direkte. */
+static const char KW1[] T3D="winmm.dll"; static const char KW2[] T3D="PlaySoundA"; static const char KW3[] T3D="RCMusket\\dry.wav";
+T3 static int ikamp(void){ int i; if(D->tkamp&&now()-D->tkamp<(u32)D->c_kro*1000) return 1;
+    for(i=0;i<NE;i++){ En *e=&D->e[i]; if(e->boat&&!e->dead&&(I(e->boat,8)&1)&&e->state&&e->state!=3) return 1; }
+    return 0; }
+T3 void c_avstig(char *h){
+    if(D->c_ksperr&&h&&P(h,0x140)==D->my.boat&&D->my.boat&&!D->my.dead&&ikamp()){
+        int m=((int(SC*)(const char*))G(GMH))(KW1),p=m?((int(SC*)(int,const char*))G(GPA))(m,KW2):0; D->nsperr++;
+        if(p) ((int(SC*)(const char*,int,int))p)(KW3,0,0x20001);
+        return; }
+    ((void(TC*)(char*))0x52c7c0)(h); }
+__asm__(".section .t3,\"ax\",@progbits\n.globl avstub\navstub:\n push %ecx\n call c_avstig\n add $4,%esp\n ret\n.text\n");
 /* sunket fiende: borte fra spillet f_fjern sekunder etter at den gikk ned */
 T2 static void fjern(En *e){ char *b=e->boat; I(b,4)++; slippe(e); flogg(7,0,0,0,0); fobj_bort(b); rel(b); }
 
@@ -728,7 +743,7 @@ int c_hit(char *m,int slot){
         i=I(h,0x1c4)-(I(h,0x1c8)*D->c_skade+99)/100;
         if(I(h,0x1c4)>0){ if(i<=0) ((void(TC*)(char*))0x513000)(h); else ((void(TC*)(char*,int))SETHP)(h,i); }
         if(D->my.boat==b&&D->my.hp>0){ D->my.hp-=D->c_treff; if(D->my.hp<0) D->my.hp=0; if(bk==1) sone(&D->my); D->my.tved=0; lagre(&D->my); }
-        GF(G_TZ)=D->my.hp; post(0x52545046,m,slot); c_spill(13,1.0f,D->l[0]*0.01f,1); slutt(m); D->sown[slot]=0; return 1;
+        D->tkamp=now(); GF(G_TZ)=D->my.hp; post(0x52545046,m,slot); c_spill(13,1.0f,D->l[0]*0.01f,1); slutt(m); D->sown[slot]=0; return 1;
     }
     for(i=0;i<NE;i++){ En *e=&D->e[i];
         if(!e->boat||e->dead||!(I(e->boat,8)&1)||!(a=actor(e->boat))) continue;

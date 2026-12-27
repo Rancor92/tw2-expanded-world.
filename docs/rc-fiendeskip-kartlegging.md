@@ -404,3 +404,9 @@ Rancor: «Når mannskapet lader kanonen så skyver de den frem og tilbake på de
 - **Runde 22** (Rancor 23:33: «nå sank den. fjern crew når skipet blir ødelagt. health bar viser ikke helsen til skipet fortsatt. Jeg tror vi stryker det … holder med visuelle indikatorer»).
   Synkingen er BEVIST i spillet. Mannskapet (mid[0..9]) fjernes med `mannbort()` i det skipet ødelegges. Helsekula viser alltid heltens helse (byttet av L[1]/L[2]/L[11] er fjernet).
   Hestestolpen = kanonvinkelen beholdes. Skaden på skipet vises med skadelagene. Emulator 242/242 (mannskap [3,6,9,12] → alle 0).
+
+## Runde 23: roret sperret i skipskamp (27.12)
+- Spillerens avstigning (kommando 0x1b, `0x52e2c5: call 0x52c7c0`) går nå via `avstub` → `c_avstig(helten)`. Kant-sperra (0x52c7c0 → 0xf10100) gjelder fortsatt etterpå.
+- Kamp = et levende fiendeskip med tilstand 1, 2 eller 4 (3 = flykter teller ikke), eller treff på skipet ditt de siste `[kamp] ro_sekunder` (8, `D->tkamp` settes i c_hit).
+  Da skjer ingen avstigning, bare klikket `RCMusket\dry.wav` (PlaySoundA, som kant-sperra). `sperr_roret=0` slår det av.
+- Tvungen avstigning når skipet synker (senkeget) kaller 0x52c7c0 direkte og sperres ikke. Emulator 246/246.

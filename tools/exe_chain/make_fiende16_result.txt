@@ -25,11 +25,12 @@ PASS beholde-koden passer 136 byte
 PASS siste seksjon er .reloc, skrivbar, og bildet slutter på 0xf1c000 
 PASS heltens tilstandsmaskin: spillets egen kode foran 0x89bc80 (0x53a020) bruker +0x3f8 0x3f8
 PASS krok ved 0xb1cfd0: originalbyte 
-PASS C-koden passer 26848 byte
+PASS C-koden passer 26944 byte
 PASS C-områdene er ledige (0xf15300-0xf1bd00), og fiendedataene (FD, 0x2f4 byte brukt) slutter før 
-PASS dataene får plass (0xf3c000-0xf3d000) 3944 byte
+PASS dataene får plass (0xf3c000-0xf3d000) 3960 byte
 PASS C-del 2 (.t2) passer og området var ledig 2000 byte
-PASS C-del 3 (.t3, HUD) passer og området var ledig 1172 byte
+PASS C-del 3 (.t3, HUD) passer og området var ledig 1502 byte
+PASS avstigningskallet 0x52e2c5 = call 0x52c7c0 
 PASS HUD-kroken: originalbyte 8b4c240c85c9 0f8e ved 0x80ceeb 
 PASS krok ved 0x525a88: spillets eget kall til skadeskriptet, og skytteren leses fra [ebp+0x10] like etter (0x525b37) 
 PASS fiendekoden passer 573 byte
@@ -249,6 +250,9 @@ PASS synk (21b): skipet fjernes IKKE (krasjet i spillet), det er fortsatt ditt s
 PASS synk (21b): tar du roret på det sunkne skipet, tas helten av igjen 
 PASS synk (21b): på bunnen (330 under) tines det ikke lenger, så parkeringa kan fryse det 0
 PASS synk: helse 3 (over synk_ved 0) synker ikke 
-PASS bare de to krokene, ny kode, konstanter og strenger endret 31022 byte
-resultat: 242/242 PASS
-ut /tmp/r22.exe 916a8d90dd9ae4cf9364497bc8699f49978776f76083fcb63d60f6a1b7a1f6bc
+PASS kamp: fienden har deg som mål (tilstand 2): roret kan ikke forlates (ingen avstigning, stakken i orden) 
+PASS ingen kamp: avstigning som før (0x52c7c0 med helten) 
+PASS avstigningskallet 0x52e2c5 går til avstub 
+PASS bare de to krokene, ny kode, konstanter og strenger endret 31380 byte
+resultat: 246/246 PASS
+ut /tmp/r23.exe 2da908f41def493ea333bc90a43176590fd48af6f7446227db24db12d50293e8

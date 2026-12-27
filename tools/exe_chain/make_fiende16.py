@@ -1288,6 +1288,10 @@ check('C-del 2 (.t2) passer og området var ledig', 0 < len(c2bin) < C2SLUTT - C
 new[off(C2ADR):off(C2ADR) + len(c2bin)] = c2bin
 check('C-del 3 (.t3, HUD) passer og området var ledig', 0 < len(c3bin) < C3SLUTT - C3ADR and not any(data[off(C3ADR):off(C3SLUTT)]), '%d byte' % len(c3bin))
 new[off(C3ADR):off(C3ADR) + len(c3bin)] = c3bin
+# runde 23: spillerens avstigning (0x52e2c5: call 0x52c7c0) -> avstub
+AVSK = 0x52e2c5
+check('avstigningskallet 0x52e2c5 = call 0x52c7c0', data[off(AVSK)] == 0xe8 and struct.unpack_from('<i', data, off(AVSK) + 1)[0] + AVSK + 5 == 0x52c7c0)
+new[off(AVSK):off(AVSK) + 5] = b'\xe8' + struct.pack('<i', CS['avstub'] - (AVSK + 5))
 # runde 19: krok i HUD-tegningen (0x80ceeb: mov ecx,[esp+0xc] / test ecx,ecx) -> hudstub (c_hudv(&lokale), gjør de to instruksjonene, jmp 0x80cef1)
 HUDK = 0x80ceeb
 check('HUD-kroken: originalbyte 8b4c240c85c9 0f8e ved 0x80ceeb', bytes(data[off(HUDK):off(HUDK) + 8]) == bytes.fromhex('8b4c240c85c90f8e'))
@@ -2598,9 +2602,21 @@ S12['z'] = rdf(sl12.mu, CDATA + CS['dmy'] + 16) - 340; nt = len(sl12.tin); kjor(
 check('synk (21b): på bunnen (330 under) tines det ikke lenger, så parkeringa kan fryse det', len(sl12.tin) == nt, str(len(sl12.tin) - nt))
 sl13 = Slag((3000, 2500), (3700, 2500)); fset(sl13, sj=0); kjor(sl13, 0.5); sl13.w(CDATA + CS['dmy'] + 4, struct.unpack('<I', struct.pack('<f', 3.0))[0]); kjor(sl13, 1)
 check('synk: helse 3 (over synk_ved 0) synker ikke', rdu(sl13.mu, CDATA + CS['dmy'] + 8) == 0)
+
+# runde 23: ingen avstigning i skipskamp
+sl14 = Slag((3000, 2500), (3600, 2500)); fset(sl14, sj=0); kjor(sl14, 3)
+def avst14():
+    sp_ = STACK + 0x80000; sl14.mu.mem_write(sp_, struct.pack('<I', STOP)); sl14.mu.reg_write(UC_X86_REG_ESP, sp_); sl14.mu.reg_write(UC_X86_REG_ECX, sl14.hero)
+    sl14.mu.emu_start(CS['avstub'], STOP, count=200000); return sl14.mu.reg_read(UC_X86_REG_ESP) == sp_ + 4
+st14 = sl14.fienden()['state']; n0 = len(sl14.avstig); ok14 = avst14()
+check('kamp: fienden har deg som mål (tilstand %d): roret kan ikke forlates (ingen avstigning, stakken i orden)' % st14, ok14 and st14 in (1, 2, 4) and len(sl14.avstig) == n0 and rdu(sl14.mu, sl14.hero + 0x140) == sl14.S['p'])
+sl15 = Slag((3000, 2500), (3700, 2500)); fset(sl15, sj=0); sl15.w(sl15.F['p'] + 8, rdu(sl15.mu, sl15.F['p'] + 8) & ~1); kjor(sl15, 1)
+sp_ = STACK + 0x80000; sl15.mu.mem_write(sp_, struct.pack('<I', STOP)); sl15.mu.reg_write(UC_X86_REG_ESP, sp_); sl15.mu.reg_write(UC_X86_REG_ECX, sl15.hero); sl15.mu.emu_start(CS['avstub'], STOP, count=200000)
+check('ingen kamp: avstigning som før (0x52c7c0 med helten)', len(sl15.avstig) == 1 and sl15.avstig[0][1] == sl15.hero)
+check('avstigningskallet 0x52e2c5 går til avstub', struct.unpack_from('<i', new, off(0x52e2c5) + 1)[0] + 0x52e2c5 + 5 == CS['avstub'])
 diff = [i for i in range(len(orig)) if orig[i] != new[i]]
 allowed = set(HHDR) | set(range(off(0x525a88) + 1, off(0x525a88) + 5))
-for a, n in (*HSITES, (TSITE, 5), (VSITE, 5), (WSITE, 6), (CODE, len(code)), (ENDF, 6), (HCODE, len(hcode)), (VCODE, len(vcode)), (KCODE, len(kcode)), (KCODE + 0x100, len(kcode2)), (VTSTUB, len(vtcode)), (VTE, 4), (VT2, len(v2code)), (KEEPC, len(kccode)), (VTE2, 4), (K, 4 * len(KV)), (G_TZ, 0), (TCODE, len(tcode)), (K_VEGG, 4), (FCODE, len(fcode)), (FD, 0x300), (CADR, len(cbin)), (C2ADR, len(c2bin)), (C3ADR, len(c3bin)), (HUDK, 6), (G_LADE, 4), (TAB, 4 * len(TABV)), (TRH, 0), (S_TRLOG, 0), (V, 0), (SL_M, 0)): allowed |= set(range(off(a), off(a) + n))
+for a, n in (*HSITES, (TSITE, 5), (VSITE, 5), (WSITE, 6), (CODE, len(code)), (ENDF, 6), (HCODE, len(hcode)), (VCODE, len(vcode)), (KCODE, len(kcode)), (KCODE + 0x100, len(kcode2)), (VTSTUB, len(vtcode)), (VTE, 4), (VT2, len(v2code)), (KEEPC, len(kccode)), (VTE2, 4), (K, 4 * len(KV)), (G_TZ, 0), (TCODE, len(tcode)), (K_VEGG, 4), (FCODE, len(fcode)), (FD, 0x300), (CADR, len(cbin)), (C2ADR, len(c2bin)), (C3ADR, len(c3bin)), (HUDK, 6), (AVSK, 5), (G_LADE, 4), (TAB, 4 * len(TABV)), (TRH, 0), (S_TRLOG, 0), (V, 0), (SL_M, 0)): allowed |= set(range(off(a), off(a) + n))
 for a, b in STRS.items(): allowed |= set(range(off(a), off(a) + len(b)))
 check('bare de to krokene, ny kode, konstanter og strenger endret', set(diff) <= allowed, '%d byte' % len(diff))
 print('resultat: %d/%d PASS' % (sum(res), len(res)))
