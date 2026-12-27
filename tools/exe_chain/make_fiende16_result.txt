@@ -29,7 +29,7 @@ PASS C-koden passer 26848 byte
 PASS C-områdene er ledige (0xf15300-0xf1bd00), og fiendedataene (FD, 0x2f4 byte brukt) slutter før 
 PASS dataene får plass (0xf3c000-0xf3d000) 3944 byte
 PASS C-del 2 (.t2) passer og området var ledig 2000 byte
-PASS C-del 3 (.t3, HUD) passer og området var ledig 1267 byte
+PASS C-del 3 (.t3, HUD) passer og området var ledig 1172 byte
 PASS HUD-kroken: originalbyte 8b4c240c85c9 0f8e ved 0x80ceeb 
 PASS krok ved 0x525a88: spillets eget kall til skadeskriptet, og skytteren leses fra [ebp+0x10] like etter (0x525b37) 
 PASS fiendekoden passer 573 byte
@@ -104,7 +104,7 @@ PASS treffeffekten kommer på fiendeskipet (før: i feil sektor, 5120 unna) [497
 PASS munningen til dine skudd ligger ved skipet ditt i riktig sektor [5003, 5006, 4997]
 PASS senket: synker over 300 enheter og skyter ikke z -455
 PASS skadelag: festet til fiendeskipet, nivå 1 -> 3 i truffet sone, gammelt lag fjernes [('31', False), ('11', False), ('12', False), ('32', False), ('13', True), ('33', True)]
-PASS treff på babord/styrbord side gir soner på den siden kulene kom fra {'1', '3'}
+PASS treff på babord/styrbord side gir soner på den siden kulene kom fra {'3', '1'}
 PASS brann (4) og røyk etter hvert som HP faller, eksplosjon ved senking; brannen slukkes under vann og referansene slippes [('FX_RC_LANTERNE_LYS', True), ('FX_RC_LANTERNE_LYS', True), ('FX_RC_SKIP_BRANN1', False), ('FX_RC_SKIP_BRANN2', False), ('FX_RC_SKIP_ROYK', False), ('FX_RC_SKIP_BRANN1', False), ('FX_RC_SKIP_DOD', True), ('FX_RC_SKIP_BRANN2', False)]
 PASS referanser: hver fjernet effekt er sluppet én gang [2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 2, 1, 2, 1, 1, 2, 1, 1, 1]
 PASS treffeffekten på skipet er RCs treverk 
@@ -237,18 +237,18 @@ PASS pil ned zoomer ut (250 enheter/s, høyst 350), pil opp zoomer inn 350 / 270
 PASS zoom inn stopper på 60 
 PASS går fra roret: spillets egne verdier tilbake (zoom.min 30, BoatZoomMax 100) (30.0, 100.0)
 PASS originalen: BoatZoomMax 100, AddZOnBoat 48 
-PASS HUD ved roret: den røde kula (+0x2c8: L1 maks, L2 nå, L11 delgrense) = skipets skrog 100/100, hestestolpen = kanonvinkel 10 av 0-20 = 50 %, +0x2d8 og manaen urørt [0, 100, 100, 77, 80, 0, 100, 0, 0, 0, 0, 100, 66, 40, 0, 50]
-PASS HUD: skrog 37,2 av 100 -> kula 38/100, delgrensa i samme forhold som heltens (200/250 -> 30) (100, 38, 30)
+PASS HUD ved roret (runde 22): helsekula urørt (heltens helse), hestestolpen = kanonvinkel 10 av 0-20 = 50 % [0, 300, 250, 77, 80, 0, 100, 0, 0, 0, 0, 250, 66, 40, 0, 50]
 PASS HUD: laveste vinkel gir 1 % (så stolpen tegnes), høyeste 100 % (1, 100)
 PASS HUD: ingenting endres når du ikke står ved roret 
 PASS HUD: kroken 0x80ceeb hopper til hudstub 
 PASS HUD: 0x80d0b4 (runde 18) er urørt 
 PASS synk: ditt skip med full helse synker ikke 
+PASS synk: mannskapet (som var om bord før) fjernes når skipet ødelegges (runde 22) [3, 6, 9, 12, 0, 0, 0, 0, 0, 0] -> [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 PASS synk: helse 0 -> skipet merkes sunket, helten tas fra roret (0x52c7c0, this = helten) én gang, skipet tines (0x7079c0(båt, 0)) og får fart nedover ([(101024, 202430448)], [0.0, 0.0, -12.831999778747559], 93)
 PASS synk (21b): skipet fjernes IKKE (krasjet i spillet), det er fortsatt ditt sunkne skip []
 PASS synk (21b): tar du roret på det sunkne skipet, tas helten av igjen 
 PASS synk (21b): på bunnen (330 under) tines det ikke lenger, så parkeringa kan fryse det 0
 PASS synk: helse 3 (over synk_ved 0) synker ikke 
-PASS bare de to krokene, ny kode, konstanter og strenger endret 31104 byte
+PASS bare de to krokene, ny kode, konstanter og strenger endret 31022 byte
 resultat: 242/242 PASS
-ut /tmp/r21b.exe fd70e8d62271d9c2075e6947ba3175861e18f748432d0a17ca95444573b8bf68
+ut /tmp/r22.exe 916a8d90dd9ae4cf9364497bc8699f49978776f76083fcb63d60f6a1b7a1f6bc

@@ -401,3 +401,6 @@ Rancor: «Når mannskapet lader kanonen så skyver de den frem og tilbake på de
   Årsak til at det ikke sank (BEVIST): parkeringa 0x7abd38 → 0xf10000 fryser skipet når ingen står ved roret (raiseBodyFlag 0x7e). Farten vår ble derfor borte.
   Nå kalles spillets tining 0x7079c0(båt, 0) hver frame mens skipet synker. Kroken vår 0x7abd4d ligger etter parkeringa i samme tikk.
   Skipet fjernes ikke lenger. Det blir liggende 330 under (eller tines ikke etter 60 s), og parkeringa fryser det der. Tar helten roret på et sunket skip, tas han av med en gang. Emulator 242/242.
+- **Runde 22** (Rancor 23:33: «nå sank den. fjern crew når skipet blir ødelagt. health bar viser ikke helsen til skipet fortsatt. Jeg tror vi stryker det … holder med visuelle indikatorer»).
+  Synkingen er BEVIST i spillet. Mannskapet (mid[0..9]) fjernes med `mannbort()` i det skipet ødelegges. Helsekula viser alltid heltens helse (byttet av L[1]/L[2]/L[11] er fjernet).
+  Hestestolpen = kanonvinkelen beholdes. Skaden på skipet vises med skadelagene. Emulator 242/242 (mannskap [3,6,9,12] → alle 0).

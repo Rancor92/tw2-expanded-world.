@@ -1275,8 +1275,8 @@ def bygg_c():
         '-fno-tree-loop-distribute-patterns', '-mpreferred-stack-boundary=2', '-fno-strict-aliasing', '-fno-math-errno', '-fno-tree-vectorize', '-c', 'fiende.c', '-o', 'f.o')
     run('ld', '-m', 'elf_i386', '-T', 'l.ld', '-e', 'c_ai', 'f.o', '-o', 'f.elf'); run('objcopy', '-O', 'binary', '-R', '.t2', '-R', '.t3', 'f.elf', 'f.bin'); run('objcopy', '-O', 'binary', '-j', '.t3', 'f.elf', 'f3.bin'); run('objcopy', '-O', 'binary', '-j', '.t2', 'f.elf', 'f2.bin')
     sy = {l.split()[2]: int(l.split()[0], 16) for l in run('nm', 'f.elf').splitlines() if len(l.split()) == 3}
-    open(d_ + '/s.c', 'w').write(open(d_ + '/fiende.c').read() + '\nchar dstr_[sizeof(Data)]; char dtre_[__builtin_offsetof(Data,idtreff)]; char dmy_[__builtin_offsetof(Data,my)]; char dvs_[__builtin_offsetof(Data,vs)]; char dniv_[__builtin_offsetof(En,niva)]; char dfi_[__builtin_offsetof(Data,f_init)]; char dsp_[__builtin_offsetof(Data,sp)]; char dfl_[__builtin_offsetof(Data,fl)];'); run('gcc', '-m32', '-msse2', '-ffreestanding', '-fno-pic', '-w', '-c', 's.c', '-o', 's.o')
-    for z_ in ('dstr', 'dtre', 'dmy', 'dvs', 'dniv', 'dfi', 'dsp', 'dfl'): sy[z_] = [int(l.split()[1], 16) for l in run('nm', '-S', 's.o').splitlines() if l.endswith(' ' + z_ + '_')][0]
+    open(d_ + '/s.c', 'w').write(open(d_ + '/fiende.c').read() + '\nchar dstr_[sizeof(Data)]; char dtre_[__builtin_offsetof(Data,idtreff)]; char dmy_[__builtin_offsetof(Data,my)]; char dvs_[__builtin_offsetof(Data,vs)]; char dniv_[__builtin_offsetof(En,niva)]; char dfi_[__builtin_offsetof(Data,f_init)]; char dsp_[__builtin_offsetof(Data,sp)]; char dfl_[__builtin_offsetof(Data,fl)]; char dmid_[__builtin_offsetof(Data,mid)];'); run('gcc', '-m32', '-msse2', '-ffreestanding', '-fno-pic', '-w', '-c', 's.c', '-o', 's.o')
+    for z_ in ('dstr', 'dtre', 'dmy', 'dvs', 'dniv', 'dfi', 'dsp', 'dfl', 'dmid'): sy[z_] = [int(l.split()[1], 16) for l in run('nm', '-S', 's.o').splitlines() if l.endswith(' ' + z_ + '_')][0]
     sy['_c2'] = open(d_ + '/f2.bin', 'rb').read(); sy['_c3'] = open(d_ + '/f3.bin', 'rb').read(); return open(d_ + '/f.bin', 'rb').read(), sy
 cbin, CS = bygg_c(); c2bin = CS.pop('_c2'); c3bin = CS.pop('_c3')
 CDATA_E = CDATA + 4 * (4 + NOWN_ + 1 + 8 + 10 + 1) + 64 + 64 + 3 * 48; E_STATE = 4 * 12
@@ -2573,9 +2573,7 @@ def kallv(L):
 L0 = [0] * 20; L0[1], L0[2], L0[11], L0[3], L0[12], L0[6], L0[15], L0[4], L0[13] = 300, 250, 250, 77, 66, 0, 0, 80, 40
 sl11.mu.mem_write(G_ELEV, struct.pack('<f', 10.0)); L1 = kallv(L0)
 shp_ = rdf(sl11.mu, CDATA + CS['dmy'] + 4) if 'dmy' in CS else None
-check('HUD ved roret: den røde kula (+0x2c8: L1 maks, L2 nå, L11 delgrense) = skipets skrog 100/100, hestestolpen = kanonvinkel 10 av 0-20 = 50 %, +0x2d8 og manaen urørt', L1[1] == 100 and L1[2] == 100 and L1[11] == 100 and L1[6] == 100 and L1[15] == 50 and (L1[3], L1[12], L1[4], L1[13]) == (77, 66, 80, 40), str(L1[:16]))
-sl11.w(CDATA + CS['dmy'] + 4, struct.unpack('<I', struct.pack('<f', 37.2))[0]); L5 = kallv(L0[:2] + [250] + L0[3:11] + [200] + L0[12:])
-check('HUD: skrog 37,2 av 100 -> kula 38/100, delgrensa i samme forhold som heltens (200/250 -> 30)', (L5[1], L5[2], L5[11]) == (100, 38, 30), str((L5[1], L5[2], L5[11])))
+check('HUD ved roret (runde 22): helsekula urørt (heltens helse), hestestolpen = kanonvinkel 10 av 0-20 = 50 %', L1[6] == 100 and L1[15] == 50 and (L1[1], L1[2], L1[11], L1[3], L1[12], L1[4], L1[13]) == (300, 250, 250, 77, 66, 80, 40), str(L1[:16]))
 sl11.mu.mem_write(G_ELEV, struct.pack('<f', 0.0)); L2 = kallv(L0); sl11.mu.mem_write(G_ELEV, struct.pack('<f', 20.0)); L3 = kallv(L0)
 check('HUD: laveste vinkel gir 1 % (så stolpen tegnes), høyeste 100 %', L2[15] == 1 and L3[15] == 100, str((L2[15], L3[15])))
 sl11.w(sl11.hero + 0x140, 0); L4 = kallv(L0); check('HUD: ingenting endres når du ikke står ved roret', L4 == L0)
@@ -2587,8 +2585,10 @@ sl12 = Slag((3000, 2500), (3700, 2500)); fset(sl12, sj=0, fjern=20); av12 = []
 av12 = sl12.avstig
 kjor(sl12, 1)
 check('synk: ditt skip med full helse synker ikke', not av12 and rdu(sl12.mu, CDATA + CS['dmy'] + 8) == 0)
+mid0 = [rdu(sl12.mu, CDATA + CS['dmid'] + 4 * j_) for j_ in range(10)]
 sl12.w(CDATA + CS['dmy'] + 4, 0); t12 = sl12.t; kjor(sl12, 3)
 S12 = sl12.S
+check('synk: mannskapet (som var om bord før) fjernes når skipet ødelegges (runde 22)', any(mid0) and rdu(sl12.mu, CDATA + CS['dmy'] + 8) == 1 and all(rdu(sl12.mu, CDATA + CS['dmid'] + 4 * j_) == 0 for j_ in range(10)), str(mid0) + ' -> ' + str([rdu(sl12.mu, CDATA + CS['dmid'] + 4 * j_) for j_ in range(10)]))
 check('synk: helse 0 -> skipet merkes sunket, helten tas fra roret (0x52c7c0, this = helten) én gang, skipet tines (0x7079c0(båt, 0)) og får fart nedover', rdu(sl12.mu, CDATA + CS['dmy'] + 8) == 1 and len(av12) == 1 and av12[0][1] == sl12.hero and S12['v'][2] < -3 and sl12.tin and all(t_[1] == S12['p'] and t_[2] == 0 for t_ in sl12.tin), str((av12, S12['v'], len(sl12.tin))))
 kjor(sl12, 18.5)
 check('synk (21b): skipet fjernes IKKE (krasjet i spillet), det er fortsatt ditt sunkne skip', S12['p'] not in sl12.fjernet and rdu(sl12.mu, CDATA + CS['dmy']) == S12['p'] and rdu(sl12.mu, CDATA + CS['dmy'] + 8) == 1, str(sl12.fjernet))

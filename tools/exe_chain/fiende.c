@@ -592,9 +592,8 @@ static void kamera(int paa){ u32 T=now(); float dt=(T-D->kt)*0.001f; short (SC*k
    Ved roret på ditt RC-skip byttes de: kula = skrogets helse (c_shp / my.hp), hestestolpen = kanonvinkelen (G_ELEV mellom KEMIN og KEMAX) i prosent. Bare det som tegnes endres. */
 T3 void c_hudv(int *L){ char *h=hero(),*b=D->my.boat; float e,e0,e1; int p;
     if(!h||!b||P(h,0x140)!=b||!D->hpaa) return;
-    /* 19b: den røde kula er +0x2c8 (lag 1 = (nå - x) / maks, lag 2 opp til nå), med maks [esp+4] = L[1], nå [esp+8] = L[2], x [esp+0x2c] = L[11] = min(hud+0x538, nå).
-       +0x2d8 (L[3] / L[12]) var feil stolpe. Skipets tall settes inn med samme forhold x/nå som heltens, så kula ser ut som før. */
-    if(D->c_shp>=1){ int mx=(int)D->c_shp,n=(int)(D->my.hp+0.99f),x; if(n>mx) n=mx; x=L[2]>0?(int)((float)n*L[11]/L[2]+0.5f):n; L[1]=mx; L[2]=n; L[11]=x; }
+    /* 22 (Rancor 23:33: «health bar viser ikke helsen til skipet fortsatt. Jeg tror vi stryker det»): helsekula viser alltid heltens helse igjen.
+       Skaden på skipet ses på skadelagene (brann, røyk, hull). Hestestolpen = kanonvinkelen beholdes. */
     e0=GF(KEMIN); e1=GF(KEMAX); e=GF(G_ELEV);
     if(e1>e0){ p=(int)(100*(e-e0)/(e1-e0)+0.5f); if(p<1) p=1; if(p>100) p=100; L[6]=100; L[15]=p; } }
 __asm__(".section .t3,\"ax\",@progbits\n.globl hudstub\nhudstub:\n pushal\n lea 0x20(%esp),%eax\n push %eax\n call c_hudv\n add $4,%esp\n popal\n mov 0xc(%esp),%ecx\n test %ecx,%ecx\n jmp 0x80cef1\n.text\n");
@@ -602,7 +601,7 @@ __asm__(".section .t3,\"ax\",@progbits\n.globl hudstub\nhudstub:\n pushal\n lea 
    (standard 0) synker det som fiendene: helten tas fra roret med spillerens egen avstigning 0x52c7c0, eksplosjoner de første 6 s, ned 330 og krengning,
    og skipet fjernes etter [fiendeskip] fjern_sunket s. Gir 1 når skipet er sunket/synker (resten av oppdateringen hoppes over). */
 T3 static int senkeget(char *b,u32 T){ En *e=&D->my; char *a=P(b,0x178),*h=hero(),*s=P(b,0x24); float E[16],c[3],cx,cy,kr; int kin,ned;
-    if(!e->dead){ if(!D->c_senkpaa||e->hp>D->c_senk||!e->boat) return 0; e->dead=1; e->tdead=T; e->z0=F(b,0x60); e->hp=0; lagre(e); }
+    if(!e->dead){ if(!D->c_senkpaa||e->hp>D->c_senk||!e->boat) return 0; e->dead=1; e->tdead=T; e->z0=F(b,0x60); e->hp=0; lagre(e); mannbort(); D->nmann=0; }   /* 22: mannskapet fjernes når skipet ødelegges */
     /* 21b (Rancor 23:19: «skipet sank ikke … prøvde ta kontroll på nytt så crasha spillet»): parkeringa (0x7abd38 / 0xf10000) frøs skipet uten fører,
        så farten nedover ble borte. Skipet tines nå hver frame mens det synker (0x7079c0(båt, 0), samme som spillet gjør), og blir IKKE fjernet
        (krasjlogg: kall til NULL fra båtkoden 0x7abdc8 etter at ditt skip var fjernet). Et sunket skip kan ikke styres: helten tas av med en gang. */
