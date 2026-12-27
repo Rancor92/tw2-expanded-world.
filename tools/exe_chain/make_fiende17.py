@@ -1275,8 +1275,8 @@ def bygg_c():
         '-fno-tree-loop-distribute-patterns', '-mpreferred-stack-boundary=2', '-fno-strict-aliasing', '-fno-math-errno', '-fno-tree-vectorize', '-c', 'fiende.c', '-o', 'f.o')
     run('ld', '-m', 'elf_i386', '-T', 'l.ld', '-e', 'c_ai', 'f.o', '-o', 'f.elf'); run('objcopy', '-O', 'binary', '-R', '.t2', '-R', '.t3', 'f.elf', 'f.bin'); run('objcopy', '-O', 'binary', '-j', '.t3', 'f.elf', 'f3.bin'); run('objcopy', '-O', 'binary', '-j', '.t2', 'f.elf', 'f2.bin')
     sy = {l.split()[2]: int(l.split()[0], 16) for l in run('nm', 'f.elf').splitlines() if len(l.split()) == 3}
-    open(d_ + '/s.c', 'w').write(open(d_ + '/fiende.c').read() + '\nchar dstr_[sizeof(Data)]; char dtre_[__builtin_offsetof(Data,idtreff)]; char dmy_[__builtin_offsetof(Data,my)]; char dvs_[__builtin_offsetof(Data,vs)]; char dniv_[__builtin_offsetof(En,niva)]; char dfi_[__builtin_offsetof(Data,f_init)]; char dsp_[__builtin_offsetof(Data,sp)]; char dfl_[__builtin_offsetof(Data,fl)]; char dmid_[__builtin_offsetof(Data,mid)];'); run('gcc', '-m32', '-msse2', '-ffreestanding', '-fno-pic', '-w', '-c', 's.c', '-o', 's.o')
-    for z_ in ('dstr', 'dtre', 'dmy', 'dvs', 'dniv', 'dfi', 'dsp', 'dfl', 'dmid'): sy[z_] = [int(l.split()[1], 16) for l in run('nm', '-S', 's.o').splitlines() if l.endswith(' ' + z_ + '_')][0]
+    open(d_ + '/s.c', 'w').write(open(d_ + '/fiende.c').read() + '\nchar dstr_[sizeof(Data)]; char dtre_[__builtin_offsetof(Data,idtreff)]; char dmy_[__builtin_offsetof(Data,my)]; char dvs_[__builtin_offsetof(Data,vs)]; char dniv_[__builtin_offsetof(En,niva)]; char dfi_[__builtin_offsetof(Data,f_init)]; char dsp_[__builtin_offsetof(Data,sp)]; char dfl_[__builtin_offsetof(Data,fl)]; char dmid_[__builtin_offsetof(Data,mid)]; char dvl_[__builtin_offsetof(Data,vl)];'); run('gcc', '-m32', '-msse2', '-ffreestanding', '-fno-pic', '-w', '-c', 's.c', '-o', 's.o')
+    for z_ in ('dstr', 'dtre', 'dmy', 'dvs', 'dniv', 'dfi', 'dsp', 'dfl', 'dmid', 'dvl'): sy[z_] = [int(l.split()[1], 16) for l in run('nm', '-S', 's.o').splitlines() if l.endswith(' ' + z_ + '_')][0]
     sy['_c2'] = open(d_ + '/f2.bin', 'rb').read(); sy['_c3'] = open(d_ + '/f3.bin', 'rb').read(); return open(d_ + '/f.bin', 'rb').read(), sy
 cbin, CS = bygg_c(); c2bin = CS.pop('_c2'); c3bin = CS.pop('_c3')
 CDATA_E = CDATA + 4 * (4 + NOWN_ + 1 + 8 + 10 + 1) + 64 + 64 + 3 * 48; E_STATE = 4 * 12
@@ -2651,15 +2651,25 @@ check('vendor: Create av noe annet (RC_SKONNERT_01) gir ingen butikk og samme re
 sl16.w(o16 + 0xc, rdu(sl16.mu, o16 + 0xc)); n16 = len(sl16.butikk); sl16.mu.reg_write(UC_X86_REG_EAX, 0)
 check('vendor: kroken 0x8f6d54 er jmp vendstub + 3 nop, 0x8f6d5c (xor eax,eax) urørt', new[off(VENDK)] == 0xe9 and struct.unpack_from('<i', new, off(VENDK) + 1)[0] + VENDK + 5 == CS['vendstub'] and bytes(new[off(VENDK) + 5:off(VENDK) + 10]) == b'\x90\x90\x90\x33\xc0')
 # 24c: samtale med handleren åpner handelsvinduet; andre samtaleenheter går videre som før
-def tale16(q, u):
+def tale16(q, u, ra=0x64dead, h=None):
     for adr_, reg_ in ((0x62ea9a, b'\xb8\x9a\x00\x00\x00'), (0x62ea8a, b'\xbb\x8a\x00\x00\x00')):
         q.mu.mem_write(adr_, reg_ + b'\xe9' + struct.pack('<i', STOP - (adr_ + 10)))
     pl_ = q.h.alloc(16); p4_ = q.h.alloc(16); arr_ = q.h.alloc(16); q.w(pl_ + 4, p4_); q.w(arr_, pl_); q.w(0xd6d42c, 0); q.w(0xd6da34, 1); q.w(0xd6da30, arr_)
-    sp_ = STACK + 0x80000; q.mu.reg_write(UC_X86_REG_ESP, sp_); q.mu.reg_write(UC_X86_REG_ESI, u); q.mu.reg_write(UC_X86_REG_EAX, 0); q.mu.reg_write(UC_X86_REG_EBX, 0); n0 = len(q.butikk)
+    sp_ = STACK + 0x80000; q.mu.mem_write(sp_, struct.pack('<3I', 0x11, 0x22, ra)); q.mu.reg_write(UC_X86_REG_ESP, sp_); q.mu.reg_write(UC_X86_REG_ESI, u); q.mu.reg_write(UC_X86_REG_EDI, q.hero if h is None else h); q.mu.reg_write(UC_X86_REG_EAX, 0); q.mu.reg_write(UC_X86_REG_EBX, 0); n0 = len(q.butikk)
     q.mu.emu_start(TALEK, STOP, count=400000)
     return q.mu.reg_read(UC_X86_REG_EAX), q.mu.reg_read(UC_X86_REG_EBX), q.mu.reg_read(UC_X86_REG_ECX), q.mu.reg_read(UC_X86_REG_ESP) - sp_, q.mu.reg_read(UC_X86_REG_ESI), q.butikk[n0:], p4_
 r16 = tale16(sl16, o16)
 check('samtale (24c): handleren med butikk -> handelsvinduet åpnes (0x85fa50([spiller+4], 0, handleren)), retur 1 via 0x62ea9a, stakk og esi urørt', r16[0] == 0x9a and r16[3] == 0 and r16[4] == o16 and r16[5] == [('dialog', r16[6], 0, o16)], str(r16[:6]))
+sl16.w(o16 + 0x3f4, 0x5678); r16h = tale16(sl16, o16, ra=0x65740a); sl16.t += 3000
+check('samtale (24d): markørsjekken (fra 0x657405) åpner IKKE vinduet, går videre som før', r16h[1] == 0x8a and r16h[2] == 0x5678 and r16h[5] == [], str(r16h[:6]))
+r16k = tale16(sl16, o16, h=o16b); sl16.t += 3000
+check('samtale (24d): en annen enhet enn helten som snakker med handleren åpner IKKE vinduet', r16k[1] == 0x8a and r16k[5] == [], str(r16k[:6]))
+r16o = tale16(sl16, o16); r16c = tale16(sl16, o16)
+check('samtale (24d): rett etter et trykk (under 2 s) åpnes det ikke på nytt', r16o[0] == 0x9a and r16c[1] == 0x8a and r16c[5] == [], str(r16c[:6]))
+sl16.t += 3000; r16n = tale16(sl16, o16, ra=0x64df91)
+check('samtale (24d): nettversjonen av trykket (retur 0x64df91) åpner vinduet', r16n[0] == 0x9a and len(r16n[5]) == 1, str(r16n[:6]))
+vl16 = sl16.mu.mem_read(CDATA + CS['dvl'], 48); print('vendorlogg', struct.unpack('<10i2I', vl16))
+check('vendor-logg: handleren laget, butikk finnes, åpnet 3 ganger', struct.unpack('<10i2I', vl16)[1] >= 1 and struct.unpack('<10i2I', vl16)[2] == 1 and struct.unpack('<10i2I', vl16)[8] == 3)
 sl16.w(o16b + 0x3f4, 0x1234); r16b = tale16(sl16, o16b)
 check('samtale (24c): annen samtaleenhet -> som før (ecx = unit+0x3f4, videre ved 0x62ea8a), ingen dialog', r16b[1] == 0x8a and r16b[2] == 0x1234 and r16b[3] == 0 and r16b[5] == [], str(r16b[:6]))
 check('bare de to krokene, ny kode, konstanter og strenger endret', set(diff) <= allowed, '%d byte' % len(diff))

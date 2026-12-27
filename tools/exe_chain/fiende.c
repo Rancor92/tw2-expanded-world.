@@ -30,7 +30,7 @@ typedef struct { char *sek; int init; u32 tprev; u32 seed; char *own[NO]; int no
                  struct { char *b; u32 t; int id[6]; int lid[2]; char *lfx[2]; float lx[2][3], lq[2][3], lu[2][3]; u32 lt; int lok; } ks[NKS]; u32 ktp; int idlys;
                  int p_init,p_min,p_max,p_el; struct { u32 m; int n; int r[12][5]; } pl;
                  int f_init,f_sj,f_maks,f_pause,f_fjern,f_avst; char *fsek; u32 ft; char *sp[4]; struct { u32 m; int n; int r[16][6]; } fl;
-                 char *sfx[NKS][4]; int idsp[4], spon[NKS]; u32 snext[NKS][4]; int sint, c_senk, c_senkpaa, c_ksperr, c_kro; u32 tkamp; int nsperr, nvend, ntale;
+                 char *sfx[NKS][4]; int idsp[4], spon[NKS]; u32 snext[NKS][4]; int sint, c_senk, c_senkpaa, c_ksperr, c_kro; u32 tkamp; int nsperr, nvend, ntale; struct { int m, laget, butikk, v0, v1, v2, nett, n, ntale, vare; u32 ra, t; } vl;
                  float kz,kmax,kmin0,kbmax0; int kin,kopp,kned,kfart,kakt; u32 kt;
                  int hinit,hpaa,hx,hy,hsk; char *htex[2]; int hn; struct { int a,b,c,d,e,f,g,h; } hco[5]; struct { u32 m; int n,hud[4],r2d8[4],r2fc[4],r0[4],tex[4]; } hl; } Data;
 #define D ((Data*)DATA)
@@ -636,32 +636,39 @@ __asm__(".section .t3,\"ax\",@progbits\n.globl avstub\navstub:\n push %ecx\n cal
    0x8b5bf0(unit, navn, 0, antall) for hver vare (som ec.AddObjectToShop), og 0x8af530(unit,1) (som ec.EnableShop 1).
    Antall fra skip.ini [handel] kanonkuler (300) og mannskap (20). */
 static const char VN0[] T3D="RC_SHIP_VENDOR"; static const char VN1[] T3D="RC_CANNONBALL"; static const char VN2[] T3D="RC_CREW";
-static const char VS0[] T3D="handel"; static const char VS1[] T3D="kanonkuler"; static const char VS2[] T3D="mannskap";
+static const char VS0[] T3D="handel"; static const char VLF[] T3D="RCMusket\\vendor.bin"; static const char VS1[] T3D="kanonkuler"; static const char VS2[] T3D="mannskap";
 T3 void c_vend(char *o){ int id,h,kk;
     if(!o) return;
     id=((int(*)(const char*))LOOKUP)(VN0); if(id<=0||I(o,0xc)!=id||P(o,0x198)) return;
     h=((int(SC*)(const char*))G(GMH))((const char*)S_K32); kk=h?((int(SC*)(int,const char*))G(GPA))(h,(const char*)S_GPPI):0;
     ((void(SC*)(char*,int,int,int))0x8af360)(o,1,1,1);
-    if(!P(o,0x198)) return;
-    ((void(SC*)(char*,const char*,int,int))0x8b5bf0)(o,VN1,0,ini(kk,VS0,VS1,300));
-    ((void(SC*)(char*,const char*,int,int))0x8b5bf0)(o,VN2,0,ini(kk,VS0,VS2,20));
+    D->vl.m=0x444e4556; D->vl.laget++; D->vl.butikk=P(o,0x198)?1:0; D->vl.v0=D->vl.v1=D->vl.v2=-1;
+    if(!P(o,0x198)){ stegfil(&D->vl,1,VLF,sizeof(D->vl)); return; }
+    D->vl.v0=I(P(o,0x198),8);
+    ((void(SC*)(char*,const char*,int,int))0x8b5bf0)(o,VN1,0,ini(kk,VS0,VS1,300)); D->vl.v1=I(P(o,0x198),8);
+    ((void(SC*)(char*,const char*,int,int))0x8b5bf0)(o,VN2,0,ini(kk,VS0,VS2,20)); D->vl.v2=I(P(o,0x198),8); D->vl.nett=G(0xddc6f4)?1+(G(0xdd4aa8)?2:0)+(I((char*)G(0xddc6f4),0xbc)?4:0):0;
     ((void(SC*)(char*,int))0x8af530)(o,1);
     /* 24b (Rancor 00:20: «ship vendor kan ikke samhandles med»): som byens handelsmenn (0x6069a0) merkes han som samtaleenhet, verdi 0 (ec.SetIsDialogUnit -> 0x8b26e0 -> unit+0x360) */
     ((void(SC*)(char*,int))0x8b26e0)(o,0);
-    D->nvend++; }
+    D->nvend++; stegfil(&D->vl,1,VLF,sizeof(D->vl)); }
 __asm__(".section .t3,\"ax\",@progbits\n.globl vendstub\nvendstub:\n call 0x59b250\n push %eax\n push %eax\n call c_vend\n add $4,%esp\n pop %eax\n ret $0x1c\n.text\n");
 /* 24c (Rancor 00:28: «ikonet dukker opp, men ingenting skjedde da jeg trykket på det»). Samtale med en samtaleenhet (0x62e9..): spillet kaller
    unit+0x3f4 (samtaleobjektet quest-systemet gir NPC-er) ->vt+0x54(helten). Handleren har ikke det. Kroken 0x62ea84 -> talestub -> c_tale(unit):
    er det en RC_SHIP_VENDOR med butikk, åpnes handelsvinduet slik ec.OpenHeroDialog gjør med valgt enhet (0x747ec6: 0x85fa50([spiller+4], 0, unit)
    -> 0x428640(idx)+0x24 ->vt+0x260(unit,1,1,0)), og samtalen regnes som utført (retur 1). Ellers som før. */
-T3 int c_tale(char *u){ int id,idx; char *pl;
+T3 int c_tale(char *u,char *h,u32 ra){ int id,idx; char *pl;
     if(!u) return 0;
     id=((int(*)(const char*))LOOKUP)(VN0); if(id<=0||I(u,0xc)!=id||!P(u,0x198)) return 0;
+    D->vl.ra=ra; D->vl.n++;
+    /* 24d (Rancor 00:40: «trade vinduet popper opp umiddelbart, umulig å lukke»): 0x62e980 kalles også for markøren hver gang (0x657405).
+       Bare spillerens trykk (retur til 0x64dead eller 0x64df91, nettversjonen) med helten som den som snakker åpner vinduet, høyst én gang per 2 s. */
+    if((ra!=0x64dead&&ra!=0x64df91)||h!=hero()||now()-D->vl.t<2000) return 0;
     idx=G(0xd6d42c); if(idx<0||idx>=G(0xd6da34)) return 0;
     pl=P((char*)G(0xd6da30),4*idx); if(!pl||!P(pl,4)) return 0;
+    D->vl.t=now(); D->vl.vare=I(P(u,0x198),8);
     ((void(SC*)(char*,int,char*))0x85fa50)(P(pl,4),0,u);
-    D->ntale++; return 1; }
-__asm__(".section .t3,\"ax\",@progbits\n.globl talestub\ntalestub:\n pushal\n push %esi\n call c_tale\n add $4,%esp\n mov %eax,28(%esp)\n popal\n test %eax,%eax\n jnz 1f\n mov 0x3f4(%esi),%ecx\n jmp 0x62ea8a\n1:\n jmp 0x62ea9a\n.text\n");
+    D->ntale++; D->vl.ntale=D->ntale; stegfil(&D->vl,1,VLF,sizeof(D->vl)); return 1; }
+__asm__(".section .t3,\"ax\",@progbits\n.globl talestub\ntalestub:\n pushal\n pushl 40(%esp)\n push %edi\n push %esi\n call c_tale\n add $12,%esp\n mov %eax,28(%esp)\n popal\n test %eax,%eax\n jnz 1f\n mov 0x3f4(%esi),%ecx\n jmp 0x62ea8a\n1:\n jmp 0x62ea9a\n.text\n");
 /* sunket fiende: borte fra spillet f_fjern sekunder etter at den gikk ned */
 T2 static void fjern(En *e){ char *b=e->boat; I(b,4)++; slippe(e); flogg(7,0,0,0,0); fobj_bort(b); rel(b); }
 
