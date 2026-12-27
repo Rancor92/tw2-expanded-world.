@@ -252,7 +252,7 @@ static void start(void){
       D->kmax=av>=60?(float)av:350; D->kz=(float)ini(k,"kamera","start",250); if(D->kz>D->kmax) D->kz=D->kmax; if(D->kz<60) D->kz=60;
       D->kopp=ini(k,"kamera","tast_inn",0x26); D->kned=ini(k,"kamera","tast_ut",0x28); D->kfart=ini(k,"kamera","fart",250); D->kin=1;
       if(ho>=0) GF(0xd71788)=(float)ho; }
-    D->hpaa=ini(k,"hud","paa",1); D->hx=ini(k,"hud","x",88); D->hy=ini(k,"hud","y",72); D->hsk=ini(k,"hud","storrelse",260);
+    D->hpaa=ini(k,"hud","paa",1); D->hx=ini(k,"hud","flytt_x",0); D->hy=ini(k,"hud","flytt_y",0); D->hsk=ini(k,"hud","storrelse",260);
     D->c_lyd=ini(k,"lyd","paa",1); D->c_vol=ini(k,"lyd","volum",70); if(D->c_vol<0) D->c_vol=0; if(D->c_vol>200) D->c_vol=200;
     if(D->c_hp<1) D->c_hp=1; if(D->c_v<1) D->c_v=900;
 }
@@ -614,9 +614,10 @@ T3 void c_hud(char *hud){ char *h=hero(),*b=D->my.boat; int k,x,y,s,W,H; float f
     if(!D->htex[0]||!D->htex[1]) return;
     if(D->hl.n<3){ int j; D->hl.m=0x44554848; D->hl.n++; for(j=0;j<4;j++){ D->hl.hud[j]=I(hud,0x24+4*j); D->hl.r2d8[j]=I(hud,0x2d8+4*j); D->hl.r2fc[j]=I(hud,0x2fc+4*j); }
         D->hl.tex[0]=I(D->htex[0],0x58); D->hl.tex[1]=I(D->htex[0],0x5c); D->hl.tex[2]=I(D->htex[1],0x58); D->hl.tex[3]=I(D->htex[1],0x5c); }
-    W=I(hud,0x2c)-I(hud,0x24); H=I(hud,0x30)-I(hud,0x28); if(W<200||H<200) return;
+    /* 18c: tegnerommet er skjermpiksler, ikke HUD-rektet (+0x24 var 2560x1440 på en 5120x1440-skjerm). Hjulet settes til venstre for heltens helsekule (+0x2d8), bunnen i flukt. */
+    W=I(hud,0x2e0)-I(hud,0x2d8); H=I(hud,0x30)-I(hud,0x28); if(W<=0||H<200) return;
     s=H*D->hsk/1080; if(s<10) s=10;                                  /* hjulets størrelse i piksler (skip.ini [hud] storrelse ved 1080 linjer) */
-    x=I(hud,0x24)+W*D->hx/100-s/2; y=I(hud,0x28)+H*D->hy/100-s/2;
+    x=I(hud,0x2d8)-s-s/10+D->hx*H/1080; y=I(hud,0x2e4)-s+D->hy*H/1080;
     l=G(G_LADE)?G(G_LADE):10000;
     f[0]=1; f[1]=clamp((float)(T-G(G_COOLL))/l,0,1); f[2]=clamp((float)(T-G(G_COOLR))/l,0,1);
     f[3]=D->c_shp>0?clamp(D->my.hp/D->c_shp,0,1):0; f[4]=D->nmann>0?clamp(D->nmann/6.0f,0,1):0;

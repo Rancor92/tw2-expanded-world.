@@ -362,3 +362,6 @@ Rancor: «Når mannskapet lader kanonen så skyver de den frem og tilbake på de
   Vi ga 1, og da ble flatene 100–362 ganger for store. RC har N som femte tall i texture-linja (259 for ringene, 100 for stolpene). Nå 1/362, 1/259, 1/259, 1/100, 1/100.
   Plasseringen: hjulets hjørne havnet ca. (2090, 870) på 5120×1440 (skjermbildet halvert), ikke ved 88 %/72 %. HUD-rektet (+0x24) er altså ikke hele skjermen.
   `RCMusket\hud.bin` (HHUD) logger nå hud-rektet, heltestolpens rekt (+0x2d8), hestestolpens rekt (+0x2fc), hjulets rekt og teksturstørrelsene. ANTATT: at det svarte var del av de for store flatene, ikke manglende gjennomsiktighet.
+- **18c** (Rancor 19:54: «den registrerte kanonskuddene mine, men ser fortsatt ikke bra ut». Skjermbildet viser riktig størrelse, men en svart firkant midt på skjermen). Fra hud.bin (BEVIST): HUD-rektet er (0, 0, 2560, 1440), men heltens helsekule (+0x2d8) er (4778, 1188, 4906, 1420).
+  Tegningen skjer altså i ekte skjermpiksler, og HUD-rektet er ikke referansen. Hjulet står nå til venstre for helsekula med bunnen i flukt. skip.ini `flytt_x` / `flytt_y` (piksler ved 1080 linjer) erstatter x / y.
+  Den svarte firkanten: RCs HUD2.dds og DIALOGS.dds er ukomprimert A8R8G8B8. De pakkes nå som DXT5 med alfa (ANTATT årsak: at TW2s HUD-tegning ikke tar alfa fra det formatet). Emulator 235/235.

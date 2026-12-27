@@ -2569,7 +2569,7 @@ for a_, n_, cb_ in ((0x968dd0, 0, htex), (0x8124d0, 0, hcop), (0x807cd0, 0x18, h
 from unicorn import UC_HOOK_CODE
 sl11.mu.hook_add(UC_HOOK_CODE, lambda mu_, ad, sz, ud: sl11.hook[ad]() if ad in sl11.hook else None, None, min(sl11.hook), max(sl11.hook) + 1)
 sl11.t += 32; sl11.tikk(sl11.S)
-hud_ = sl11.h.alloc(0x600); sl11.w(hud_ + 0x24, 0, 0, 1920, 1080)
+hud_ = sl11.h.alloc(0x600); sl11.w(hud_ + 0x24, 0, 0, 2560, 1440); sl11.w(hud_ + 0x2d8, 4778, 1188, 4906, 1420)
 def kallhud():
     sp_ = STACK + 0x80000; sl11.mu.mem_write(sp_, struct.pack('<II', STOP, hud_)); sl11.mu.reg_write(UC_X86_REG_ESP, sp_); sl11.mu.emu_start(CS['c_hud'], STOP, count=2000000)
 sl11.w(G_COOLL, sl11.t - 5000); sl11.w(G_COOLR, sl11.t - 20000); sl11.w(G_LADE, 10000); kallhud()
@@ -2579,7 +2579,7 @@ check('HUD: to RC-teksturer lastet (RC_HUD2, RC_DIALOGS) med (0, 0, 1), fem coor
 check('HUD: fem deler tegnet med 0x807cd0 (this = hud): hjul, venstre/høyre omlading, skrog, mannskap', len(B) == 5 and all(b_[0] == hud_ for b_ in B) and [b_[3] for b_ in B] == [(0, 0, 362, 362), (264, 504, 524, 764), (264, 504, 524, 764), (940, 688, 952, 694), (940, 708, 952, 714)], str([b_[3] for b_ in B]))
 if len(B) == 5:
     check('HUD: andelene: venstre 5/10 s = 0,5, høyre ferdig ladd = 1, hjulet 1, start 0', abs(B[1][6] - 0.5) < 0.01 and B[2][6] == 1.0 and B[0][6] == 1.0 and all(b_[5] == 0.0 for b_ in B), str([round(b_[6], 3) for b_ in B]))
-    r0 = B[0][1]; check('HUD: plass nede til høyre (x 88 %, y 72 % av 1920x1080), 260 piksler; ringene inne i hjulet', r0 == (1559, 647, 1819, 907) and B[1][1][0] > r0[0] and B[1][1][2] < r0[2], str(r0) + ' ' + str(B[1][1]))
+    r0 = B[0][1]; check('HUD: plass til venstre for helsekula (+0x2d8, målt i spillet 4778,1188-4906,1420), bunnen i flukt, 346 piksler ved 1440 linjer; ringene inne i hjulet', r0 == (4778 - 346 - 34, 1420 - 346, 4778 - 34, 1420) and B[1][1][0] > r0[0] and B[1][1][2] < r0[2], str(r0) + ' ' + str(B[1][1]))
 n0 = len(hlog['bar']); sl11.w(sl11.hero + 0x140, 0); kallhud(); check('HUD: ingenting når du ikke står ved roret', len(hlog['bar']) == n0)
 check('HUD: kroken 0x80d0b4 hopper til hudstub', struct.unpack_from('<i', new, off(0x80d0b4) + 1)[0] + 0x80d0b4 + 5 == CS['hudstub'] and new[off(0x80d0b4)] == 0xe9)
 diff = [i for i in range(len(orig)) if orig[i] != new[i]]

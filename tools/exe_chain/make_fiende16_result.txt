@@ -239,9 +239,9 @@ PASS originalen: BoatZoomMax 100, AddZOnBoat 48
 PASS HUD: to RC-teksturer lastet (RC_HUD2, RC_DIALOGS) med (0, 0, 1), fem coords tolket av TW2s egen tolker (skala 1/362, 1/259, 1/259, 1/100, 1/100 som RC, nullterminert) [(b'Textures\\Interface\\RC_HUD2.dds', 0, 0, 1, 202439872), (b'Textures\\Interface\\RC_DIALOGS.dds', 0, 0, 1, 202440000)]
 PASS HUD: fem deler tegnet med 0x807cd0 (this = hud): hjul, venstre/høyre omlading, skrog, mannskap [(0, 0, 362, 362), (264, 504, 524, 764), (264, 504, 524, 764), (940, 688, 952, 694), (940, 708, 952, 714)]
 PASS HUD: andelene: venstre 5/10 s = 0,5, høyre ferdig ladd = 1, hjulet 1, start 0 [1.0, 0.5, 1.0, 1.0, 0.833]
-PASS HUD: plass nede til høyre (x 88 %, y 72 % av 1920x1080), 260 piksler; ringene inne i hjulet (1559, 647, 1819, 907) (1584, 677, 1770, 863)
+PASS HUD: plass til venstre for helsekula (+0x2d8, målt i spillet 4778,1188-4906,1420), bunnen i flukt, 346 piksler ved 1440 linjer; ringene inne i hjulet (4398, 1074, 4744, 1420) (4431, 1114, 4679, 1362)
 PASS HUD: ingenting når du ikke står ved roret 
 PASS HUD: kroken 0x80d0b4 hopper til hudstub 
-PASS bare de to krokene, ny kode, konstanter og strenger endret 32027 byte
+PASS bare de to krokene, ny kode, konstanter og strenger endret 32026 byte
 resultat: 235/235 PASS
-ut /tmp/r18b.exe ab74411d3eb347d36ad1c653a49e4b495276924b48e437819ad90aa5fe512b89
+ut /tmp/r18c.exe 6cb88552ad2fc1ec367ffce6500d65594ef84388d5a4d6f45a104d129bf9545f
