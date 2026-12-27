@@ -29,7 +29,7 @@ PASS C-koden passer 26848 byte
 PASS C-områdene er ledige (0xf15300-0xf1bd00), og fiendedataene (FD, 0x2f4 byte brukt) slutter før 
 PASS dataene får plass (0xf3c000-0xf3d000) 3944 byte
 PASS C-del 2 (.t2) passer og området var ledig 2000 byte
-PASS C-del 3 (.t3, HUD) passer og området var ledig 1301 byte
+PASS C-del 3 (.t3, HUD) passer og området var ledig 1267 byte
 PASS HUD-kroken: originalbyte 8b4c240c85c9 0f8e ved 0x80ceeb 
 PASS krok ved 0x525a88: spillets eget kall til skadeskriptet, og skytteren leses fra [ebp+0x10] like etter (0x525b37) 
 PASS fiendekoden passer 573 byte
@@ -104,7 +104,7 @@ PASS treffeffekten kommer på fiendeskipet (før: i feil sektor, 5120 unna) [497
 PASS munningen til dine skudd ligger ved skipet ditt i riktig sektor [5003, 5006, 4997]
 PASS senket: synker over 300 enheter og skyter ikke z -455
 PASS skadelag: festet til fiendeskipet, nivå 1 -> 3 i truffet sone, gammelt lag fjernes [('31', False), ('11', False), ('12', False), ('32', False), ('13', True), ('33', True)]
-PASS treff på babord/styrbord side gir soner på den siden kulene kom fra {'3', '1'}
+PASS treff på babord/styrbord side gir soner på den siden kulene kom fra {'1', '3'}
 PASS brann (4) og røyk etter hvert som HP faller, eksplosjon ved senking; brannen slukkes under vann og referansene slippes [('FX_RC_LANTERNE_LYS', True), ('FX_RC_LANTERNE_LYS', True), ('FX_RC_SKIP_BRANN1', False), ('FX_RC_SKIP_BRANN2', False), ('FX_RC_SKIP_ROYK', False), ('FX_RC_SKIP_BRANN1', False), ('FX_RC_SKIP_DOD', True), ('FX_RC_SKIP_BRANN2', False)]
 PASS referanser: hver fjernet effekt er sluppet én gang [2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 2, 1, 2, 1, 1, 2, 1, 1, 1]
 PASS treffeffekten på skipet er RCs treverk 
@@ -117,8 +117,8 @@ PASS lagt inntil fjellvegg: kommer seg ut og skyter avstand start 806 slutt 731,
 PASS kinematisk (parkert) skip: flyttes ikke, ingen feil avstand start 700 slutt 700, tilstander [2], salver 3, treff på deg 7, helse 720
 PASS et skip helten har styrt, blir aldri fiende igjen 
 PASS fienden fjernes fra verden: plassen og referansen slippes 
-PASS runde 20: når et treff tar resten av heltens helse, kalles spillets død 0x513000 (this = helten) én gang, og helsa blir 0 [(131808, 202430432, 1)] hp 0
-PASS vanlig seiling med brattest målte bremsing (13 per s): ingen skade {'boat': 202428080, 'hp': 100.0, 'dead': 0}
+PASS runde 20: når et treff tar resten av heltens helse, kalles spillets død 0x513000 (this = helten) én gang, og helsa blir 0 [(131808, 202430448, 1)] hp 0
+PASS vanlig seiling med brattest målte bremsing (13 per s): ingen skade {'boat': 202428096, 'hp': 100.0, 'dead': 0}
 PASS helten på RC-skip: res1 = 1 i tilstandsmaskinen 
 PASS ror -> res1: rett 1, styrbord 3, babord 2, med dødgang så det ikke hakker [1, 1, 3, 3, 1, 1, 2, 2, 1, 3, 2, 1]
 PASS bråstopp i 130: ett støt, 20-30 i skade, lagret på skipet 74.91120147705078 {b'RC_SKIP_EIER': b'1', b'RC_SKIP_HP': b'0075', b'RC_SKIP_SONER': b'100000'}
@@ -126,9 +126,9 @@ PASS skadelag i baugen på ditt skip
 PASS bråstopp i 50: mindre skade 92.51119995117188
 PASS tar roret / kort brudd: hver bråstopp gir bare ett støt 1
 PASS kjører opp på en strand: støt og deretter skraping (1 om gangen) 8 poster, hp 77
-PASS lastet spill, helten står på land: ditt skip er IKKE fiende, helsa og skadelagene er tilbake {'boat': 202428080, 'hp': 77.0, 'dead': 0}
+PASS lastet spill, helten står på land: ditt skip er IKKE fiende, helsa og skadelagene er tilbake {'boat': 202428096, 'hp': 77.0, 'dead': 0}
 PASS tar roret igjen: samme helse 
-PASS helse 10 og hardt støt: helse 0 lagret, skipet synker (runde 21, før: vrak med firte seil), helten tas fra roret, farten dør ut, kanonene skyter ikke {'boat': 202428080, 'hp': 0.0, 'dead': 1}, fart 0.0, skudd 5/5
+PASS helse 10 og hardt støt: helse 0 lagret, skipet synker (runde 21, før: vrak med firte seil), helten tas fra roret, farten dør ut, kanonene skyter ikke {'boat': 202428096, 'hp': 0.0, 'dead': 1}, fart 0.0, skudd 5/5
 PASS det synkende skipet brenner 
 PASS fiendens treff går også ut over skipet ditt (3 per kule) 15 treff, hp 55
 PASS ingen tekst fra lageret blir liggende 
@@ -212,8 +212,8 @@ PASS andre fiender, ukjent skytter og andre mål er urørt
 PASS de to andre svarene fra skriptet går urørt videre (7, 1)
 PASS skip.ini [pirat] min/maks/elite virker 
 PASS loggen RCMusket\pirat.bin: treff 1, pirat 1, helse 2000, 9 -> 500 [b'RCMusket\\pirat.bin', b'PIRT\x01\x00\x00\x00\x01\x00\x00\x00\x01\x00\x00\x00\xd0\x07\x00\x00\t\x00\x00\x00\xf4\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00']
-PASS sektorbytte østover A -> B: nytt RC_SKONNERT_01 i nabosektoren C foran (ikke A bak) [('0xc10f1e0', b'RC_SKONNERT_01')] [(100064, 8, 1, 700, 2500, -246)]
-PASS plassen: kanten mot spilleren (x 700 i C), samme y, på flytehøyden til skipet ditt; parametrene som Create (0, 1, -1, 1) (202437088, b'RC_SKONNERT_01', (700.0, 2500.0, -126.0), [0, 1, 4294967295, 1])
+PASS sektorbytte østover A -> B: nytt RC_SKONNERT_01 i nabosektoren C foran (ikke A bak) [('0xc10f1f0', b'RC_SKONNERT_01')] [(100064, 8, 1, 700, 2500, -246)]
+PASS plassen: kanten mot spilleren (x 700 i C), samme y, på flytehøyden til skipet ditt; parametrene som Create (0, 1, -1, 1) (202437104, b'RC_SKONNERT_01', (700.0, 2500.0, -126.0), [0, 1, 4294967295, 1])
 PASS det nye skipet huskes (referanse +1) 
 PASS ingen nye skip uten nytt sektorbytte 
 PASS vestover B -> A: eneste nabo (B) ligger bak, ingen skip [(100064, 4, 0, 0, 0, 0)]
@@ -222,7 +222,7 @@ PASS sjanse 0: ingen skip
 PASS pause 30 s: skip nummer to kommer ikke rett etter det første [(100064, 8, 1, 700, 2500, -246), (101128, 9, 0, 10240, 0, 0), (101128, 2, 1064, 0, 0, 0), (101192, 2, 1128, 0, 0, 0)]
 PASS naboen er land: ingen skip (kode 6) [(100064, 6, 1, 5140, 2500, -246)]
 PASS høydekartet til naboen er ikke lastet: ingen skip (ukjent grunn) 
-PASS aldri engasjert og to sektorer unna: fjernes fra verden og slippes ['0xc190350']
+PASS aldri engasjert og to sektorer unna: fjernes fra verden og slippes ['0xc190360']
 PASS (fjerning) fienden er senket 
 PASS sunket skip fjernes fra verden ca. 20 s etter senking (vt+0x90), effekter og referanser sluppet fjernet etter 20032 ms[('FX_RC_SKIP_DOD', True, 118912)]
 PASS sprut: ingen ved stillstand 
@@ -244,9 +244,11 @@ PASS HUD: ingenting endres når du ikke står ved roret
 PASS HUD: kroken 0x80ceeb hopper til hudstub 
 PASS HUD: 0x80d0b4 (runde 18) er urørt 
 PASS synk: ditt skip med full helse synker ikke 
-PASS synk: helse 0 -> skipet merkes sunket, helten tas fra roret (0x52c7c0, this = helten) én gang, og skipet får fart nedover ([(101024, 202430432)], [0.0, 0.0, -12.831999778747559])
-PASS synk: skipet fjernes ca. 20 s etter (vt+0x90), og ditt skip slippes [202428080]
+PASS synk: helse 0 -> skipet merkes sunket, helten tas fra roret (0x52c7c0, this = helten) én gang, skipet tines (0x7079c0(båt, 0)) og får fart nedover ([(101024, 202430448)], [0.0, 0.0, -12.831999778747559], 93)
+PASS synk (21b): skipet fjernes IKKE (krasjet i spillet), det er fortsatt ditt sunkne skip []
+PASS synk (21b): tar du roret på det sunkne skipet, tas helten av igjen 
+PASS synk (21b): på bunnen (330 under) tines det ikke lenger, så parkeringa kan fryse det 0
 PASS synk: helse 3 (over synk_ved 0) synker ikke 
-PASS bare de to krokene, ny kode, konstanter og strenger endret 31128 byte
-resultat: 240/240 PASS
-ut /tmp/r21.exe 68fe15531949a1c3bb30cdc6410e4db85d8b10c34098a3e1cba8302466eb12da
+PASS bare de to krokene, ny kode, konstanter og strenger endret 31104 byte
+resultat: 242/242 PASS
+ut /tmp/r21b.exe fd70e8d62271d9c2075e6947ba3175861e18f748432d0a17ca95444573b8bf68

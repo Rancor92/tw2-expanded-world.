@@ -2001,6 +2001,8 @@ class Slag:
         s.avstig = []
         def avst_(): s.avstig.append((s.t, ecx())); w(ecx() + 0x140, 0)
         f_ = native(0, avst_); mu.mem_write(0x52c7c0, b'\xe9' + struct.pack('<i', f_ - (0x52c7c0 + 5)))   # runde 21: spillerens avstigning (tas opp)
+        s.tin = []
+        f_ = native(4, lambda: s.tin.append((s.t, ecx(), S(0)))); mu.mem_write(0x7079c0, b'\xe9' + struct.pack('<i', f_ - (0x7079c0 + 5)))   # 21b: tining av båten (tas opp)
         s.tast = {}; s.poster = []; s.lager = {}; s.modeller = {}; s.mliste = h.alloc(100 * 64); s.mn = 0; s.mfeil = 0; w(0xd6eff4, s.mliste, 0)
         def skrivliste():
             for i_, (id_, m_) in enumerate(s.modeller.items()): w(s.mliste + 100 * i_, id_, 4); mu.mem_write(s.mliste + 100 * i_ + 8, m_['mat'])
@@ -2587,9 +2589,13 @@ kjor(sl12, 1)
 check('synk: ditt skip med full helse synker ikke', not av12 and rdu(sl12.mu, CDATA + CS['dmy'] + 8) == 0)
 sl12.w(CDATA + CS['dmy'] + 4, 0); t12 = sl12.t; kjor(sl12, 3)
 S12 = sl12.S
-check('synk: helse 0 -> skipet merkes sunket, helten tas fra roret (0x52c7c0, this = helten) én gang, og skipet får fart nedover', rdu(sl12.mu, CDATA + CS['dmy'] + 8) == 1 and len(av12) == 1 and av12[0][1] == sl12.hero and S12['v'][2] < -3, str((av12, S12['v'])))
+check('synk: helse 0 -> skipet merkes sunket, helten tas fra roret (0x52c7c0, this = helten) én gang, skipet tines (0x7079c0(båt, 0)) og får fart nedover', rdu(sl12.mu, CDATA + CS['dmy'] + 8) == 1 and len(av12) == 1 and av12[0][1] == sl12.hero and S12['v'][2] < -3 and sl12.tin and all(t_[1] == S12['p'] and t_[2] == 0 for t_ in sl12.tin), str((av12, S12['v'], len(sl12.tin))))
 kjor(sl12, 18.5)
-check('synk: skipet fjernes ca. 20 s etter (vt+0x90), og ditt skip slippes', S12['p'] in sl12.fjernet and rdu(sl12.mu, CDATA + CS['dmy']) == 0, str(sl12.fjernet))
+check('synk (21b): skipet fjernes IKKE (krasjet i spillet), det er fortsatt ditt sunkne skip', S12['p'] not in sl12.fjernet and rdu(sl12.mu, CDATA + CS['dmy']) == S12['p'] and rdu(sl12.mu, CDATA + CS['dmy'] + 8) == 1, str(sl12.fjernet))
+sl12.w(sl12.hero + 0x140, S12['p']); n12 = len(av12); kjor(sl12, 0.2)
+check('synk (21b): tar du roret på det sunkne skipet, tas helten av igjen', len(av12) > n12)
+S12['z'] = rdf(sl12.mu, CDATA + CS['dmy'] + 16) - 340; nt = len(sl12.tin); kjor(sl12, 1)
+check('synk (21b): på bunnen (330 under) tines det ikke lenger, så parkeringa kan fryse det', len(sl12.tin) == nt, str(len(sl12.tin) - nt))
 sl13 = Slag((3000, 2500), (3700, 2500)); fset(sl13, sj=0); kjor(sl13, 0.5); sl13.w(CDATA + CS['dmy'] + 4, struct.unpack('<I', struct.pack('<f', 3.0))[0]); kjor(sl13, 1)
 check('synk: helse 3 (over synk_ved 0) synker ikke', rdu(sl13.mu, CDATA + CS['dmy'] + 8) == 0)
 diff = [i for i in range(len(orig)) if orig[i] != new[i]]

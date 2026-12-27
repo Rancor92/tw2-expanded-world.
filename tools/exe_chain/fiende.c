@@ -603,10 +603,14 @@ __asm__(".section .t3,\"ax\",@progbits\n.globl hudstub\nhudstub:\n pushal\n lea 
    og skipet fjernes etter [fiendeskip] fjern_sunket s. Gir 1 når skipet er sunket/synker (resten av oppdateringen hoppes over). */
 T3 static int senkeget(char *b,u32 T){ En *e=&D->my; char *a=P(b,0x178),*h=hero(),*s=P(b,0x24); float E[16],c[3],cx,cy,kr; int kin,ned;
     if(!e->dead){ if(!D->c_senkpaa||e->hp>D->c_senk||!e->boat) return 0; e->dead=1; e->tdead=T; e->z0=F(b,0x60); e->hp=0; lagre(e); }
+    /* 21b (Rancor 23:19: «skipet sank ikke … prøvde ta kontroll på nytt så crasha spillet»): parkeringa (0x7abd38 / 0xf10000) frøs skipet uten fører,
+       så farten nedover ble borte. Skipet tines nå hver frame mens det synker (0x7079c0(båt, 0), samme som spillet gjør), og blir IKKE fjernet
+       (krasjlogg: kall til NULL fra båtkoden 0x7abdc8 etter at ditt skip var fjernet). Et sunket skip kan ikke styres: helten tas av med en gang. */
     if(h&&P(h,0x140)==b) ((void(TC*)(char*))0x52c7c0)(h);
-    if(T-e->tdead>(u32)D->f_fjern*1000){ I(b,4)++; slippe(e); mannbort(); D->nmann=0; flogg(10,0,0,0,0); fobj_bort(b); rel(b); return 2; }
     if(!a) return 1;
     getpose(a,E); cx=fwdx(E); cy=fwdy(E);
+    if(E[11]<=e->z0-330||T-e->tdead>60000) return 1;                  /* på bunnen: parkeringa får fryse det der */
+    ((void(TC*)(char*,int))0x7079c0)(b,0);
     if(T-e->tdead<6000&&T-e->tfx>700&&s){ e->tfx=T; lok(E,rnd()*35,125+rnd()*140,10,c); fx(G(G_FX3),s,c[0],c[1],c[2]); }
     kin=kinem(a);
     if(!kin){ ned=E[11]>e->z0-330; kr=T-e->tdead<9000?0.07f:0;
