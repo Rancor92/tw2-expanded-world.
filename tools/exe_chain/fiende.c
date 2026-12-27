@@ -30,7 +30,7 @@ typedef struct { char *sek; int init; u32 tprev; u32 seed; char *own[NO]; int no
                  struct { char *b; u32 t; int id[6]; int lid[2]; char *lfx[2]; float lx[2][3], lq[2][3], lu[2][3]; u32 lt; int lok; } ks[NKS]; u32 ktp; int idlys;
                  int p_init,p_min,p_max,p_el; struct { u32 m; int n; int r[12][5]; } pl;
                  int f_init,f_sj,f_maks,f_pause,f_fjern,f_avst; char *fsek; u32 ft; char *sp[4]; struct { u32 m; int n; int r[16][6]; } fl;
-                 char *sfx[NKS][4]; int idsp[4], spon[NKS]; u32 snext[NKS][4]; int sint, c_senk, c_senkpaa, c_ksperr, c_kro; u32 tkamp; int nsperr;
+                 char *sfx[NKS][4]; int idsp[4], spon[NKS]; u32 snext[NKS][4]; int sint, c_senk, c_senkpaa, c_ksperr, c_kro; u32 tkamp; int nsperr, nvend;
                  float kz,kmax,kmin0,kbmax0; int kin,kopp,kned,kfart,kakt; u32 kt;
                  int hinit,hpaa,hx,hy,hsk; char *htex[2]; int hn; struct { int a,b,c,d,e,f,g,h; } hco[5]; struct { u32 m; int n,hud[4],r2d8[4],r2fc[4],r0[4],tex[4]; } hl; } Data;
 #define D ((Data*)DATA)
@@ -630,6 +630,24 @@ T3 void c_avstig(char *h){
         return; }
     ((void(TC*)(char*))0x52c7c0)(h); }
 __asm__(".section .t3,\"ax\",@progbits\n.globl avstub\navstub:\n push %ecx\n call c_avstig\n add $4,%esp\n ret\n.text\n");
+/* Vendor steg 1 (Rancor 28.12: «ny type vendor som kan selge crew, kanonkuler etc.», «holder med create enn så lenge», engelske navn).
+   Create-kommandoen (0x8f6d10) lager objektet med 0x59b250 og returnerer det. Kroken 0x8f6d54 (call 0x59b250; ret 0x1c) -> vendstub -> c_vend(obj).
+   Er objektet en RC_SHIP_VENDOR uten butikk (unit+0x198 == 0), får den en: 0x8af360(unit,1,1,1) (som ec.CreateUnitShop med standardtallene),
+   0x8b5bf0(unit, navn, 0, antall) for hver vare (som ec.AddObjectToShop), og 0x8af530(unit,1) (som ec.EnableShop 1).
+   Antall fra skip.ini [handel] kanonkuler (300) og mannskap (20). */
+static const char VN0[] T3D="RC_SHIP_VENDOR"; static const char VN1[] T3D="RC_CANNONBALL"; static const char VN2[] T3D="RC_CREW";
+static const char VS0[] T3D="handel"; static const char VS1[] T3D="kanonkuler"; static const char VS2[] T3D="mannskap";
+T3 void c_vend(char *o){ int id,h,kk;
+    if(!o) return;
+    id=((int(*)(const char*))LOOKUP)(VN0); if(id<=0||I(o,0xc)!=id||P(o,0x198)) return;
+    h=((int(SC*)(const char*))G(GMH))((const char*)S_K32); kk=h?((int(SC*)(int,const char*))G(GPA))(h,(const char*)S_GPPI):0;
+    ((void(SC*)(char*,int,int,int))0x8af360)(o,1,1,1);
+    if(!P(o,0x198)) return;
+    ((void(SC*)(char*,const char*,int,int))0x8b5bf0)(o,VN1,0,ini(kk,VS0,VS1,300));
+    ((void(SC*)(char*,const char*,int,int))0x8b5bf0)(o,VN2,0,ini(kk,VS0,VS2,20));
+    ((void(SC*)(char*,int))0x8af530)(o,1);
+    D->nvend++; }
+__asm__(".section .t3,\"ax\",@progbits\n.globl vendstub\nvendstub:\n call 0x59b250\n push %eax\n push %eax\n call c_vend\n add $4,%esp\n pop %eax\n ret $0x1c\n.text\n");
 /* sunket fiende: borte fra spillet f_fjern sekunder etter at den gikk ned */
 T2 static void fjern(En *e){ char *b=e->boat; I(b,4)++; slippe(e); flogg(7,0,0,0,0); fobj_bort(b); rel(b); }
 

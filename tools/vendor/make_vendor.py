@@ -1,0 +1,57 @@
+"""ZZ_RCVendor_1.wd: skipshandler (vendor steg 1, Rancor 28.12). Engelske navn i spillet.
+- RC_SHIP_VENDOR: klon av NPC_TRADER_01 med RC-sjømannen (MOD\\RC\\MANN_[1-6].chv fra ZZ_RCSkonnert_6.wd, som piratene). Butikken får han av exe-en ved Create (fiende.c c_vend).
+- RC_CANNONBALL: klon av LOCKPICK (enkel stablebar gjenstand) med RCs kanonkule (Models\\SHIPS\\PARTS\\CANNONBALL.vdf, 3x størrelse) og RCs teksturer.
+- RC_CREW: klon av LOCKPICK med TW2s rull (EQ\\TOOLS\\SCROLL.vdf) = mannskapskontrakt.
+usage: make_vendor.py <TwoWorlds.par> <RC CANNONBALL.vdf> <RC CANNON_02.DDS> <RC CANNON_02_BUMP.DDS> <ZZ_RCPirat_1.wd (lan-hode)> <ut.wd>"""
+import sys, os, struct, copy, numpy as np
+sys.path[:0] = ['/home/claude/twx', '/home/claude']
+from twx import wd, parfmt
+from twx.tree import load, dump
+import lanfmt
+PAR, BALL, T0, T1, PIR, OUT = sys.argv[1:7]; assert not os.path.exists(OUT)
+rd = lambda p: open(p, 'rb').read()
+base = parfmt.parse_full(rd(PAR))
+def hent(p, n, ny, over):
+    o = copy.deepcopy([x for x in p['objs'] if x['name'] == n][0]); o['name'] = ny; nav = lambda v: None if v is None or v <= 0 else p['objs'][v]['name']
+    o['vals'] = [over[i] if i in over else ('S', parfmt.pstr(p['pool'], v)) if t == 5 else ('R', nav(v)) if t == 4 else ('RA', [nav(x) for x in v]) if t == 11 and v is not None else v for i, (t, v) in enumerate(zip(o['types'], o['vals']))]
+    o['reuse'] = 0; return o
+nul = copy.deepcopy([x for x in base['objs'] if x['name'] == '--NULL--'][0]); nul['name'] = '--NULL--extRC_Vendor'
+objs = [nul,
+        hent(base, 'NPC_TRADER_01', 'RC_SHIP_VENDOR', {1: ('R', 'RC_SHIP_VENDOR'), 2: ('S', 'MOD\\RC\\MANN_[1-6].chv')}),
+        hent(base, 'LOCKPICK', 'RC_CANNONBALL', {2: ('S', 'MOD\\RC\\CANNONBALL.vdf'), 30: 2}),
+        hent(base, 'LOCKPICK', 'RC_CREW', {2: ('S', 'EQ\\TOOLS\\SCROLL.vdf'), 30: 60})]
+lok = {q['name']: i for i, q in enumerate(objs)}; hale = []; pool = bytearray(b'\0')
+def s_(v):
+    if v is None: return -1
+    b = v.encode('latin1') + b'\0'; k = pool.find(b)
+    if k >= 0 and (k == 0 or pool[k - 1] == 0): return k
+    k = len(pool); pool.extend(b); return k
+def r_(n):
+    if n is None: return 0
+    if n in lok: return lok[n]
+    if n not in hale: hale.append(n)
+    return len(objs) + hale.index(n)
+for o in objs[1:]: o['vals'] = [(s_(v[1]) if v[0] == 'S' else r_(v[1]) if v[0] == 'R' else [r_(x) for x in v[1]]) if isinstance(v, tuple) else v for v in o['vals']]
+par = parfmt.build(dict(h=(0, 8), guid=b'RCVENDR\x01tw2mod1\x00', pool=bytes(pool), counts=(len(objs), len(objs), 0), objs=objs, tail=hale, tailz=0))
+chk = parfmt.parse_full(par); assert parfmt.build(chk) == par
+finnes = {x['name'] for x in base['objs']}; print('referanser utenfor pakka', hale); print('mangler i TwoWorlds.par:', [h for h in hale if h not in finnes])
+for o in chk['objs'][1:]: print(o['name'], [parfmt.pstr(chk['pool'], v) for t, v in zip(o['types'], o['vals']) if t == 5 and v > 0], 'pris', o['vals'][30] if o['nf'] == 52 else '-')
+# kanonkula: 3x størrelse (RC-kula har radius 1,7)
+mg, r = load(rd(BALL)); nv = 0
+def w(l):
+    global nv
+    for x in l:
+        if x[0] != 'N': continue
+        P = {p[2]: p for p in x[2] if p[0] == 'P'}
+        if b'Vertexes' in P:
+            n = struct.unpack('<i', P[b'NumVertexes'][3][:4])[0]; V = np.frombuffer(P[b'Vertexes'][3], np.uint8).reshape(n, -1).copy()
+            V[:, :12] = (V[:, :12].copy().view(np.float32) * 3).view(np.uint8); P[b'Vertexes'][3] = V.tobytes(); nv += n
+        w(x[2])
+w(r); ball = dump(mg, r); assert load(ball); print('kanonkule-hjørner', nv)
+ver, _, tail = lanfmt.parse(wd.Archive(PIR).read('Language\\GAME_DATA_RCPIRAT.lan'))
+navn = [('RC_SHIP_VENDOR', 'Ship Chandler'), ('RC_CANNONBALL', 'Cannonball'), ('RC_CREW', 'Crew Contract')]
+lan = lanfmt.build(ver, navn, tail); assert lanfmt.parse(lan)[1] == navn
+files = [('Parameters\\ZZ_RCVendor.par', par), ('Language\\GAME_DATA_RCVENDOR.lan', lan), ('Models\\MOD\\RC\\CANNONBALL.vdf', ball),
+         ('Textures\\CANNON_02.DDS', rd(T0)), ('Textures\\CANNON_02_BUMP.DDS', rd(T1))]
+wd.pack(files, OUT); a = wd.Archive(OUT); assert all(a.read(n) == b for n, b in files)
+print(OUT, os.path.getsize(OUT), [(n, len(b)) for n, b in files])

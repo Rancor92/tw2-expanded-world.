@@ -42,3 +42,13 @@ UKJENT: argumentene a/b/c til 0x8af360 og n2 til 0x8b5bf0 (krever avgrenset disa
 - Altså: `ec.CreateUnitShop` først, så `ec.AddObjectToShop NAVN 0 ANTALL`.
 - Enkle stablebare gjenstander i .par har 52 felt (f.eks. LOCKPICK). Navn står i Language.wd →
   `Language\GAME_DATA.lan` (LAN-format: id som ascii, tekst som UTF-16).
+
+## Runde 24 – vendor steg 1 (28.12)
+
+- `ZZ_RCVendor_1.wd` (tools/vendor/make_vendor.py): RC_SHIP_VENDOR («Ship Chandler», klon av NPC_TRADER_01, RC-sjømannen MANN_[1-6]),
+  RC_CANNONBALL («Cannonball», klon av LOCKPICK, RCs CANNONBALL.vdf ×3, CANNON_02-teksturene, pris 2), RC_CREW («Crew Contract», TW2s rull, pris 60).
+  Navnene i `Language\GAME_DATA_RCVENDOR.lan` (spillet leser `Language\*.lan`).
+- Exe (fiende.c c_vend, make_fiende17.py): Create-kroken 0x8f6d54 → vendstub. RC_SHIP_VENDOR uten butikk får 0x8af360(1,1,1),
+  0x8b5bf0 for kuler/mannskap (skip.ini [handel] kanonkuler=300, mannskap=20) og 0x8af530(1). 251/251 PASS.
+- TW2 tegner inventarikonet ut fra 3D-modellen (ANTATT): derfor RCs kanonkulemodell, ikke 2D-ikonet fra ship_icon.dds.
+- Ikke gjort ennå: kulene brukes ved skudd, kontraktene blir mannskap.
