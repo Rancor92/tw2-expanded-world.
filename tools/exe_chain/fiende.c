@@ -585,12 +585,14 @@ static void kamera(int paa){ u32 T=now(); float dt=(T-D->kt)*0.001f; short (SC*k
     D->kz=clamp(D->kz,60,D->kmax); D->kakt=1; GF(0xd71918)=D->kz; GF(0xd71758)=D->kz; }
 /* Runde 19 (Rancor 27.12: «bruke TW2s egne HUD-elementer: hestens stolpe viser kanonvinkelen, heltens helse viser skipets når man er i kontroll»).
    Runde 18 (RCs bredsidehjul tegnet selv) er tatt bort. Kroken 0x80ceeb i TW2s HUD-tegning (etter at verdiene er lest inn, før heltens helsekule)
-   kaller c_hudv(L) med funksjonens lokale tall: L[3] = maks helse og L[12] = helse (kula +0x2d8), L[6] = maks og L[15] = nå for hestestolpen (+0x2fc).
+   kaller c_hudv(L) med funksjonens lokale tall: L[1] = maks helse, L[2] = helse, L[11] = delgrense (den røde kula +0x2c8), L[6] = maks og L[15] = nå for hestestolpen (+0x2fc).
    Ved roret på ditt RC-skip byttes de: kula = skrogets helse (c_shp / my.hp), hestestolpen = kanonvinkelen (G_ELEV mellom KEMIN og KEMAX) i prosent. Bare det som tegnes endres. */
 #define T3 __attribute__((section(".t3"),noinline))
 T3 void c_hudv(int *L){ char *h=hero(),*b=D->my.boat; float e,e0,e1; int p;
     if(!h||!b||P(h,0x140)!=b||!D->hpaa) return;
-    if(D->c_shp>=1){ L[3]=(int)D->c_shp; p=(int)D->my.hp; if(p<1&&D->my.hp>0) p=1; L[12]=p; }
+    /* 19b: den røde kula er +0x2c8 (lag 1 = (nå - x) / maks, lag 2 opp til nå), med maks [esp+4] = L[1], nå [esp+8] = L[2], x [esp+0x2c] = L[11] = min(hud+0x538, nå).
+       +0x2d8 (L[3] / L[12]) var feil stolpe. Skipets tall settes inn med samme forhold x/nå som heltens, så kula ser ut som før. */
+    if(D->c_shp>=1){ int mx=(int)D->c_shp,n=(int)(D->my.hp+0.99f),x; if(n>mx) n=mx; x=L[2]>0?(int)((float)n*L[11]/L[2]+0.5f):n; L[1]=mx; L[2]=n; L[11]=x; }
     e0=GF(KEMIN); e1=GF(KEMAX); e=GF(G_ELEV);
     if(e1>e0){ p=(int)(100*(e-e0)/(e1-e0)+0.5f); if(p<1) p=1; if(p>100) p=100; L[6]=100; L[15]=p; } }
 __asm__(".section .t3,\"ax\",@progbits\n.globl hudstub\nhudstub:\n pushal\n lea 0x20(%esp),%eax\n push %eax\n call c_hudv\n add $4,%esp\n popal\n mov 0xc(%esp),%ecx\n test %ecx,%ecx\n jmp 0x80cef1\n.text\n");

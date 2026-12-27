@@ -2556,10 +2556,12 @@ def kallv(L):
     a_ = sl11.h.alloc(0x50, struct.pack('<20i', *L)); sp_ = STACK + 0x80000
     sl11.mu.mem_write(sp_, struct.pack('<II', STOP, a_)); sl11.mu.reg_write(UC_X86_REG_ESP, sp_); sl11.mu.emu_start(CS['c_hudv'], STOP, count=200000)
     return list(struct.unpack('<20i', sl11.mu.mem_read(a_, 0x50)))
-L0 = [0] * 20; L0[3], L0[12], L0[6], L0[15], L0[4], L0[13] = 300, 250, 0, 0, 80, 40
+L0 = [0] * 20; L0[1], L0[2], L0[11], L0[3], L0[12], L0[6], L0[15], L0[4], L0[13] = 300, 250, 250, 77, 66, 0, 0, 80, 40
 sl11.mu.mem_write(G_ELEV, struct.pack('<f', 10.0)); L1 = kallv(L0)
 shp_ = rdf(sl11.mu, CDATA + CS['dmy'] + 4) if 'dmy' in CS else None
-check('HUD ved roret: helsekula = skipets skrog (maks c_shp, nå my.hp), hestestolpen = kanonvinkel 10 av 0-20 = 50 %, manaen urørt', L1[6] == 100 and L1[15] == 50 and L1[3] > 0 and L1[3] != 300 and L1[4] == 80 and L1[13] == 40, str(L1[:16]))
+check('HUD ved roret: den røde kula (+0x2c8: L1 maks, L2 nå, L11 delgrense) = skipets skrog 100/100, hestestolpen = kanonvinkel 10 av 0-20 = 50 %, +0x2d8 og manaen urørt', L1[1] == 100 and L1[2] == 100 and L1[11] == 100 and L1[6] == 100 and L1[15] == 50 and (L1[3], L1[12], L1[4], L1[13]) == (77, 66, 80, 40), str(L1[:16]))
+sl11.w(CDATA + CS['dmy'] + 4, struct.unpack('<I', struct.pack('<f', 37.2))[0]); L5 = kallv(L0[:2] + [250] + L0[3:11] + [200] + L0[12:])
+check('HUD: skrog 37,2 av 100 -> kula 38/100, delgrensa i samme forhold som heltens (200/250 -> 30)', (L5[1], L5[2], L5[11]) == (100, 38, 30), str((L5[1], L5[2], L5[11])))
 sl11.mu.mem_write(G_ELEV, struct.pack('<f', 0.0)); L2 = kallv(L0); sl11.mu.mem_write(G_ELEV, struct.pack('<f', 20.0)); L3 = kallv(L0)
 check('HUD: laveste vinkel gir 1 % (så stolpen tegnes), høyeste 100 %', L2[15] == 1 and L3[15] == 100, str((L2[15], L3[15])))
 sl11.w(sl11.hero + 0x140, 0); L4 = kallv(L0); check('HUD: ingenting endres når du ikke står ved roret', L4 == L0)
