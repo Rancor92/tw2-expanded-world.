@@ -52,3 +52,5 @@ UKJENT: argumentene a/b/c til 0x8af360 og n2 til 0x8b5bf0 (krever avgrenset disa
   0x8b5bf0 for kuler/mannskap (skip.ini [handel] kanonkuler=300, mannskap=20) og 0x8af530(1). 251/251 PASS.
 - TW2 tegner inventarikonet ut fra 3D-modellen (ANTATT): derfor RCs kanonkulemodell, ikke 2D-ikonet fra ship_icon.dds.
 - Ikke gjort ennå: kulene brukes ved skudd, kontraktene blir mannskap.
+
+- 24b (00:20 «kan ikke samhandles med»): c_vend kaller også 0x8b26e0(unit, 0) = ec.SetIsDialogUnit 0 (unit+0x360), som byens handelsmenn (0x6069a0). Uten det er +0x360 negativ og NPC-en er ikke en samtaleenhet.

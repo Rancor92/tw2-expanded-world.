@@ -646,6 +646,8 @@ T3 void c_vend(char *o){ int id,h,kk;
     ((void(SC*)(char*,const char*,int,int))0x8b5bf0)(o,VN1,0,ini(kk,VS0,VS1,300));
     ((void(SC*)(char*,const char*,int,int))0x8b5bf0)(o,VN2,0,ini(kk,VS0,VS2,20));
     ((void(SC*)(char*,int))0x8af530)(o,1);
+    /* 24b (Rancor 00:20: «ship vendor kan ikke samhandles med»): som byens handelsmenn (0x6069a0) merkes han som samtaleenhet, verdi 0 (ec.SetIsDialogUnit -> 0x8b26e0 -> unit+0x360) */
+    ((void(SC*)(char*,int))0x8b26e0)(o,0);
     D->nvend++; }
 __asm__(".section .t3,\"ax\",@progbits\n.globl vendstub\nvendstub:\n call 0x59b250\n push %eax\n push %eax\n call c_vend\n add $4,%esp\n pop %eax\n ret $0x1c\n.text\n");
 /* sunket fiende: borte fra spillet f_fjern sekunder etter at den gikk ned */

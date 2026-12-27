@@ -29,7 +29,7 @@ PASS C-koden passer 26944 byte
 PASS C-områdene er ledige (0xf15300-0xf1bd00), og fiendedataene (FD, 0x2f4 byte brukt) slutter før 
 PASS dataene får plass (0xf3c000-0xf3d000) 3964 byte
 PASS C-del 2 (.t2) passer og området var ledig 2000 byte
-PASS C-del 3 (.t3, HUD) passer og området var ledig 1802 byte
+PASS C-del 3 (.t3, HUD) passer og området var ledig 1810 byte
 PASS avstigningskallet 0x52e2c5 = call 0x52c7c0 
 PASS Create-kroken: originalbyte e8 (0x59b250) c2 1c 00 ved 0x8f6d54 
 PASS HUD-kroken: originalbyte 8b4c240c85c9 0f8e ved 0x80ceeb 
@@ -119,8 +119,8 @@ PASS lagt inntil fjellvegg: kommer seg ut og skyter avstand start 806 slutt 731,
 PASS kinematisk (parkert) skip: flyttes ikke, ingen feil avstand start 700 slutt 700, tilstander [2], salver 3, treff på deg 7, helse 720
 PASS et skip helten har styrt, blir aldri fiende igjen 
 PASS fienden fjernes fra verden: plassen og referansen slippes 
-PASS runde 20: når et treff tar resten av heltens helse, kalles spillets død 0x513000 (this = helten) én gang, og helsa blir 0 [(131808, 202430496, 1)] hp 0
-PASS vanlig seiling med brattest målte bremsing (13 per s): ingen skade {'boat': 202428144, 'hp': 100.0, 'dead': 0}
+PASS runde 20: når et treff tar resten av heltens helse, kalles spillets død 0x513000 (this = helten) én gang, og helsa blir 0 [(131808, 202430512, 1)] hp 0
+PASS vanlig seiling med brattest målte bremsing (13 per s): ingen skade {'boat': 202428160, 'hp': 100.0, 'dead': 0}
 PASS helten på RC-skip: res1 = 1 i tilstandsmaskinen 
 PASS ror -> res1: rett 1, styrbord 3, babord 2, med dødgang så det ikke hakker [1, 1, 3, 3, 1, 1, 2, 2, 1, 3, 2, 1]
 PASS bråstopp i 130: ett støt, 20-30 i skade, lagret på skipet 74.91120147705078 {b'RC_SKIP_EIER': b'1', b'RC_SKIP_HP': b'0075', b'RC_SKIP_SONER': b'100000'}
@@ -128,9 +128,9 @@ PASS skadelag i baugen på ditt skip
 PASS bråstopp i 50: mindre skade 92.51119995117188
 PASS tar roret / kort brudd: hver bråstopp gir bare ett støt 1
 PASS kjører opp på en strand: støt og deretter skraping (1 om gangen) 8 poster, hp 77
-PASS lastet spill, helten står på land: ditt skip er IKKE fiende, helsa og skadelagene er tilbake {'boat': 202428144, 'hp': 77.0, 'dead': 0}
+PASS lastet spill, helten står på land: ditt skip er IKKE fiende, helsa og skadelagene er tilbake {'boat': 202428160, 'hp': 77.0, 'dead': 0}
 PASS tar roret igjen: samme helse 
-PASS helse 10 og hardt støt: helse 0 lagret, skipet synker (runde 21, før: vrak med firte seil), helten tas fra roret, farten dør ut, kanonene skyter ikke {'boat': 202428144, 'hp': 0.0, 'dead': 1}, fart 0.0, skudd 5/5
+PASS helse 10 og hardt støt: helse 0 lagret, skipet synker (runde 21, før: vrak med firte seil), helten tas fra roret, farten dør ut, kanonene skyter ikke {'boat': 202428160, 'hp': 0.0, 'dead': 1}, fart 0.0, skudd 5/5
 PASS det synkende skipet brenner 
 PASS fiendens treff går også ut over skipet ditt (3 per kule) 15 treff, hp 55
 PASS ingen tekst fra lageret blir liggende 
@@ -214,8 +214,8 @@ PASS andre fiender, ukjent skytter og andre mål er urørt
 PASS de to andre svarene fra skriptet går urørt videre (7, 1)
 PASS skip.ini [pirat] min/maks/elite virker 
 PASS loggen RCMusket\pirat.bin: treff 1, pirat 1, helse 2000, 9 -> 500 [b'RCMusket\\pirat.bin', b'PIRT\x01\x00\x00\x00\x01\x00\x00\x00\x01\x00\x00\x00\xd0\x07\x00\x00\t\x00\x00\x00\xf4\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00']
-PASS sektorbytte østover A -> B: nytt RC_SKONNERT_01 i nabosektoren C foran (ikke A bak) [('0xc10f220', b'RC_SKONNERT_01')] [(100064, 8, 1, 700, 2500, -246)]
-PASS plassen: kanten mot spilleren (x 700 i C), samme y, på flytehøyden til skipet ditt; parametrene som Create (0, 1, -1, 1) (202437152, b'RC_SKONNERT_01', (700.0, 2500.0, -126.0), [0, 1, 4294967295, 1])
+PASS sektorbytte østover A -> B: nytt RC_SKONNERT_01 i nabosektoren C foran (ikke A bak) [('0xc10f230', b'RC_SKONNERT_01')] [(100064, 8, 1, 700, 2500, -246)]
+PASS plassen: kanten mot spilleren (x 700 i C), samme y, på flytehøyden til skipet ditt; parametrene som Create (0, 1, -1, 1) (202437168, b'RC_SKONNERT_01', (700.0, 2500.0, -126.0), [0, 1, 4294967295, 1])
 PASS det nye skipet huskes (referanse +1) 
 PASS ingen nye skip uten nytt sektorbytte 
 PASS vestover B -> A: eneste nabo (B) ligger bak, ingen skip [(100064, 4, 0, 0, 0, 0)]
@@ -224,7 +224,7 @@ PASS sjanse 0: ingen skip
 PASS pause 30 s: skip nummer to kommer ikke rett etter det første [(100064, 8, 1, 700, 2500, -246), (101128, 9, 0, 10240, 0, 0), (101128, 2, 1064, 0, 0, 0), (101192, 2, 1128, 0, 0, 0)]
 PASS naboen er land: ingen skip (kode 6) [(100064, 6, 1, 5140, 2500, -246)]
 PASS høydekartet til naboen er ikke lastet: ingen skip (ukjent grunn) 
-PASS aldri engasjert og to sektorer unna: fjernes fra verden og slippes ['0xc190390']
+PASS aldri engasjert og to sektorer unna: fjernes fra verden og slippes ['0xc1903a0']
 PASS (fjerning) fienden er senket 
 PASS sunket skip fjernes fra verden ca. 20 s etter senking (vt+0x90), effekter og referanser sluppet fjernet etter 20032 ms[('FX_RC_SKIP_DOD', True, 118912)]
 PASS sprut: ingen ved stillstand 
@@ -246,7 +246,7 @@ PASS HUD: kroken 0x80ceeb hopper til hudstub
 PASS HUD: 0x80d0b4 (runde 18) er urørt 
 PASS synk: ditt skip med full helse synker ikke 
 PASS synk: mannskapet (som var om bord før) fjernes når skipet ødelegges (runde 22) [3, 6, 9, 12, 0, 0, 0, 0, 0, 0] -> [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
-PASS synk: helse 0 -> skipet merkes sunket, helten tas fra roret (0x52c7c0, this = helten) én gang, skipet tines (0x7079c0(båt, 0)) og får fart nedover ([(101024, 202430496)], [0.0, 0.0, -12.831999778747559], 93)
+PASS synk: helse 0 -> skipet merkes sunket, helten tas fra roret (0x52c7c0, this = helten) én gang, skipet tines (0x7079c0(båt, 0)) og får fart nedover ([(101024, 202430512)], [0.0, 0.0, -12.831999778747559], 93)
 PASS synk (21b): skipet fjernes IKKE (krasjet i spillet), det er fortsatt ditt sunkne skip []
 PASS synk (21b): tar du roret på det sunkne skipet, tas helten av igjen 
 PASS synk (21b): på bunnen (330 under) tines det ikke lenger, så parkeringa kan fryse det 0
@@ -254,10 +254,10 @@ PASS synk: helse 3 (over synk_ved 0) synker ikke
 PASS kamp: fienden har deg som mål (tilstand 2): roret kan ikke forlates (ingen avstigning, stakken i orden) 
 PASS ingen kamp: avstigning som før (0x52c7c0 med helten) 
 PASS avstigningskallet 0x52e2c5 går til avstub 
-PASS vendor: Create RC_SHIP_VENDOR -> objektet returneres, stakken som ret 0x1c (8 arg + retur + 7 arg) ('0xc10f700', 64)
-PASS vendor: butikk lages (1,1,1), RC_CANNONBALL x300 og RC_CREW x20 legges inn, butikken åpnes [('lag', 202438400, 1, 1, 1), ('vare', 202438400, 'RC_CANNONBALL', 0, 300), ('vare', 202438400, 'RC_CREW', 0, 20), ('apne', 202438400, 1)]
+PASS vendor: Create RC_SHIP_VENDOR -> objektet returneres, stakken som ret 0x1c (8 arg + retur + 7 arg) ('0xc10f710', 64)
+PASS vendor: butikk lages (1,1,1), RC_CANNONBALL x300 og RC_CREW x20 legges inn, butikken åpnes, og han merkes som samtaleenhet (0x8b26e0(unit, 0)) [('lag', 202438416, 1, 1, 1), ('vare', 202438416, 'RC_CANNONBALL', 0, 300), ('vare', 202438416, 'RC_CREW', 0, 20), ('apne', 202438416, 1), ('samtale', 202438416, 0)]
 PASS vendor: Create av noe annet (RC_SKONNERT_01) gir ingen butikk og samme retur []
 PASS vendor: kroken 0x8f6d54 er jmp vendstub + 3 nop, 0x8f6d5c (xor eax,eax) urørt 
-PASS bare de to krokene, ny kode, konstanter og strenger endret 31628 byte
+PASS bare de to krokene, ny kode, konstanter og strenger endret 31635 byte
 resultat: 251/251 PASS
-ut /tmp/r24.exe 373b39406298cdcdf05c9f0b8f8d0837072bf7f8c218b2a67186257bf6615f70
+ut /tmp/r24b.exe b78ff8088b0857327d41f87063716a2186d5bb2376f8a738f51dbe26d3eddc92
