@@ -348,7 +348,7 @@ Rancor: «Når mannskapet lader kanonen så skyver de den frem og tilbake på de
   (B) gjenbruke TW2s egne stolper, for eksempel hestens HP/utholdenhet, som vises om bord (TW2 regner båten som «mount»), og fylle dem med skipets helse og omlading. UKJENT om de vises om bord.
 - Neste steg: finn hvordan TW2 tegner én `progress`-stolpe og kompasset fra GameInterface.dat (avgrenset disassembly), og prøv (B) først fordi den er billigst.
 
-## Runde 18: RCs bredsidehjul som HUD (27.12, bygget, ikke installert – PC-en var ikke tilgjengelig)
+## Runde 18: RCs bredsidehjul som HUD (27.12, installert 19:08)
 - BEVIST (statisk): TW2 tegner HUD-stolper med `0x807cd0` (thiscall hud; skjermrekt int[4], tekstur, uv-rekt int[4] i teksturpiksler, coords-tabell {?, data, antall ≤ 0x12}, start, andel). Kalles fra HUD-tegningen 0x80cf..0x80d1.. (helt, hest).
   Tekstur lastes med `0x968dd0(sti, 0, 0, 1)` (sti med `Textures\`). Coords tolkes av `0x8124d0(&streng, skala, tabell)`, der strengen har lengde på +9 og tegn fra +0xd. Formatet er det samme i TW2 og RC (`x0,y0 x1,y1 prosent …`).
   Rekta kommer ellers fra dialogkontrollene (+0x24..+0x30).
