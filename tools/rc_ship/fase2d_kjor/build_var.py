@@ -341,6 +341,9 @@ if MODE == 'skonnert':
     klon('TT_FIRE1', 'FX_RC_SKIP_BRANN1', {2: ('S', 'MOD\\RC\\skip_brann1.prt'), 4: ('R', None)})
     klon('TT_FIRE1', 'FX_RC_SKIP_BRANN2', {2: ('S', 'MOD\\RC\\skip_brann2.prt'), 4: ('R', None)})
     klon('TT_FIRE1', 'FX_RC_SKIP_ROYK', {2: ('S', 'MOD\\RC\\skip_royk.prt'), 4: ('R', None)})
+    # runde 16 (Rancor 27.12: «partikler av vann som spruter rundt skroget når man seiler, fra RC»): RCs plask ved WATER_01/LEFT/RIGHT/BACK i SHIP_01.vdf (festes av exe-en)
+    for _n, _f in (('BAUG', 'baug'), ('V', 'venstre'), ('H', 'hoyre'), ('AKTER', 'akter')):
+        klon('TT_FIRE1', 'FX_RC_SPRUT_' + _n, {2: ('S', 'MOD\\RC\\sprut_%s.prt' % _f), 4: ('R', None)})
     for _s in range(1, 7):
         for _d in (1, 2, 3): klon('AXE', 'FX_RC_SKADE_%d%d' % (_s, _d), {2: ('S', 'EQ\\RC_SKADE\\SKADE_%d%d.vdf' % (_s, _d)), 4: ('R', None)})
     klon('EXP_TRAP_BOMB_01', 'FX_RC_SKIP_DOD', {2: ('S', 'MOD\\RC\\skip_dod.prt'), 4: ('R', 'SND_RC_KANON_TREFF')})
@@ -460,6 +463,10 @@ if MODE == 'skonnert':                                              # de 5 tekst
     _q = lambda n: _prt.rc_to_tw2(open(os.path.join(_S, 'Particles', n), 'rb').read())
     files += [('Particles\\MOD\\RC\\skip_treff.prt', _prt.merge(_r('expl_ground.prt'), _q('SHIP/ship_crash.prt'))), ('Particles\\MOD\\RC\\skip_brann1.prt', _q('ShipBurn/ship_burn1.prt')),
               ('Particles\\MOD\\RC\\skip_brann2.prt', _q('ShipBurn/ship_burnB1.prt')), ('Particles\\MOD\\RC\\skip_royk.prt', _q('SHIP/mast_smoke1.prt')), ('Particles\\MOD\\RC\\skip_dod.prt', _q('CANNON/ship_big_expl.prt'))]
+    _fl = lambda d: d.replace(b'Textures\\PARTICLES\\FIRE_NEW\\FIRE_FLAMES.DDS', b'Textures\\PARTICLES\\RC\\SPRUT_FIRE_FLAMES.DDS')   # egen sti, så TW2s egen tekstur ikke byttes ut
+    files += [('Particles\\MOD\\RC\\sprut_baug.prt', _q('SHIP/splash1.prt')), ('Particles\\MOD\\RC\\sprut_venstre.prt', _fl(_q('SHIP/splashLeft.prt'))),
+              ('Particles\\MOD\\RC\\sprut_hoyre.prt', _fl(_q('SHIP/splashRight.prt'))), ('Particles\\MOD\\RC\\sprut_akter.prt', _q('SHIP/splashBack.prt')),
+              ('Textures\\PARTICLES\\RC\\SPRUT_FIRE_FLAMES.DDS', open(os.path.join(_S, 'Textures', 'PARTICLES', 'FIRE_NEW', 'FIRE_FLAMES.DDS'), 'rb').read())]
     for _t in ('RC/SMOKE03.DDS', 'RC/SMOKE_03.DDS', 'RC/water_splah.dds'):
         files.append(('Textures\\PARTICLES\\' + _t.replace('/', '\\'), open(os.path.join(_S, 'Textures', 'PARTICLES', _t), 'rb').read()))
     for _t in ('RC/SMOKE_02.DDS', 'RC/fire_01.dds', 'particles_003.dds'):

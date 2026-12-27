@@ -324,3 +324,8 @@ Rancor: «Når mannskapet lader kanonen så skyver de den frem og tilbake på de
 - skip.ini `[fiendeskip]`: sjanse 30, maks 3, pause 30, min_avstand 1600, fjern_sunket 20. Loggen ligger i `RCMusket\fiendeskip.bin` (FNSK, 16 × 6 int: tid, kode, nabo/antall, x, y, z).
   Koder: 1 maks, 2 pause, 3 sjanse, 4 ingen nabo foran, 5 laging ga 0, 6 ingen sjø, 7 sunket fjernet, 8 laget, 9 ryddet.
 - Emulator: 216/216 (make_fiende16.py). ANTATT: at det går trygt å lage og fjerne objekter midt i båtens tikk i spillet.
+- **16b, vannsprut (RC):** RCs kode (0x91e260–0x91e546) fester plaskeffekter ved knutene `WATER_01`, `WATER_LEFT`, `WATER_RIGHT` og `WATER_BACK` i skrogmodellen. Mangler en knute, brukes en reserveplass regnet fra skipsmålene (BEVIST).
+  Knutene i SHIP_01.vdf (y opp, z forover): baug (0; 0; 144,87), sider (±30,10; 0; 97,96), akter (0; 0; −149,72). I båtens ramme (cfg − O) blir det (−1,6; 296,87; −28,5), (−31,7 / 28,5; 249,96; −28,5) og (−1,6; 2,28; −28,5).
+  Effektene er FX_RC_SPRUT_BAUG / _V / _H / _AKTER (TT_FIRE1-kloner) med `SHIP\splash1`, `splashLeft`, `splashRight` og `splashBack` konvertert med `twx.prt.rc_to_tw2`. Teksturen FIRE_NEW\FIRE_FLAMES.DDS er lagt på egen sti, `RC\SPRUT_FIRE_FLAMES.DDS`, så TW2s egen ikke byttes ut.
+  Fest/løs: `sprut()` i `kanoner()` for hvert RC-skip. Den slås på over 35 i vannrett fart og av under 20. En effekt som er brent ut, festes på nytt. ANTATT: vannlinja (vdf y 0 = cfg z 0), og hvordan RC skalerer spruten etter fart (ikke lest).
+  Emulator 222/222.

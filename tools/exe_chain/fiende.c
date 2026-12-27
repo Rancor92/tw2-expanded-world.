@@ -29,7 +29,8 @@ typedef struct { char *sek; int init; u32 tprev; u32 seed; char *own[NO]; int no
                  En my; float gref, vfor, vmin; u32 tg, tslag, tstoet, tskrap; int c_shp, c_land, c_treff, c_snu, c_mann, nmann; int mid[10]; int trinn; u32 av, tpr; int vn, vok; char *vs[77];
                  struct { char *b; u32 t; int id[6]; int lid[2]; char *lfx[2]; float lx[2][3], lq[2][3], lu[2][3]; u32 lt; int lok; } ks[NKS]; u32 ktp; int idlys;
                  int p_init,p_min,p_max,p_el; struct { u32 m; int n; int r[12][5]; } pl;
-                 int f_init,f_sj,f_maks,f_pause,f_fjern,f_avst; char *fsek; u32 ft; char *sp[4]; struct { u32 m; int n; int r[16][6]; } fl; } Data;
+                 int f_init,f_sj,f_maks,f_pause,f_fjern,f_avst; char *fsek; u32 ft; char *sp[4]; struct { u32 m; int n; int r[16][6]; } fl;
+                 char *sfx[NKS][4]; int idsp[4], spon[NKS]; } Data;
 #define D ((Data*)DATA)
 
 static inline float fsq(float x){ __asm__("sqrtss %0,%0":"+x"(x)); return x; }
@@ -315,7 +316,7 @@ static float ladebilde(u32 T,u32 t0,int k,int lade){
     int d=k*G(G_SALVEMS),si=(int)(T-t0)-d; lade-=d;
     return si<0||si>=lade?-1.0f:si<150?130+0.2f*si:160+257.0f*(si-150)/(lade-150); }
 /* kanonene er egne modeller på alle RC-skip (ruller inn ved skudd og skyves ut igjen, samme bilde som mannen) */
-static void lanterner(char *b,int i,u32 T,int *ny); static void lantbort(int i);
+static void lanterner(char *b,int i,u32 T,int *ny); static void lantbort(int i); static void sprut(char *b,int i); static void sprutbort(int i);
 static void kanoner(char *b,u32 T){
     int i,j,ny=0,l[2]; u32 t0[2]; float f; En *e=0;
     if(T-D->ktp>500) for(i=0;i<NKS;i++) D->ks[i].t=T;          /* pause/lasting */
@@ -331,13 +332,13 @@ static void kanoner(char *b,u32 T){
     else { for(j=0;j<NE;j++) if(D->e[j].boat==b) e=&D->e[j];
         if(e&&!e->dead&&e->side){ j=e->side>0; l[j]=D->c_oml<6000?D->c_oml:6000; t0[j]=e->tlast; } }
     for(j=0;j<6;j++){ f=l[j&1]>1500?ladebilde(T,t0[j&1],j>>1,l[j&1]):-1; modsett(b,&PL[j],"MOD\\RC\\KANON.chv?MOD\\RC\\ANI_KANONREKYL.chm",&D->ks[i].id[j],&ny,f<0?0:f); }
-    lanterner(b,i,T,&ny); }
+    lanterner(b,i,T,&ny); sprut(b,i); }
 /* Runde 15: lanternene på mastene (LAMP_02, MOD\\RC\\LANTERNE.chv med origo i kroken). Kroken følger skipet; lanterna er en pendel i verden
    (Verlet: treghet, tyngde 98 enheter/s², demping), høyst 50 grader fra skipets loddlinje. Lyset (FX_RC_LANTERNE_LYS) sitter 9,35 under kroken langs pendelen. */
 static const float LK[2][3]={{-1.967f,62.432f,22.105f},{-1.667f,199.032f,38.405f}};   /* krokene, cfg - O (build_var.py: lanterner) */
 #define LLEN 7.988f
 #define LLYS 9.35f
-static void lantbort(int i){ int j; for(j=0;j<2;j++){ modbort(&D->ks[i].lid[j]); los(&D->ks[i].lfx[j]); } D->ks[i].lok=0; }
+static void lantbort(int i){ int j; for(j=0;j<2;j++){ modbort(&D->ks[i].lid[j]); los(&D->ks[i].lfx[j]); } D->ks[i].lok=0; sprutbort(i); }
 static void lanterner(char *b,int i,u32 T,int *ny){
     float *B=&F(b,0x28),*W=D->m2,p[3],d[3],u[3],dn,dt,k,l,c,cm=0.6428f,v[3],R[9],ax[3]; int j,m,n_; char *s=P(b,0x24),*f,*q;
     dt=(T-D->ks[i].lt)*0.001f; D->ks[i].lt=T; if(dt>0.05f) dt=0.05f; if(dt<0) dt=0;
@@ -553,6 +554,18 @@ T2 static void nabofiende(char *pb,char *ps,u32 T){
             for(k=0;k<4;k++) if(!D->sp[k]){ D->sp[k]=o; I(o,4)++; break; }
             D->ft=T; return; } }
     flogg(6,nk,gx,gy,zmax); }
+/* Runde 16: vannsprut fra RC (SHIP\\splash1 / splashLeft / splashRight / splashBack) ved WATER_01 / WATER_LEFT / WATER_RIGHT / WATER_BACK i SHIP_01.vdf,
+   regnet om til båtens ramme (cfg - O: -x - 1,6, z + 152, y - 28,5; vannlinja = vdf y 0). På over 35 i fart (vannrett), av under 20. En effekt som er brent ut, festes på nytt. */
+static const float SPP[4][3]={{-1.6f,296.87f,-28.5f},{-31.70f,249.96f,-28.5f},{28.50f,249.96f,-28.5f},{-1.6f,2.28f,-28.5f}};
+static const char *const SPN[4]={"FX_RC_SPRUT_BAUG","FX_RC_SPRUT_V","FX_RC_SPRUT_H","FX_RC_SPRUT_AKTER"};
+T2 static void sprutbort(int i){ int k; for(k=0;k<4;k++) los(&D->sfx[i][k]); D->spon[i]=0; }
+T2 static void sprut(char *b,int i){ char *a=P(b,0x178); float v_[4],*v,s; int k;
+    if(!a||!actor(b)) return;
+    v=getv(a,0xe8,v_); s=v[0]*v[0]+v[1]*v[1];
+    if(s>35*35) D->spon[i]=1; else if(s<20*20&&D->spon[i]) sprutbort(i);
+    if(!D->spon[i]) return;
+    for(k=0;k<4;k++){ if(!D->idsp[k]) D->idsp[k]=((int(*)(const char*))LOOKUP)(SPN[k]);
+        if(D->idsp[k]>0&&!lever(&D->sfx[i][k])) D->sfx[i][k]=fest(D->idsp[k],b,SPP[k][0],SPP[k][1],SPP[k][2]); } }
 /* sunket fiende: borte fra spillet f_fjern sekunder etter at den gikk ned */
 T2 static void fjern(En *e){ char *b=e->boat; I(b,4)++; slippe(e); flogg(7,0,0,0,0); fobj_bort(b); rel(b); }
 

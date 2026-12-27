@@ -2513,6 +2513,22 @@ kjor(sl8, 30, lambda q, t: spor8.append((q.t, fb in q.fjernet)))
 tf = [t for t, f in spor8 if f]
 check('sunket skip fjernes fra verden ca. 20 s etter senking (vt+0x90), effekter og referanser sluppet', t_d and tf and 19500 <= tf[0] - t_d[0] <= 21000 and sl8.fjernet.count(fb) >= 1
       and all(not f['liv'] for f in sl8.fest.values() if f['b'] == fb and f['id'] != sl8.ids.get('FX_RC_SKIP_DOD')), 'fjernet etter %s ms' % (tf[0] - t_d[0] if t_d and tf else None) + str([(k_, f['liv'], f['t']) for f in sl8.fest.values() if f['b'] == fb for k_ in [{v: k for k, v in sl8.ids.items()}[f['id']]] if f['liv']]))
+
+# vannsprut (RC) rundt skroget
+sl9 = Slag((3000, 2500), (3700, 2500)); fset(sl9, sj=0)
+def sp9(q): return {k_: (o_, f_) for o_, f_ in q.fest.items() if f_['liv'] and f_['b'] == q.S['p'] for k_ in [{v: k for k, v in q.ids.items()}.get(f_['id'], '')] if k_.startswith('FX_RC_SPRUT_')}
+kjor(sl9, 2, lambda q, t: (q.S.__setitem__('v', [0, 0, 0]),))
+check('sprut: ingen ved stillstand', not sp9(sl9))
+kjor(sl9, 2, lambda q, t: q.S.__setitem__('v', [0, 60, 0]))
+S9 = sp9(sl9); pos9 = {k_: struct.unpack('<3f', sl9.mu.mem_read(o_ + 0xdc + 48, 12)) for k_, (o_, f_) in S9.items()}
+check('sprut: fire effekter i fart 60 (baug, venstre, høyre, akter) ved RCs WATER-punkter, vannlinja -28,5', sorted(S9) == ['FX_RC_SPRUT_AKTER', 'FX_RC_SPRUT_BAUG', 'FX_RC_SPRUT_H', 'FX_RC_SPRUT_V']
+      and np.allclose(pos9['FX_RC_SPRUT_BAUG'], (-1.6, 296.87, -28.5), atol=0.01) and pos9['FX_RC_SPRUT_V'][0] < -30 and pos9['FX_RC_SPRUT_H'][0] > 27 and np.allclose(pos9['FX_RC_SPRUT_AKTER'], (-1.6, 2.28, -28.5), atol=0.01), str(pos9))
+o_b = S9['FX_RC_SPRUT_BAUG'][0]; sl9.w(o_b + 8, 0x82006); sl9.fest[o_b]['liv'] = False      # brent ut av seg selv
+kjor(sl9, 0.5, lambda q, t: q.S.__setitem__('v', [0, 60, 0])); S9b = sp9(sl9)
+check('sprut: en effekt som er brent ut festes på nytt, de andre står', 'FX_RC_SPRUT_BAUG' in S9b and S9b['FX_RC_SPRUT_BAUG'][0] != o_b and S9b['FX_RC_SPRUT_V'][0] == S9['FX_RC_SPRUT_V'][0])
+kjor(sl9, 0.5, lambda q, t: q.S.__setitem__('v', [0, 28, 0])); check('sprut: står i fart 28 (mellom 20 og 35)', len(sp9(sl9)) == 4)
+kjor(sl9, 0.5, lambda q, t: q.S.__setitem__('v', [0, 10, 0])); check('sprut: tas bort under 20', not sp9(sl9))
+kjor(sl9, 0.5, lambda q, t: q.S.__setitem__('v', [0, 28, 0])); check('sprut: kommer ikke tilbake før over 35', not sp9(sl9))
 diff = [i for i in range(len(orig)) if orig[i] != new[i]]
 allowed = set(HHDR) | set(range(off(0x525a88) + 1, off(0x525a88) + 5))
 for a, n in (*HSITES, (TSITE, 5), (VSITE, 5), (WSITE, 6), (CODE, len(code)), (ENDF, 6), (HCODE, len(hcode)), (VCODE, len(vcode)), (KCODE, len(kcode)), (KCODE + 0x100, len(kcode2)), (VTSTUB, len(vtcode)), (VTE, 4), (VT2, len(v2code)), (KEEPC, len(kccode)), (VTE2, 4), (K, 4 * len(KV)), (G_TZ, 0), (TCODE, len(tcode)), (K_VEGG, 4), (FCODE, len(fcode)), (FD, 0x300), (CADR, len(cbin)), (C2ADR, len(c2bin)), (G_LADE, 4), (TAB, 4 * len(TABV)), (TRH, 0), (S_TRLOG, 0), (V, 0), (SL_M, 0)): allowed |= set(range(off(a), off(a) + n))
