@@ -31,7 +31,8 @@ typedef struct { char *sek; int init; u32 tprev; u32 seed; char *own[NO]; int no
                  int p_init,p_min,p_max,p_el; struct { u32 m; int n; int r[12][5]; } pl;
                  int f_init,f_sj,f_maks,f_pause,f_fjern,f_avst; char *fsek; u32 ft; char *sp[4]; struct { u32 m; int n; int r[16][6]; } fl;
                  char *sfx[NKS][4]; int idsp[4], spon[NKS];
-                 float kz,kmax,kmin0,kbmax0; int kin,kopp,kned,kfart,kakt; u32 kt; } Data;
+                 float kz,kmax,kmin0,kbmax0; int kin,kopp,kned,kfart,kakt; u32 kt;
+                 int hinit,hpaa,hx,hy,hsk; char *htex[2]; int hn; struct { int a,b,c,d,e,f,g,h; } hco[5]; } Data;
 #define D ((Data*)DATA)
 
 static inline float fsq(float x){ __asm__("sqrtss %0,%0":"+x"(x)); return x; }
@@ -251,6 +252,7 @@ static void start(void){
       D->kmax=av>=60?(float)av:350; D->kz=(float)ini(k,"kamera","start",250); if(D->kz>D->kmax) D->kz=D->kmax; if(D->kz<60) D->kz=60;
       D->kopp=ini(k,"kamera","tast_inn",0x26); D->kned=ini(k,"kamera","tast_ut",0x28); D->kfart=ini(k,"kamera","fart",250); D->kin=1;
       if(ho>=0) GF(0xd71788)=(float)ho; }
+    D->hpaa=ini(k,"hud","paa",1); D->hx=ini(k,"hud","x",88); D->hy=ini(k,"hud","y",72); D->hsk=ini(k,"hud","storrelse",260);
     D->c_lyd=ini(k,"lyd","paa",1); D->c_vol=ini(k,"lyd","volum",70); if(D->c_vol<0) D->c_vol=0; if(D->c_vol>200) D->c_vol=200;
     if(D->c_hp<1) D->c_hp=1; if(D->c_v<1) D->c_v=900;
 }
@@ -565,8 +567,8 @@ T2 static void nabofiende(char *pb,char *ps,u32 T){
    regnet om til båtens ramme (cfg - O: -x - 1,6, z + 152, y - 28,5; vannlinja = vdf y 0). På over 35 i fart (vannrett), av under 20. En effekt som er brent ut, festes på nytt. */
 static const float SPP[4][3]={{-1.6f,296.87f,-28.5f},{-31.70f,249.96f,-28.5f},{28.50f,249.96f,-28.5f},{-1.6f,2.28f,-28.5f}};
 static const char *const SPN[4]={"FX_RC_SPRUT_BAUG","FX_RC_SPRUT_V","FX_RC_SPRUT_H","FX_RC_SPRUT_AKTER"};
-T2 static void sprutbort(int i){ int k; for(k=0;k<4;k++) los(&D->sfx[i][k]); D->spon[i]=0; }
-T2 static void sprut(char *b,int i){ char *a=P(b,0x178); float v_[4],*v,s; int k;
+static void sprutbort(int i){ int k; for(k=0;k<4;k++) los(&D->sfx[i][k]); D->spon[i]=0; }
+static void sprut(char *b,int i){ char *a=P(b,0x178); float v_[4],*v,s; int k;
     if(!a||!actor(b)) return;
     v=getv(a,0xe8,v_); s=v[0]*v[0]+v[1]*v[1];
     if(s>35*35) D->spon[i]=1; else if(s<20*20&&D->spon[i]) sprutbort(i);
@@ -575,12 +577,52 @@ T2 static void sprut(char *b,int i){ char *a=P(b,0x178); float v_[4],*v,s; int k
         if(D->idsp[k]>0&&!lever(&D->sfx[i][k])) D->sfx[i][k]=fest(D->idsp[k],b,SPP[k][0],SPP[k][1],SPP[k][2]); } }
 /* Runde 17b (Rancor 27.12: «musehjulet setter vinkel på kanon nå; piltastene opp og ned til kamerazoom»): ved roret på et RC-skip låses TW2s båtzoom
    (cam.mount.zoom.min 0xd71918 = interface.Camera.BoatZoomMax 0xd71758 = kz), og piltastene flytter kz (fart enheter/s, 60..avstand). Ellers tilbake til spillets verdier. */
-T2 static void kamera(int paa){ u32 T=now(); float dt=(T-D->kt)*0.001f; short (SC*ks)(int)=(short(SC*)(int))G(GAKS);
+static void kamera(int paa){ u32 T=now(); float dt=(T-D->kt)*0.001f; short (SC*ks)(int)=(short(SC*)(int))G(GAKS);
     D->kt=T; if(!D->kin) return; if(dt>0.1f||dt<0) dt=0;
     if(!paa){ if(D->kakt){ D->kakt=0; GF(0xd71918)=D->kmin0; GF(0xd71758)=D->kbmax0; } return; }
     if(ks(D->kopp)&0x8000) D->kz-=D->kfart*dt;
     if(ks(D->kned)&0x8000) D->kz+=D->kfart*dt;
     D->kz=clamp(D->kz,60,D->kmax); D->kakt=1; GF(0xd71918)=D->kz; GF(0xd71758)=D->kz; }
+/* Runde 18: RCs skips-HUD (bredsidehjulet). Kroken i TW2s HUD-tegning (0x80d0b4, rett etter hestens stolper) kaller c_hud(hud) hver frame.
+   Hver del tegnes med TW2s egen stolpefunksjon 0x807cd0(hud, skjermrekt, tekstur, uv-rekt, coords, 0, andel), tekstur fra 0x968dd0(sti, 0, 0, 1),
+   coords tolket av TW2s egen tolker 0x8124d0 fra RCs GameInterface.dat-tekst (samme format). Bare ved roret på ditt RC-skip. */
+#define T3 __attribute__((section(".t3"),noinline))
+#define T3D __attribute__((section(".t3d")))
+#define HBAR 0x807cd0
+#define HTEX 0x968dd0
+#define HCOP 0x8124d0
+static const char HC0[] T3D="0,0 0,362 0 362,0 362,362 100";                                       /* bakgrunn (hele hjulet) */
+static const char HC1[] T3D="126,186 126,259 0 102,179 60,250 16 90,169 31,228 25 81,158 10,199 33 75,145 0,165 40 72,130 0,130 50 75,115 0,95 58 80,101 10,61 66 90,90 33,32 75 102,81 62,12 83 126,73 126,0 100";   /* RC progressship1leftcoords */
+static const char HC2[] T3D="131,186 131,259 0 158,177 200,249 16 168,169 229,228 25 178,157 250,199 33 183,144 259,164 41 185,130 259,130 50 183,115 259,95 58 178,101 249,62 66 169,91 229,31 75 157,81 199,7 83 131,73 131,0 100"; /* ...rightcoords */
+static const char HC3[] T3D="0,0 0,100 0 100,0 100,100 100";                                       /* stolpe venstre -> høyre */
+static const char *const HCO[5] T3D={HC0,HC1,HC2,HC3,HC3};
+static const char HP0[] T3D="Textures\\Interface\\RC_HUD2.dds"; static const char HP1[] T3D="Textures\\Interface\\RC_DIALOGS.dds";
+static const int HUV[5][4] T3D={{0,0,362,362},{264,504,524,764},{264,504,524,764},{940,688,952,694},{940,708,952,714}};
+static const int HTX[5] T3D={0,0,0,1,1};
+T3 static void hcoords(int k){ char cb[600],*c=cb; const char *t=HCO[k]; int n=0; char *ref;
+    while(t[n]&&n<560) n++;
+    for(ref=c;ref<c+0x10;ref++) *ref=0; *(int*)(c+9)=n; { int i; for(i=0;i<n;i++) c[0xd+i]=t[i]; c[0xd+n]=0; }
+    ref=c; ((void(*)(char**,float,void*))HCOP)(&ref,1.0f,&D->hco[k]); }
+T3 void c_hud(char *hud){ char *h=hero(),*b=D->my.boat; int k,x,y,s,W,H; float f[5]; u32 T=now(),l;
+    if(!h||!b||P(h,0x140)!=b||!D->hpaa) return;
+    if(!D->hinit){ D->hinit=1;
+        D->htex[0]=((char*(*)(const char*,int,int,int))HTEX)(HP0,0,0,1);
+        D->htex[1]=((char*(*)(const char*,int,int,int))HTEX)(HP1,0,0,1);
+        for(k=0;k<5;k++) hcoords(k); }
+    if(!D->htex[0]||!D->htex[1]) return;
+    W=I(hud,0x2c)-I(hud,0x24); H=I(hud,0x30)-I(hud,0x28); if(W<200||H<200) return;
+    s=H*D->hsk/1080; if(s<10) s=10;                                  /* hjulets størrelse i piksler (skip.ini [hud] storrelse ved 1080 linjer) */
+    x=I(hud,0x24)+W*D->hx/100-s/2; y=I(hud,0x28)+H*D->hy/100-s/2;
+    l=G(G_LADE)?G(G_LADE):10000;
+    f[0]=1; f[1]=clamp((float)(T-G(G_COOLL))/l,0,1); f[2]=clamp((float)(T-G(G_COOLR))/l,0,1);
+    f[3]=D->c_shp>0?clamp(D->my.hp/D->c_shp,0,1):0; f[4]=D->nmann>0?clamp(D->nmann/6.0f,0,1):0;
+    for(k=0;k<5;k++){ int r[4],uv[4],j; for(j=0;j<4;j++) uv[j]=HUV[k][j];
+        if(k==0){ r[0]=x; r[1]=y; r[2]=x+s; r[3]=y+s; }
+        else if(k<3){ int o=s*35/362,o2=s*42/362,z=s*260/362; r[0]=x+o; r[1]=y+o2; r[2]=r[0]+z; r[3]=r[1]+z; }
+        else { r[0]=x+s/8; r[2]=x+s*7/8; r[1]=y+s+(k-3)*s/18+s/40; r[3]=r[1]+s/24; }
+        if(D->hco[k].c<=0||D->hco[k].c>0x12) continue;
+        ((void(TC*)(char*,int*,char*,int*,void*,float,float))HBAR)(hud,r,D->htex[HTX[k]],uv,&D->hco[k],0.0f,f[k]); } }
+__asm__(".section .t3,\"ax\",@progbits\n.globl hudstub\nhudstub:\n pushal\n push %esi\n call c_hud\n add $4,%esp\n popal\n mov 0x1c(%esp),%eax\n test %eax,%eax\n jmp 0x80d0ba\n.text\n");
 /* sunket fiende: borte fra spillet f_fjern sekunder etter at den gikk ned */
 T2 static void fjern(En *e){ char *b=e->boat; I(b,4)++; slippe(e); flogg(7,0,0,0,0); fobj_bort(b); rel(b); }
 

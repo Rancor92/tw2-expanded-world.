@@ -466,6 +466,9 @@ if MODE == 'skonnert':                                              # de 5 tekst
     _fl = lambda d: d.replace(b'Textures\\PARTICLES\\FIRE_NEW\\FIRE_FLAMES.DDS', b'Textures\\PARTICLES\\RC\\SPRUT_FIRE_FLAMES.DDS')   # egen sti, så TW2s egen tekstur ikke byttes ut
     files += [('Particles\\MOD\\RC\\sprut_baug.prt', _q('SHIP/splash1.prt')), ('Particles\\MOD\\RC\\sprut_venstre.prt', _fl(_q('SHIP/splashLeft.prt'))),
               ('Particles\\MOD\\RC\\sprut_hoyre.prt', _fl(_q('SHIP/splashRight.prt'))), ('Particles\\MOD\\RC\\sprut_akter.prt', _q('SHIP/splashBack.prt')),
+              # runde 18: RCs HUD-teksturer (bredsidehjulet og stolpene), egne navn så TW2s egne ikke byttes ut
+              ('Textures\\Interface\\RC_HUD2.dds', open('/home/claude/icons/rc2/x/Textures/PARTICLES/INTERFACE/HUD2.dds', 'rb').read()),
+              ('Textures\\Interface\\RC_DIALOGS.dds', open('/home/claude/rc/x_update0/Textures/PARTICLES/INTERFACE/DIALOGS.dds', 'rb').read()),
               ('Textures\\PARTICLES\\RC\\SPRUT_FIRE_FLAMES.DDS', open(os.path.join(_S, 'Textures', 'PARTICLES', 'FIRE_NEW', 'FIRE_FLAMES.DDS'), 'rb').read())]
     for _t in ('RC/SMOKE03.DDS', 'RC/SMOKE_03.DDS', 'RC/water_splah.dds'):
         files.append(('Textures\\PARTICLES\\' + _t.replace('/', '\\'), open(os.path.join(_S, 'Textures', 'PARTICLES', _t), 'rb').read()))

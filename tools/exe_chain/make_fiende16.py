@@ -1256,7 +1256,7 @@ pe_ = struct.unpack_from('<I', new, 0x3c)[0]; opt_ = pe_ + 24; ns_ = struct.unpa
 check('siste seksjon er .reloc, skrivbar, og bildet slutter på 0xf1c000', bytes(new[sh_:sh_ + 6]) == b'.reloc' and struct.unpack_from('<I', new, sh_ + 36)[0] & 0x80000000 and struct.unpack_from('<I', new, opt_ + 56)[0] + 0x400000 == HAV)
 HHDR = [sh_ + 8 + i_ for i_ in range(4)] + [opt_ + 56 + i_ for i_ in range(4)]
 struct.pack_into('<I', new, sh_ + 8, HAV + HAVN + 0x1000 - 0x400000 - struct.unpack_from('<I', new, sh_ + 12)[0]); struct.pack_into('<I', new, opt_ + 56, HAV + HAVN + 0x1000 - 0x400000)
-NOWN_ = 4; C2ADR, C2SLUTT = 0xf14240, 0xf15000; CADR = 0xf15300;   # runde 16: andre C-del (.t2) i det ledige hullet før FD
+NOWN_ = 4; C2ADR, C2SLUTT = 0xf14240, 0xf15000; C3ADR, C3SLUTT = 0xf0e300, 0xf0f000; CADR = 0xf15300;   # runde 16: andre C-del (.t2) i det ledige hullet før FD
 CDATA = 0xf3c000; CSLUTT = 0xf1bd00      # runde 15: C-koden starter på 0xf15300 (rett etter fiendedataene FD..FD+0x300) fordi lanternene ikke fikk plass; dataene ligger i egen plass etter havtabellen (bare minne)
 SEKKONV, SETHP = 0x56e400, 0x533c00
 HELT_SM = struct.unpack('<I', data[off(0x53a020) + 2:off(0x53a020) + 6])[0]     # leses ut av spillets egen instruksjon: mov ecx, [helt+X] foran tilstandsmaskinens oppdatering 0x89bc80
@@ -1269,16 +1269,16 @@ def bygg_c():
               EFFECT=EFFECT, ALLOC=ALLOC, CTOR=CTOR, LAUNCH=LAUNCH, LOOKUP=LOOKUP, TERRH=TERRH, AKTR=AKTR, AKTSET=AKTSET, G_TZ=G_TZ, G_ID=G_ID, G_FX=G_FX, G_FX3=G_FX3,
               G_EIER=G_EIER, G_OVR=G_OVR, G_RNG=G_RNG, G_GST=G_GST, G_SALVEMS=G_SALVEMS, OVRCELL=OVRCELL, SL_M=SL_M, SL_WZ=SL_WZ, SL_AGE=SL_AGE, TAB=TAB, F_BOX=F_BOX, MAT=MAT, G_COOLL=G_COOLL, G_COOLR=G_COOLR, HENTATTR=0x6222b0, SETTATTR=0x6234d0, STRFRI=0x401310, G_LADE=G_LADE, MODNY=0x4591d0, MODPLASS=0x453030, MODBILDE=0x451f30, MODFJERN=0x4521c0, KINST=KCODE, IBRP=KD + 8, HELT_SM=HELT_SM, SEKTM=0x468a10, SAMMESEK=0x4fd650)
     open(d_ + '/fiende_adr.h', 'w').write(''.join('#define %s %#x\n' % kv for kv in ns.items())); shutil.copy(here + '/fiende.c', d_)
-    open(d_ + '/l.ld', 'w').write('SECTIONS { . = %#x; .text : { *(EXCLUDE_FILE(nothing) .text .text.* ) *(.rodata*) *(.data*) *(.bss*) } .t2 %#x : { *(.t2) } /DISCARD/ : { *(.eh_frame*) *(.comment) *(.note*) } }' % (CADR, C2ADR))
+    open(d_ + '/l.ld', 'w').write('SECTIONS { . = %#x; .text : { *(EXCLUDE_FILE(nothing) .text .text.* ) *(.rodata*) *(.data*) *(.bss*) } .t2 %#x : { *(.t2) } .t3 %#x : { *(.t3) *(.t3d) } /DISCARD/ : { *(.eh_frame*) *(.comment) *(.note*) } }' % (CADR, C2ADR, C3ADR))
     run = lambda *c: subprocess.run(c, check=True, cwd=d_, capture_output=True, text=True).stdout
     run('gcc', '-m32', '-march=pentium4', '-mfpmath=sse', '-msse2', '-Os', '-ffreestanding', '-fno-pic', '-fno-pie', '-fno-stack-protector', '-fcf-protection=none', '-fno-asynchronous-unwind-tables',
         '-fno-tree-loop-distribute-patterns', '-mpreferred-stack-boundary=2', '-fno-strict-aliasing', '-fno-math-errno', '-fno-tree-vectorize', '-c', 'fiende.c', '-o', 'f.o')
-    run('ld', '-m', 'elf_i386', '-T', 'l.ld', '-e', 'c_ai', 'f.o', '-o', 'f.elf'); run('objcopy', '-O', 'binary', '-R', '.t2', 'f.elf', 'f.bin'); run('objcopy', '-O', 'binary', '-j', '.t2', 'f.elf', 'f2.bin')
+    run('ld', '-m', 'elf_i386', '-T', 'l.ld', '-e', 'c_ai', 'f.o', '-o', 'f.elf'); run('objcopy', '-O', 'binary', '-R', '.t2', '-R', '.t3', 'f.elf', 'f.bin'); run('objcopy', '-O', 'binary', '-j', '.t3', 'f.elf', 'f3.bin'); run('objcopy', '-O', 'binary', '-j', '.t2', 'f.elf', 'f2.bin')
     sy = {l.split()[2]: int(l.split()[0], 16) for l in run('nm', 'f.elf').splitlines() if len(l.split()) == 3}
     open(d_ + '/s.c', 'w').write(open(d_ + '/fiende.c').read() + '\nchar dstr_[sizeof(Data)]; char dtre_[__builtin_offsetof(Data,idtreff)]; char dmy_[__builtin_offsetof(Data,my)]; char dvs_[__builtin_offsetof(Data,vs)]; char dniv_[__builtin_offsetof(En,niva)]; char dfi_[__builtin_offsetof(Data,f_init)]; char dsp_[__builtin_offsetof(Data,sp)]; char dfl_[__builtin_offsetof(Data,fl)];'); run('gcc', '-m32', '-msse2', '-ffreestanding', '-fno-pic', '-w', '-c', 's.c', '-o', 's.o')
     for z_ in ('dstr', 'dtre', 'dmy', 'dvs', 'dniv', 'dfi', 'dsp', 'dfl'): sy[z_] = [int(l.split()[1], 16) for l in run('nm', '-S', 's.o').splitlines() if l.endswith(' ' + z_ + '_')][0]
-    sy['_c2'] = open(d_ + '/f2.bin', 'rb').read(); return open(d_ + '/f.bin', 'rb').read(), sy
-cbin, CS = bygg_c(); c2bin = CS.pop('_c2')
+    sy['_c2'] = open(d_ + '/f2.bin', 'rb').read(); sy['_c3'] = open(d_ + '/f3.bin', 'rb').read(); return open(d_ + '/f.bin', 'rb').read(), sy
+cbin, CS = bygg_c(); c2bin = CS.pop('_c2'); c3bin = CS.pop('_c3')
 CDATA_E = CDATA + 4 * (4 + NOWN_ + 1 + 8 + 10 + 1) + 64 + 64 + 3 * 48; E_STATE = 4 * 12
 check('C-koden passer', len(cbin) < CSLUTT - CADR, '%d byte' % len(cbin))
 check('C-områdene er ledige (0xf15300-0xf1bd00), og fiendedataene (FD, 0x2f4 byte brukt) slutter før', not any(data[off(CADR):off(CSLUTT)]) and F_AKTR + 4 <= CADR and FD + 0x300 == CADR)
@@ -1286,6 +1286,12 @@ check('dataene får plass (0xf3c000-0xf3d000)', CS['dstr'] <= 0x1000, '%d byte' 
 new[off(CADR):off(CADR) + len(cbin)] = cbin
 check('C-del 2 (.t2) passer og området var ledig', 0 < len(c2bin) < C2SLUTT - C2ADR and not any(data[off(C2ADR):off(C2SLUTT)]), '%d byte' % len(c2bin))
 new[off(C2ADR):off(C2ADR) + len(c2bin)] = c2bin
+check('C-del 3 (.t3, HUD) passer og området var ledig', 0 < len(c3bin) < C3SLUTT - C3ADR and not any(data[off(C3ADR):off(C3SLUTT)]), '%d byte' % len(c3bin))
+new[off(C3ADR):off(C3ADR) + len(c3bin)] = c3bin
+# runde 18: krok i HUD-tegningen (0x80d0b4: mov eax,[esp+0x1c] / test eax,eax) -> hudstub (kaller c_hud(esi), gjør de to instruksjonene, jmp 0x80d0ba)
+HUDK = 0x80d0b4
+check('HUD-kroken: originalbyte 8b44241c85c0 7e57 ved 0x80d0b4', bytes(data[off(HUDK):off(HUDK) + 8]) == bytes.fromhex('8b44241c85c07e57'))
+new[off(HUDK):off(HUDK) + 6] = b'\xe9' + struct.pack('<i', CS['hudstub'] - (HUDK + 5)) + b'\x90'
 PSITE = 0x525a88
 check('krok ved 0x525a88: spillets eget kall til skadeskriptet, og skytteren leses fra [ebp+0x10] like etter (0x525b37)', data[off(PSITE)] == 0xe8 and PSITE + 5 + struct.unpack_from('<i', data, off(PSITE) + 1)[0] == 0x5d6670 and data[off(0x525b37):off(0x525b37) + 3].hex() == '8b5d10')
 new[off(PSITE) + 1:off(PSITE) + 5] = struct.pack('<i', CS['c_pkrok'] - (PSITE + 5))
@@ -2543,9 +2549,42 @@ check('zoom inn stopper på 60', abs(rdf(sl10.mu, 0xd71758) - 60) < 0.01)
 sl10.tast = {}; sl10.w(sl10.hero + 0x140, 0); sl10.t += 32; sl10.tikk(sl10.S)
 check('går fra roret: spillets egne verdier tilbake (zoom.min 30, BoatZoomMax 100)', (rdf(sl10.mu, 0xd71918), rdf(sl10.mu, 0xd71758)) == (30.0, 100.0), str((rdf(sl10.mu, 0xd71918), rdf(sl10.mu, 0xd71758))))
 check('originalen: BoatZoomMax 100, AddZOnBoat 48', struct.unpack_from('<2f', data, off(0xd71758))[0] == 100.0 and struct.unpack_from('<f', data, off(0xd71788))[0] == 48.0)
+
+# runde 18: RCs bredsidehjul (HUD)
+sl11 = Slag((3000, 2500), (3700, 2500)); fset(sl11, sj=0)
+hlog = {'tex': [], 'cop': [], 'bar': []}
+def htex():
+    m_ = sl11.mu; S_ = lambda i: struct.unpack('<I', m_.mem_read(m_.reg_read(UC_X86_REG_ESP) + 4 + 4 * i, 4))[0]
+    t_ = sl11.h.alloc(0x80); sl11.w(t_ + 0x58, 768 if b'HUD2' in cstr(m_, S_(0)) else 1024, 768 if b'HUD2' in cstr(m_, S_(0)) else 1024)
+    hlog['tex'].append((bytes(m_.mem_read(S_(0), 60)).split(b'\0')[0], S_(1), S_(2), S_(3), t_)); m_.reg_write(UC_X86_REG_EAX, t_)
+def hcop():
+    m_ = sl11.mu; S_ = lambda i: struct.unpack('<I', m_.mem_read(m_.reg_read(UC_X86_REG_ESP) + 4 + 4 * i, 4))[0]
+    p_ = rdu(m_, S_(0)); n_ = rdu(m_, p_ + 9); txt = bytes(m_.mem_read(p_ + 0xd, n_)); sc = rdf(m_, m_.reg_read(UC_X86_REG_ESP) + 8)
+    hlog['cop'].append((txt, sc, S_(2), bytes(m_.mem_read(p_ + 0xd + n_, 1)))); sl11.w(S_(2) + 8, len(txt.split()) // 3)
+def hbar():
+    m_ = sl11.mu; esp_ = m_.reg_read(UC_X86_REG_ESP); S_ = lambda i: struct.unpack('<I', m_.mem_read(esp_ + 4 + 4 * i, 4))[0]
+    hlog['bar'].append((m_.reg_read(UC_X86_REG_ECX), struct.unpack('<4i', m_.mem_read(S_(0), 16)), S_(1), struct.unpack('<4i', m_.mem_read(S_(2), 16)), S_(3), rdf(m_, esp_ + 20), rdf(m_, esp_ + 24)))
+for a_, n_, cb_ in ((0x968dd0, 0, htex), (0x8124d0, 0, hcop), (0x807cd0, 0x18, hbar)):
+    f_ = sl11.h.alloc(16, b'\x90' + (b'\xc2' + struct.pack('<H', n_) if n_ else b'\xc3')); sl11.hook[f_] = cb_; sl11.mu.mem_write(a_, b'\xe9' + struct.pack('<i', f_ - (a_ + 5)))
+from unicorn import UC_HOOK_CODE
+sl11.mu.hook_add(UC_HOOK_CODE, lambda mu_, ad, sz, ud: sl11.hook[ad]() if ad in sl11.hook else None, None, min(sl11.hook), max(sl11.hook) + 1)
+sl11.t += 32; sl11.tikk(sl11.S)
+hud_ = sl11.h.alloc(0x600); sl11.w(hud_ + 0x24, 0, 0, 1920, 1080)
+def kallhud():
+    sp_ = STACK + 0x80000; sl11.mu.mem_write(sp_, struct.pack('<II', STOP, hud_)); sl11.mu.reg_write(UC_X86_REG_ESP, sp_); sl11.mu.emu_start(CS['c_hud'], STOP, count=2000000)
+sl11.w(G_COOLL, sl11.t - 5000); sl11.w(G_COOLR, sl11.t - 20000); sl11.w(G_LADE, 10000); kallhud()
+B = hlog['bar']
+check('HUD: to RC-teksturer lastet (RC_HUD2, RC_DIALOGS) med (0, 0, 1), fem coords tolket av TW2s egen tolker (skala 1, nullterminert)', [t[0] for t in hlog['tex']] == [b'Textures\\Interface\\RC_HUD2.dds', b'Textures\\Interface\\RC_DIALOGS.dds'] and all(t[1:4] == (0, 0, 1) for t in hlog['tex'])
+      and len(hlog['cop']) == 5 and all(c[1] == 1.0 and c[3] == b'\0' for c in hlog['cop']) and hlog['cop'][1][0].startswith(b'126,186 126,259 0 102,179'), str(hlog['tex'])[:200])
+check('HUD: fem deler tegnet med 0x807cd0 (this = hud): hjul, venstre/høyre omlading, skrog, mannskap', len(B) == 5 and all(b_[0] == hud_ for b_ in B) and [b_[3] for b_ in B] == [(0, 0, 362, 362), (264, 504, 524, 764), (264, 504, 524, 764), (940, 688, 952, 694), (940, 708, 952, 714)], str([b_[3] for b_ in B]))
+if len(B) == 5:
+    check('HUD: andelene: venstre 5/10 s = 0,5, høyre ferdig ladd = 1, hjulet 1, start 0', abs(B[1][6] - 0.5) < 0.01 and B[2][6] == 1.0 and B[0][6] == 1.0 and all(b_[5] == 0.0 for b_ in B), str([round(b_[6], 3) for b_ in B]))
+    r0 = B[0][1]; check('HUD: plass nede til høyre (x 88 %, y 72 % av 1920x1080), 260 piksler; ringene inne i hjulet', r0 == (1559, 647, 1819, 907) and B[1][1][0] > r0[0] and B[1][1][2] < r0[2], str(r0) + ' ' + str(B[1][1]))
+n0 = len(hlog['bar']); sl11.w(sl11.hero + 0x140, 0); kallhud(); check('HUD: ingenting når du ikke står ved roret', len(hlog['bar']) == n0)
+check('HUD: kroken 0x80d0b4 hopper til hudstub', struct.unpack_from('<i', new, off(0x80d0b4) + 1)[0] + 0x80d0b4 + 5 == CS['hudstub'] and new[off(0x80d0b4)] == 0xe9)
 diff = [i for i in range(len(orig)) if orig[i] != new[i]]
 allowed = set(HHDR) | set(range(off(0x525a88) + 1, off(0x525a88) + 5))
-for a, n in (*HSITES, (TSITE, 5), (VSITE, 5), (WSITE, 6), (CODE, len(code)), (ENDF, 6), (HCODE, len(hcode)), (VCODE, len(vcode)), (KCODE, len(kcode)), (KCODE + 0x100, len(kcode2)), (VTSTUB, len(vtcode)), (VTE, 4), (VT2, len(v2code)), (KEEPC, len(kccode)), (VTE2, 4), (K, 4 * len(KV)), (G_TZ, 0), (TCODE, len(tcode)), (K_VEGG, 4), (FCODE, len(fcode)), (FD, 0x300), (CADR, len(cbin)), (C2ADR, len(c2bin)), (G_LADE, 4), (TAB, 4 * len(TABV)), (TRH, 0), (S_TRLOG, 0), (V, 0), (SL_M, 0)): allowed |= set(range(off(a), off(a) + n))
+for a, n in (*HSITES, (TSITE, 5), (VSITE, 5), (WSITE, 6), (CODE, len(code)), (ENDF, 6), (HCODE, len(hcode)), (VCODE, len(vcode)), (KCODE, len(kcode)), (KCODE + 0x100, len(kcode2)), (VTSTUB, len(vtcode)), (VTE, 4), (VT2, len(v2code)), (KEEPC, len(kccode)), (VTE2, 4), (K, 4 * len(KV)), (G_TZ, 0), (TCODE, len(tcode)), (K_VEGG, 4), (FCODE, len(fcode)), (FD, 0x300), (CADR, len(cbin)), (C2ADR, len(c2bin)), (C3ADR, len(c3bin)), (HUDK, 6), (G_LADE, 4), (TAB, 4 * len(TABV)), (TRH, 0), (S_TRLOG, 0), (V, 0), (SL_M, 0)): allowed |= set(range(off(a), off(a) + n))
 for a, b in STRS.items(): allowed |= set(range(off(a), off(a) + len(b)))
 check('bare de to krokene, ny kode, konstanter og strenger endret', set(diff) <= allowed, '%d byte' % len(diff))
 print('resultat: %d/%d PASS' % (sum(res), len(res)))

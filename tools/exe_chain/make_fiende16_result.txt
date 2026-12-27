@@ -25,10 +25,12 @@ PASS beholde-koden passer 136 byte
 PASS siste seksjon er .reloc, skrivbar, og bildet slutter på 0xf1c000 
 PASS heltens tilstandsmaskin: spillets egen kode foran 0x89bc80 (0x53a020) bruker +0x3f8 0x3f8
 PASS krok ved 0xb1cfd0: originalbyte 
-PASS C-koden passer 26224 byte
+PASS C-koden passer 27104 byte
 PASS C-områdene er ledige (0xf15300-0xf1bd00), og fiendedataene (FD, 0x2f4 byte brukt) slutter før 
-PASS dataene får plass (0xf3c000-0xf3d000) 3556 byte
-PASS C-del 2 (.t2) passer og området var ledig 2684 byte
+PASS dataene får plass (0xf3c000-0xf3d000) 3748 byte
+PASS C-del 2 (.t2) passer og området var ledig 2000 byte
+PASS C-del 3 (.t3, HUD) passer og området var ledig 1846 byte
+PASS HUD-kroken: originalbyte 8b44241c85c0 7e57 ved 0x80d0b4 
 PASS krok ved 0x525a88: spillets eget kall til skadeskriptet, og skytteren leses fra [ebp+0x10] like etter (0x525b37) 
 PASS fiendekoden passer 573 byte
 PASS hopptabellen har 5 byte per hopp 
@@ -234,6 +236,12 @@ PASS pil ned zoomer ut (250 enheter/s, høyst 350), pil opp zoomer inn 350 / 270
 PASS zoom inn stopper på 60 
 PASS går fra roret: spillets egne verdier tilbake (zoom.min 30, BoatZoomMax 100) (30.0, 100.0)
 PASS originalen: BoatZoomMax 100, AddZOnBoat 48 
-PASS bare de to krokene, ny kode, konstanter og strenger endret 30057 byte
-resultat: 227/227 PASS
-ut /tmp/r17b.exe 5d29155aaa5cfb3af7fc6d19845e3f86d8f9d6ab7a1c40c777310dcc2e1d2f35
+PASS HUD: to RC-teksturer lastet (RC_HUD2, RC_DIALOGS) med (0, 0, 1), fem coords tolket av TW2s egen tolker (skala 1, nullterminert) [(b'Textures\\Interface\\RC_HUD2.dds', 0, 0, 1, 202439872), (b'Textures\\Interface\\RC_DIALOGS.dds', 0, 0, 1, 202440000)]
+PASS HUD: fem deler tegnet med 0x807cd0 (this = hud): hjul, venstre/høyre omlading, skrog, mannskap [(0, 0, 362, 362), (264, 504, 524, 764), (264, 504, 524, 764), (940, 688, 952, 694), (940, 708, 952, 714)]
+PASS HUD: andelene: venstre 5/10 s = 0,5, høyre ferdig ladd = 1, hjulet 1, start 0 [1.0, 0.5, 1.0, 1.0, 0.833]
+PASS HUD: plass nede til høyre (x 88 %, y 72 % av 1920x1080), 260 piksler; ringene inne i hjulet (1559, 647, 1819, 907) (1584, 677, 1770, 863)
+PASS HUD: ingenting når du ikke står ved roret 
+PASS HUD: kroken 0x80d0b4 hopper til hudstub 
+PASS bare de to krokene, ny kode, konstanter og strenger endret 31829 byte
+resultat: 235/235 PASS
+ut /tmp/r18.exe b53217f4417e0c94033a8ce0a3409dc014ebf9a6339afa5b79e0f9564fd56c8c
