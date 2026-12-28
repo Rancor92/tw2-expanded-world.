@@ -121,6 +121,7 @@ def build(gf, data_dir, log=print, progress=lambda f: None):
         out['SOUNDDATA\\' + fn] = blob
     out['RCMusket\\ready.wav'] = small.ogg_to_wav(get('rcsnd.TRIGGER_MUSKET_1'))
     out['RCMusket\\dry.wav'] = small.ogg_to_wav(get('rcsnd.DRY_SHOT_PISTOL_1'))
+    out['RCMusket\\skip.ini'] = _data(data_dir, 'static/skip.ini')   # skip, kanoner, mannskap, handel, fiendeskip (runde 29f)
     del out['SOUNDDATA\\']
     done('  sounds')
 
