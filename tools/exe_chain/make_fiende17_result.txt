@@ -25,15 +25,16 @@ PASS beholde-koden passer 136 byte
 PASS siste seksjon er .reloc, skrivbar, og bildet slutter på 0xf1c000 
 PASS heltens tilstandsmaskin: spillets egen kode foran 0x89bc80 (0x53a020) bruker +0x3f8 0x3f8
 PASS krok ved 0xb1cfd0: originalbyte 
-PASS C-koden passer 26560 byte
+PASS C-koden passer 26624 byte
 PASS C-områdene er ledige (0xf15300-0xf1bd00), og fiendedataene (FD, 0x2f4 byte brukt) slutter før 
-PASS dataene får plass (0xf3c000-0xf3d000) 4064 byte
-PASS C-del 2 (.t2) passer og området var ledig 2800 byte
-PASS C-del 3 (.t3, HUD) passer og området var ledig 3054 byte
+PASS dataene får plass (0xf3c000-0xf3d000) 4080 byte
+PASS C-del 2 (.t2) passer og området var ledig 2804 byte
+PASS C-del 3 (.t3, HUD) passer og området var ledig 3250 byte
 PASS avstigningskallet 0x52e2c5 = call 0x52c7c0 
 PASS Create-kroken: originalbyte e8 (0x59b250) c2 1c 00 ved 0x8f6d54 
 PASS samtalekroken: originalbyte 8b8ef4030000 85c9 7416 ved 0x62ea84 
 PASS matrisekroken: originalbyte 68 bc53dd00 (push 0xdd53bc) ved 0x4404b5 
+PASS tilbakekroken: originalbyte f30f7e05ec53dd00 (movq xmm0,[0xdd53ec]) ved 0x4404c7 
 PASS losne-kallet: mov [G_STUCK],0 ; call losne ved 0xf112c9 
 PASS HUD-kroken: originalbyte 8b4c240c85c9 0f8e ved 0x80ceeb 
 PASS krok ved 0x525a88: spillets eget kall til skadeskriptet, og skytteren leses fra [ebp+0x10] like etter (0x525b37) 
@@ -109,7 +110,7 @@ PASS treffeffekten kommer på fiendeskipet (før: i feil sektor, 5120 unna) [497
 PASS munningen til dine skudd ligger ved skipet ditt i riktig sektor [5003, 5006, 4997]
 PASS senket: synker over 300 enheter og skyter ikke z -455
 PASS skadelag: festet til fiendeskipet, nivå 1 -> 3 i truffet sone, gammelt lag fjernes [('31', False), ('11', False), ('12', False), ('32', False), ('13', True), ('33', True)]
-PASS treff på babord/styrbord side gir soner på den siden kulene kom fra {'3', '1'}
+PASS treff på babord/styrbord side gir soner på den siden kulene kom fra {'1', '3'}
 PASS brann (4) og røyk etter hvert som HP faller, eksplosjon ved senking; brannen slukkes under vann og referansene slippes [('FX_RC_LANTERNE_LYS', True), ('FX_RC_LANTERNE_LYS', True), ('FX_RC_SKIP_BRANN1', False), ('FX_RC_SKIP_BRANN2', False), ('FX_RC_SKIP_ROYK', False), ('FX_RC_SKIP_BRANN1', False), ('FX_RC_SKIP_DOD', True), ('FX_RC_SKIP_BRANN2', False)]
 PASS referanser: hver fjernet effekt er sluppet én gang [2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 2, 1, 2, 1, 1, 2, 1, 1, 1]
 PASS treffeffekten på skipet er RCs treverk 
@@ -240,8 +241,12 @@ PASS sprut: kommer ikke tilbake før over 35
 PASS kamera (26e): ved roret, med piler og Tab, endres ingen av spillets kameraverdier (min, mount.max, BoatZoomMax, AddZOnBoat, zoommål, glid, 0xdd82d0) ([30.0, 68.0, 100.0, 48.0, 120.0, 110.0, 5.0], [30.0, 68.0, 100.0, 48.0, 120.0, 110.0, 5.0])
 PASS kamera (26e): loggen teller 7 frames i gren B (0xdd5328) ved roret, alle med 0x4e4c6a-flagget, og ett Tab-trykk (843333963, 3, 100760, 1, 1, 1, 0, 0, 0, 7, 0, 0, 7)
 PASS kamera (26e): bilder: første (avstand² 2500, gren B, modus 2), og hoppet rundt Tab (2500 -> 250100, Tab-bit) [(100032, 133892, 2500.0, 5.0, 110.0, 120.0, 0.0, 0.0), (100760, 133892, 250100.0, 5.0, 110.0, 120.0, 10.0, 0.0), (100160, 133892, 2500.0, 5.0, 110.0, 120.0, 0.0, 0.0), (100460, 134916, 250100.0, 5.0, 110.0, 120.0, 10.0, 0.0)]
-PASS kamera (26f): matrisekroken teller kallet, kopierer matrisen og målobjektets posisjon, og endrer ikke matrisen ((1,), (0.0, 1.0, 2.0, 3.0), (7.0, 8.0, 9.0))
-PASS kamera (26f): matstub = pushal; call c_kmat; popal; push 0xdd53bc; jmp 0x4404ba 60e8f40400006168bc53dd00e9a92153ff
+PASS kamera (26f): ikke ved roret: matrisekroken teller kallet, kopierer matrisen og målobjektets posisjon, og endrer ikke matrisen ((1,), (0.0, 1.0, 2.0, 3.0), (7.0, 8.0, 9.0))
+PASS kamera (26g): ved roret flyttes posisjonen 4 ganger lenger ut fra helten og 80 opp (7,-22,-16 -> 7,-112,-11), rotasjonen urørt (7.0, -112.0, -11.0)
+PASS kamera (26g): etter motoren legges originalmatrisen tilbake (spillets kameraverdier ser aldri endringen) (7.0, -22.0, -16.0)
+PASS kamera (26g): ikke ved roret -> matrisen urørt 
+PASS kamera (26g): reststub = pushal; call c_krest; popal; movq xmm0,[0xdd53ec]; jmp 0x4404cf 60e8f205000061f30f7e05ec53dd00e9bb2153ff
+PASS kamera (26f): matstub = pushal; call c_kmat; popal; push 0xdd53bc; jmp 0x4404ba 60e8f40400006168bc53dd00e9952153ff
 PASS kamera (26e): kroken 0x4e4d29 er spillets egen igjen (f30f10442448) 
 PASS originalen: BoatZoomMax 100, AddZOnBoat 48 
 PASS HUD ved roret (runde 22): helsekula urørt (heltens helse), hestestolpen = kanonvinkel 10 av 0-20 = 50 % [0, 300, 250, 77, 80, 0, 100, 0, 0, 0, 0, 250, 66, 40, 0, 50]
@@ -281,6 +286,6 @@ PASS kuler (25): 1 kule igjen -> neste pakke tas (1, [('fjern', 202430544, 900, 
 PASS kuler (25): ingen pakker -> ingen salve (0), ingenting fjernes (0, [])
 PASS kuler (25): tomt inventar (liste 0) -> ingen salve, ingen krasj (0, [])
 PASS kuler (25): pekeren FKULE (FCODE+25) = c_kuler, og skudd kaller den (ff 15) 
-PASS bare de to krokene, ny kode, konstanter og strenger endret 33049 byte
-resultat: 273/273 PASS
-ut /tmp/r26f.exe 53a27d8773ed8acb8e917d197fcd6eb733bdc59b31c4ac91e615305365bc1705
+PASS bare de to krokene, ny kode, konstanter og strenger endret 33287 byte
+resultat: 278/278 PASS
+ut /tmp/r26g.exe 6f4796d8df8b94a42e82cbe57942a0f98d623e307f36632be27812662048a025

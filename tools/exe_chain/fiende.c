@@ -33,7 +33,7 @@ typedef struct { char *sek; int init; u32 tprev; u32 seed; char *own[NO]; int no
                  int f_init,f_sj,f_maks,f_pause,f_fjern,f_avst; char *fsek; u32 ft; char *sp[4]; struct { u32 m; int n; int r[16][6]; } fl;
                  char *sfx[NKS][4]; int idsp[4], spon[NKS]; u32 snext[NKS][4]; int sint, c_senk, c_senkpaa, c_ksperr, c_kro; u32 tkamp; int nsperr, nvend, ntale; struct { int m, laget, butikk, v0, v1, v2, nett, n, ntale, vare; u32 ra, t; int sp; } vl;
                  float kz,kmax,kmin0,kbmax0; int kin,kopp,kned,kfart,kakt; u32 kt;
-                 int hinit,hpaa,hx,hy,hsk; struct { u32 m,n,T; int vart,n0,tab,tprev,nb[6]; float best; Kb s[4]; u32 nmat; float mat[16],obj[3]; } kd;   /* 26e: kameradiagnose (bare lesing) */ int kinit, kpaa, kside, kpakke, kb, kpk, ktom, kskudd, khud, kny; } Data;
+                 int hinit,hpaa,hx,hy,hsk; struct { u32 m,n,T; int vart,n0,tab,tprev,nb[6]; float best; Kb s[4]; u32 nmat; float mat[16],obj[3]; int ror,mod; float fak,hoy; } kd;   /* 26e: kameradiagnose (bare lesing) */ int kinit, kpaa, kside, kpakke, kb, kpk, ktom, kskudd, khud, kny; } Data;
 #define D ((Data*)DATA)
 #define KNAER 40.0f   /* 26: nærmeste kameraavstand ved roret */
 
@@ -253,7 +253,8 @@ static void start(void){
     { int av=ini(k,"kamera","avstand",350),ho=ini(k,"kamera","hoyde",60); D->kmin0=GF(0xd71918); D->kbmax0=GF(0xd71758);
       D->kmax=av>=60?(float)av:350; D->kz=(float)ini(k,"kamera","start",250); if(D->kz>D->kmax) D->kz=D->kmax; if(D->kz<KNAER) D->kz=KNAER;
       D->kopp=ini(k,"kamera","tast_inn",0x26); D->kned=ini(k,"kamera","tast_ut",0x28); D->kfart=ini(k,"kamera","fart",250); D->kin=1;
-      (void)ho; }   /* 26e: AddZOnBoat (blikkhøyde) settes ikke lenger – spillets eget kamera */
+      (void)ho; D->kd.fak=(float)ini(k,"kamera","faktor",4); D->kd.hoy=(float)ini(k,"kamera","over",80); }
+      /* 26g: AddZOnBoat settes ikke. Ved roret flyttes kameraet faktor ganger lenger ut fra helten og «over» enheter opp – bare i matrisen motoren tegner fra */
     D->hpaa=ini(k,"hud","paa",1); D->sint=ini(k,"sprut","intervall",500); D->c_senkpaa=ini(k,"skiphelse","synk",1); D->c_senk=ini(k,"skiphelse","synk_ved",0); D->c_ksperr=ini(k,"kamp","sperr_roret",1); D->c_kro=ini(k,"kamp","ro_sekunder",8);
     D->c_lyd=ini(k,"lyd","paa",1); D->c_vol=ini(k,"lyd","volum",70); if(D->c_vol<0) D->c_vol=0; if(D->c_vol>200) D->c_vol=200;
     if(D->c_hp<1) D->c_hp=1; if(D->c_v<1) D->c_v=900;
@@ -598,13 +599,19 @@ T2 static void kbilde(Kb *b,int paa){ float *c=(float*)0xdd535c,*t=(float*)0xdd8
 /* 26f (Rancor 18:47 «ja» til punkt 2): 0x440470 sender kameraets ferdige matrise 0xdd53bc til motorens kamera ([esi+0x9c] -> 0x711a90 ved 0x4404ba)
    og kopierer posisjonen til 0xdd535c (0x4404fc). Krok 0x4404b5 (push 0xdd53bc) -> matstub: BARE LESING – teller kallene og tar en kopi av matrisen
    og målobjektets posisjon ([0xdd8348]+0x658, som 0x4ead5c), så loggen viser om dette stedet kjører hver frame ved roret. */
-T3 void c_kmat(void){ int i; char *o;
+T3 void c_kmat(void){ int i; char *o; float *m=(float*)0xdd53bc;
     if(!D->kd.vart) return; D->kd.nmat++;
-    for(i=0;i<16;i++) D->kd.mat[i]=((float*)0xdd53bc)[i];
-    o=P((char*)0xdd8348,0); if(o) for(i=0;i<3;i++) D->kd.obj[i]=((float*)(o+0x658))[i]; }
+    for(i=0;i<16;i++) D->kd.mat[i]=m[i];
+    o=P((char*)0xdd8348,0); if(o) for(i=0;i<3;i++) D->kd.obj[i]=((float*)(o+0x658))[i];
+    /* 26g (Rancor 19:45: «et kamera lengre ut så jeg ser hele skipet er godt nok»): ved roret flyttes kameraets posisjon (m[12..14]) ut fra helten
+       (objektet kameraet følger) med faktor og opp med «over», før motoren får matrisen. c_krest (0x4404c7) legger originalen tilbake rett etter, så
+       spillets egne kameraverdier (0xdd535c, 0xdd536c) aldri ser endringen og ikke kan drive kameraet videre utover. */
+    if(D->kd.ror&&o&&D->kd.fak>0){ for(i=0;i<3;i++) m[12+i]=D->kd.obj[i]+(m[12+i]-D->kd.obj[i])*D->kd.fak; m[14]+=D->kd.hoy; D->kd.mod=1; } }
+T3 void c_krest(void){ int i; if(!D->kd.mod) return; for(i=0;i<16;i++) ((float*)0xdd53bc)[i]=D->kd.mat[i]; D->kd.mod=0; }
+__asm__(".section .t3,\"ax\",@progbits\n.globl reststub\nreststub:\n pushal\n call c_krest\n popal\n movq 0xdd53ec,%xmm0\n jmp 0x4404cf\n.text\n");
 __asm__(".section .t3,\"ax\",@progbits\n.globl matstub\nmatstub:\n pushal\n call c_kmat\n popal\n push $0xdd53bc\n jmp 0x4404ba\n.text\n");
 T2 static void kamera(int paa){ Kb k; u32 T=now(); float h; short (SC*ks)(int)=(short(SC*)(int))G(GAKS); int tb;
-    if(paa) D->kd.vart=1; if(!D->kd.vart) return;
+    D->kd.ror=paa; if(paa) D->kd.vart=1; if(!D->kd.vart) return;
     kbilde(&k,paa); tb=ks(9)&0x8000?1:0; if(tb) k.fl|=1024;
     if(tb&&!D->kd.tprev) D->kd.tab++; D->kd.tprev=tb;
     if(paa){ D->kd.nb[k.fl&1?0:k.fl&2?1:k.fl&4?2:k.fl&8?3:4]++; if(k.fl&256) D->kd.nb[5]++; }

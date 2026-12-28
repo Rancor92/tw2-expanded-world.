@@ -173,3 +173,12 @@ UKJENT: argumentene a/b/c til 0x8af360 og n2 til 0x8b5bf0 (krever avgrenset disa
 - Krok 0x4404b5 (`push 0xdd53bc`) -> `matstub` -> `c_kmat`. Den bare leser: teller kallene (nmat), kopierer matrisen (mat[16]) og målobjektets posisjon (`[0xdd8348]+0x658`). Matrisen endres ikke (emulator).
 - `kamera.bin` er nå 264 byte: som i 26e (184 byte), pluss nmat (u32 på 184), mat (16 float på 188) og obj (3 float på 252).
 - Emulator: 273/273 PASS. Angres med `angre_runde26f.bat`.
+
+## Runde 26g – kameraet lenger ut ved roret (28.12)
+
+- 26f-loggen: matrisekroken 0x4404b5 kjørte 5418 ganger på omtrent 90 s, altså hver frame (5137 frames ved roret). BEVIST at dette er stedet kameraet går gjennom hver frame, i motsetning til 0x4e4d29.
+- Matrisen (siste kopi, tatt etter at Rancor gikk fra roret): ren dreining om vertikalaksen (rad 0/1 = (0,816, 0,578)/(−0,578, 0,816), rad 2 = (0,0,1)), posisjon på rad 3. Kameraet sto 37,9 fra objektet det følger og 25 lavere.
+- Rancor 19:45: ingen gradvis zoom. Et kamera lenger ut, så han ser hele skipet, er nok.
+- 26g: ved roret flytter `c_kmat` posisjonen m[12..14] = obj + (pos − obj)·faktor og legger til «over» i z, før motoren får matrisen. `c_krest` (krok 0x4404c7, `movq xmm0,[0xdd53ec]`, 8 byte) legger originalen tilbake rett etter. Spillets egne verdier (0xdd535c, 0xdd536c) ser derfor aldri endringen og kan ikke drive kameraet videre utover.
+- skip.ini `[kamera] faktor=4 over=80`. faktor=1 og over=0 gir spillets eget kamera.
+- Emulator: 278/278 PASS. Angres med `angre_runde26g.bat`.
