@@ -33,7 +33,7 @@ typedef struct { char *sek; int init; u32 tprev; u32 seed; char *own[NO]; int no
                  int f_init,f_sj,f_maks,f_pause,f_fjern,f_avst; char *fsek; u32 ft; char *sp[4]; struct { u32 m; int n; int r[16][6]; } fl;
                  char *sfx[NKS][4]; int idsp[4], spon[NKS]; u32 snext[NKS][4]; int sint, c_senk, c_senkpaa, c_ksperr, c_kro; u32 tkamp; int nsperr, nvend, ntale; struct { int m, laget, butikk, v0, v1, v2, nett, n, ntale, vare; u32 ra, t; int sp; } vl;
                  float kz,kmax,kmin0,kbmax0; int kin,kopp,kned,kfart,kakt; u32 kt;
-                 int hinit,hpaa,hx,hy,hsk; struct { u32 m,n,T; int vart,n0,tab,tprev,nb[6]; float best; Kb s[4]; u32 nmat; int ror,ok[2]; float mm[2][4][2]; } kd;   /* 26h: min/maks til fots [0] og ved roret [1]: zoommål 0xdd8314, glid 0xdd82e8, fjær 0xdd85c8, avstand kamera–mål */   /* 26e: kameradiagnose (bare lesing) */ int kinit, kpaa, kside, kpakke, kb, kpk, ktom, kskudd, khud, kny; } Data;
+                 int hinit,hpaa,hx,hy,hsk; struct { u32 m,n,T; int vart,n0,tab,tprev,nb[6]; float best; Kb s[4]; u32 nmat; int ror,ok[2]; float mm[2][4][2]; int fots; float zf; } kd;   /* 26h: min/maks til fots [0] og ved roret [1]: zoommål 0xdd8314, glid 0xdd82e8, fjær 0xdd85c8, avstand kamera–mål */   /* 26e: kameradiagnose (bare lesing) */ int kinit, kpaa, kside, kpakke, kb, kpk, ktom, kskudd, khud, kny; } Data;
 #define D ((Data*)DATA)
 #define KNAER 40.0f   /* 26: nærmeste kameraavstand ved roret */
 
@@ -253,7 +253,7 @@ static void start(void){
     { int av=ini(k,"kamera","avstand",350),ho=ini(k,"kamera","hoyde",60); D->kmin0=GF(0xd71918); D->kbmax0=GF(0xd71758);
       D->kmax=av>=60?(float)av:350; D->kz=(float)ini(k,"kamera","start",250); if(D->kz>D->kmax) D->kz=D->kmax; if(D->kz<KNAER) D->kz=KNAER;
       D->kopp=ini(k,"kamera","tast_inn",0x26); D->kned=ini(k,"kamera","tast_ut",0x28); D->kfart=ini(k,"kamera","fart",250); D->kin=1;
-      (void)ho; }
+      (void)ho; D->kd.fots=ini(k,"kamera","som_til_fots",1); D->kd.zf=(float)ini(k,"kamera","zoomfart",60); }
     D->hpaa=ini(k,"hud","paa",1); D->sint=ini(k,"sprut","intervall",500); D->c_senkpaa=ini(k,"skiphelse","synk",1); D->c_senk=ini(k,"skiphelse","synk_ved",0); D->c_ksperr=ini(k,"kamp","sperr_roret",1); D->c_kro=ini(k,"kamp","ro_sekunder",8);
     D->c_lyd=ini(k,"lyd","paa",1); D->c_vol=ini(k,"lyd","volum",70); if(D->c_vol<0) D->c_vol=0; if(D->c_vol>200) D->c_vol=200;
     if(D->c_hp<1) D->c_hp=1; if(D->c_v<1) D->c_v=900;
@@ -609,8 +609,21 @@ T3 void c_kmat(void){ int i,r=D->kd.ror?1:0; char *o; float *m=(float*)0xdd53ec,
     for(i=0;i<4;i++){ if(!D->kd.ok[r]||v[i]<D->kd.mm[r][i][0]) D->kd.mm[r][i][0]=v[i]; if(!D->kd.ok[r]||v[i]>D->kd.mm[r][i][1]) D->kd.mm[r][i][1]=v[i]; }
     D->kd.ok[r]=1; }
 __asm__(".section .t3,\"ax\",@progbits\n.globl matstub\nmatstub:\n pushal\n call c_kmat\n popal\n push $0xdd53bc\n jmp 0x4404ba\n.text\n");
+/* 27 (Rancor 20:19: «gjenskape denne zoom funksjon men på skipet og med andre taster»). 26h-loggen: til fots følger glidet 0xdd82e8 og fjæra
+   0xdd85c8 zoommålet 0xdd8314 (30–49), og avstanden følger fjæra (34–58). Ved roret sto alle tre fast på 49 og avstanden (56–92) fulgte ikke:
+   båtflagget [0xdd5328] (lest bare ved 0x4e46a5 i kamerafunksjonen) setter zoommålet til [esp+0x48] (0x4e6d36) og kameraet følger skipet løst.
+   Krok 0x4e46a5 (mov eax,[0xdd5328]) -> bstub -> c_bflag: ved roret får kamerafunksjonen 0, så den bruker helteskameraet med zoom. [0xdd5328]
+   selv endres ikke (0x459927 leser den også). skip.ini [kamera] som_til_fots=1, zoomfart=60. */
+T3 int c_bflag(int v){ return (D->kd.ror&&D->kd.fots)?0:v; }
+__asm__(".section .t3,\"ax\",@progbits\n.globl bstub\nbstub:\n mov 0xdd5328,%eax\n push %ecx\n push %edx\n push %eax\n call c_bflag\n add $4,%esp\n pop %edx\n pop %ecx\n jmp 0x4e46aa\n.text\n");
 T2 static void kamera(int paa){ Kb k; u32 T=now(); float h; short (SC*ks)(int)=(short(SC*)(int))G(GAKS); int tb;
-    D->kd.ror=paa; D->kd.vart=1; if(!D->kd.ok[0]&&!D->kd.ok[1]) return;   /* 26h: logg først når kamerakroken har kjørt */
+    D->kd.ror=paa; D->kd.vart=1;
+    /* 27: ved roret er skipskameraet helteskameraet (c_bflag), og piltastene gjør det musehjulet gjør til fots: endrer spillets zoommål 0xdd8314 */
+    if(paa&&D->kd.fots){ float dt=(T-D->kt)*0.001f; if(dt<0||dt>0.1f) dt=0;
+        if(ks(D->kopp)&0x8000) GF(0xdd8314)-=D->kd.zf*dt;
+        if(ks(D->kned)&0x8000) GF(0xdd8314)+=D->kd.zf*dt; }
+    D->kt=T;
+    if(!D->kd.ok[0]&&!D->kd.ok[1]) return;   /* 26h: logg først når kamerakroken har kjørt */
     kbilde(&k,paa); tb=ks(9)&0x8000?1:0; if(tb) k.fl|=1024;
     if(tb&&!D->kd.tprev) D->kd.tab++; D->kd.tprev=tb;
     if(paa){ D->kd.nb[k.fl&1?0:k.fl&2?1:k.fl&4?2:k.fl&8?3:4]++; if(k.fl&256) D->kd.nb[5]++; }

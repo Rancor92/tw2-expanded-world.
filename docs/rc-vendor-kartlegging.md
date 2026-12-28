@@ -190,3 +190,11 @@ UKJENT: argumentene a/b/c til 0x8af360 og n2 til 0x8b5bf0 (krever avgrenset disa
 - 26h: `c_kmat` (matrisekroken 0x4404b5, bare lesing) noterer hver frame minste og største verdi til fots og ved roret av: zoommålet 0xdd8314 (musehjulet legges til ved 0x4e6e9c), glidet 0xdd82e8, fjæra 0xdd85c8 og avstand² mellom matriseposisjonen 0xdd53ec og objektet kameraet følger ([0xdd8348]+0x658).
 - kamera.bin: mm ligger på byte 200 (2 moduser × 4 verdier × min/maks, float).
 - skip.ini er tilbake til versjonen før 26g. Emulator: 272/272 PASS. Angres med `angre_runde26h.bat`.
+
+## Runde 27 – helteskameraets zoom ved roret (28.12)
+
+- 26h-loggen (761 frames): til fots fulgte glidet 0xdd82e8 og fjæra 0xdd85c8 zoommålet 0xdd8314 (30–49), og avstanden kamera–mål fulgte fjæra (34–58). BEVIST at det er musehjul-kjeden. Ved roret sto alle tre fast på 49, og avstanden (56–92) fulgte ikke.
+- BEVIST (statisk): båtflagget [0xdd5328] leses i kamerafunksjonen bare ved 0x4e46a5. Med båtflagget setter 0x4e6d36 zoommålet til `[esp+0x48]`, og kameraet følger skipet løst (kappet av BoatZoomMax). Ellers bare 0x459927 leser flagget.
+- 27: krok 0x4e46a5 (`mov eax,[0xdd5328]`) -> `bstub` -> `c_bflag`. Ved roret får kamerafunksjonen 0, så den bruker helteskameraet. Flagget selv endres ikke. Pil opp/ned endrer zoommålet 0xdd8314 med zoomfart (60/s), som musehjulet gjør til fots.
+- skip.ini `[kamera] som_til_fots=1 zoomfart=60`. Emulator: 277/277 PASS. Angres med `angre_runde27.bat`.
+- UKJENT: om helteskameraets grenser (30–ca. 50 til fots) kapper zoomen ved roret, og om høyden passer for skipet.
