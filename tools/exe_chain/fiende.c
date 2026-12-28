@@ -33,7 +33,7 @@ typedef struct { char *sek; int init; u32 tprev; u32 seed; char *own[NO]; int no
                  int f_init,f_sj,f_maks,f_pause,f_fjern,f_avst; char *fsek; u32 ft; char *sp[4]; struct { u32 m; int n; int r[16][6]; } fl;
                  char *sfx[NKS][4]; int idsp[4], spon[NKS]; u32 snext[NKS][4]; int sint, c_senk, c_senkpaa, c_ksperr, c_kro; u32 tkamp; int nsperr, nvend, ntale; struct { int m, laget, butikk, v0, v1, v2, nett, n, ntale, vare; u32 ra, t; int sp; } vl;
                  float kz,kmax,kmin0,kbmax0; int kin,kopp,kned,kfart,kakt; u32 kt;
-                 int hinit,hpaa,hx,hy,hsk; struct { u32 m,n,T; int vart,n0,tab,tprev,nb[6]; float best; Kb s[4]; } kd;   /* 26e: kameradiagnose (bare lesing) */ int kinit, kpaa, kside, kpakke, kb, kpk, ktom, kskudd, khud, kny; } Data;
+                 int hinit,hpaa,hx,hy,hsk; struct { u32 m,n,T; int vart,n0,tab,tprev,nb[6]; float best; Kb s[4]; u32 nmat; float mat[16],obj[3]; } kd;   /* 26e: kameradiagnose (bare lesing) */ int kinit, kpaa, kside, kpakke, kb, kpk, ktom, kskudd, khud, kny; } Data;
 #define D ((Data*)DATA)
 #define KNAER 40.0f   /* 26: nærmeste kameraavstand ved roret */
 
@@ -595,6 +595,14 @@ T2 static void kbilde(Kb *b,int paa){ float *c=(float*)0xdd535c,*t=(float*)0xdd8
         |(I((char*)0xdd5324,0)?16:0)|(I((char*)0xdd5314,0)?32:0)|(I((char*)0xdd5318,0)?64:0)|(I((char*)0xdd5334,0)?128:0)
         |(I((char*)(0xd71a48+4*m),0)?256:0)|(I((char*)(0xd71a70+4*m),0)?512:0)|(paa?2048:0)|(m<<16);
     b->d2=dx*dx+dy*dy+dz*dz; b->a=GF(0xdd82d0); b->b=GF(0xdd82e8); b->c=GF(0xdd8314); b->cz=c[2]; b->tz=t[2]; }
+/* 26f (Rancor 18:47 «ja» til punkt 2): 0x440470 sender kameraets ferdige matrise 0xdd53bc til motorens kamera ([esi+0x9c] -> 0x711a90 ved 0x4404ba)
+   og kopierer posisjonen til 0xdd535c (0x4404fc). Krok 0x4404b5 (push 0xdd53bc) -> matstub: BARE LESING – teller kallene og tar en kopi av matrisen
+   og målobjektets posisjon ([0xdd8348]+0x658, som 0x4ead5c), så loggen viser om dette stedet kjører hver frame ved roret. */
+T3 void c_kmat(void){ int i; char *o;
+    if(!D->kd.vart) return; D->kd.nmat++;
+    for(i=0;i<16;i++) D->kd.mat[i]=((float*)0xdd53bc)[i];
+    o=P((char*)0xdd8348,0); if(o) for(i=0;i<3;i++) D->kd.obj[i]=((float*)(o+0x658))[i]; }
+__asm__(".section .t3,\"ax\",@progbits\n.globl matstub\nmatstub:\n pushal\n call c_kmat\n popal\n push $0xdd53bc\n jmp 0x4404ba\n.text\n");
 T2 static void kamera(int paa){ Kb k; u32 T=now(); float h; short (SC*ks)(int)=(short(SC*)(int))G(GAKS); int tb;
     if(paa) D->kd.vart=1; if(!D->kd.vart) return;
     kbilde(&k,paa); tb=ks(9)&0x8000?1:0; if(tb) k.fl|=1024;

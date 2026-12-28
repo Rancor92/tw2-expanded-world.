@@ -166,3 +166,10 @@ UKJENT: argumentene a/b/c til 0x8af360 og n2 til 0x8b5bf0 (krever avgrenset disa
 - `Parameters\autoexecCommon.con` (startup og update0 er like) overstyrer for skipet: `camera.Ship.OffsetZ 25.0`, `camera.Ship.MaxZoom 20`, `camera.Ship.MinLevelBelowLookAtPosZ 0`.
 - Tolkning (ANTATT): et banekamera som ser på et punkt 25 enheter over skipet, litt til siden (X −4), 20 enheter unna, hellet ca. 11° ned (0,2 rad, mellom −23° og +46°). Det følger skipets retning og kan dreies med musa.
 - UKJENT: forholdet mellom RCs og TW2s måleenheter, og om AngleARelative/AngleBRelative betyr at kameraet følger skipets kurs.
+
+## Runde 26f – lesekrok der kameramatrisen sendes til motoren (28.12)
+
+- BEVIST (statisk): 0x440470 sender den ferdige kameramatrisen 0xdd53bc (4×4, posisjonen på +0x30 = 0xdd53ec) til motorens kamera (`[esi+0x9c]` -> 0x711a90 ved 0x4404ba). Når matrisen er endret, kopieres den til 0xdd536c, og posisjonen til 0xdd535c (0x4404fc).
+- Krok 0x4404b5 (`push 0xdd53bc`) -> `matstub` -> `c_kmat`. Den bare leser: teller kallene (nmat), kopierer matrisen (mat[16]) og målobjektets posisjon (`[0xdd8348]+0x658`). Matrisen endres ikke (emulator).
+- `kamera.bin` er nå 264 byte: som i 26e (184 byte), pluss nmat (u32 på 184), mat (16 float på 188) og obj (3 float på 252).
+- Emulator: 273/273 PASS. Angres med `angre_runde26f.bat`.

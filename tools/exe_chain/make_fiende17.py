@@ -1314,6 +1314,10 @@ check('samtalekroken: originalbyte 8b8ef4030000 85c9 7416 ved 0x62ea84', bytes(d
 new[off(TALEK):off(TALEK) + 6] = b'\xe9' + struct.pack('<i', CS['talestub'] - (TALEK + 5)) + b'\x90'
 # 26e: kamerakroken fra 26–26d (0x4e4d29) er tatt bort; kameraet er spillets eget. Bare kamera.bin-loggen leser verdier.
 CAMK = 0x4e4d29
+# 26f: lesekrok der den ferdige kameramatrisen sendes til motoren (0x4404b5: push 0xdd53bc) -> matstub (teller + kopi, endrer ingenting)
+MATK = 0x4404b5
+check('matrisekroken: originalbyte 68 bc53dd00 (push 0xdd53bc) ved 0x4404b5', bytes(data[off(MATK):off(MATK) + 5]) == b'\x68' + struct.pack('<I', 0xdd53bc))
+new[off(MATK):off(MATK) + 5] = b'\xe9' + struct.pack('<i', CS['matstub'] - (MATK + 5))
 # 26: «hold S i 3 s» (skip2, losne) slås av: Pirat-DLC-ens Tab setter skipet ut i vannet. Ryggingen med S er urørt.
 LOSK = 0xf112c9
 check('losne-kallet: mov [G_STUCK],0 ; call losne ved 0xf112c9', bytes(data[off(LOSK) - 10:off(LOSK) - 4]) == b'\xc7\x05' + struct.pack('<I', 0xf10b60) and data[off(LOSK)] == 0xe8)
@@ -2610,6 +2614,12 @@ kd_ = bytes(sl10.mu.mem_read(CDATA + CS['dkd'], 56 + 4 * 32)); hd_ = struct.unpa
 bl_ = [struct.unpack_from('<2I6f', kd_, 56 + 32 * i_) for i_ in range(4)]
 check('kamera (26e): loggen teller 7 frames i gren B (0xdd5328) ved roret, alle med 0x4e4c6a-flagget, og ett Tab-trykk', list(hd_[7:13]) == [0, 0, 7, 0, 0, 7] and hd_[5] == 1, str(hd_))
 check('kamera (26e): bilder: første (avstand² 2500, gren B, modus 2), og hoppet rundt Tab (2500 -> 250100, Tab-bit)', round(bl_[0][2]) == 2500 and bl_[0][1] & 4 and (bl_[0][1] >> 16) == 2 and round(bl_[2][2]) == 2500 and round(bl_[3][2]) == 250100 and bl_[3][1] & 1024, str(bl_))
+sl10.mu.mem_write(0xdd53bc, struct.pack('<16f', *[float(i_) for i_ in range(16)])); ob_ = sl10.h.alloc(0x700); sl10.mu.mem_write(ob_ + 0x658, struct.pack('<3f', 7.0, 8.0, 9.0)); sl10.mu.mem_write(0xdd8348, struct.pack('<I', ob_))
+m0_ = bytes(sl10.mu.mem_read(0xdd53bc, 64)); sp_ = STACK + 0x80000; sl10.mu.mem_write(sp_, struct.pack('<I', STOP)); sl10.mu.reg_write(UC_X86_REG_ESP, sp_); sl10.mu.emu_start(CS['c_kmat'], STOP, count=20000)
+kd_ = bytes(sl10.mu.mem_read(CDATA + CS['dkd'], 56 + 4 * 32 + 4 + 64 + 12)); nm_ = struct.unpack_from('<I', kd_, 184); mt_ = struct.unpack_from('<16f', kd_, 188); ob3_ = struct.unpack_from('<3f', kd_, 252)
+check('kamera (26f): matrisekroken teller kallet, kopierer matrisen og målobjektets posisjon, og endrer ikke matrisen', nm_[0] == 1 and mt_ == tuple(float(i_) for i_ in range(16)) and ob3_ == (7.0, 8.0, 9.0) and bytes(sl10.mu.mem_read(0xdd53bc, 64)) == m0_, str((nm_, mt_[:4], ob3_)))
+st_ = bytes(new[off(CS['matstub']):off(CS['matstub']) + 17])
+check('kamera (26f): matstub = pushal; call c_kmat; popal; push 0xdd53bc; jmp 0x4404ba', st_[0] == 0x60 and st_[1] == 0xe8 and st_[6] == 0x61 and st_[7:12] == b'\x68' + struct.pack('<I', 0xdd53bc) and st_[12] == 0xe9 and struct.unpack_from('<i', st_, 13)[0] + CS['matstub'] + 17 == 0x4404ba, st_.hex())
 check('kamera (26e): kroken 0x4e4d29 er spillets egen igjen (f30f10442448)', bytes(new[off(CAMK):off(CAMK) + 6]) == bytes.fromhex('f30f10442448'))
 check('originalen: BoatZoomMax 100, AddZOnBoat 48', struct.unpack_from('<2f', data, off(0xd71758))[0] == 100.0 and struct.unpack_from('<f', data, off(0xd71788))[0] == 48.0)
 
@@ -2665,7 +2675,7 @@ check('ingen kamp: avstigning som før (0x52c7c0 med helten)', len(sl15.avstig) 
 check('avstigningskallet 0x52e2c5 går til avstub', struct.unpack_from('<i', new, off(0x52e2c5) + 1)[0] + 0x52e2c5 + 5 == CS['avstub'])
 diff = [i for i in range(len(orig)) if orig[i] != new[i]]
 allowed = set(HHDR) | set(range(off(0x525a88) + 1, off(0x525a88) + 5))
-for a, n in (*HSITES, (TSITE, 5), (VSITE, 5), (WSITE, 6), (CODE, len(code)), (ENDF, 6), (HCODE, len(hcode)), (VCODE, len(vcode)), (KCODE, len(kcode)), (KCODE + 0x100, len(kcode2)), (VTSTUB, len(vtcode)), (VTE, 4), (VT2, len(v2code)), (KEEPC, len(kccode)), (VTE2, 4), (K, 4 * len(KV)), (G_TZ, 0), (TCODE, len(tcode)), (K_VEGG, 4), (FCODE, len(fcode)), (FD, 0x300), (CADR, len(cbin)), (C2ADR, len(c2bin)), (C3ADR, len(c3bin)), (HUDK, 6), (LOSK, 5), (AVSK, 5), (VENDK, 8), (TALEK, 6), (G_LADE, 4), (TAB, 4 * len(TABV)), (TRH, 0), (S_TRLOG, 0), (V, 0), (SL_M, 0)): allowed |= set(range(off(a), off(a) + n))
+for a, n in (*HSITES, (TSITE, 5), (VSITE, 5), (WSITE, 6), (CODE, len(code)), (ENDF, 6), (HCODE, len(hcode)), (VCODE, len(vcode)), (KCODE, len(kcode)), (KCODE + 0x100, len(kcode2)), (VTSTUB, len(vtcode)), (VTE, 4), (VT2, len(v2code)), (KEEPC, len(kccode)), (VTE2, 4), (K, 4 * len(KV)), (G_TZ, 0), (TCODE, len(tcode)), (K_VEGG, 4), (FCODE, len(fcode)), (FD, 0x300), (CADR, len(cbin)), (C2ADR, len(c2bin)), (C3ADR, len(c3bin)), (HUDK, 6), (LOSK, 5), (MATK, 5), (AVSK, 5), (VENDK, 8), (TALEK, 6), (G_LADE, 4), (TAB, 4 * len(TABV)), (TRH, 0), (S_TRLOG, 0), (V, 0), (SL_M, 0)): allowed |= set(range(off(a), off(a) + n))
 for a, b in STRS.items(): allowed |= set(range(off(a), off(a) + len(b)))
 # vendor steg 1: Create RC_SHIP_VENDOR gir butikk med kanonkuler og mannskap; andre objekter røres ikke
 def create16(q, navn):
