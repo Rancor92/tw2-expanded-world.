@@ -94,3 +94,6 @@ UKJENT: argumentene a/b/c til 0x8af360 og n2 til 0x8b5bf0 (krever avgrenset disa
 - 24l-test: krystaller og dirker, ingen kanonkuler/kontrakter. BEVIST: SP-postene våre leses, men gjenstander fra par-filene våre tas ikke med.
 - BEVIST: andre tall i par-hodet (offset 8) er innholdsflagget: TwoWorlds.par 1, PotFF 2, NET_ADV 4, TwoWorlds_DLC2.par 16, våre 8. CAMPAIGN_CONFIG_*.txt har `ParametersContentFlag` («shop, random etc. parameters: base + DLC»): DLC2 0x11, World Merge/PotFF 0x3.
 - 24m: ZZ_RCVendor.par får flagg 1 (h=(0,1)), pristype 91/92, uten kontrollrad. ANTATT: våre andre par-filer (musketter, pirater, skonnert) har samme flagg 8 og er derfor ikke med i butikker eller tilfeldige gjenstander.
+
+- 24m-test (skjermbilde 12:46): BEVIST. Butikken har Cannonball (191) og kontrakter (9), pris 1, men ikoner med «?». Innholdsflagg 1 var løsningen.
+- 24n: inventarikoner fra RC (ship_icon.dds-celle 0,0-256,256 for kula; hodeskalle med hatt fra BOARDING.dds, rombemaske, for mannskap) som Textures\INV\MODELS\MOD\RC\<modell>.dds, 256x256 DXT5 som musketikonene. RC_CREW har modellsti MOD\RC\CREW_CONTRACT.vdf (kopi av kula).

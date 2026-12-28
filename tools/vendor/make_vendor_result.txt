@@ -2,9 +2,9 @@ referanser utenfor pakka ['SNDSET_MOB_M', 'SNDSET_NPC_STEP', 'WPOFF_HUMAN', 'BON
 mangler i TwoWorlds.par: []
 RC_SHIP_VENDOR ['MOD\\RC\\MANN_[1-6].chv', 'HUMAN.act', 'models\\Mocap\\BINDPOSE.phs'] pris - pristype - SP 
 RC_CANNONBALL ['MOD\\RC\\CANNONBALL.vdf'] pris 2 pristype 91 SP 
-RC_CREW ['EQ\\TOOLS\\SCROLL.vdf'] pris 60 pristype 92 SP 
+RC_CREW ['MOD\\RC\\CREW_CONTRACT.vdf'] pris 60 pristype 92 SP 
 SP_RC_SHIP_01 [] pris - pristype - SP [16385, 50, 0, 100, 10, 0, 0]
 SP_RC_SHIP_02 [] pris - pristype - SP [16385, 50, 91, 100, 15, 100, 200]
 SP_RC_SHIP_03 [] pris - pristype - SP [16385, 50, 92, 100, 15, 5, 10]
 kanonkule-hjørner 163
-/mnt/user-data/outputs/vendor5/ZZ_RCVendor_1.wd 6133760 [('Parameters\\ZZ_RCVendor.par', 2406), ('Language\\GAME_DATA_RCVENDOR.lan', 146), ('Models\\MOD\\RC\\CANNONBALL.vdf', 8466), ('Textures\\CANNON_02.DDS', 2796344), ('Textures\\CANNON_02_BUMP.DDS', 5592560)]
+/mnt/user-data/outputs/vendor6/ZZ_RCVendor_1.wd 6195200 [('Parameters\\ZZ_RCVendor.par', 2411), ('Models\\MOD\\RC\\CREW_CONTRACT.vdf', 8466), ('Textures\\INV\\MODELS\\MOD\\RC\\CANNONBALL.dds', 87536), ('Textures\\INV\\MODELS\\MOD\\RC\\CREW_CONTRACT.dds', 87536), ('Language\\GAME_DATA_RCVENDOR.lan', 146), ('Models\\MOD\\RC\\CANNONBALL.vdf', 8466), ('Textures\\CANNON_02.DDS', 2796344), ('Textures\\CANNON_02_BUMP.DDS', 5592560)]

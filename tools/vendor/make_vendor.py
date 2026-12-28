@@ -20,7 +20,7 @@ nul = copy.deepcopy([x for x in base['objs'] if x['name'] == '--NULL--'][0]); nu
 objs = [nul,
         hent(base, 'NPC_TRADER_01', 'RC_SHIP_VENDOR', {1: ('R', 'RC_SHIP_VENDOR'), 2: ('S', 'MOD\\RC\\MANN_[1-6].chv')}),
         hent(base, 'LOCKPICK', 'RC_CANNONBALL', {2: ('S', 'MOD\\RC\\CANNONBALL.vdf'), 27: PT_KULE, 30: 2}),
-        hent(base, 'LOCKPICK', 'RC_CREW', {2: ('S', 'EQ\\TOOLS\\SCROLL.vdf'), 27: PT_MANN, 30: 60})]
+        hent(base, 'LOCKPICK', 'RC_CREW', {2: ('S', 'MOD\\RC\\CREW_CONTRACT.vdf'), 27: PT_MANN, 30: 60})]
 # 24g (Rancor 01:18: «alle vendors er av samme class, men har ulike item tables»): spillets varetabeller er SP_-postene (felt 0 = 16385,
 # 1 = butikktype, 2 = pristype, 3 = prosent av prisen, 4 = ?, 5-6 = min/maks antall). Gjenstandens pristype står i felt 27 (dirken 38, pigmentene 61).
 # Butikktype 50 og pristypene 91/92 er ledige (ingen SP-post eller gjenstand bruker dem). Handleren får butikktype 50 av exe-en.
@@ -40,7 +40,7 @@ def r_(n):
 for o in objs[1:]: o['vals'] = [(s_(v[1]) if v[0] == 'S' else r_(v[1]) if v[0] == 'R' else [r_(x) for x in v[1]]) if isinstance(v, tuple) else v for v in o['vals']]
 # 24m: andre tall i par-hodet er innholdsflagget (TwoWorlds.par 1, PotFF 2, NET_ADV 4, DLC2 16). Kampanjen tar bare med par-filer med flagg i
 # ParametersContentFlag (CAMPAIGN_CONFIG: «shop, random etc. parameters: base + DLC») når butikker og tilfeldige gjenstander fylles. 8 var med i ingen.
-par = parfmt.build(dict(h=(0, 1), guid=b"RCVENDR\x05tw2mod1\x00", pool=bytes(pool), counts=(len(objs), len(objs), 0), objs=objs, tail=hale, tailz=0))
+par = parfmt.build(dict(h=(0, 1), guid=b"RCVENDR\x06tw2mod1\x00", pool=bytes(pool), counts=(len(objs), len(objs), 0), objs=objs, tail=hale, tailz=0))
 chk = parfmt.parse_full(par); assert parfmt.build(chk) == par
 finnes = {x['name'] for x in base['objs']}; print('referanser utenfor pakka', hale); print('mangler i TwoWorlds.par:', [h for h in hale if h not in finnes])
 for o in chk['objs'][1:]: print(o['name'], [parfmt.pstr(chk['pool'], v) for t, v in zip(o['types'], o['vals']) if t == 5 and v > 0], 'pris', o['vals'][30] if o['nf'] == 52 else '-', 'pristype', o['vals'][27] if o['nf'] == 52 else '-', 'SP', o['vals'] if o['nf'] == 7 else '')
@@ -59,7 +59,25 @@ w(r); ball = dump(mg, r); assert load(ball); print('kanonkule-hjørner', nv)
 ver, _, tail = lanfmt.parse(wd.Archive(PIR).read('Language\\GAME_DATA_RCPIRAT.lan'))
 navn = [('RC_SHIP_VENDOR', 'Ship Chandler'), ('RC_CANNONBALL', 'Cannonball'), ('RC_CREW', 'Crew Contract')]
 lan = lanfmt.build(ver, navn, tail); assert lanfmt.parse(lan)[1] == navn
-files = [('Parameters\\ZZ_RCVendor.par', par), ('Language\\GAME_DATA_RCVENDOR.lan', lan), ('Models\\MOD\\RC\\CANNONBALL.vdf', ball),
+# 24n: inventarikoner (Rancor 12:46: skjermbilde med «?»). TW2 henter ikonet fra Textures\INV\MODELS\<modellsti>.dds (256x256 DXT5, som musketikonene
+# i twx/recipes/icon.py). RCs egne ikoner: kanonkula = cellen (0,0)-(256,256) i ship_icon.dds, mannskap = hodeskallen med hatt i BOARDING.dds,
+# rombe rundt (47,209) med radius 41. Mannskapskontrakten får egen modellsti (kopi av kanonkula) så TW2s egen rull ikke får nytt ikon.
+from PIL import Image
+from twx.dds import save_dxt5
+RCI = '/home/claude/icons/rc2/x/Textures/PARTICLES/INTERFACE/'
+ik = Image.open(RCI + 'ship_icon.dds').convert('RGBA').crop((0, 0, 256, 256))
+bo = Image.open(RCI + 'BOARDING.dds').convert('RGBA')
+cx, cy, r = 47, 209, 41
+im = bo.crop((cx - r - 2, cy - r - 2, cx + r + 2, cy + r + 2)).copy(); px = im.load()
+for y in range(im.size[1]):
+    for x in range(im.size[0]):
+        if abs(x - (r + 2)) + abs(y - (r + 2)) > r + 1: px[x, y] = (0, 0, 0, 0)
+im = im.resize((256, 256), Image.LANCZOS)
+IK, IM = save_dxt5(ik), save_dxt5(im)
+assert IK[:4] == b'DDS ' and IM[:4] == b'DDS '
+ik.save('/tmp/ikon_kule.png'); im.save('/tmp/ikon_mann.png')
+files = [('Parameters\\ZZ_RCVendor.par', par), ('Models\\MOD\\RC\\CREW_CONTRACT.vdf', ball),
+         ('Textures\\INV\\MODELS\\MOD\\RC\\CANNONBALL.dds', IK), ('Textures\\INV\\MODELS\\MOD\\RC\\CREW_CONTRACT.dds', IM), ('Language\\GAME_DATA_RCVENDOR.lan', lan), ('Models\\MOD\\RC\\CANNONBALL.vdf', ball),
          ('Textures\\CANNON_02.DDS', rd(T0)), ('Textures\\CANNON_02_BUMP.DDS', rd(T1))]
 wd.pack(files, OUT); a = wd.Archive(OUT); assert all(a.read(n) == b for n, b in files)
 print(OUT, os.path.getsize(OUT), [(n, len(b)) for n, b in files])
