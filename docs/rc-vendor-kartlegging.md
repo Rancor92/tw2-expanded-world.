@@ -205,3 +205,14 @@ UKJENT: argumentene a/b/c til 0x8af360 og n2 til 0x8b5bf0 (krever avgrenset disa
 - Rancor 20:36: stopp. 28 har ingen kamerakroker (0x4404b5 og 0x4e46a5 er spillets egne byte igjen) og ingen kameralogg (`kamera()` gjør ingenting). Kamerakode og -konstanter er kontrollert byte-like originalen. «Hold S» er fortsatt av. Kanonkuler, magasin-HUD og Shipwright er urørt.
 - Kunnskap å bygge på senere: musehjul-kjeden 0xdd8314 -> 0xdd82e8 -> fjær 0xdd85b8 -> avstand (til fots). Båtflagget [0xdd5328] leses bare ved 0x4e46a5 (og 0x459927). Kameramatrisen går til motoren ved 0x4404b5–0x4404c2. Å flytte posisjonen der endret ikke bildet.
 - Emulator: 270/270 PASS. Angres med `angre_runde28.bat`.
+
+## Runde 29 – crew-kontrakter (28.12)
+
+- Rancor 20:42: maks 12, skipet starter tomt, 30 % sjanse for at én mann dør per treff.
+- Mannskapet bruker systemet som fantes: antallet ligger på skipet som attributtet RC_SKIP_MANN og følger lagringen. Ladetiden er 10 s med 0 mann og 4 s med 6 eller flere. Inntil 10 mann vises på dekk.
+- `kontrakt(b)` ved roret (høyst én gang i sekundet): er det plass til 5 til (n + 5 ≤ maks) og ligger RC_CREW i inventaret, fjernes én kontrakt (`hero->0x6481b0(id, -1, 1)`) og n økes med 5.
+- Treff fra fiendeskip på ditt skip (der skrog-HP trekkes): `rnd() < −0,4` (30 %) gir én mann mindre.
+- `c_kuler`: 0 mann og RC_CREW finnes betyr ingen salve og tørt klikk. Uten vendor-pakka (ingen RC_CREW) gjelder ikke kravet.
+- skip.ini `[mannskap] start=0 maks=12 kontrakt=5` (antall=12 er erstattet). Uten skip.ini er start 4, som før.
+- Dataplass: den døde kameradiagnosen (kd) er fjernet, så dataene bruker 3816 av 4096 byte. Byggeskriptet viser nå gcc-feil direkte.
+- Emulator: 274/274 PASS. Angres med `angre_runde29.bat`.

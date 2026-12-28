@@ -1281,13 +1281,13 @@ def bygg_c():
               G_EIER=G_EIER, G_OVR=G_OVR, G_RNG=G_RNG, G_GST=G_GST, G_SALVEMS=G_SALVEMS, OVRCELL=OVRCELL, SL_M=SL_M, SL_WZ=SL_WZ, SL_AGE=SL_AGE, TAB=TAB, F_BOX=F_BOX, MAT=MAT, G_COOLL=G_COOLL, G_COOLR=G_COOLR, HENTATTR=0x6222b0, SETTATTR=0x6234d0, STRFRI=0x401310, G_LADE=G_LADE, MODNY=0x4591d0, MODPLASS=0x453030, MODBILDE=0x451f30, MODFJERN=0x4521c0, KINST=KCODE, IBRP=KD + 8, HELT_SM=HELT_SM, SEKTM=0x468a10, SAMMESEK=0x4fd650)
     open(d_ + '/fiende_adr.h', 'w').write(''.join('#define %s %#x\n' % kv for kv in ns.items())); shutil.copy(here + '/fiende.c', d_)
     open(d_ + '/l.ld', 'w').write('SECTIONS { . = %#x; .text : { *(EXCLUDE_FILE(nothing) .text .text.* ) *(.rodata*) *(.data*) *(.bss*) } .t2 %#x : { *(.t2) *(.t2d) } .t3 %#x : { *(.t3) *(.t3d) } /DISCARD/ : { *(.eh_frame*) *(.comment) *(.note*) } }' % (CADR, C2ADR, C3ADR))
-    run = lambda *c: subprocess.run(c, check=True, cwd=d_, capture_output=True, text=True).stdout
+    run = lambda *c: (lambda r_: r_.stdout if r_.returncode == 0 else (_ for _ in ()).throw(SystemExit("KOMPILERING FEILET:\n" + r_.stderr[-3000:])))(subprocess.run(c, cwd=d_, capture_output=True, text=True))
     run('gcc', '-m32', '-march=pentium4', '-mfpmath=sse', '-msse2', '-Os', '-ffreestanding', '-fno-pic', '-fno-pie', '-fno-stack-protector', '-fcf-protection=none', '-fno-asynchronous-unwind-tables',
         '-fno-tree-loop-distribute-patterns', '-mpreferred-stack-boundary=2', '-fno-strict-aliasing', '-fno-math-errno', '-fno-tree-vectorize', '-c', 'fiende.c', '-o', 'f.o')
     run('ld', '-m', 'elf_i386', '-T', 'l.ld', '-e', 'c_ai', 'f.o', '-o', 'f.elf'); run('objcopy', '-O', 'binary', '-R', '.t2', '-R', '.t3', 'f.elf', 'f.bin'); run('objcopy', '-O', 'binary', '-j', '.t3', 'f.elf', 'f3.bin'); run('objcopy', '-O', 'binary', '-j', '.t2', 'f.elf', 'f2.bin')
     sy = {l.split()[2]: int(l.split()[0], 16) for l in run('nm', 'f.elf').splitlines() if len(l.split()) == 3}
-    open(d_ + '/s.c', 'w').write(open(d_ + '/fiende.c').read() + '\nchar dstr_[sizeof(Data)]; char dtre_[__builtin_offsetof(Data,idtreff)]; char dmy_[__builtin_offsetof(Data,my)]; char dvs_[__builtin_offsetof(Data,vs)]; char dniv_[__builtin_offsetof(En,niva)]; char dfi_[__builtin_offsetof(Data,f_init)]; char dsp_[__builtin_offsetof(Data,sp)]; char dfl_[__builtin_offsetof(Data,fl)]; char dmid_[__builtin_offsetof(Data,mid)]; char dvl_[__builtin_offsetof(Data,vl)]; char dkb_[__builtin_offsetof(Data,kb)]; char dkd_[__builtin_offsetof(Data,kd)];'); run('gcc', '-m32', '-msse2', '-ffreestanding', '-fno-pic', '-w', '-c', 's.c', '-o', 's.o')
-    for z_ in ('dstr', 'dtre', 'dmy', 'dvs', 'dniv', 'dfi', 'dsp', 'dfl', 'dmid', 'dvl', 'dkb', 'dkd'): sy[z_] = [int(l.split()[1], 16) for l in run('nm', '-S', 's.o').splitlines() if l.endswith(' ' + z_ + '_')][0]
+    open(d_ + '/s.c', 'w').write(open(d_ + '/fiende.c').read() + '\nchar dstr_[sizeof(Data)]; char dtre_[__builtin_offsetof(Data,idtreff)]; char dmy_[__builtin_offsetof(Data,my)]; char dvs_[__builtin_offsetof(Data,vs)]; char dniv_[__builtin_offsetof(En,niva)]; char dfi_[__builtin_offsetof(Data,f_init)]; char dsp_[__builtin_offsetof(Data,sp)]; char dfl_[__builtin_offsetof(Data,fl)]; char dmid_[__builtin_offsetof(Data,mid)]; char dvl_[__builtin_offsetof(Data,vl)]; char dkb_[__builtin_offsetof(Data,kb)]; char dnm_[__builtin_offsetof(Data,nmann)]; char dnk_[__builtin_offsetof(Data,nkontr)];'); run('gcc', '-m32', '-msse2', '-ffreestanding', '-fno-pic', '-w', '-c', 's.c', '-o', 's.o')
+    for z_ in ('dstr', 'dtre', 'dmy', 'dvs', 'dniv', 'dfi', 'dsp', 'dfl', 'dmid', 'dvl', 'dkb', 'dnm', 'dnk'): sy[z_] = [int(l.split()[1], 16) for l in run('nm', '-S', 's.o').splitlines() if l.endswith(' ' + z_ + '_')][0]
     sy['_c2'] = open(d_ + '/f2.bin', 'rb').read(); sy['_c3'] = open(d_ + '/f3.bin', 'rb').read(); return open(d_ + '/f.bin', 'rb').read(), sy
 cbin, CS = bygg_c(); c2bin = CS.pop('_c2'); c3bin = CS.pop('_c3')
 CDATA_E = CDATA + 4 * (4 + NOWN_ + 1 + 8 + 10 + 1) + 64 + 64 + 3 * 48; E_STATE = 4 * 12
@@ -1698,7 +1698,7 @@ def setup(mu, h, keys=(0, 0), tick=100000, nshapes=163, driver=True, yaw=0.0, po
     for kk, vv in (ini or {}).items(): mu.mem_write(W + 0x4800 + 8 * ord(kk[0]), struct.pack('<Ii', 1, vv))
     for cell, f in ((GTC, gtc), (GAKS, gaks)): mu.mem_write(cell, struct.pack('<I', f))
     # TW2-funksjonene erstattes med logg-stubber i en kopi av bildet (bare i emulatoren)
-    look = h.fn(cnt(2) + 'mov eax, dword ptr [esp+4]\ncmp dword ptr [eax], 0x435f4352\njne lk_ik\ncmp dword ptr [eax+4], 0x4f4e4e41\njne lk_ik\nxor eax, eax\nret\nlk_ik:\ncmp byte ptr [eax], 0x46\njne lk_m\ncmp byte ptr [eax+12], 0x53\nje lk_fx\ncmp byte ptr [eax+12], 0x56\nje lk_sp\njmp lk_tr\nlk_m:\ncmp byte ptr [eax+4], 0x52\nje lk_rc\nmov dword ptr [%#x], eax\nmov eax, %d\nret\nlk_rc:\nmov dword ptr [%#x], eax\nmov eax, %d\nret\nlk_fx:\nmov dword ptr [%#x], eax\nmov eax, %d\nret\nlk_sp:\nmov dword ptr [%#x], eax\nmov eax, %d\nret\nlk_tr:\nmov dword ptr [%#x], eax\nmov eax, %d\nret' % (W + 0x40, tid, W + 0x38, rcid, W + 0x4c, fxid, W + 0x3c, splid, W + 0x34, trid))
+    look = h.fn(cnt(2) + 'mov eax, dword ptr [esp+4]\ncmp dword ptr [eax], 0x435f4352\njne lk_ik\ncmp dword ptr [eax+4], 0x4f4e4e41\nje lk_0\ncmp dword ptr [eax+4], 0x00574552\njne lk_ik\nlk_0:\nxor eax, eax\nret\nlk_ik:\ncmp byte ptr [eax], 0x46\njne lk_m\ncmp byte ptr [eax+12], 0x53\nje lk_fx\ncmp byte ptr [eax+12], 0x56\nje lk_sp\njmp lk_tr\nlk_m:\ncmp byte ptr [eax+4], 0x52\nje lk_rc\nmov dword ptr [%#x], eax\nmov eax, %d\nret\nlk_rc:\nmov dword ptr [%#x], eax\nmov eax, %d\nret\nlk_fx:\nmov dword ptr [%#x], eax\nmov eax, %d\nret\nlk_sp:\nmov dword ptr [%#x], eax\nmov eax, %d\nret\nlk_tr:\nmov dword ptr [%#x], eax\nmov eax, %d\nret' % (W + 0x40, tid, W + 0x38, rcid, W + 0x4c, fxid, W + 0x3c, splid, W + 0x34, trid))
     alloc = h.fn(cnt(3) + 'mov eax, dword ptr [%#x]\nimul eax, eax, 0x300\nadd eax, %#x\nret' % (W + 4 * 3, W + 0x1000 - 0x300))
     ctor = h.fn(cnt(4) + 'mov eax, ecx\nmov dword ptr [ecx+4], 1\nmov dword ptr [ecx+8], 0x83007\nmov dword ptr [ecx], %#x\nret' % (W + 0x1100))
     sect = h.fn(cnt(5) + 'mov dword ptr [%#x], ecx\nret 4' % (W + 0x44))
@@ -2006,6 +2006,7 @@ class Slag:
         def look():
             n = cstr(mu, S(0)).decode('latin1')
             if n == 'RC_CANNONBALL' and not getattr(s, 'kuleid', 0): ret(0); return   # 25: uten pakka er kanonene gratis (gamle tester)
+            if n == 'RC_CREW': ret(getattr(s, 'crewid', 0)); return   # 29: uten pakka trengs ikke mannskap (gamle tester)
             if n == 'RC_CANNONBALL': ret(s.kuleid); return
             ids.setdefault(n, 100 + len(ids)); ret(ids[n])
         s.ids = ids
@@ -2274,7 +2275,8 @@ def kan(q, b=None):                                       # kanonmodellene som s
     return [m_ for m_ in o_ if math.hypot(np_(m_['mat'])[12] - gx, np_(m_['mat'])[13] - gy) < 320]
 def mpos(q): return {m_['sti'][:15] + m_['sti'][-10:]: np_(m_['mat']) for m_ in mann(q)}
 np_ = lambda b_: struct.unpack('<16f', b_)
-sl = alene(); kjor(sl, 2); check('mannskap: 4 mann (standard) på dekk, én ny per tikk, ladetid 6 s', len(mann(sl)) == 4 and rdu(sl.mu, G_LADE) == 6000 and sl.mfeil == 0, str([m_['sti'] for m_ in mann(sl)]))
+sl0 = alene(); sl0.lager[sl0.S['p']] = {b'RC_SKIP_MANN': b'0'}; kjor(sl0, 2); check('mannskap (29): skip med 0 mann (skip.ini start=0): ingen på dekk, ladetid 10 s', len(mann(sl0)) == 0 and rdu(sl0.mu, G_LADE) == 10000, str(len(mann(sl0))))
+sl = alene(); sl.lager[sl.S['p']] = {b'RC_SKIP_MANN': b'4'}; kjor(sl, 2); check('mannskap: 4 mann (lagret) på dekk, én ny per tikk, ladetid 6 s', len(mann(sl)) == 4 and rdu(sl.mu, G_LADE) == 6000 and sl.mfeil == 0, str([m_['sti'] for m_ in mann(sl)]))
 sl.S['x'], sl.S['y'], sl.S['yaw'] = 5120 + 300.0, 1000.0, 0.7; sl.sync(sl.S); sl.steg(); O_ = (1.6, -152.0, 28.5); ok = []
 for m_, (kx, ky, kz) in zip(mann(sl), ((-32.3, -57.1, 12.7), (32.3, -56.8, 13.3), (-33.9, 23.5, 10.3), (35.1, 22.9, 10.5))):
     M_ = np_(m_['mat']); lx, ly, lz = kx - O_[0], ky - O_[1], kz - O_[2]; c_, s_ = math.cos(.7), math.sin(.7)
@@ -2287,6 +2289,22 @@ for _ in range(220): sl.steg(); fr.append([m_['b'] for m_ in mann(sl)])
 check('skudd til babord: babord mannskap lader fra bilde 130 til 417 på 6 s, styrbord sitter', fr[0][0] < 145 and 405 < max(f_[0] for f_ in fr) <= 417 and fr[-1][0] < 130 and all(f_[1] < 130 for f_ in fr) and all(fr[i_ + 1][0] > fr[i_][0] for i_ in range(150)))
 sl.w(0xd6eff8, 0); sl.modeller.clear(); kjor(sl, 1); check('spillet tømmer modellista (lasting): mannskapet settes på plass igjen, uten feil', len(mann(sl)) == 4 and sl.mfeil == 0)
 sl = alene(); sl.lager[sl.S['p']] = {b'RC_SKIP_MANN': b'10'}; kjor(sl, 2); check('10 mann lagret på skipet: 10 synlige, ladetid 4 s', len(mann(sl)) == 10 and rdu(sl.mu, G_LADE) == 4000)
+# 29: crew-kontrakter
+def fjern29(q):
+    f_ = q.h.alloc(16, b'\x90\xc2\x0c\x00'); q.fj29 = []
+    q.mu.hook_add(4, lambda *_: q.fj29.append(struct.unpack('<3i', q.mu.mem_read(q.mu.reg_read(UC_X86_REG_ESP) + 4, 12))), None, f_, f_)
+    q.mu.mem_write(0x6481b0, b'\xe9' + struct.pack('<i', f_ - (0x6481b0 + 5)))
+def inv29(q, par):
+    l_ = q.h.alloc(0x2c * 4); q.w(q.hero + 0xa2c, l_); q.w(q.hero + 0xa30, len(par))
+    for i_, (id_, n_) in enumerate(par): q.w(l_ + i_ * 0x2c + 4, id_); q.mu.mem_write(l_ + i_ * 0x2c + 0x18, struct.pack('<H', (n_ ^ 0x6a39) & 0xffff))
+sl29 = alene(); sl29.lager[sl29.S['p']] = {b'RC_SKIP_MANN': b'0'}; sl29.crewid = 950; fjern29(sl29); inv29(sl29, [(950, 3)]); kjor(sl29, 2)
+for _ in range(3): sl29.t += 1100; sl29.steg()
+check('mannskap (29): ved roret tas kontrakter (0x6481b0(950, -1, 1)) til 10 mann, ikke en tredje (10 + 5 > 12); lagret som RC_SKIP_MANN = 10', sl29.fj29 == [(950, -1, 1), (950, -1, 1)] and sl29.lager[sl29.S['p']].get(b'RC_SKIP_MANN') == b'10' and len(mann(sl29)) == 10 and rdu(sl29.mu, G_LADE) == 4000, str((sl29.fj29, sl29.lager[sl29.S['p']])))
+sl29b = alene(); sl29b.lager[sl29b.S['p']] = {b'RC_SKIP_MANN': b'0'}; sl29b.crewid = 950; fjern29(sl29b); inv29(sl29b, [(950, 0)]); kjor(sl29b, 2); sl29b.t += 1100; sl29b.steg()
+check('mannskap (29): uten kontrakter i inventaret skjer ingenting (0 mann)', sl29b.fj29 == [] and len(mann(sl29b)) == 0)
+sp29 = STACK + 0x80000; sl29b.mu.mem_write(sp29, struct.pack('<2I', STOP, 1)); sl29b.mu.reg_write(UC_X86_REG_ESP, sp29); sl29b.mu.emu_start(CS['c_kuler'], STOP, count=200000)
+check('mannskap (29): uten mannskap ingen salve (c_kuler gir 0)', sl29b.mu.reg_read(UC_X86_REG_EAX) == 0)
+
 sl.w(sl.S['p'] + 8, 0xf026); sl.tikk(sl.S); check('skipet fjernes: mannskapet fjernes', len(mann(sl)) == 0)
 sl = alene(); sl.lager[sl.S['p']] = {b'RC_SKIP_HP': b'0000'}; kjor(sl, 1); check('vrak: ingen mannskap', len(mann(sl)) == 0)
 # ---- kanoner som ruller (runde 13) ----

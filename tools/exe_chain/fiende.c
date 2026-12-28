@@ -22,7 +22,6 @@ typedef struct { char *boat; float hp; int dead; u32 tdead; float z0; int rem, s
                  u32 tst; float sx, sy; char *ssec; u32 trev, tfx, tlog; float want; u32 tturn;
                  int niva[6], satt[6]; char *fxs[6], *fxb[4], *fxr; float bx, by; u32 tved; } En;
 typedef struct Mk Mk;
-typedef struct { u32 T,fl; float d2,a,b,c,cz,tz; } Kb;   /* 26e: ett kamerabilde */
 typedef struct { char *sek; int init; u32 tprev; u32 seed; char *own[NO]; int nown; char *sown[NSL];
                  int c_hp, c_dmg, c_avst, c_oml, c_arc, c_akt, c_fart, c_skade, c_v, c_g; int idbrann;
                  float mat[16]; float m2[16]; float pp[12], ep[12], hp_[12]; En e[NE]; float zref; int zinit;
@@ -33,7 +32,7 @@ typedef struct { char *sek; int init; u32 tprev; u32 seed; char *own[NO]; int no
                  int f_init,f_sj,f_maks,f_pause,f_fjern,f_avst; char *fsek; u32 ft; char *sp[4]; struct { u32 m; int n; int r[16][6]; } fl;
                  char *sfx[NKS][4]; int idsp[4], spon[NKS]; u32 snext[NKS][4]; int sint, c_senk, c_senkpaa, c_ksperr, c_kro; u32 tkamp; int nsperr, nvend, ntale; struct { int m, laget, butikk, v0, v1, v2, nett, n, ntale, vare; u32 ra, t; int sp; } vl;
                  float kz,kmax,kmin0,kbmax0; int kin,kopp,kned,kfart,kakt; u32 kt;
-                 int hinit,hpaa,hx,hy,hsk; struct { u32 m,n,T; int vart,n0,tab,tprev,nb[6]; float best; Kb s[4]; u32 nmat; int ror,ok[2]; float mm[2][4][2]; int fots; float zf; } kd;   /* 26h: min/maks til fots [0] og ved roret [1]: zoommål 0xdd8314, glid 0xdd82e8, fjær 0xdd85c8, avstand kamera–mål */   /* 26e: kameradiagnose (bare lesing) */ int kinit, kpaa, kside, kpakke, kb, kpk, ktom, kskudd, khud, kny; } Data;
+                 int hinit,hpaa,hx,hy,hsk; int c_mmaks, c_kontr, nkontr; u32 tkontr;   /* 29: mannskap – maks, mann per kontrakt, kontrakter brukt; siste forsøk */ int kinit, kpaa, kside, kpakke, kb, kpk, ktom, kskudd, khud, kny; } Data;
 #define D ((Data*)DATA)
 #define KNAER 40.0f   /* 26: nærmeste kameraavstand ved roret */
 
@@ -248,12 +247,12 @@ static void start(void){
     D->c_oml=ini(k,"fiende","omlading_ms",9000); D->c_arc=ini(k,"fiende","bredside",45); D->c_akt=ini(k,"fiende","aktiv_radius",2400);
     D->c_fart=ini(k,"fiende","fart",120); D->c_skade=ini(k,"fiende","skade",4);
     D->c_v=ini(k,"kanon","kulefart",900); D->c_g=ini(k,"kanon","tyngde",98);
-    D->c_mann=ini(k,"mannskap","antall",4); D->c_snu=ini(k,"ror","snu",0)?-1:1; D->c_shp=ini(k,"skiphelse","hp",100); D->c_land=ini(k,"skiphelse","land",100); D->c_treff=ini(k,"skiphelse","treff",3); if(D->c_shp<1) D->c_shp=1;
+    D->c_mann=ini(k,"mannskap","start",4);   /* 29: skip.ini start=0 (tomt skip); 4 uten ini */ D->c_mmaks=ini(k,"mannskap","maks",12); D->c_kontr=ini(k,"mannskap","kontrakt",5); if(D->c_mmaks<0) D->c_mmaks=0; D->c_snu=ini(k,"ror","snu",0)?-1:1; D->c_shp=ini(k,"skiphelse","hp",100); D->c_land=ini(k,"skiphelse","land",100); D->c_treff=ini(k,"skiphelse","treff",3); if(D->c_shp<1) D->c_shp=1;
     /* runde 17: kameraet om bord (TW2s interface.Camera.BoatZoomMax 0xd71758 = 100, AddZOnBoat 0xd71788 = 48; brukt i 0x4e48e9 når helten er om bord) */
     { int av=ini(k,"kamera","avstand",350),ho=ini(k,"kamera","hoyde",60); D->kmin0=GF(0xd71918); D->kbmax0=GF(0xd71758);
       D->kmax=av>=60?(float)av:350; D->kz=(float)ini(k,"kamera","start",250); if(D->kz>D->kmax) D->kz=D->kmax; if(D->kz<KNAER) D->kz=KNAER;
       D->kopp=ini(k,"kamera","tast_inn",0x26); D->kned=ini(k,"kamera","tast_ut",0x28); D->kfart=ini(k,"kamera","fart",250); D->kin=1;
-      (void)ho; D->kd.fots=ini(k,"kamera","som_til_fots",1); D->kd.zf=(float)ini(k,"kamera","zoomfart",60); }
+      (void)ho; }
     D->hpaa=ini(k,"hud","paa",1); D->sint=ini(k,"sprut","intervall",500); D->c_senkpaa=ini(k,"skiphelse","synk",1); D->c_senk=ini(k,"skiphelse","synk_ved",0); D->c_ksperr=ini(k,"kamp","sperr_roret",1); D->c_kro=ini(k,"kamp","ro_sekunder",8);
     D->c_lyd=ini(k,"lyd","paa",1); D->c_vol=ini(k,"lyd","volum",70); if(D->c_vol<0) D->c_vol=0; if(D->c_vol>200) D->c_vol=200;
     if(D->c_hp<1) D->c_hp=1; if(D->c_v<1) D->c_v=900;
@@ -326,7 +325,7 @@ static float ladebilde(u32 T,u32 t0,int k,int lade){
     int d=k*G(G_SALVEMS),si=(int)(T-t0)-d; lade-=d;
     return si<0||si>=lade?-1.0f:si<150?130+0.2f*si:160+257.0f*(si-150)/(lade-150); }
 /* kanonene er egne modeller på alle RC-skip (ruller inn ved skudd og skyves ut igjen, samme bilde som mannen) */
-static void lanterner(char *b,int i,u32 T,int *ny); static void lantbort(int i); static void sprut(char *b,int i); static void sprutbort(int i); static void kamera(int paa); static int senkeget(char *b,u32 T);
+static void lanterner(char *b,int i,u32 T,int *ny); static void lantbort(int i); static void sprut(char *b,int i); static void sprutbort(int i); static void kamera(int paa); void kontrakt(char *b); void mannlagre(char *b,int n); static int senkeget(char *b,u32 T);
 static void kanoner(char *b,u32 T){
     int i,j,ny=0,l[2]; u32 t0[2]; float f; En *e=0;
     if(T-D->ktp>500) for(i=0;i<NKS;i++) D->ks[i].t=T;          /* pause/lasting */
@@ -385,7 +384,7 @@ static void lanterner(char *b,int i,u32 T,int *ny){
 static void mannskap(char *b,u32 T){
     char t[16]; float f; int i,j,n,ny=0,lade; const Plass *q;
     if(!P(b,0x24)) return;
-    if(!D->nmann){ i=hent(b,"RC_SKIP_MANN",t); n=0; if(i) for(j=0;j<i;j++) n=n*10+(t[j]-'0'); else n=D->c_mann; D->nmann=(n<0?0:n>10?10:n)+1; }
+    if(!D->nmann){ i=hent(b,"RC_SKIP_MANN",t); n=0; if(i) for(j=0;j<i;j++) n=n*10+(t[j]-'0'); else n=D->c_mann; D->nmann=(n<0?0:n>D->c_mmaks?D->c_mmaks:n)+1; }   /* 29: opptil maks (12); bare 10 plasser vises */
     n=D->my.hp>0?D->nmann-1:0; j=n>6?6:n; lade=10000-1000*j; G(G_LADE)=lade;     /* 0 mann 10 s, 6 eller flere 4 s */
     for(i=0;i<10;i++){ q=&PL[i];
         if(i>=n){ modbort(&D->mid[i]); continue; }
@@ -419,6 +418,7 @@ void c_tick(char *b){
     a=P(b,0x178); rc=a&&shapes(a)>=100; ror=P(h,0x140)==b;
     if(ror&&rc) innkjor(now());
     if(ror||!P(h,0x140)) kamera(ror&&rc);
+    if(ror&&rc) kontrakt(b);
     if(ror&&paa(2)&&(sm=P(h,HELT_SM))){                           /* hero.smt: res1 = 0 ikke RC-skip, 1 rett fram, 2 babord, 3 styrbord (0x32c > 0 gir moment om -z = styrbord) */
         float u=F(b,0x32c)*D->c_snu,g=F(sm,0x14c)>1.5f?0.06f:0.14f; F(sm,0x14c)=!rc?0:u>g?3:u<-g?2:1; }
     if(rc&&!P(h,0x140)&&paa(2)&&(sm=P(h,HELT_SM))&&P(h,0x24)&&P(b,0x24)){      /* nær et RC-skip: si fra på forhånd, så går han rett til rattet uten TW2s sittestilling */
@@ -583,58 +583,9 @@ T3 static void sprut(char *b,int i){ char *a=P(b,0x178); float v_[4],*v,s; int k
         if(D->idsp[k]>0&&!lever(&D->sfx[i][k])&&(int)(T-D->snext[i][k])>=0){ D->sfx[i][k]=fest(D->idsp[k],b,SPP[k][0],SPP[k][1],SPP[k][2]); D->snext[i][k]=T+D->sint; } } }
 /* Runde 17b (Rancor 27.12: «musehjulet setter vinkel på kanon nå; piltastene opp og ned til kamerazoom»): ved roret på et RC-skip låses TW2s båtzoom
    (cam.mount.zoom.min 0xd71918 = interface.Camera.BoatZoomMax 0xd71758 = kz), og piltastene flytter kz (fart enheter/s, 60..avstand). Ellers tilbake til spillets verdier. */
-/* 26e (Rancor 14:57: «fjern alle våre kameraendringer fra 26a–26d … minimal, reverserbar logg»): kameraet er spillets eget igjen; kamera() LESER bare.
-   Kamerafunksjonen 0x4e3b50 velger gren etter globale flagg (0x4e4699..0x4e4775): [0xdd5330] -> gren 0 (0x4e4777), [0xdd532c] -> A (0x4e47f9),
-   [0xdd5328] -> B (0x4e487e, BoatZoomMax), [0xdd5514]&&[0xdd5538] -> C (0x4e4900), ellers D. Modus [0xdd8344], og [0xd71a48+modus*4] avgjør om
-   0x4e4c6a-delen (der krokene i 26–26d satt) kjøres. Avstand² = |kamera 0xdd535c - mål 0xdd83dc|² (som 0x4e4ce0).
-   RCMusket\kamera.bin hvert 250. ms: antall frames ved roret per gren, Tab-teller, og 4 bilder: første ved roret, siste, og to rundt det største hoppet i avstand. */
-#define T2D __attribute__((section(".t2d")))
-static const char KLF[] T2D="RCMusket\\kamera.bin";
-T2 static void kbilde(Kb *b,int paa){ float *c=(float*)0xdd535c,*t=(float*)0xdd83dc,dx=c[0]-t[0],dy=c[1]-t[1],dz=c[2]-t[2]; int m=I((char*)0xdd8344,0)&0xff;
-    b->T=now(); b->fl=(I((char*)0xdd5330,0)?1:0)|(I((char*)0xdd532c,0)?2:0)|(I((char*)0xdd5328,0)?4:0)|(I((char*)0xdd5514,0)&&I((char*)0xdd5538,0)?8:0)
-        |(I((char*)0xdd5324,0)?16:0)|(I((char*)0xdd5314,0)?32:0)|(I((char*)0xdd5318,0)?64:0)|(I((char*)0xdd5334,0)?128:0)
-        |(I((char*)(0xd71a48+4*m),0)?256:0)|(I((char*)(0xd71a70+4*m),0)?512:0)|(paa?2048:0)|(m<<16);
-    b->d2=dx*dx+dy*dy+dz*dz; b->a=GF(0xdd82d0); b->b=GF(0xdd82e8); b->c=GF(0xdd8314); b->cz=c[2]; b->tz=t[2]; }
-/* 26f (Rancor 18:47 «ja» til punkt 2): 0x440470 sender kameraets ferdige matrise 0xdd53bc til motorens kamera ([esi+0x9c] -> 0x711a90 ved 0x4404ba)
-   og kopierer posisjonen til 0xdd535c (0x4404fc). Krok 0x4404b5 (push 0xdd53bc) -> matstub: BARE LESING – teller kallene og tar en kopi av matrisen
-   og målobjektets posisjon ([0xdd8348]+0x658, som 0x4ead5c), så loggen viser om dette stedet kjører hver frame ved roret. */
-/* 26h (Rancor 19:59: «finn ut hva som forandrer seg når helten zoomer ut og inn sitt kamera med musehjulet»): hver frame (her, der motoren får
-   kameraet) noteres minste og største verdi av zoommålet 0xdd8314 (musehjulet legges til her, 0x4e6e9c), glidet 0xdd82e8, fjæra 0xdd85c8 og
-   den faktiske avstanden mellom kameraet (matrisens posisjon 0xdd53ec) og objektet det følger ([0xdd8348]+0x658) – til fots og ved roret hver for seg.
-   Bare lesing. */
-T3 void c_kmat(void){ int i,r=D->kd.ror?1:0; char *o; float *m=(float*)0xdd53ec,v[4],dx,dy,dz;
-    D->kd.nmat++; o=P((char*)0xdd8348,0); if(!o) return;
-    dx=m[0]-((float*)(o+0x658))[0]; dy=m[1]-((float*)(o+0x658))[1]; dz=m[2]-((float*)(o+0x658))[2];
-    v[0]=GF(0xdd8314); v[1]=GF(0xdd82e8); v[2]=GF(0xdd85c8); v[3]=dx*dx+dy*dy+dz*dz;
-    for(i=0;i<4;i++){ if(!D->kd.ok[r]||v[i]<D->kd.mm[r][i][0]) D->kd.mm[r][i][0]=v[i]; if(!D->kd.ok[r]||v[i]>D->kd.mm[r][i][1]) D->kd.mm[r][i][1]=v[i]; }
-    D->kd.ok[r]=1; }
-__asm__(".section .t3,\"ax\",@progbits\n.globl matstub\nmatstub:\n pushal\n call c_kmat\n popal\n push $0xdd53bc\n jmp 0x4404ba\n.text\n");
-/* 27 (Rancor 20:19: «gjenskape denne zoom funksjon men på skipet og med andre taster»). 26h-loggen: til fots følger glidet 0xdd82e8 og fjæra
-   0xdd85c8 zoommålet 0xdd8314 (30–49), og avstanden følger fjæra (34–58). Ved roret sto alle tre fast på 49 og avstanden (56–92) fulgte ikke:
-   båtflagget [0xdd5328] (lest bare ved 0x4e46a5 i kamerafunksjonen) setter zoommålet til [esp+0x48] (0x4e6d36) og kameraet følger skipet løst.
-   Krok 0x4e46a5 (mov eax,[0xdd5328]) -> bstub -> c_bflag: ved roret får kamerafunksjonen 0, så den bruker helteskameraet med zoom. [0xdd5328]
-   selv endres ikke (0x459927 leser den også). skip.ini [kamera] som_til_fots=1, zoomfart=60. */
-T3 int c_bflag(int v){ return (D->kd.ror&&D->kd.fots)?0:v; }
-__asm__(".section .t3,\"ax\",@progbits\n.globl bstub\nbstub:\n mov 0xdd5328,%eax\n push %ecx\n push %edx\n push %eax\n call c_bflag\n add $4,%esp\n pop %edx\n pop %ecx\n jmp 0x4e46aa\n.text\n");
-/* 28 (Rancor 20:36 «ok»): kamerasporet stoppes. Ingen kamerakroker og ingen kameralogg – kameraet ved roret er spillets eget (TW2 + Pirat-DLC).
-   kamera() gjør ingenting; c_kmat/c_bflag ligger igjen i koden, men ingenting kaller dem (krokene 0x4404b5 og 0x4e46a5 er spillets egne byte). */
+/* 28 (Rancor 20:36 «ok»): kamerasporet stoppet – ingen kamerakroker, ingen kameralogg; kameraet ved roret er spillets eget (TW2 + Pirat-DLC).
+   Funnene (runde 26–27) står i docs/rc-vendor-kartlegging.md. */
 T2 static void kamera(int paa){ (void)paa; }
-T2 static void kamera_26h(int paa){ Kb k; u32 T=now(); float h; short (SC*ks)(int)=(short(SC*)(int))G(GAKS); int tb;
-    D->kd.ror=paa; D->kd.vart=1;
-    /* 27: ved roret er skipskameraet helteskameraet (c_bflag), og piltastene gjør det musehjulet gjør til fots: endrer spillets zoommål 0xdd8314 */
-    if(paa&&D->kd.fots){ float dt=(T-D->kt)*0.001f; if(dt<0||dt>0.1f) dt=0;
-        if(ks(D->kopp)&0x8000) GF(0xdd8314)-=D->kd.zf*dt;
-        if(ks(D->kned)&0x8000) GF(0xdd8314)+=D->kd.zf*dt; }
-    D->kt=T;
-    if(!D->kd.ok[0]&&!D->kd.ok[1]) return;   /* 26h: logg først når kamerakroken har kjørt */
-    kbilde(&k,paa); tb=ks(9)&0x8000?1:0; if(tb) k.fl|=1024;
-    if(tb&&!D->kd.tprev) D->kd.tab++; D->kd.tprev=tb;
-    if(paa){ D->kd.nb[k.fl&1?0:k.fl&2?1:k.fl&4?2:k.fl&8?3:4]++; if(k.fl&256) D->kd.nb[5]++; }
-    if(!D->kd.n0){ D->kd.s[0]=k; D->kd.s[1]=k; D->kd.n0=1; }
-    h=k.d2-D->kd.s[1].d2; if(h<0) h=-h; if(h>D->kd.best){ D->kd.best=h; D->kd.s[2]=D->kd.s[1]; D->kd.s[3]=k; }
-    D->kd.s[1]=k;
-    if(T-D->kd.T<250) return;
-    D->kd.T=T; D->kd.m=0x3244414b; D->kd.n++; stegfil(&D->kd,1,KLF,sizeof(D->kd)); }
 /* Runde 19 (Rancor 27.12: «bruke TW2s egne HUD-elementer: hestens stolpe viser kanonvinkelen, heltens helse viser skipets når man er i kontroll»).
    Runde 18 (RCs bredsidehjul tegnet selv) er tatt bort. Kroken 0x80ceeb i TW2s HUD-tegning (etter at verdiene er lest inn, før heltens helsekule)
    kaller c_hudv(L) med funksjonens lokale tall: L[1] = maks helse, L[2] = helse, L[11] = delgrense (den røde kula +0x2c8), L[6] = maks og L[15] = nå for hestestolpen (+0x2fc).
@@ -746,8 +697,10 @@ T3 int pakker(char *h,int id){ int i,n=0,c; char *l=P(h,0xa2c);
 static const char KU4[] T3D="hud";
 T3 void kul_init(void){ if(!D->kinit){ int hh=((int(SC*)(const char*))G(GMH))((const char*)S_K32),kk=hh?((int(SC*)(int,const char*))G(GPA))(hh,(const char*)S_GPPI):0;
         D->kpaa=ini(kk,KU0,KU1,1); D->kside=ini(kk,KU0,KU2,3); D->kpakke=ini(kk,KU0,KU3,100); D->khud=ini(kk,KU0,KU4,1); D->kinit=1; } }
+static const char MK0[] T3D="RC_CREW";
 T3 int c_kuler(int side){ char *h=hero(); int id,m,p;
     (void)side;
+    if(D->nmann==1&&((int(*)(const char*))LOOKUP)(MK0)>0){ m=((int(SC*)(const char*))G(GMH))(KW1); p=m?((int(SC*)(int,const char*))G(GPA))(m,KW2):0; if(p) ((int(SC*)(const char*,int,int))p)(KW3,0,0x20001); return 0; }   /* 29: uten mannskap ingen salve */
     id=((int(*)(const char*))LOOKUP)(VN1); if(id<=0) return 1;          /* uten vendor-pakka (ingen RC_CANNONBALL): kanonene som før */
     kul_init();
     if(!D->kpaa) return 1;
@@ -757,6 +710,15 @@ T3 int c_kuler(int side){ char *h=hero(); int id,m,p;
         if(p) ((int(SC*)(const char*,int,int))p)(KW3,0,0x20001);
         return 0; }
     D->kb-=D->kside; D->kskudd++; return 1; }
+/* 29 (Rancor 20:42: «vi går med dine forslag»): crew-kontrakter. Skipet starter uten mannskap ([mannskap] start=0). Ved roret tas én
+   «Crew Contract (x5)» (RC_CREW) fra inventaret når det er plass til 5 til (maks 12), og gir 5 mann. Antallet lagres på skipet (RC_SKIP_MANN,
+   som før) og følger lagringen. Uten mannskap: ingen salve (c_kuler). Treff på ditt skip: 30 % sjanse for at én mann dør. */
+T3 void mannlagre(char *b,int n){ char t[4]; if(n<0) n=0; if(n>99) n=99; D->nmann=n+1; t[0]='0'+n/10; t[1]='0'+n%10; t[2]=0; if(b) sett(b,"RC_SKIP_MANN",n<10?t+1:t); }
+T3 void kontrakt(char *b){ char *h=hero(); int id,n; u32 T=now();
+    if(!D->nmann||!h||T-D->tkontr<1000) return; D->tkontr=T;
+    n=D->nmann-1; if(D->c_kontr<=0||n+D->c_kontr>D->c_mmaks) return;
+    id=((int(*)(const char*))LOOKUP)(MK0); if(id<=0||pakker(h,id)<=0) return;
+    ((int(__attribute__((thiscall))*)(char*,int,int,int))0x6481b0)(h,id,-1,1); D->nkontr++; mannlagre(b,n+D->c_kontr); }
 /* sunket fiende: borte fra spillet f_fjern sekunder etter at den gikk ned */
 T2 static void fjern(En *e){ char *b=e->boat; I(b,4)++; slippe(e); flogg(7,0,0,0,0); fobj_bort(b); rel(b); }
 
@@ -869,7 +831,8 @@ int c_hit(char *m,int slot){
            Når treffet tar resten, kalles spillets egen død 0x513000 (thiscall: skade = resten av helsa med 0x5357f0, så vt+0x110; samme vei som 0x51a0d1). */
         i=I(h,0x1c4)-(I(h,0x1c8)*D->c_skade+99)/100;
         if(I(h,0x1c4)>0){ if(i<=0) ((void(TC*)(char*))0x513000)(h); else ((void(TC*)(char*,int))SETHP)(h,i); }
-        if(D->my.boat==b&&D->my.hp>0){ D->my.hp-=D->c_treff; if(D->my.hp<0) D->my.hp=0; if(bk==1) sone(&D->my); D->my.tved=0; lagre(&D->my); }
+        if(D->my.boat==b&&D->my.hp>0){ if(D->nmann>1&&rnd()<-0.4f) mannlagre(b,D->nmann-2);   /* 29: 30 % (rnd i [-1,1)) – én mann dør */
+            D->my.hp-=D->c_treff; if(D->my.hp<0) D->my.hp=0; if(bk==1) sone(&D->my); D->my.tved=0; lagre(&D->my); }
         D->tkamp=now(); GF(G_TZ)=D->my.hp; post(0x52545046,m,slot); c_spill(13,1.0f,D->l[0]*0.01f,1); slutt(m); D->sown[slot]=0; return 1;
     }
     for(i=0;i<NE;i++){ En *e=&D->e[i];
