@@ -65,3 +65,7 @@ UKJENT: argumentene a/b/c til 0x8af360 og n2 til 0x8b5bf0 (krever avgrenset disa
 ## Krasj i Bayan (28.12)
 - Også med runde 23 (exe lik runde23, ZZ_RCVendor_1.wd ute av Mods): krasjer fortsatt, og sektoren lastes mange ganger. Siste krasj skrev ingen kanon_krasj.bin. Runde 24 er utelukket.
 - Neste: test_uten_mods.bat (alle Mods\*.wd til RCMusket_backup\mods_parkert) + vanlig TwoWorlds2.exe; legg_mods_tilbake.bat.
+
+- Bayan-krasjet var LOD-fiksen (parameters\AutoexecGame2.con); flyttet til RCMusket_backup\lod_fiks. Runde 24e lagt tilbake.
+- 0x605a60 er bygningsoppsett i landsbyen (0x6059b0, flagg 0x80000), ikke trykk -> vei 1 forkastet.
+- 24f (01:27 «det er space»): c_tale åpner handelsvinduet (0x85fa50) når space går fra sluppet til trykket mens markørsjekken kjører for handleren med helten, høyst hvert 1. s. 260/260 PASS.
