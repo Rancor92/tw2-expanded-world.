@@ -100,3 +100,5 @@ UKJENT: argumentene a/b/c til 0x8af360 og n2 til 0x8b5bf0 (krever avgrenset disa
 
 - 24n-test (12:51): «det funker» (ikonene vises).
 - 24o: grunnpris kule 350, kontrakt 1000 (butikken viste 1 for 2 -> ANTATT halv pris; mål ca. 175 og 500). Navn i spillet: «Shipwright».
+
+- 24p (12:56 «kjøpes i bulk», «x100 på item ikonet»): RC_CANNONBALL = «Cannonballs (x100)» (pris 35000, 3-8 pakker), RC_CREW = «Crew Contract (x5)» (pris 5000, 2-5 pakker). «x100»/«x5» oppe til venstre på ikonene. Senere forbruk: 1 pakke = 100 kuler / 5 mann.
