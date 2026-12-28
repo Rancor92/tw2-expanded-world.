@@ -79,6 +79,8 @@ Hver runde har en `angre_rundeNN.bat` i spillmappa. Den flytter de nye filene ti
 
 ## Senere
 
+- Krasj ved avslutning og «borte» lagringer (28.12): skyldtes at Steam ikke var innlogget. Spillet brukte da den tomme profilen `default` i stedet for `default1` og fant ikke lagringene. Når Rancor logget inn igjen, var alt i orden. Ikke modden.
+
 - Zoom ved roret (stoppet 28.12 etter runde 26–27; se rc-vendor-kartlegging.md, «Runde 28»). Neste spor er grensen som holder glidet 0xdd82e8 på 30 ved roret.
 
 - Små ikoner i inventaret (oppdaget 28.12, trolig der før vendor-arbeidet). Ikke vendor-pakka og ikke exe-en (testet: like små uten ZZ_RCVendor_1.wd og med original TwoWorlds2_DX10.exe). Ingen endrede filer i WDFiles/parameters. Gjenstår: spillets innstillinger utenfor spillmappa, oppløsning eller Windows-skalering. Lagt til side etter Rancors ønske.
