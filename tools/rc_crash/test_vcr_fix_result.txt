@@ -1,0 +1,3 @@
+PASS tekstur 0: returnerer rent (stakk +4 = ret), [esi+0xa4] = -1 (536870912, 4, 0, 268435456, -1)
+PASS tekstur satt: videre til 0x481064 med eax = tekstur, ecx = delressurs (4722788, -16, 268439552, 3, 3)
+resultat: 2/2 PASS

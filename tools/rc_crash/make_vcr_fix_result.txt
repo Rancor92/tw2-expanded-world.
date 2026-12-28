@@ -1,0 +1,16 @@
+LAA True hule 0x435671
+  0x48105b jmp 0x435671
+  0x481060 nop 
+  0x481061 nop 
+  0x481062 nop 
+  0x481063 nop 
+  0x435671 mov eax, dword ptr [esi + 0x48]
+  0x435674 test eax, eax
+  0x435676 je 0x435683
+  0x435678 mov ecx, dword ptr [esi + 0xa4]
+  0x43567e jmp 0x481064
+  0x435683 mov dword ptr [esi + 0xa4], 0xffffffff
+  0x43568d pop esi
+  0x43568e add esp, 0xc
+  0x435691 ret 
+/mnt/user-data/outputs/rcfix/VCR_Steam.exe 38a8b07ea6cb7b7a9795c146bf21c8b451e88cfb849956b7f47f321fc1b87568
