@@ -97,3 +97,6 @@ UKJENT: argumentene a/b/c til 0x8af360 og n2 til 0x8b5bf0 (krever avgrenset disa
 
 - 24m-test (skjermbilde 12:46): BEVIST. Butikken har Cannonball (191) og kontrakter (9), pris 1, men ikoner med «?». Innholdsflagg 1 var løsningen.
 - 24n: inventarikoner fra RC (ship_icon.dds-celle 0,0-256,256 for kula; hodeskalle med hatt fra BOARDING.dds, rombemaske, for mannskap) som Textures\INV\MODELS\MOD\RC\<modell>.dds, 256x256 DXT5 som musketikonene. RC_CREW har modellsti MOD\RC\CREW_CONTRACT.vdf (kopi av kula).
+
+- 24n-test (12:51): «det funker» (ikonene vises).
+- 24o: grunnpris kule 350, kontrakt 1000 (butikken viste 1 for 2 -> ANTATT halv pris; mål ca. 175 og 500). Navn i spillet: «Shipwright».

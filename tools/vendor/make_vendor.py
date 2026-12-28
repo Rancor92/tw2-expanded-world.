@@ -19,8 +19,9 @@ def hent(p, n, ny, over):
 nul = copy.deepcopy([x for x in base['objs'] if x['name'] == '--NULL--'][0]); nul['name'] = '--NULL--extRC_Vendor'
 objs = [nul,
         hent(base, 'NPC_TRADER_01', 'RC_SHIP_VENDOR', {1: ('R', 'RC_SHIP_VENDOR'), 2: ('S', 'MOD\\RC\\MANN_[1-6].chv')}),
-        hent(base, 'LOCKPICK', 'RC_CANNONBALL', {2: ('S', 'MOD\\RC\\CANNONBALL.vdf'), 27: PT_KULE, 30: 2}),
-        hent(base, 'LOCKPICK', 'RC_CREW', {2: ('S', 'MOD\\RC\\CREW_CONTRACT.vdf'), 27: PT_MANN, 30: 60})]
+        hent(base, 'LOCKPICK', 'RC_CANNONBALL', {2: ('S', 'MOD\\RC\\CANNONBALL.vdf'), 27: PT_KULE, 30: 350}),  # 24o (Rancor 12:51: «100-250 pr kule»): butikken viste 1 for 2, så 350 -> ca. 175
+
+        hent(base, 'LOCKPICK', 'RC_CREW', {2: ('S', 'MOD\\RC\\CREW_CONTRACT.vdf'), 27: PT_MANN, 30: 1000})]  # 24o: «500 for crew contract» -> 1000
 # 24g (Rancor 01:18: «alle vendors er av samme class, men har ulike item tables»): spillets varetabeller er SP_-postene (felt 0 = 16385,
 # 1 = butikktype, 2 = pristype, 3 = prosent av prisen, 4 = ?, 5-6 = min/maks antall). Gjenstandens pristype står i felt 27 (dirken 38, pigmentene 61).
 # Butikktype 50 og pristypene 91/92 er ledige (ingen SP-post eller gjenstand bruker dem). Handleren får butikktype 50 av exe-en.
@@ -40,7 +41,7 @@ def r_(n):
 for o in objs[1:]: o['vals'] = [(s_(v[1]) if v[0] == 'S' else r_(v[1]) if v[0] == 'R' else [r_(x) for x in v[1]]) if isinstance(v, tuple) else v for v in o['vals']]
 # 24m: andre tall i par-hodet er innholdsflagget (TwoWorlds.par 1, PotFF 2, NET_ADV 4, DLC2 16). Kampanjen tar bare med par-filer med flagg i
 # ParametersContentFlag (CAMPAIGN_CONFIG: «shop, random etc. parameters: base + DLC») når butikker og tilfeldige gjenstander fylles. 8 var med i ingen.
-par = parfmt.build(dict(h=(0, 1), guid=b"RCVENDR\x06tw2mod1\x00", pool=bytes(pool), counts=(len(objs), len(objs), 0), objs=objs, tail=hale, tailz=0))
+par = parfmt.build(dict(h=(0, 1), guid=b"RCVENDR\x07tw2mod1\x00", pool=bytes(pool), counts=(len(objs), len(objs), 0), objs=objs, tail=hale, tailz=0))
 chk = parfmt.parse_full(par); assert parfmt.build(chk) == par
 finnes = {x['name'] for x in base['objs']}; print('referanser utenfor pakka', hale); print('mangler i TwoWorlds.par:', [h for h in hale if h not in finnes])
 for o in chk['objs'][1:]: print(o['name'], [parfmt.pstr(chk['pool'], v) for t, v in zip(o['types'], o['vals']) if t == 5 and v > 0], 'pris', o['vals'][30] if o['nf'] == 52 else '-', 'pristype', o['vals'][27] if o['nf'] == 52 else '-', 'SP', o['vals'] if o['nf'] == 7 else '')
@@ -57,7 +58,7 @@ def w(l):
         w(x[2])
 w(r); ball = dump(mg, r); assert load(ball); print('kanonkule-hjørner', nv)
 ver, _, tail = lanfmt.parse(wd.Archive(PIR).read('Language\\GAME_DATA_RCPIRAT.lan'))
-navn = [('RC_SHIP_VENDOR', 'Ship Chandler'), ('RC_CANNONBALL', 'Cannonball'), ('RC_CREW', 'Crew Contract')]
+navn = [('RC_SHIP_VENDOR', 'Shipwright'), ('RC_CANNONBALL', 'Cannonball'), ('RC_CREW', 'Crew Contract')]
 lan = lanfmt.build(ver, navn, tail); assert lanfmt.parse(lan)[1] == navn
 # 24n: inventarikoner (Rancor 12:46: skjermbilde med «?»). TW2 henter ikonet fra Textures\INV\MODELS\<modellsti>.dds (256x256 DXT5, som musketikonene
 # i twx/recipes/icon.py). RCs egne ikoner: kanonkula = cellen (0,0)-(256,256) i ship_icon.dds, mannskap = hodeskallen med hatt i BOARDING.dds,

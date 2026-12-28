@@ -38,7 +38,7 @@ Hver runde har en `angre_rundeNN.bat` i spillmappa. Den flytter de nye filene ti
 - RCs egen HUD (bredsidehjulet) ble prøvd og tatt bort.
 
 ### Handler (påbegynt)
-- `Create RC_SHIP_VENDOR` lager en handler («Ship Chandler», navnet skal byttes).
+- `Create RC_SHIP_VENDOR` lager en handler («Shipwright»).
   - Han får butikk med butikktype 50, og kanonkuler og mannskapskontrakter legges inn.
   - Han merkes som samtaleenhet. Space mens han er i siktet åpner handelsvinduet.
 - BEVIST: handelsvinduet åpnes og kan lukkes. Butikken fikk varer i 24g, men bare attributtkrystaller.
@@ -58,11 +58,11 @@ Hver runde har en `angre_rundeNN.bat` i spillmappa. Den flytter de nye filene ti
 ## Arbeidsliste 28.12
 
 1. **Tester som mangler fra 27.12** (skip: `Create RC_SKONNERT_01`)
-   - [ ] Handleren (24h): vises Cannonball og Crew Contract i butikken? `Create RC_SHIP_VENDOR`, sikt og trykk space.
+   - [x] Handleren selger Cannonball og Crew Contract med RC-ikoner (24n). Løsningen var innholdsflagg 1 i par-fila.
    - [ ] Runde 22: fjernes mannskapet når ditt skip synker?
    - [ ] Runde 23: hindres du i å gå fra roret i skipskamp, med tørt klikk?
 2. **Handleren ferdig**
-   - [ ] Nytt navn i stedet for «Ship Chandler». Rancor bestemmer.
+   - [x] Navn: «Shipwright» (24o).
    - [ ] Vises ikke varene: bytt til pristyper ≤ 90 (65–68 eller 71–75) i stedet for 91 og 92.
 3. **Kanonkuler brukes**
    - [ ] 3 kuler per side per bredside trekkes fra inventaret. Uten kuler kan du ikke skyte, og du hører et tørt klikk.
