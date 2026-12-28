@@ -230,3 +230,10 @@ UKJENT: argumentene a/b/c til 0x8af360 og n2 til 0x8b5bf0 (krever avgrenset disa
 - 29b: et sunket skip kaller `tvangav` (`push esi; mov esi,ecx; mov eax,[esi+0x24]; jmp 0x52c7c6`). Den gjør det kant-sperra gjør når den slipper gjennom, og går rett inn i spillets egen avstigning. Vanlig avstigning går fortsatt gjennom sperra.
 - ANTATT: spillets egen avstigning (0x5287d0) setter helten i vannet når det ikke er land. UKJENT hvor han havner.
 - Emulator: 274/274 PASS. Angres med `angre_runde29b.bat`.
+
+## Runde 29c – fiendeskip flykter når du mister roret (28.12)
+
+- Rancor 21:27: fiendeskip stopper med en gang helten mister roret, og bør heller flykte.
+- Årsak: fiendestyringen `c_ai` kjøres bare fra ditt skip mens du styrer det (FAI-stubben). Uten deg ved roret fikk fiendene ingen ny fart og stoppet.
+- 29c: `c_tick` for ditt skip kaller `c_ai` med `aflykt=1` når du ikke står ved roret (høyst hvert 150. ms). Da hopper `c_ai` over lyd, støt og nye fiender i nabosektor. Er du ikke ved roret, eller er skipet ditt sunket, og har fienden deg innen 3000, settes tilstand 3 (flykter): bort fra deg i 3/4 fart, uten å skyte. Utenfor 3000 patruljerer den som før.
+- Emulator: 275/275 PASS. Fienden gikk i tilstand 3 og økte avstanden fra 630 til 984 på 6 s, uten salver. Angres med `angre_runde29c.bat`.

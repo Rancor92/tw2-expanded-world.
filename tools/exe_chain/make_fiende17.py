@@ -2679,6 +2679,9 @@ def avst14():
     sl14.mu.emu_start(CS['avstub'], STOP, count=200000); return sl14.mu.reg_read(UC_X86_REG_ESP) == sp_ + 4
 st14 = sl14.fienden()['state']; n0 = len(sl14.avstig); ok14 = avst14()
 check('kamp: fienden har deg som mål (tilstand %d): roret kan ikke forlates (ingen avstigning, stakken i orden)' % st14, ok14 and st14 in (1, 2, 4) and len(sl14.avstig) == n0 and rdu(sl14.mu, sl14.hero + 0x140) == sl14.S['p'])
+# 29c: helten går fra roret midt i kampen -> fienden flykter (tilstand 3), øker avstanden og skyter ikke
+d29 = sl14.avst(); sl14.w(sl14.hero + 0x140, 0); sk29 = sl14.antall(struct.pack('<I', 0x594b5346)); kjor(sl14, 6)
+check('fiende (29c): du går fra roret i kamp -> fienden flykter (tilstand 3), avstanden øker, ingen nye salver', sl14.fienden()['state'] == 3 and sl14.avst() > d29 + 40 and sl14.antall(struct.pack('<I', 0x594b5346)) == sk29, str((sl14.fienden()['state'], round(d29), round(sl14.avst()), sk29, sl14.antall(struct.pack('<I', 0x594b5346)))))
 sl15 = Slag((3000, 2500), (3700, 2500)); fset(sl15, sj=0); sl15.w(sl15.F['p'] + 8, rdu(sl15.mu, sl15.F['p'] + 8) & ~1); kjor(sl15, 1)
 sp_ = STACK + 0x80000; sl15.mu.mem_write(sp_, struct.pack('<I', STOP)); sl15.mu.reg_write(UC_X86_REG_ESP, sp_); sl15.mu.reg_write(UC_X86_REG_ECX, sl15.hero); sl15.mu.emu_start(CS['avstub'], STOP, count=200000)
 check('ingen kamp: avstigning som før (0x52c7c0 med helten)', len(sl15.avstig) == 1 and sl15.avstig[0][1] == sl15.hero)

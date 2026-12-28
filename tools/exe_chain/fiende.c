@@ -32,7 +32,7 @@ typedef struct { char *sek; int init; u32 tprev; u32 seed; char *own[NO]; int no
                  int f_init,f_sj,f_maks,f_pause,f_fjern,f_avst; char *fsek; u32 ft; char *sp[4]; struct { u32 m; int n; int r[16][6]; } fl;
                  char *sfx[NKS][4]; int idsp[4], spon[NKS]; u32 snext[NKS][4]; int sint, c_senk, c_senkpaa, c_ksperr, c_kro; u32 tkamp; int nsperr, nvend, ntale; struct { int m, laget, butikk, v0, v1, v2, nett, n, ntale, vare; u32 ra, t; int sp; } vl;
                  float kz,kmax,kmin0,kbmax0; int kin,kopp,kned,kfart,kakt; u32 kt;
-                 int hinit,hpaa,hx,hy,hsk; int c_mmaks, c_kontr, nkontr; u32 tkontr;   /* 29: mannskap – maks, mann per kontrakt, kontrakter brukt; siste forsøk */ int kinit, kpaa, kside, kpakke, kb, kpk, ktom, kskudd, khud, kny; } Data;
+                 int hinit,hpaa,hx,hy,hsk; int c_mmaks, c_kontr, nkontr; u32 tkontr; int aflykt;   /* 29: mannskap – maks, mann per kontrakt, kontrakter brukt; siste forsøk */ int kinit, kpaa, kside, kpakke, kb, kpk, ktom, kskudd, khud, kny; } Data;
 #define D ((Data*)DATA)
 #define KNAER 40.0f   /* 26: nærmeste kameraavstand ved roret */
 
@@ -412,6 +412,7 @@ static void vern(void){ int i,b=0; if(!G(IBRP)) return;
     for(i=0;i<77;i++) D->vs[i]=VP[i];
     D->vok=1; }
 /* hver båts tick */
+void c_ai(char *pb);
 void c_tick(char *b){
     char *h=hero(),*a,*sm,t[16]; int i,f,ror,rc; En *e; u32 T;
     if(!D->init){ start(); godkjent(); } vern(); if(!h) return; aktiv();
@@ -431,6 +432,8 @@ void c_tick(char *b){
     if(ror) sett(b,"RC_SKIP_EIER","1"); else if(!hent(b,"RC_SKIP_EIER",t)) goto fremmed;
     i=D->nown++&(NO-1); if(D->own[i]) rel(D->own[i]); D->own[i]=b; I(b,4)++;
   eget:
+    /* 29c: uten deg ved roret styres fiendene videre (de flykter) fra skipet ditt sin egen tikk */
+    if(!ror&&b==D->my.boat&&now()-D->tprev>150){ D->aflykt=1; c_ai(b); D->aflykt=0; }
     if(ror) for(i=0;i<NE;i++) if(D->e[i].boat==b) slippe(&D->e[i]);
     e=&D->my;
     if(e->boat!=b){ if(e->boat&&!ror) return; if(e->boat) slippe(e); mannbort(); D->nmann=0; tom(e); e->boat=b; I(b,4)++; les(e,D->c_shp); }
@@ -732,9 +735,9 @@ void c_ai(char *pb){
     D->tprev=T; if(dt>0.1f) dt=0.1f; if(dt<0) dt=0;
     G(G_EIER)=(int)hero();
     pa=P(pb,0x178); ps=P(pb,0x24); if(!pa||!ps) return;
-    if(paa(4)) lyd(pb,pa,T); D->bvol=0;
-    getpose(pa,D->pp); pv=getv(pa,0xe8,pv_); pv_[0]=pv[0]; pv_[1]=pv[1]; stoet(pb,pa,ps,pv_,T,dt);
-    nabofiende(pb,ps,T);
+    if(!D->aflykt&&paa(4)) lyd(pb,pa,T); D->bvol=0;
+    getpose(pa,D->pp); pv=getv(pa,0xe8,pv_); pv_[0]=pv[0]; pv_[1]=pv[1];
+    if(!D->aflykt){ stoet(pb,pa,ps,pv_,T,dt); nabofiende(pb,ps,T); }   /* 29c: uten deg ved roret verken støt, lyd eller nye fiender */
     for(i=0;i<NE;i++) if(D->e[i].boat) break;
     if(i==NE) return;
     /* flytehøyden: glidende snitt av spillerskipets egen høyde (spillet løfter bare skip nær helten) */
@@ -766,7 +769,10 @@ void c_ai(char *pb){
         if(have){ dx=pc[0]-c[0]; dy=pc[1]-c[1]; d=fsq(dx*dx+dy*dy); brg=fatan2(dy,dx); if(d>3000) have=0; }
         /* --- valg av oppførsel, RCs rekkefølge: flykte, jage, sirkle; ellers patrulje --- */
         vmax=D->c_fart;
-        if(!have){ e->state=0; want=h; spd=vmax*0.4f; }
+        /* 29c (Rancor 21:27: «fiendeskip stopper med engang helten mister roret … kan vi få de til å flee?»): er ditt skip sunket, eller er du
+           ikke ved roret (c_ai kjøres da fra c_tick med aflykt), flykter de: bort fra skipet ditt i 3/4 fart, og skyter ikke. Utenfor 3000: patrulje som før. */
+        if(have&&(D->aflykt||D->my.dead)){ e->state=3; want=brg+PI; spd=vmax*0.75f; }
+        else if(!have){ e->state=0; want=h; spd=vmax*0.4f; }
         else if(e->hp<=D->c_hp*0.3f){ e->state=3; want=brg+PI; spd=vmax*0.75f; }
         else if(d>(e->state==2?1700.0f:1300.0f)||(e->state==4&&d>900)){
             /* jage; er kanonene ladd (eller snart ladd) innen 2000, sving bredsiden til og fyr (RCs Aim) */
@@ -803,7 +809,7 @@ void c_ai(char *pb){
             setv(a,0xe0,cx*e->spd,cy*e->spd,vz); setv(a,0xe4,clamp(uy*1.6f,-0.5f,0.5f),clamp(-ux*1.6f,-0.5f,0.5f),e->yr); }
         if(T-e->tlog>2000){ e->tlog=T; GF(G_TZ)=(have?d:9999)+10000*e->state; post(0x56414e46,b,0); }
         /* --- skyting: egen oppførsel ved siden av styringen --- */
-        if(!have) { e->rem=0; continue; }
+        if(!have||D->aflykt||D->my.dead) { e->rem=0; continue; }
         lx=E[0]*dx+E[3]*dy; ly=cx*dx+cy*dy; off=fatan2(ly,fabs_(lx)); arc=D->c_arc*PI/180;
         if(!e->rem&&d>120&&d<=D->c_avst&&fabs_(off)<=arc&&T-e->tlast>=(u32)D->c_oml){
             e->rem=3; e->side=lx>=0?1:-1; e->t0=T; e->tlast=T; GF(G_TZ)=d; post(0x594b5346,b,0); }
