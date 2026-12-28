@@ -110,7 +110,7 @@ PASS treffeffekten kommer på fiendeskipet (før: i feil sektor, 5120 unna) [497
 PASS munningen til dine skudd ligger ved skipet ditt i riktig sektor [5003, 5006, 4997]
 PASS senket: synker over 300 enheter og skyter ikke z -455
 PASS skadelag: festet til fiendeskipet, nivå 1 -> 3 i truffet sone, gammelt lag fjernes [('31', False), ('11', False), ('12', False), ('32', False), ('13', True), ('33', True)]
-PASS treff på babord/styrbord side gir soner på den siden kulene kom fra {'1', '3'}
+PASS treff på babord/styrbord side gir soner på den siden kulene kom fra {'3', '1'}
 PASS brann (4) og røyk etter hvert som HP faller, eksplosjon ved senking; brannen slukkes under vann og referansene slippes [('FX_RC_LANTERNE_LYS', True), ('FX_RC_LANTERNE_LYS', True), ('FX_RC_SKIP_BRANN1', False), ('FX_RC_SKIP_BRANN2', False), ('FX_RC_SKIP_ROYK', False), ('FX_RC_SKIP_BRANN1', False), ('FX_RC_SKIP_DOD', True), ('FX_RC_SKIP_BRANN2', False)]
 PASS referanser: hver fjernet effekt er sluppet én gang [2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 2, 1, 2, 1, 1, 2, 1, 1, 1]
 PASS treffeffekten på skipet er RCs treverk 
@@ -261,6 +261,7 @@ PASS synk (21b): på bunnen (330 under) tines det ikke lenger, så parkeringa ka
 PASS synk: helse 3 (over synk_ved 0) synker ikke 
 PASS kamp: fienden har deg som mål (tilstand 2): roret kan ikke forlates (ingen avstigning, stakken i orden) 
 PASS fiende (29c): du går fra roret i kamp -> fienden flykter (tilstand 3), avstanden øker, ingen nye salver (3, 630, 984, 0, 0)
+PASS fiende (29d): ditt skip synker 300 mens du er av roret -> fiendens flytehøyde (zref) står stille, fienden synker ikke med (-126.0, -126.0, -124.66331298828155)
 PASS ingen kamp: avstigning som før (0x52c7c0 med helten) 
 PASS avstigningskallet 0x52e2c5 går til avstub 
 PASS vendor: Create RC_SHIP_VENDOR -> objektet returneres, stakken som ret 0x1c (8 arg + retur + 7 arg) ('0xc10f740', 64)
@@ -283,6 +284,6 @@ PASS kuler (25): 1 kule igjen -> neste pakke tas (1, [('fjern', 202430560, 900, 
 PASS kuler (25): ingen pakker -> ingen salve (0), ingenting fjernes (0, [])
 PASS kuler (25): tomt inventar (liste 0) -> ingen salve, ingen krasj (0, [])
 PASS kuler (25): pekeren FKULE (FCODE+25) = c_kuler, og skudd kaller den (ff 15) 
-PASS bare de to krokene, ny kode, konstanter og strenger endret 32718 byte
-resultat: 275/275 PASS
-ut /tmp/r29c.exe 7a9891a1d9b2eaeacadf969f106f46c9ce64fc2bfeda5c471d3bc939cb08d913
+PASS bare de to krokene, ny kode, konstanter og strenger endret 32714 byte
+resultat: 276/276 PASS
+ut /tmp/r29d.exe 035593209075d1feedb65b83ca5f1e82f8327dee9213abc2307651b5ceb126e9

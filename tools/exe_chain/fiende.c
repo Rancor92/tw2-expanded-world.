@@ -741,8 +741,10 @@ void c_ai(char *pb){
     for(i=0;i<NE;i++) if(D->e[i].boat) break;
     if(i==NE) return;
     /* flytehøyden: glidende snitt av spillerskipets egen høyde (spillet løfter bare skip nær helten) */
+    /* 29d (Rancor 21:35: «de prøver og flee, men de synker også til bunn»): høyden følger ditt skip – ikke når du er av roret eller det synker */
+    if(!D->aflykt&&!D->my.dead){
     if(!D->zinit||fabs_(D->pp[11]-D->zref)>60){ D->zinit=1; D->zref=D->pp[11]; }
-    D->zref+=(D->pp[11]-D->zref)*clamp(dt*0.4f,0,1);
+    D->zref+=(D->pp[11]-D->zref)*clamp(dt*0.4f,0,1); }
     for(i=0;i<NE;i++){
         En *e=&D->e[i]; char *b=e->boat,*a,*s; float *E=D->ep,c[3],pw[3],pc[3],dx,dy,d=99999,brg=0,h,fl,cx,cy,vmax,want,spd,tur,er,arc,off,lx,ly,zmin; int have,j,kin,full;
         if(!b) continue;

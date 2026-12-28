@@ -237,3 +237,10 @@ UKJENT: argumentene a/b/c til 0x8af360 og n2 til 0x8b5bf0 (krever avgrenset disa
 - Årsak: fiendestyringen `c_ai` kjøres bare fra ditt skip mens du styrer det (FAI-stubben). Uten deg ved roret fikk fiendene ingen ny fart og stoppet.
 - 29c: `c_tick` for ditt skip kaller `c_ai` med `aflykt=1` når du ikke står ved roret (høyst hvert 150. ms). Da hopper `c_ai` over lyd, støt og nye fiender i nabosektor. Er du ikke ved roret, eller er skipet ditt sunket, og har fienden deg innen 3000, settes tilstand 3 (flykter): bort fra deg i 3/4 fart, uten å skyte. Utenfor 3000 patruljerer den som før.
 - Emulator: 275/275 PASS. Fienden gikk i tilstand 3 og økte avstanden fra 630 til 984 på 6 s, uten salver. Angres med `angre_runde29c.bat`.
+
+## Runde 29d – flyktende fiender synker ikke med deg (28.12)
+
+- Rancor 21:35: de flykter, men synker også til bunns.
+- Årsak: fiendenes flytehøyde `zref` er et glidende snitt av ditt skips høyde (D->pp[11]). Når ditt skip sank, fulgte fiendene med ned.
+- 29d: `zref` oppdateres ikke når du er av roret (`aflykt`) eller skipet ditt er sunket. Fiendene holder den siste høyden.
+- Emulator: 276/276 PASS. Ditt skip 300 ned ga zref uendret −126, og fienden ble liggende på −125. Angres med `angre_runde29d.bat`.
