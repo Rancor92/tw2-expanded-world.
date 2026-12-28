@@ -11,7 +11,7 @@ PASS 0x7b6810 = mov eax, fs:[0] (avslutningen, 6 byte) og fortsetter på 0x7b681
 PASS skip-strengene finnes (kernel32.dll, GetPrivateProfileIntA, .\RCMusket\skip.ini) 
 PASS fart-overstyringen: 0x7b3683 movss xmm0,[0xddf6c8]; rekkevidde 0x7b3a9b-0x7b3ab1 = 1,5·arg -> [m+0x1d4]; 0x7ba4b9 cmp [m+0x1d0],[m+0x1d4] 
 PASS tyngden: 0x7b359b movss [ebx+0x88],xmm0 etter 0x7b9390; baneobjektet kobles til m+0x98 (0x7b3b6a -> 0xa0ea70: [arg+8] = bane) 
-PASS kode passer 2883 byte
+PASS kode passer 2909 byte
 PASS krokkoden passer 425 byte
 PASS vann-loggkoden passer 278 byte
 PASS alle strengadresser brukt i krasjloggeren er satt 
@@ -27,21 +27,21 @@ PASS heltens tilstandsmaskin: spillets egen kode foran 0x89bc80 (0x53a020) bruke
 PASS krok ved 0xb1cfd0: originalbyte 
 PASS C-koden passer 26944 byte
 PASS C-områdene er ledige (0xf15300-0xf1bd00), og fiendedataene (FD, 0x2f4 byte brukt) slutter før 
-PASS dataene får plass (0xf3c000-0xf3d000) 4068 byte
+PASS dataene får plass (0xf3c000-0xf3d000) 4052 byte
 PASS C-del 2 (.t2) passer og området var ledig 2000 byte
-PASS C-del 3 (.t3, HUD) passer og området var ledig 2470 byte
+PASS C-del 3 (.t3, HUD) passer og området var ledig 2798 byte
 PASS avstigningskallet 0x52e2c5 = call 0x52c7c0 
 PASS Create-kroken: originalbyte e8 (0x59b250) c2 1c 00 ved 0x8f6d54 
 PASS samtalekroken: originalbyte 8b8ef4030000 85c9 7416 ved 0x62ea84 
 PASS HUD-kroken: originalbyte 8b4c240c85c9 0f8e ved 0x80ceeb 
 PASS krok ved 0x525a88: spillets eget kall til skadeskriptet, og skytteren leses fra [ebp+0x10] like etter (0x525b37) 
-PASS fiendekoden passer 573 byte
+PASS fiendekoden passer (slutter før .t2 på C2ADR) 573 byte
 PASS hopptabellen har 5 byte per hopp 
 PASS fiende-områdene er ledige (0xf14000-0xf15300) 
 PASS terrengkoden passer 165 byte
 PASS 0xca46ec+0x28 = 0x7b0820 (deaktiver: grunn != 2 -> vt+0x90(1,0)), vt+0x20 = 0x7b9290 (oppdatering, ret uten argumenter) 
 PASS ingen overlapp med de nye områdene (deaktiver-stubb, beholde-kode, data) []
-PASS venstre klikk: salve 1-2-3 med 200 ms mellom (kuler etter frame: [1, 1, 2, 2, 3, 3]), lyd og røyk per kule, MIS_STONE/EXPLOSION_DLC [24, 39, 4, 3, 3, 3, 3, 0, 0, 2, 9, 3] 
+PASS venstre klikk: salve 1-2-3 med 200 ms mellom (kuler etter frame: [1, 1, 2, 2, 3, 3]), lyd og røyk per kule, MIS_STONE/EXPLOSION_DLC [24, 39, 5, 3, 3, 3, 3, 0, 0, 2, 9, 3] 
 PASS babord: munning for kanon 1, 2, 3 i rekkefølge, retning ut til venstre 5°, ortonormal [[2503.4, 2654.9, -139.5], [2501.7, 2735.5, -141.9], [2510.9, 2790.4, -138.8]]
 PASS fart: [0xddf6c8] = 900·2,54 under hver launch, tilbake til 7,0 etterpå [2286.0, 2286.0, 2286.0]
 PASS rekkevidde [m+0x1d4] = 20320 (8000·2,54), tyngde [bane+0x88] = 2489,2 (98·25,4) 20320 2489.20
@@ -73,12 +73,12 @@ PASS kula under vannet over sjøbunn -> fortsatt plask (vann før terreng)
 PASS 3000 frames -> slippes 
 PASS plaskeffekten finnes ikke -> kula avsluttes likevel, ingen effekt-kall 
 PASS 9 kuler, 8 plasser -> den niende følges ikke, ingen krasj 
-PASS avslutning av vår kule -> 64 byte (SLUT, tick, kaller 0x7ba523, missil, pos, 1d0/1d4, flagg, 4 arg, skipets x/y) skrives; registre urørt, eax = fs:[0], videre på 0x7b6816 (1414876243, 100000, 8103203, 201331664, 1.0, 2.0, 3.0, 150, 20320, 569863, 11, 22, 33, 44, 2560.0, 2560.0, 0, 0, 0, 0)
+PASS avslutning av vår kule -> 64 byte (SLUT, tick, kaller 0x7ba523, missil, pos, 1d0/1d4, flagg, 4 arg, skipets x/y) skrives; registre urørt, eax = fs:[0], videre på 0x7b6816 (1414876243, 100000, 8103203, 201331680, 1.0, 2.0, 3.0, 150, 20320, 569863, 11, 22, 33, 44, 2560.0, 2560.0, 0, 0, 0, 0)
 PASS avslutning av andre missiler -> ingenting skrives, samme videreføring 
-PASS treff-kalleren 0x7b73d0 -> posten har vtabellen til objektet (0xca1234) og kulas alder (77) (1414876243, 100000, 8090576, 201331664, 0.0, 0.0, 0.0, 0, 0, 0, 0, 201332240, 201331720, 1, 2560.0, 2560.0, 13242932, 77, 0, 0)
-PASS krasjloggeren: filteret settes (SetUnhandledExceptionFilter(krasj)); ved unntak skrives KRSJ, kode, adresse, eip/esp/eax og 64 dword stakk, så kalles forrige filter og dets svar returneres (1246974539, 3221225477, 3735928559, 0, 28, 8065588, 201331792, 0, 43690, 0, 0, 0, 0, 0, 0, 0)
+PASS treff-kalleren 0x7b73d0 -> posten har vtabellen til objektet (0xca1234) og kulas alder (77) (1414876243, 100000, 8090576, 201331680, 0.0, 0.0, 0.0, 0, 0, 0, 0, 201332256, 201331736, 1, 2560.0, 2560.0, 13242932, 77, 0, 0)
+PASS krasjloggeren: filteret settes (SetUnhandledExceptionFilter(krasj)); ved unntak skrives KRSJ, kode, adresse, eip/esp/eax og 64 dword stakk, så kalles forrige filter og dets svar returneres (1246974539, 3221225477, 3735928559, 0, 28, 8065588, 201331808, 0, 43690, 0, 0, 0, 0, 0, 0, 0)
 PASS krasjloggeren: uleselig stakk -> hoppes over; uten forrige filter returneres 0 (EXCEPTION_CONTINUE_SEARCH) 
-PASS fjern fra verden for vår kule -> FJRN-post (kule, posisjon, alder 123) og videre til 0x7b0f40 med urørte registre/stakk (1314015814, 100000, 8098593, 201331664, 5.0, 6.0, 7.0, 0, 0, 532480, 0, 0, 0, 0, 0, 0, 0, 123)
+PASS fjern fra verden for vår kule -> FJRN-post (kule, posisjon, alder 123) og videre til 0x7b0f40 med urørte registre/stakk (1314015814, 100000, 8098593, 201331680, 5.0, 6.0, 7.0, 0, 0, 532480, 0, 0, 0, 0, 0, 0, 0, 123)
 PASS fjern fra verden for andre objekter -> ingen post, rett videre 
 PASS kula er fjernet (flagg-bit 0 av) -> VEKK-post, plassen slippes, ingen effekt (1263224150, 100600, 0, 205459456)
 PASS deaktiver(1) for vår kule -> beholdes (retur 0, ret 4), merkes i SL_KM, siste posisjon lagres, BEHO logges ('0xf000000', [4369, 8738, 13107, 17476, 185073672, 0])
@@ -268,6 +268,13 @@ PASS samtale (24f): nytt trykk etter 1 s -> åpnes igjen (154, 0, 22136, 0, 2024
 vendorlogg (1145980246, 1, 1, 0, 0, 0, 0, 8, 2, 0, 6610605, 101692)
 PASS vendor-logg: handleren laget, butikk finnes, åpnet 2 ganger 
 PASS samtale (24c): annen samtaleenhet -> som før (ecx = unit+0x3f4, videre ved 0x62ea8a), ingen dialog (0, 138, 4660, 0, 202440128, [])
-PASS bare de to krokene, ny kode, konstanter og strenger endret 32173 byte
-resultat: 260/260 PASS
-ut /tmp/r24k.exe 31c543cf43b87e78d3b264571527a4792df4335de7dada09189b05851681b5e9
+PASS kuler (25): uten RC_CANNONBALL-klassen (vendor-pakka mangler) -> salven går som før, ingenting fjernes (1, [])
+PASS kuler (25): tomt magasin + 2 pakker -> én pakke tas (hero->0x6481b0(900, -1, 1)), salven går (1, [('fjern', 202430544, 900, 4294967295, 1)])
+PASS kuler (25): 100 kuler = 33 salver; de 32 neste bruker magasinet uten nye pakker [(1, []), (1, []), (1, [])]
+PASS kuler (25): 1 kule igjen -> neste pakke tas (1, [('fjern', 202430544, 900, 4294967295, 1)])
+PASS kuler (25): ingen pakker -> ingen salve (0), ingenting fjernes (0, [])
+PASS kuler (25): tomt inventar (liste 0) -> ingen salve, ingen krasj (0, [])
+PASS kuler (25): pekeren FKULE (FCODE+25) = c_kuler, og skudd kaller den (ff 15) 
+PASS bare de to krokene, ny kode, konstanter og strenger endret 32483 byte
+resultat: 267/267 PASS
+ut /tmp/r25.exe 459e072ff7242732a95f1cef6cfc37b042fc185423293e10e873138da8e1a924

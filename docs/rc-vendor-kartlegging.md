@@ -102,3 +102,13 @@ UKJENT: argumentene a/b/c til 0x8af360 og n2 til 0x8b5bf0 (krever avgrenset disa
 - 24o: grunnpris kule 350, kontrakt 1000 (butikken viste 1 for 2 -> ANTATT halv pris; mål ca. 175 og 500). Navn i spillet: «Shipwright».
 
 - 24p (12:56 «kjøpes i bulk», «x100 på item ikonet»): RC_CANNONBALL = «Cannonballs (x100)» (pris 35000, 3-8 pakker), RC_CREW = «Crew Contract (x5)» (pris 5000, 2-5 pakker). «x100»/«x5» oppe til venstre på ikonene. Senere forbruk: 1 pakke = 100 kuler / 5 mann.
+
+## Runde 25 – kanonkulene brukes (28.12)
+
+- Spillerens bredside (`skudd`, make_fiende17.py) kaller `c_kuler(side)` via pekercella FKULE = FCODE+25 (4 ubrukte nop-er etter hopptabellen; ingen ny stubbe, slik at fiendekoden fortsatt slutter før .t2 på 0xf14240).
+- `c_kuler`: 3 kuler per side. Tomt magasin -> én pakke RC_CANNONBALL tas fra inventaret med spillets egen `hero->0x6481b0(id, -1, 1)` (samme kall som RemoveObjectFromInventory ved 0x8b4aff; sub < 0 = hvilken som helst, BEVIST i 0x631d90) og gir 100 kuler. Ingen pakker -> ingen salve, tørt klikk (dry.wav).
+- Finnes ikke klassen RC_CANNONBALL (vendor-pakka mangler), er kanonene gratis som før.
+- skip.ini `[kanonkuler] paa=1 per_side=3 per_pakke=100`.
+- Magasinet (0–99 kuler) lagres ikke i lagringen (ANTATT).
+- Funnet underveis: den gamle størrelsessjekken (`< 0x1000`) slapp gjennom at fiendekoden overlappet .t2. Sjekken bruker nå C2ADR.
+- Emulator: 267/267 PASS. Installert med backup i `RCMusket_backup\Skonnert_runde25_inst`, angres med `angre_runde25.bat`.

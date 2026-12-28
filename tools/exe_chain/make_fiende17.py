@@ -59,6 +59,7 @@ SL_KM, SL_LX, SL_LY, SL_LZ, G_NKEEP, G_NTICK = KS_, KS_ + 0x20, KS_ + 0x40, KS_ 
 G_TZ, TERRH, TCODE, K_VEGG = KS_ + 0x90, 0x462780, 0xf13800, KS_ + 0x94
 FCODE, FD = 0xf14000, 0xf15000
 FREG, FAI, FVAKT, FNORM, G_SEK = FCODE, FCODE + 5, FCODE + 10, FCODE + 15, 0xf3c000
+FKULE = FCODE + 25   # 25: peker-celle (4 byte i de ubrukte nop-ene etter hopptabellen) = adressen til c_kuler(side)
 S_OWN = 0xf3c000 + 0x24
 E_BOAT, E_HP, E_T0, E_REM, E_SIDE, E_ELEV, E_TLAST, E_DEAD = [FD + 8 * i for i in range(8)]
 G_OWN, G_EIER, F_INIT, F_HP, F_DMG, F_R2, F_OML, F_TAN, F_V, F_G = [FD + 0x40 + 4 * i for i in range(10)]
@@ -260,6 +261,16 @@ skudd:
     cmp edx, dword ptr [{G_LADE:#x}]
     jb sk_end
 sk_ok:
+    push eax
+    push ecx
+    push dword ptr [ebp+8]
+    call dword ptr [{FKULE:#x}]
+    add esp, 4
+    mov edx, eax
+    pop ecx
+    pop eax
+    test edx, edx
+    jz sk_end
     or eax, 1
     mov dword ptr [ecx], eax
     cmp dword ptr [{G_ID:#x}], 0
@@ -1575,10 +1586,11 @@ vk_next:
     pop edi
     ret
 '''
-fcode = bytes(ks.asm(FASM, FCODE)[0]); check('fiendekoden passer', len(fcode) < 0x1000, '%d byte' % len(fcode))
+fcode = bytes(ks.asm(FASM, FCODE)[0]); check('fiendekoden passer (slutter før .t2 på C2ADR)', len(fcode) <= C2ADR - FCODE, '%d byte' % len(fcode))
 check('hopptabellen har 5 byte per hopp', all(fcode[5 * k_] == 0xe9 for k_ in range(5)))
 check('fiende-områdene er ledige (0xf14000-0xf15300)', not any(data[off(FCODE):off(FCODE) + 0x1300]))
 new[off(FCODE):off(FCODE) + len(fcode)] = fcode
+assert fcode[25:29] == b'\x90' * 4; new[off(FKULE):off(FKULE) + 4] = struct.pack('<I', CS['c_kuler'])   # 25: c_kuler-pekeren
 FCONST = {F_MIN2: 40000.0, F_HALF: 0.5, F_R2D: 180.0 / math.pi, F_EMAX: KDEF['emax'] * 1.0, F_ONE: 1.0}
 for a_, v_ in FCONST.items(): new[off(a_):off(a_) + 4] = struct.pack('<f', v_)
 new[off(F_ABSM):off(F_ABSM) + 4] = struct.pack('<I', 0x7fffffff)
@@ -1674,7 +1686,7 @@ def setup(mu, h, keys=(0, 0), tick=100000, nshapes=163, driver=True, yaw=0.0, po
     for kk, vv in (ini or {}).items(): mu.mem_write(W + 0x4800 + 8 * ord(kk[0]), struct.pack('<Ii', 1, vv))
     for cell, f in ((GTC, gtc), (GAKS, gaks)): mu.mem_write(cell, struct.pack('<I', f))
     # TW2-funksjonene erstattes med logg-stubber i en kopi av bildet (bare i emulatoren)
-    look = h.fn(cnt(2) + 'mov eax, dword ptr [esp+4]\ncmp byte ptr [eax], 0x46\njne lk_m\ncmp byte ptr [eax+12], 0x53\nje lk_fx\ncmp byte ptr [eax+12], 0x56\nje lk_sp\njmp lk_tr\nlk_m:\ncmp byte ptr [eax+4], 0x52\nje lk_rc\nmov dword ptr [%#x], eax\nmov eax, %d\nret\nlk_rc:\nmov dword ptr [%#x], eax\nmov eax, %d\nret\nlk_fx:\nmov dword ptr [%#x], eax\nmov eax, %d\nret\nlk_sp:\nmov dword ptr [%#x], eax\nmov eax, %d\nret\nlk_tr:\nmov dword ptr [%#x], eax\nmov eax, %d\nret' % (W + 0x40, tid, W + 0x38, rcid, W + 0x4c, fxid, W + 0x3c, splid, W + 0x34, trid))
+    look = h.fn(cnt(2) + 'mov eax, dword ptr [esp+4]\ncmp dword ptr [eax], 0x435f4352\njne lk_ik\ncmp dword ptr [eax+4], 0x4f4e4e41\njne lk_ik\nxor eax, eax\nret\nlk_ik:\ncmp byte ptr [eax], 0x46\njne lk_m\ncmp byte ptr [eax+12], 0x53\nje lk_fx\ncmp byte ptr [eax+12], 0x56\nje lk_sp\njmp lk_tr\nlk_m:\ncmp byte ptr [eax+4], 0x52\nje lk_rc\nmov dword ptr [%#x], eax\nmov eax, %d\nret\nlk_rc:\nmov dword ptr [%#x], eax\nmov eax, %d\nret\nlk_fx:\nmov dword ptr [%#x], eax\nmov eax, %d\nret\nlk_sp:\nmov dword ptr [%#x], eax\nmov eax, %d\nret\nlk_tr:\nmov dword ptr [%#x], eax\nmov eax, %d\nret' % (W + 0x40, tid, W + 0x38, rcid, W + 0x4c, fxid, W + 0x3c, splid, W + 0x34, trid))
     alloc = h.fn(cnt(3) + 'mov eax, dword ptr [%#x]\nimul eax, eax, 0x300\nadd eax, %#x\nret' % (W + 4 * 3, W + 0x1000 - 0x300))
     ctor = h.fn(cnt(4) + 'mov eax, ecx\nmov dword ptr [ecx+4], 1\nmov dword ptr [ecx+8], 0x83007\nmov dword ptr [ecx], %#x\nret' % (W + 0x1100))
     sect = h.fn(cnt(5) + 'mov dword ptr [%#x], ecx\nret 4' % (W + 0x44))
@@ -1980,7 +1992,10 @@ class Slag:
         s.fl = fl
         ids = {}
         def look():
-            n = cstr(mu, S(0)).decode('latin1'); ids.setdefault(n, 100 + len(ids)); ret(ids[n])
+            n = cstr(mu, S(0)).decode('latin1')
+            if n == 'RC_CANNONBALL' and not getattr(s, 'kuleid', 0): ret(0); return   # 25: uten pakka er kanonene gratis (gamle tester)
+            if n == 'RC_CANNONBALL': ret(s.kuleid); return
+            ids.setdefault(n, 100 + len(ids)); ret(ids[n])
         s.ids = ids
         def alloc(): s.pn += 1; a = s.pool + 0x240 * (s.pn % 64); mu.mem_write(a, b'\0' * 0x240); ret(a)
         def ctor(): w(ecx(), s.mvt, 1, 0x83007); ret(ecx())
@@ -2676,6 +2691,33 @@ vl16 = sl16.mu.mem_read(CDATA + CS['dvl'], 48); print('vendorlogg', struct.unpac
 check('vendor-logg: handleren laget, butikk finnes, åpnet 2 ganger', struct.unpack('<10i2I', vl16)[1] >= 1 and struct.unpack('<10i2I', vl16)[2] == 1 and struct.unpack('<10i2I', vl16)[8] == 2)
 sl16.w(o16b + 0x3f4, 0x1234); r16b = tale16(sl16, o16b)
 check('samtale (24c): annen samtaleenhet -> som før (ecx = unit+0x3f4, videre ved 0x62ea8a), ingen dialog', r16b[1] == 0x8a and r16b[2] == 0x1234 and r16b[3] == 0 and r16b[5] == [], str(r16b[:6]))
+# 25: kanonkuler brukes (3 per bredside, pakke = 100)
+def fjern25(q):
+    if getattr(q, 'fj25', 0): return
+    f_ = q.h.alloc(16, b'\x90\xc2\x0c\x00'); q.fj25 = 1
+    q.mu.hook_add(4, lambda *_: q.butikk.append(('fjern', q.mu.reg_read(UC_X86_REG_ECX)) + struct.unpack('<3I', q.mu.mem_read(q.mu.reg_read(UC_X86_REG_ESP) + 4, 12))), None, f_, f_)
+    q.mu.mem_write(0x6481b0, b'\xe9' + struct.pack('<i', f_ - (0x6481b0 + 5)))
+def kule25(q, side=1):
+    fjern25(q)
+    sp_ = STACK + 0x80000; q.mu.mem_write(sp_, struct.pack('<2I', STOP, side & 0xffffffff)); q.mu.reg_write(UC_X86_REG_ESP, sp_); n0 = len(q.butikk)
+    q.mu.emu_start(CS['c_kuler'], STOP, count=200000); return q.mu.reg_read(UC_X86_REG_EAX), q.butikk[n0:]
+def inv25(q, par):
+    l_ = q.h.alloc(0x2c * 4); q.w(q.hero + 0xa2c, l_); q.w(q.hero + 0xa30, len(par))
+    for i_, (id_, n_) in enumerate(par): q.w(l_ + i_ * 0x2c + 4, id_); q.mu.mem_write(l_ + i_ * 0x2c + 0x18, struct.pack('<H', (n_ ^ 0x6a39) & 0xffff))
+    return l_
+q25 = alene(); r25 = kule25(q25)
+check('kuler (25): uten RC_CANNONBALL-klassen (vendor-pakka mangler) -> salven går som før, ingenting fjernes', r25 == (1, []), str(r25))
+q25 = alene(); q25.kuleid = 900; inv25(q25, [(77, 4), (900, 2)]); r25 = kule25(q25)
+check('kuler (25): tomt magasin + 2 pakker -> én pakke tas (hero->0x6481b0(900, -1, 1)), salven går', r25 == (1, [('fjern', q25.hero, 900, 0xffffffff, 1)]), str(r25))
+rr25 = [kule25(q25) for _ in range(32)]
+check('kuler (25): 100 kuler = 33 salver; de 32 neste bruker magasinet uten nye pakker', all(x == (1, []) for x in rr25), str(rr25[:3]))
+r25 = kule25(q25)
+check('kuler (25): 1 kule igjen -> neste pakke tas', r25[0] == 1 and len(r25[1]) == 1, str(r25))
+q25 = alene(); q25.kuleid = 900; inv25(q25, [(900, 0), (77, 9)]); r25 = kule25(q25)
+check('kuler (25): ingen pakker -> ingen salve (0), ingenting fjernes', r25 == (0, []), str(r25))
+q25 = alene(); q25.kuleid = 900; q25.w(q25.hero + 0xa2c, 0); r25 = kule25(q25)
+check('kuler (25): tomt inventar (liste 0) -> ingen salve, ingen krasj', r25 == (0, []), str(r25))
+check('kuler (25): pekeren FKULE (FCODE+25) = c_kuler, og skudd kaller den (ff 15)', struct.unpack_from('<I', new, off(FKULE))[0] == CS['c_kuler'] and (b'\xff\x15' + struct.pack('<I', FKULE)) in bytes(new))
 check('bare de to krokene, ny kode, konstanter og strenger endret', set(diff) <= allowed, '%d byte' % len(diff))
 print('resultat: %d/%d PASS' % (sum(res), len(res)))
 if not all(res): sys.exit('STOPP')

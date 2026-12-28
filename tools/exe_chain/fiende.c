@@ -30,9 +30,9 @@ typedef struct { char *sek; int init; u32 tprev; u32 seed; char *own[NO]; int no
                  struct { char *b; u32 t; int id[6]; int lid[2]; char *lfx[2]; float lx[2][3], lq[2][3], lu[2][3]; u32 lt; int lok; } ks[NKS]; u32 ktp; int idlys;
                  int p_init,p_min,p_max,p_el; struct { u32 m; int n; int r[12][5]; } pl;
                  int f_init,f_sj,f_maks,f_pause,f_fjern,f_avst; char *fsek; u32 ft; char *sp[4]; struct { u32 m; int n; int r[16][6]; } fl;
-                 char *sfx[NKS][4]; int idsp[4], spon[NKS]; u32 snext[NKS][4]; int sint, c_senk, c_senkpaa, c_ksperr, c_kro; u32 tkamp; int nsperr, nvend, ntale; struct { int m, laget, butikk, v0, v1, v2, nett, n, ntale, vare; u32 ra, t; u32 r[6][2]; int sp; } vl;
+                 char *sfx[NKS][4]; int idsp[4], spon[NKS]; u32 snext[NKS][4]; int sint, c_senk, c_senkpaa, c_ksperr, c_kro; u32 tkamp; int nsperr, nvend, ntale; struct { int m, laget, butikk, v0, v1, v2, nett, n, ntale, vare; u32 ra, t; int sp; } vl;
                  float kz,kmax,kmin0,kbmax0; int kin,kopp,kned,kfart,kakt; u32 kt;
-                 int hinit,hpaa,hx,hy,hsk; char *htex[2]; int hn; struct { int a,b,c,d,e,f,g,h; } hco[5]; struct { u32 m; int n,hud[4],r2d8[4],r2fc[4],r0[4],tex[4]; } hl; } Data;
+                 int hinit,hpaa,hx,hy,hsk; char *htex[2]; int hn; struct { int a,b,c,d,e,f,g,h; } hco[5]; struct { u32 m; int n,hud[4],r2d8[4],r2fc[4],r0[4],tex[4]; } hl; int kinit, kpaa, kside, kpakke, kb, kpk, ktom, kskudd; } Data;
 #define D ((Data*)DATA)
 
 static inline float fsq(float x){ __asm__("sqrtss %0,%0":"+x"(x)); return x; }
@@ -669,8 +669,6 @@ T3 int c_tale(char *u,char *h,u32 ra){ int id,idx; char *pl;
     if(!u) return 0;
     id=((int(*)(const char*))LOOKUP)(VN0); if(id<=0||I(u,0xc)!=id||!P(u,0x198)) return 0;
     D->vl.ra=ra; D->vl.n++;
-    { int k; for(k=0;k<6&&D->vl.r[k][0]&&D->vl.r[k][0]!=ra;k++);
-      if(k<6){ if(!D->vl.r[k][0]){ D->vl.r[k][0]=ra; D->vl.r[k][1]++; stegfil(&D->vl,1,VLF,sizeof(D->vl)); } else D->vl.r[k][1]++; } }
     /* 24d (Rancor 00:40: «trade vinduet popper opp umiddelbart, umulig å lukke»): 0x62e980 kalles også for markøren hver gang (0x657405).
        Bare spillerens trykk (retur til 0x64dead eller 0x64df91, nettversjonen) med helten som den som snakker åpner vinduet, høyst én gang per 2 s. */
     /* 24f (Rancor 01:27: samhandling er space): spillets eget trykk når aldri hit for handleren, men markørsjekken (0x657405/0x6574e8) gjør det hele tiden
@@ -683,6 +681,28 @@ T3 int c_tale(char *u,char *h,u32 ra){ int id,idx; char *pl;
     ((void(SC*)(char*,int,char*))0x85fa50)(P(pl,4),0,u);
     D->ntale++; D->vl.ntale=D->ntale; stegfil(&D->vl,1,VLF,sizeof(D->vl)); return 1; }
 __asm__(".section .t3,\"ax\",@progbits\n.globl talestub\ntalestub:\n pushal\n pushl 40(%esp)\n push %edi\n push %esi\n call c_tale\n add $12,%esp\n mov %eax,28(%esp)\n popal\n test %eax,%eax\n jnz 1f\n mov 0x3f4(%esi),%ecx\n jmp 0x62ea8a\n1:\n jmp 0x62ea9a\n.text\n");
+/* 25 (Rancor 12:59: «kan dette funka med faktisk kuler på skipet» – «ja»): hver bredside (én side) bruker 3 kanonkuler. Kulene kjøpes i pakker
+   RC_CANNONBALL («Cannonballs (x100)»). skudd (spillerens bredside, make_fiende17.py) kaller FKULE -> c_kuler(side) før salven startes.
+   Magasinet D->kb fylles med 100 ved å ta én pakke fra heltens inventar: hero->0x6481b0(id, -1, 1) (som ec.RemoveObjectFromInventory, 0x8b4aff).
+   Inventaret: [h+0xa2c] lista, [h+0xa30] antall, steg 0x2c, id +4, antall word +0x18 ^ 0x6a39 (0x631d90, 0x6481f5). Tomt -> ingen salve, tørt klikk.
+   skip.ini [kanonkuler] paa=1 (0 = uten kuler, som før), per_side=3, per_pakke=100. Magasinet lagres ikke i lagringen (ANTATT: høyst 99 kuler tapt). Finnes ikke klassen RC_CANNONBALL (vendor-pakka mangler), er kanonene gratis. */
+static const char KU0[] T3D="kanonkuler"; static const char KU1[] T3D="paa"; static const char KU2[] T3D="per_side"; static const char KU3[] T3D="per_pakke";
+T3 int pakker(char *h,int id){ int i,n=0,c; char *l=P(h,0xa2c);
+    if(!l) return 0;
+    for(i=0;i<I(h,0xa30);i++) if(I(l+i*0x2c,4)==id){ c=(short)((*(unsigned short*)(l+i*0x2c+0x18))^0x6a39); if(c>0) n+=c; }
+    return n; }
+T3 int c_kuler(int side){ char *h=hero(); int id,m,p;
+    (void)side;
+    id=((int(*)(const char*))LOOKUP)(VN1); if(id<=0) return 1;          /* uten vendor-pakka (ingen RC_CANNONBALL): kanonene som før */
+    if(!D->kinit){ int hh=((int(SC*)(const char*))G(GMH))((const char*)S_K32),kk=hh?((int(SC*)(int,const char*))G(GPA))(hh,(const char*)S_GPPI):0;
+        D->kpaa=ini(kk,KU0,KU1,1); D->kside=ini(kk,KU0,KU2,3); D->kpakke=ini(kk,KU0,KU3,100); D->kinit=1; }
+    if(!D->kpaa) return 1;
+    if(D->kb<D->kside&&h){
+        if(pakker(h,id)>0){ ((int(__attribute__((thiscall))*)(char*,int,int,int))0x6481b0)(h,id,-1,1); D->kb+=D->kpakke; D->kpk++; } }
+    if(D->kb<D->kside){ m=((int(SC*)(const char*))G(GMH))(KW1); p=m?((int(SC*)(int,const char*))G(GPA))(m,KW2):0; D->ktom++;
+        if(p) ((int(SC*)(const char*,int,int))p)(KW3,0,0x20001);
+        return 0; }
+    D->kb-=D->kside; D->kskudd++; return 1; }
 /* sunket fiende: borte fra spillet f_fjern sekunder etter at den gikk ned */
 T2 static void fjern(En *e){ char *b=e->boat; I(b,4)++; slippe(e); flogg(7,0,0,0,0); fobj_bort(b); rel(b); }
 
