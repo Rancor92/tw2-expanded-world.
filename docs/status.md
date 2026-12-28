@@ -79,7 +79,7 @@ Hver runde har en `angre_rundeNN.bat` i spillmappa. Den flytter de nye filene ti
 
 ## Senere
 
-- Skipsreparatør (Rancor 28.12 22:06): ditt sunkne skip blir liggende på bunnen. En egen figur ved en dokk tar 5000 gull og lar skipet ditt dukke opp igjen ved dokken han står ved, med full helse.
+- Skipsreparatør (Rancor 28.12 22:06): ditt sunkne skip blir liggende på bunnen. En egen figur ved en dokk tar 5000 gull. Da flyttes det samme skipet (ikke et nytt) fra bunnen til dokken han står ved, med full helse. Spillet beholder dermed skipet helten husker.
 
 - Krasj ved avslutning og «borte» lagringer (28.12): skyldtes at Steam ikke var innlogget. Spillet brukte da den tomme profilen `default` i stedet for `default1` og fant ikke lagringene. Når Rancor logget inn igjen, var alt i orden. Ikke modden.
 
