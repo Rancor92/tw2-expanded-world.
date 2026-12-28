@@ -2043,6 +2043,9 @@ class Slag:
         s.avstig = []
         def avst_(): s.avstig.append((s.t, ecx())); w(ecx() + 0x140, 0)
         f_ = native(0, avst_); mu.mem_write(0x52c7c0, b'\xe9' + struct.pack('<i', f_ - (0x52c7c0 + 5)))   # runde 21: spillerens avstigning (tas opp)
+        f2_ = h.alloc(16, b'\x5e\xc3')   # 29b: tvangav (forbi kant-sperra) hopper inn i 0x52c7c6 med esi = helten pushet: pop esi; ret
+        def tvang_(*_): s.avstig.append((s.t, mu.reg_read(UC_X86_REG_ESI), 'tvang')); w(mu.reg_read(UC_X86_REG_ESI) + 0x140, 0)
+        mu.hook_add(4, tvang_, None, f2_, f2_); mu.mem_write(0x52c7c6, b'\xe9' + struct.pack('<i', f2_ - (0x52c7c6 + 5)))
         s.butikk = []
         def lagbutikk(): s.butikk.append(('lag', S(0), S(1), S(2), S(3))); w(S(0) + 0x198, h.alloc(0x264))
         def vare(): s.butikk.append(('vare', S(0), cstr(mu, S(1)).decode(), S(2), S(3)))
@@ -2659,7 +2662,7 @@ mid0 = [rdu(sl12.mu, CDATA + CS['dmid'] + 4 * j_) for j_ in range(10)]
 sl12.w(CDATA + CS['dmy'] + 4, 0); t12 = sl12.t; kjor(sl12, 3)
 S12 = sl12.S
 check('synk: mannskapet (som var om bord før) fjernes når skipet ødelegges (runde 22)', any(mid0) and rdu(sl12.mu, CDATA + CS['dmy'] + 8) == 1 and all(rdu(sl12.mu, CDATA + CS['dmid'] + 4 * j_) == 0 for j_ in range(10)), str(mid0) + ' -> ' + str([rdu(sl12.mu, CDATA + CS['dmid'] + 4 * j_) for j_ in range(10)]))
-check('synk: helse 0 -> skipet merkes sunket, helten tas fra roret (0x52c7c0, this = helten) én gang, skipet tines (0x7079c0(båt, 0)) og får fart nedover', rdu(sl12.mu, CDATA + CS['dmy'] + 8) == 1 and len(av12) == 1 and av12[0][1] == sl12.hero and S12['v'][2] < -3 and sl12.tin and all(t_[1] == S12['p'] and t_[2] == 0 for t_ in sl12.tin), str((av12, S12['v'], len(sl12.tin))))
+check('synk: helse 0 -> skipet merkes sunket, helten tas fra roret forbi kant-sperra (29b: rett i 0x52c7c6, this = helten) én gang, skipet tines (0x7079c0(båt, 0)) og får fart nedover', rdu(sl12.mu, CDATA + CS['dmy'] + 8) == 1 and len(av12) == 1 and av12[0][1] == sl12.hero and av12[0][2:] == ('tvang',) and S12['v'][2] < -3 and sl12.tin and all(t_[1] == S12['p'] and t_[2] == 0 for t_ in sl12.tin), str((av12, S12['v'], len(sl12.tin))))
 kjor(sl12, 18.5)
 check('synk (21b): skipet fjernes IKKE (krasjet i spillet), det er fortsatt ditt sunkne skip', S12['p'] not in sl12.fjernet and rdu(sl12.mu, CDATA + CS['dmy']) == S12['p'] and rdu(sl12.mu, CDATA + CS['dmy'] + 8) == 1, str(sl12.fjernet))
 sl12.w(sl12.hero + 0x140, S12['p']); n12 = len(av12); kjor(sl12, 0.2)

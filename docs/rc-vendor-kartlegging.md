@@ -222,3 +222,11 @@ UKJENT: argumentene a/b/c til 0x8af360 og n2 til 0x8b5bf0 (krever avgrenset disa
 - Spilltest: butikken viste 30 100 for kulepakka (grunnpris 35 000) og 4 900 for kontrakten (grunnpris 5 000). Rancor: «helt sinnsyke», kontrakten kan godt koste 1000.
 - Mål: kulepakka ca. 250, kontrakten ca. 1000. Viste priser delt på grunnpriser gir 0,86 og 0,98, så grunnprisene er satt til 290 og 1020 (ANTATT at forholdet holder også ved lave priser).
 - `tools/vendor/prisjuster.py` bytter bare felt 30 i ZZ_RCVendor.par. Alle andre filer i pakka er byte-like. make_vendor.py er oppdatert med de samme prisene. Angres med `angre_vendor9.bat`.
+
+## Runde 29b – av roret når skipet synker (28.12)
+
+- Rancor 21:19: når skipet er ødelagt, kommer man ikke fra roret.
+- BEVIST (statisk): spillets avstigning 0x52c7c0 starter med `jmp 0xf10100`, kant-sperra fra skip2. Den nekter avstigning når det ikke er land i nærheten, og klikker. Synkingen (`senkeget`) kalte 0x52c7c0, så sperra stoppet den på åpent hav. Det samme gjaldt avstigning for hånd.
+- 29b: et sunket skip kaller `tvangav` (`push esi; mov esi,ecx; mov eax,[esi+0x24]; jmp 0x52c7c6`). Den gjør det kant-sperra gjør når den slipper gjennom, og går rett inn i spillets egen avstigning. Vanlig avstigning går fortsatt gjennom sperra.
+- ANTATT: spillets egen avstigning (0x5287d0) setter helten i vannet når det ikke er land. UKJENT hvor han havner.
+- Emulator: 274/274 PASS. Angres med `angre_runde29b.bat`.

@@ -604,12 +604,16 @@ __asm__(".section .t3,\"ax\",@progbits\n.globl hudstub\nhudstub:\n pushal\n lea 
 /* Runde 21 (Rancor 27.12: «kan vi få skuta til å synke når den har lav helse»; skipsverft kommer senere): når ditt skip har helse <= skip.ini [skiphelse] synk_ved
    (standard 0) synker det som fiendene: helten tas fra roret med spillerens egen avstigning 0x52c7c0, eksplosjoner de første 6 s, ned 330 og krengning,
    og skipet fjernes etter [fiendeskip] fjern_sunket s. Gir 1 når skipet er sunket/synker (resten av oppdateringen hoppes over). */
+void tvangav(void);
+__asm__(".section .t3,\"ax\",@progbits\n.globl tvangav\ntvangav:\n push %esi\n mov %ecx,%esi\n mov 0x24(%esi),%eax\n jmp 0x52c7c6\n.text\n");
 T3 static int senkeget(char *b,u32 T){ En *e=&D->my; char *a=P(b,0x178),*h=hero(),*s=P(b,0x24); float E[16],c[3],cx,cy,kr; int kin,ned;
     if(!e->dead){ if(!D->c_senkpaa||e->hp>D->c_senk||!e->boat) return 0; e->dead=1; e->tdead=T; e->z0=F(b,0x60); e->hp=0; lagre(e); mannbort(); D->nmann=0; }   /* 22: mannskapet fjernes når skipet ødelegges */
     /* 21b (Rancor 23:19: «skipet sank ikke … prøvde ta kontroll på nytt så crasha spillet»): parkeringa (0x7abd38 / 0xf10000) frøs skipet uten fører,
        så farten nedover ble borte. Skipet tines nå hver frame mens det synker (0x7079c0(båt, 0), samme som spillet gjør), og blir IKKE fjernet
        (krasjlogg: kall til NULL fra båtkoden 0x7abdc8 etter at ditt skip var fjernet). Et sunket skip kan ikke styres: helten tas av med en gang. */
-    if(h&&P(h,0x140)==b) ((void(TC*)(char*))0x52c7c0)(h);
+    /* 29b (Rancor 21:19: «hvis skipet blir ødelagt kan man ikke gå fra roret»): 0x52c7c0 går via kant-sperra 0xf10100 (skip2), som nekter avstigning
+       uten land i nærheten – også når skipet synker. Sunket skip: tvangav går forbi sperra rett inn i spillets egen avstigning (0x52c7c6). */
+    if(h&&P(h,0x140)==b) ((void(TC*)(char*))tvangav)(h);
     if(!a) return 1;
     getpose(a,E); cx=fwdx(E); cy=fwdy(E);
     if(E[11]<=e->z0-330||T-e->tdead>60000) return 1;                  /* på bunnen: parkeringa får fryse det der */
