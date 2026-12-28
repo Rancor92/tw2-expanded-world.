@@ -79,6 +79,8 @@ Hver runde har en `angre_rundeNN.bat` i spillmappa. Den flytter de nye filene ti
 
 ## Senere
 
+- Skipsreparatør (Rancor 28.12 22:06): ditt sunkne skip blir liggende på bunnen. En egen figur ved en dokk tar 5000 gull og lar skipet ditt dukke opp igjen ved dokken han står ved, med full helse.
+
 - Krasj ved avslutning og «borte» lagringer (28.12): skyldtes at Steam ikke var innlogget. Spillet brukte da den tomme profilen `default` i stedet for `default1` og fant ikke lagringene. Når Rancor logget inn igjen, var alt i orden. Ikke modden.
 
 - Zoom ved roret (stoppet 28.12 etter runde 26–27; se rc-vendor-kartlegging.md, «Runde 28»). Neste spor er grensen som holder glidet 0xdd82e8 på 30 ved roret.
