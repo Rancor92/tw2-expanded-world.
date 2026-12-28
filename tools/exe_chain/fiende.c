@@ -616,7 +616,10 @@ __asm__(".section .t3,\"ax\",@progbits\n.globl matstub\nmatstub:\n pushal\n call
    selv endres ikke (0x459927 leser den også). skip.ini [kamera] som_til_fots=1, zoomfart=60. */
 T3 int c_bflag(int v){ return (D->kd.ror&&D->kd.fots)?0:v; }
 __asm__(".section .t3,\"ax\",@progbits\n.globl bstub\nbstub:\n mov 0xdd5328,%eax\n push %ecx\n push %edx\n push %eax\n call c_bflag\n add $4,%esp\n pop %edx\n pop %ecx\n jmp 0x4e46aa\n.text\n");
-T2 static void kamera(int paa){ Kb k; u32 T=now(); float h; short (SC*ks)(int)=(short(SC*)(int))G(GAKS); int tb;
+/* 28 (Rancor 20:36 «ok»): kamerasporet stoppes. Ingen kamerakroker og ingen kameralogg – kameraet ved roret er spillets eget (TW2 + Pirat-DLC).
+   kamera() gjør ingenting; c_kmat/c_bflag ligger igjen i koden, men ingenting kaller dem (krokene 0x4404b5 og 0x4e46a5 er spillets egne byte). */
+T2 static void kamera(int paa){ (void)paa; }
+T2 static void kamera_26h(int paa){ Kb k; u32 T=now(); float h; short (SC*ks)(int)=(short(SC*)(int))G(GAKS); int tb;
     D->kd.ror=paa; D->kd.vart=1;
     /* 27: ved roret er skipskameraet helteskameraet (c_bflag), og piltastene gjør det musehjulet gjør til fots: endrer spillets zoommål 0xdd8314 */
     if(paa&&D->kd.fots){ float dt=(T-D->kt)*0.001f; if(dt<0||dt>0.1f) dt=0;

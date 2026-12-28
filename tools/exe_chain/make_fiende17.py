@@ -1320,8 +1320,6 @@ MATK = 0x4404b5
 BFK = 0x4e46a5
 check('båtflaggkroken: originalbyte a1 2853dd00 ved 0x4e46a5', bytes(data[off(BFK):off(BFK) + 5]) == b'\xa1' + struct.pack('<I', 0xdd5328))
 check('matrisekroken: originalbyte 68 bc53dd00 (push 0xdd53bc) ved 0x4404b5', bytes(data[off(MATK):off(MATK) + 5]) == b'\x68' + struct.pack('<I', 0xdd53bc))
-new[off(MATK):off(MATK) + 5] = b'\xe9' + struct.pack('<i', CS['matstub'] - (MATK + 5))
-new[off(BFK):off(BFK) + 5] = b'\xe9' + struct.pack('<i', CS['bstub'] - (BFK + 5))
 # 26: «hold S i 3 s» (skip2, losne) slås av: Pirat-DLC-ens Tab setter skipet ut i vannet. Ryggingen med S er urørt.
 LOSK = 0xf112c9
 check('losne-kallet: mov [G_STUCK],0 ; call losne ved 0xf112c9', bytes(data[off(LOSK) - 10:off(LOSK) - 4]) == b'\xc7\x05' + struct.pack('<I', 0xf10b60) and data[off(LOSK)] == 0xe8)
@@ -2604,47 +2602,14 @@ kjor(sl9, 0.5, lambda q, t: q.S.__setitem__('v', [0, 10, 0])); check('sprut: tas
 kjor(sl9, 0.5, lambda q, t: q.S.__setitem__('v', [0, 28, 0])); check('sprut: kommer ikke tilbake før over 35', not sp9(sl9))
 
 # runde 17: kameraet om bord
-KAM = (0xd71918, 0xd7191c, 0xd71758, 0xd71788, 0xdd8314, 0xdd82e8, 0xdd82d0)
+KAM = (0xd71918, 0xd7191c, 0xd71758, 0xd71788, 0xdd8314, 0xdd82e8, 0xdd82d0, 0xdd5328)
 sl10 = Slag((3000, 2500), (3700, 2500))
-sl10.mu.mem_write(CDATA + CS['dkd'] + 192, struct.pack('<i', 1))   # 26h: som om kamerakroken har kjørt (ok[0])
 for a_, v_ in zip(KAM, (30.0, 68.0, 100.0, 48.0, 120.0, 110.0, 5.0)): sl10.mu.mem_write(a_, struct.pack('<f', v_))
-sl10.mu.mem_write(0xdd5328, struct.pack('<I', 1)); sl10.mu.mem_write(0xdd8344, struct.pack('<I', 2)); sl10.mu.mem_write(0xd71a48 + 8, struct.pack('<I', 1))
-sl10.mu.mem_write(0xdd535c, struct.pack('<3f', 30.0, 40.0, 0.0)); sl10.mu.mem_write(0xdd83dc, struct.pack('<3f', 0.0, 0.0, 0.0))
-kam0 = [rdf(sl10.mu, a_) for a_ in KAM]
-for _ in range(5): sl10.tast = {0x26: 0x8000, 0x28: 0x8000}; sl10.t += 32; sl10.tikk(sl10.S)
-sl10.mu.mem_write(0xdd535c, struct.pack('<3f', 300.0, 400.0, 10.0)); sl10.tast = {9: 0x8000}; sl10.t += 300; sl10.tikk(sl10.S); sl10.tast = {}; sl10.t += 300; sl10.tikk(sl10.S)
-kam1 = [rdf(sl10.mu, a_) for a_ in KAM]
-check('kamera (26e): ved roret, med piler og Tab, endres ingen av spillets kameraverdier (min, mount.max, BoatZoomMax, AddZOnBoat, zoommål, glid, 0xdd82d0)', kam0 == kam1, str((kam0, kam1)))
-kd_ = bytes(sl10.mu.mem_read(CDATA + CS['dkd'], 56 + 4 * 32)); hd_ = struct.unpack_from('<7I6i', kd_)
-bl_ = [struct.unpack_from('<2I6f', kd_, 56 + 32 * i_) for i_ in range(4)]
-check('kamera (26e): loggen teller 7 frames i gren B (0xdd5328) ved roret, alle med 0x4e4c6a-flagget, og ett Tab-trykk', list(hd_[7:13]) == [0, 0, 7, 0, 0, 7] and hd_[5] == 1, str(hd_))
-check('kamera (26e): bilder: første (avstand² 2500, gren B, modus 2), og hoppet rundt Tab (2500 -> 250100, Tab-bit)', round(bl_[0][2]) == 2500 and bl_[0][1] & 4 and (bl_[0][1] >> 16) == 2 and round(bl_[2][2]) == 2500 and round(bl_[3][2]) == 250100 and bl_[3][1] & 1024, str(bl_))
-KDO = CDATA + CS['dkd']
-def kmat_(ror_, cam_, obj_, z_):
-    sl10.mu.mem_write(KDO + 184 + 4, struct.pack('<i', ror_)); sl10.mu.mem_write(0xdd53ec, struct.pack('<3f', *cam_)); sl10.mu.mem_write(ob_ + 0x658, struct.pack('<3f', *obj_))
-    for a_, v_ in zip((0xdd8314, 0xdd82e8, 0xdd85c8), z_): sl10.mu.mem_write(a_, struct.pack('<f', v_))
-    sl10.mu.mem_write(sp_, struct.pack('<I', STOP)); sl10.mu.reg_write(UC_X86_REG_ESP, sp_); sl10.mu.emu_start(CS['c_kmat'], STOP, count=20000)
-ob_ = sl10.h.alloc(0x700); sl10.mu.mem_write(0xdd8348, struct.pack('<I', ob_)); sp_ = STACK + 0x80000
-sl10.mu.mem_write(KDO + 184 + 8, b'\0' * 72); m0_ = bytes(sl10.mu.mem_read(0xdd53bc, 64))
-kmat_(0, (30, 40, 0), (0, 0, 0), (50, 45, 44)); kmat_(0, (0, 300, 0), (0, 0, 0), (300, 290, 280)); kmat_(1, (0, 0, 30), (0, 0, 0), (60, 30, 30))
-mm_ = struct.unpack_from('<16f', bytes(sl10.mu.mem_read(KDO + 184 + 16, 64)))
-check('kamera (26h): min/maks til fots (zoommål 50–300, glid 45–290, fjær 44–280, avstand² 2500–90000) og ved roret (60, 30, 30, 900); kroken skriver ikke', [round(x_) for x_ in mm_] == [50, 300, 45, 290, 44, 280, 2500, 90000, 60, 60, 30, 30, 30, 30, 900, 900] and struct.unpack('<3f', sl10.mu.mem_read(0xdd53ec, 12)) == (0.0, 0.0, 30.0), str([round(x_) for x_ in mm_]))
-def bflag_(ror_, fots_, v_):
-    sl10.mu.mem_write(KDO + 184 + 4, struct.pack('<i', ror_)); sl10.mu.mem_write(KDO + 264, struct.pack('<i', fots_)); sl10.mu.mem_write(0xdd5328, struct.pack('<I', v_))
-    sl10.mu.reg_write(UC_X86_REG_ECX, 0x1111); sl10.mu.reg_write(UC_X86_REG_EDX, 0x2222); sl10.mu.reg_write(UC_X86_REG_ESP, sp_)
-    sl10.mu.emu_start(CS['bstub'], 0x4e46aa, count=20000)
-    return (sl10.mu.reg_read(UC_X86_REG_EAX), sl10.mu.reg_read(UC_X86_REG_ECX), sl10.mu.reg_read(UC_X86_REG_EDX), sl10.mu.reg_read(UC_X86_REG_ESP) == sp_, rdu(sl10.mu, 0xdd5328))
-check('kamera (27): ved roret gir båtflaggkroken 0 (helteskameraet), ecx/edx/esp bevart, selve flagget urørt', bflag_(1, 1, 1) == (0, 0x1111, 0x2222, True, 1), str(bflag_(1, 1, 1)))
-check('kamera (27): ikke ved roret, eller som_til_fots=0 -> flagget som det er', bflag_(0, 1, 1)[0] == 1 and bflag_(1, 0, 1)[0] == 1)
-sl10.mu.mem_write(KDO + 264, struct.pack('<if', 1, 60.0)); sl10.mu.mem_write(0xdd8314, struct.pack('<f', 49.0))
-sl10.w(sl10.hero + 0x140, sl10.S['p']); sl10.tast = {}; sl10.t += 32; sl10.tikk(sl10.S)
-for _ in range(10): sl10.tast = {0x28: 0x8000}; sl10.t += 50; sl10.tikk(sl10.S)
-z27 = rdf(sl10.mu, 0xdd8314); sl10.tast = {}
-check('kamera (27): pil ned ved roret øker spillets zoommål med 60/s (49 -> ~79 på 0,5 s)', 75 < z27 < 83, str(z27))
-for _ in range(10): sl10.tast = {0x26: 0x8000}; sl10.t += 50; sl10.tikk(sl10.S)
-check('kamera (27): pil opp minsker det igjen', abs(rdf(sl10.mu, 0xdd8314) - 49.0) < 4, str(rdf(sl10.mu, 0xdd8314)))
+sl10.mu.mem_write(0xdd5328, struct.pack('<I', 1)); kam0 = [rdf(sl10.mu, a_) for a_ in KAM]
+for _ in range(5): sl10.tast = {0x26: 0x8000, 0x28: 0x8000, 9: 0x8000}; sl10.t += 32; sl10.tikk(sl10.S)
 sl10.tast = {}; sl10.w(sl10.hero + 0x140, 0); sl10.t += 32; sl10.tikk(sl10.S)
-check('kamera (26e): kroken 0x4e4d29 er spillets egen igjen (f30f10442448)', bytes(new[off(CAMK):off(CAMK) + 6]) == bytes.fromhex('f30f10442448'))
+check('kamera (28): ved roret, med piler og Tab, endres ingen av spillets kameraverdier (zoom, glid, båtflagg osv.)', [rdf(sl10.mu, a_) for a_ in KAM] == kam0)
+check('kamera (28): kamerakode og -konstanter byte-like originalen (0x4404b5, 0x4e46a5, 0x4e3b50–0x4eb600, 0xd71700–0xd71a80)', all(bytes(new[off(a_):off(b_)]) == bytes(data[off(a_):off(b_)]) for a_, b_ in ((0x440470, 0x440560), (0x4e3b50, 0x4eb600), (0xd71700, 0xd71a80))))
 check('originalen: BoatZoomMax 100, AddZOnBoat 48', struct.unpack_from('<2f', data, off(0xd71758))[0] == 100.0 and struct.unpack_from('<f', data, off(0xd71788))[0] == 48.0)
 
 # runde 19: TW2s egne HUD-elementer viser skipet
@@ -2699,7 +2664,7 @@ check('ingen kamp: avstigning som før (0x52c7c0 med helten)', len(sl15.avstig) 
 check('avstigningskallet 0x52e2c5 går til avstub', struct.unpack_from('<i', new, off(0x52e2c5) + 1)[0] + 0x52e2c5 + 5 == CS['avstub'])
 diff = [i for i in range(len(orig)) if orig[i] != new[i]]
 allowed = set(HHDR) | set(range(off(0x525a88) + 1, off(0x525a88) + 5))
-for a, n in (*HSITES, (TSITE, 5), (VSITE, 5), (WSITE, 6), (CODE, len(code)), (ENDF, 6), (HCODE, len(hcode)), (VCODE, len(vcode)), (KCODE, len(kcode)), (KCODE + 0x100, len(kcode2)), (VTSTUB, len(vtcode)), (VTE, 4), (VT2, len(v2code)), (KEEPC, len(kccode)), (VTE2, 4), (K, 4 * len(KV)), (G_TZ, 0), (TCODE, len(tcode)), (K_VEGG, 4), (FCODE, len(fcode)), (FD, 0x300), (CADR, len(cbin)), (C2ADR, len(c2bin)), (C3ADR, len(c3bin)), (HUDK, 6), (LOSK, 5), (MATK, 5), (BFK, 5), (AVSK, 5), (VENDK, 8), (TALEK, 6), (G_LADE, 4), (TAB, 4 * len(TABV)), (TRH, 0), (S_TRLOG, 0), (V, 0), (SL_M, 0)): allowed |= set(range(off(a), off(a) + n))
+for a, n in (*HSITES, (TSITE, 5), (VSITE, 5), (WSITE, 6), (CODE, len(code)), (ENDF, 6), (HCODE, len(hcode)), (VCODE, len(vcode)), (KCODE, len(kcode)), (KCODE + 0x100, len(kcode2)), (VTSTUB, len(vtcode)), (VTE, 4), (VT2, len(v2code)), (KEEPC, len(kccode)), (VTE2, 4), (K, 4 * len(KV)), (G_TZ, 0), (TCODE, len(tcode)), (K_VEGG, 4), (FCODE, len(fcode)), (FD, 0x300), (CADR, len(cbin)), (C2ADR, len(c2bin)), (C3ADR, len(c3bin)), (HUDK, 6), (LOSK, 5), (AVSK, 5), (VENDK, 8), (TALEK, 6), (G_LADE, 4), (TAB, 4 * len(TABV)), (TRH, 0), (S_TRLOG, 0), (V, 0), (SL_M, 0)): allowed |= set(range(off(a), off(a) + n))
 for a, b in STRS.items(): allowed |= set(range(off(a), off(a) + len(b)))
 # vendor steg 1: Create RC_SHIP_VENDOR gir butikk med kanonkuler og mannskap; andre objekter røres ikke
 def create16(q, navn):

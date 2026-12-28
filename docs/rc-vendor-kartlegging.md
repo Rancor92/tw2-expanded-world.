@@ -198,3 +198,10 @@ UKJENT: argumentene a/b/c til 0x8af360 og n2 til 0x8b5bf0 (krever avgrenset disa
 - 27: krok 0x4e46a5 (`mov eax,[0xdd5328]`) -> `bstub` -> `c_bflag`. Ved roret får kamerafunksjonen 0, så den bruker helteskameraet. Flagget selv endres ikke. Pil opp/ned endrer zoommålet 0xdd8314 med zoomfart (60/s), som musehjulet gjør til fots.
 - skip.ini `[kamera] som_til_fots=1 zoomfart=60`. Emulator: 277/277 PASS. Angres med `angre_runde27.bat`.
 - UKJENT: om helteskameraets grenser (30–ca. 50 til fots) kapper zoomen ved roret, og om høyden passer for skipet.
+
+## Runde 28 – kamerasporet stoppet, rent bygg (28.12)
+
+- Spilltest 27: piltastene flyttet zoommålet ved roret (28–63), men glidet 0xdd82e8 satt nesten hele tiden på 30 (maks 42,5). Det ga små, ujevne rykk innover. En grense til holder kameraet inne ved roret, utenom båtflagget. Ikke funnet.
+- Rancor 20:36: stopp. 28 har ingen kamerakroker (0x4404b5 og 0x4e46a5 er spillets egne byte igjen) og ingen kameralogg (`kamera()` gjør ingenting). Kamerakode og -konstanter er kontrollert byte-like originalen. «Hold S» er fortsatt av. Kanonkuler, magasin-HUD og Shipwright er urørt.
+- Kunnskap å bygge på senere: musehjul-kjeden 0xdd8314 -> 0xdd82e8 -> fjær 0xdd85b8 -> avstand (til fots). Båtflagget [0xdd5328] leses bare ved 0x4e46a5 (og 0x459927). Kameramatrisen går til motoren ved 0x4404b5–0x4404c2. Å flytte posisjonen der endret ikke bildet.
+- Emulator: 270/270 PASS. Angres med `angre_runde28.bat`.
