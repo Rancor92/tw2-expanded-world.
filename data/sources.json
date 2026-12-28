@@ -504,6 +504,474 @@
    "path": "Particles/Interface/Skills/Small_Inactive/Skill_PoisonArrow.prt",
    "sha256": "666791f8b1d69c6b968fdb0b76fcc63a7b7fb1b645e996743ea440a41b0ad462",
    "size": 12265
+  },
+  "rcsnd.skip.SHIP_KEEL_WATER_2_LOOP": {
+   "game": "rcsnd",
+   "path": "\\SHIP_KEEL_WATER_2_LOOP\\SHIP_KEEL_WATER_2_LOOP.OGG",
+   "sha256": "76a891f018b71ac89c5c684dacd160a966527a9e6613e0ac24abd78a86770d3c",
+   "size": 399281
+  },
+  "rcsnd.skip.SHIP_KEEL_WATER": {
+   "game": "rcsnd",
+   "path": "\\SHIP_KEEL_WATER\\SHIP_KEEL_WATER.OGG",
+   "sha256": "8214943046e184e834dd64d1be8fade8ade57fc5b7f5738486524cc98a100f49",
+   "size": 746973
+  },
+  "rcsnd.skip.SAILS_FLAP_LOOP": {
+   "game": "rcsnd",
+   "path": "\\SAILS_FLAP_LOOP\\SAILS_FLAP_LOOP.OGG",
+   "sha256": "e97e6750f067e0612157f536367129801152cca2d73b529b79a04f8212704583",
+   "size": 760784
+  },
+  "rcsnd.skip.WIND_MOD_SOFT_1": {
+   "game": "rcsnd",
+   "path": "\\WIND_MOD_SOFT\\WIND_MOD_SOFT_1.OGG",
+   "sha256": "f341869e40e91d7869e58a8f3c37841f2d57f37a13e31af81cc4275972a41696",
+   "size": 276015
+  },
+  "rcsnd.skip.SHIP_FLAMES_LOOP": {
+   "game": "rcsnd",
+   "path": "\\SHIP_FLAMES_LOOP\\SHIP_FLAMES_LOOP.OGG",
+   "sha256": "2f713daa39baa8f3e09423fe970ba93abab4fa85633dbd677683b7800a667f18",
+   "size": 1282235
+  },
+  "rcsnd.skip.SHIP_CREAK_1": {
+   "game": "rcsnd",
+   "path": "\\SHIP_CREAK\\SHIP_CREAK_1.OGG",
+   "sha256": "ce09471f48671f2ef6c5e9f3bd5128cda5e866deb88ef5026b483c6882106cee",
+   "size": 30757
+  },
+  "rcsnd.skip.SHIP_CREAK_10": {
+   "game": "rcsnd",
+   "path": "\\SHIP_CREAK\\SHIP_CREAK_10.OGG",
+   "sha256": "c91c6bb595585312b0164d9627cc4a2c854c4f330ad0768e0da93d212ed3fe51",
+   "size": 63401
+  },
+  "rcsnd.skip.SHIP_CREAK_11": {
+   "game": "rcsnd",
+   "path": "\\SHIP_CREAK\\SHIP_CREAK_11.OGG",
+   "sha256": "74039b90ba41bcf2b2dba1521d930d79f76f7ececee94929afbb21b11de228b7",
+   "size": 64441
+  },
+  "rcsnd.skip.SHIP_CREAK_12": {
+   "game": "rcsnd",
+   "path": "\\SHIP_CREAK\\SHIP_CREAK_12.OGG",
+   "sha256": "3408d85501210af9fa1b316a7f1f3453db4c48731bc93a9e040022f481ea3f14",
+   "size": 70854
+  },
+  "rcsnd.skip.SHIP_CREAK_13": {
+   "game": "rcsnd",
+   "path": "\\SHIP_CREAK\\SHIP_CREAK_13.OGG",
+   "sha256": "d1aae59647e76b18a52de7229e28a7ad2926a8af108f54ad9588bec160f44a89",
+   "size": 52502
+  },
+  "rcsnd.skip.SHIP_CREAK_14": {
+   "game": "rcsnd",
+   "path": "\\SHIP_CREAK\\SHIP_CREAK_14.OGG",
+   "sha256": "3aec9e46daf4f483f6a46f65dd3fdc1709cbef4d4ab94ec7a6d4807c6f3d7ae5",
+   "size": 63823
+  },
+  "rcsnd.skip.SHIP_CREAK_15": {
+   "game": "rcsnd",
+   "path": "\\SHIP_CREAK\\SHIP_CREAK_15.OGG",
+   "sha256": "1739cb902f69a5f468b89499153328f61274029799537ea0c121a544409bddd5",
+   "size": 91284
+  },
+  "rcsnd.skip.SHIP_CREAK_16": {
+   "game": "rcsnd",
+   "path": "\\SHIP_CREAK\\SHIP_CREAK_16.OGG",
+   "sha256": "6ab4e0f3cdf1bf019d20d2691b408d1ff8211db2dfbcc87c42b6ebf5d632b246",
+   "size": 69254
+  },
+  "rcsnd.skip.SHIP_CREAK_17": {
+   "game": "rcsnd",
+   "path": "\\SHIP_CREAK\\SHIP_CREAK_17.OGG",
+   "sha256": "d0e4ffc2d94eb7b0b82fd96eaa43cb8ba60d2ab8784469e8953d83410bdcf020",
+   "size": 69940
+  },
+  "rcsnd.skip.SHIP_CREAK_18": {
+   "game": "rcsnd",
+   "path": "\\SHIP_CREAK\\SHIP_CREAK_18.OGG",
+   "sha256": "214e3c3412eb3e7fb64dd3564abd4767847d718bd7a9cb70d4cd9cd2954121dc",
+   "size": 59081
+  },
+  "rcsnd.skip.SHIP_CREAK_19": {
+   "game": "rcsnd",
+   "path": "\\SHIP_CREAK\\SHIP_CREAK_19.OGG",
+   "sha256": "82f99c5cb5ca32ea6d59dc27db3036cd88455eefd2dd1dac889fdea3fd17070d",
+   "size": 66862
+  },
+  "rcsnd.skip.SHIP_CREAK_2": {
+   "game": "rcsnd",
+   "path": "\\SHIP_CREAK\\SHIP_CREAK_2.OGG",
+   "sha256": "9542aca5f7394c690dde72a84f7376e0da2e13cfd23aed705760c293ff3d666b",
+   "size": 32612
+  },
+  "rcsnd.skip.SHIP_CREAK_20": {
+   "game": "rcsnd",
+   "path": "\\SHIP_CREAK\\SHIP_CREAK_20.OGG",
+   "sha256": "780a1c4ea1fce98679287adc02e20bdc85e2cc72ed65607aa4456048109bc45b",
+   "size": 65602
+  },
+  "rcsnd.skip.SHIP_CREAK_21": {
+   "game": "rcsnd",
+   "path": "\\SHIP_CREAK\\SHIP_CREAK_21.OGG",
+   "sha256": "3a1a907faad0f0cc1a48a0fb512c9db03ba12f4268d1aac9cc5508a5618eff68",
+   "size": 72279
+  },
+  "rcsnd.skip.SMALL_SIDE_SPLASH_1": {
+   "game": "rcsnd",
+   "path": "\\SMALL_SIDE_SPLASH\\SMALL_SIDE_SPLASH_1.OGG",
+   "sha256": "c2f56f39ad9a11a7a0d95b516fd1d4d277a9139b3b848e472c1e189e47c2608b",
+   "size": 23809
+  },
+  "rcsnd.skip.SMALL_SIDE_SPLASH_10": {
+   "game": "rcsnd",
+   "path": "\\SMALL_SIDE_SPLASH\\SMALL_SIDE_SPLASH_10.OGG",
+   "sha256": "08020846c2f6fcd19a1144875f789e7eeea515aabfed3a902f92443a4862cc6a",
+   "size": 24614
+  },
+  "rcsnd.skip.SMALL_SIDE_SPLASH_11": {
+   "game": "rcsnd",
+   "path": "\\SMALL_SIDE_SPLASH\\SMALL_SIDE_SPLASH_11.OGG",
+   "sha256": "60cbf1dda7916af2a5726422485301a68235245c6d132568ab0bc2396387e26c",
+   "size": 20055
+  },
+  "rcsnd.skip.SMALL_SIDE_SPLASH_12": {
+   "game": "rcsnd",
+   "path": "\\SMALL_SIDE_SPLASH\\SMALL_SIDE_SPLASH_12.OGG",
+   "sha256": "8e445f8347db54a3a3e81b45477d16b9990e7ad5bd1a0ff6323479ed6d81dc33",
+   "size": 17855
+  },
+  "rcsnd.skip.SMALL_SIDE_SPLASH_13": {
+   "game": "rcsnd",
+   "path": "\\SMALL_SIDE_SPLASH\\SMALL_SIDE_SPLASH_13.OGG",
+   "sha256": "bb7382b9a4d2c5594e5f27bb5d5d93aa8b908cb0bddffcdc9d8978ced6d3bd8c",
+   "size": 20610
+  },
+  "rcsnd.skip.SMALL_SIDE_SPLASH_14": {
+   "game": "rcsnd",
+   "path": "\\SMALL_SIDE_SPLASH\\SMALL_SIDE_SPLASH_14.OGG",
+   "sha256": "0b304a0fc982558915f1d3bcb32c995a88e2346562a861fc426cdc96b0f1a345",
+   "size": 18942
+  },
+  "rcsnd.skip.SMALL_SIDE_SPLASH_15": {
+   "game": "rcsnd",
+   "path": "\\SMALL_SIDE_SPLASH\\SMALL_SIDE_SPLASH_15.OGG",
+   "sha256": "b0368f52354dcef0512692491dba44f0b5a07ec3c181da04315a02f1ae8427ab",
+   "size": 14341
+  },
+  "rcsnd.skip.SMALL_SIDE_SPLASH_16": {
+   "game": "rcsnd",
+   "path": "\\SMALL_SIDE_SPLASH\\SMALL_SIDE_SPLASH_16.OGG",
+   "sha256": "0140eaf6b6b2a2e1a464528ba868564a9455490dc400728c31f2184b5d53895a",
+   "size": 19076
+  },
+  "rcsnd.skip.MEDIUM_SIDE_SPLASH_1": {
+   "game": "rcsnd",
+   "path": "\\MEDIUM_SIDE_SPLASH\\MEDIUM_SIDE_SPLASH_1.OGG",
+   "sha256": "df08ffeb02fc2c2e1cd5ef0a890fb423a0d2b49b7ae49a20e8b0945e1833d36f",
+   "size": 32885
+  },
+  "rcsnd.skip.MEDIUM_SIDE_SPLASH_10": {
+   "game": "rcsnd",
+   "path": "\\MEDIUM_SIDE_SPLASH\\MEDIUM_SIDE_SPLASH_10.OGG",
+   "sha256": "41c8b203af63fed60e017b7fcd9e76973a5caf903befe5c79f601d796b32f067",
+   "size": 45658
+  },
+  "rcsnd.skip.MEDIUM_SIDE_SPLASH_11": {
+   "game": "rcsnd",
+   "path": "\\MEDIUM_SIDE_SPLASH\\MEDIUM_SIDE_SPLASH_11.OGG",
+   "sha256": "ee57b96aeaa8ad0b65539ba05c992f2ad670c438689484aab376ab62c3f435e9",
+   "size": 36458
+  },
+  "rcsnd.skip.MEDIUM_SIDE_SPLASH_12": {
+   "game": "rcsnd",
+   "path": "\\MEDIUM_SIDE_SPLASH\\MEDIUM_SIDE_SPLASH_12.OGG",
+   "sha256": "54c6244414440f98054b87407460b8a1d54bc3379c0cb9254cc3fe58fbd4943c",
+   "size": 42113
+  },
+  "rcsnd.skip.MEDIUM_SIDE_SPLASH_13": {
+   "game": "rcsnd",
+   "path": "\\MEDIUM_SIDE_SPLASH\\MEDIUM_SIDE_SPLASH_13.OGG",
+   "sha256": "bc73de8dbe3839b2cc1516a4d139eaa0025b32f9ec38cd0d37aa0a189483f83d",
+   "size": 34345
+  },
+  "rcsnd.skip.MEDIUM_SIDE_SPLASH_14": {
+   "game": "rcsnd",
+   "path": "\\MEDIUM_SIDE_SPLASH\\MEDIUM_SIDE_SPLASH_14.OGG",
+   "sha256": "f5cd09202f455f09380a1a6adaf9fbd5ba6a36be08a2ad279bd6b43d30e31eb3",
+   "size": 31653
+  },
+  "rcsnd.skip.MEDIUM_SIDE_SPLASH_2": {
+   "game": "rcsnd",
+   "path": "\\MEDIUM_SIDE_SPLASH\\MEDIUM_SIDE_SPLASH_2.OGG",
+   "sha256": "b30686992cda3415ee98a4b3065c4d862bcf73d271fd1a483d1b1b91372434f2",
+   "size": 26750
+  },
+  "rcsnd.skip.MEDIUM_SIDE_SPLASH_3": {
+   "game": "rcsnd",
+   "path": "\\MEDIUM_SIDE_SPLASH\\MEDIUM_SIDE_SPLASH_3.OGG",
+   "sha256": "55e8fe6ea38223f45399eb5765d802d19421f9fa151f16e274bee6cebda65e4e",
+   "size": 29405
+  },
+  "rcsnd.skip.LARGE_SIDE_SPLASH_1": {
+   "game": "rcsnd",
+   "path": "\\LARGE_SIDE_SPLASH\\LARGE_SIDE_SPLASH_1.OGG",
+   "sha256": "b36014545052a37b15aae571c72e1db2fb479b7915c4ee0dc9cc0d2f1898e4ee",
+   "size": 44869
+  },
+  "rcsnd.skip.LARGE_SIDE_SPLASH_2": {
+   "game": "rcsnd",
+   "path": "\\LARGE_SIDE_SPLASH\\LARGE_SIDE_SPLASH_2.OGG",
+   "sha256": "b6140880edf698835daeca566893d0e5cf2a04a5da83cf29cde9ee79fe54b5a6",
+   "size": 37351
+  },
+  "rcsnd.skip.LARGE_SIDE_SPLASH_3": {
+   "game": "rcsnd",
+   "path": "\\LARGE_SIDE_SPLASH\\LARGE_SIDE_SPLASH_3.OGG",
+   "sha256": "29457181eeb3104cee0d7dd26b3dc2aa8d30fcf7b91ed2f4f5a84e72df6d9427",
+   "size": 41083
+  },
+  "rcsnd.skip.LARGE_SIDE_SPLASH_4": {
+   "game": "rcsnd",
+   "path": "\\LARGE_SIDE_SPLASH\\LARGE_SIDE_SPLASH_4.OGG",
+   "sha256": "657fef5ddc3cb3c07ee68341a41419e84e0136ddb59e66e8294a64f0055e7ab0",
+   "size": 43693
+  },
+  "rcsnd.skip.LARGE_SIDE_SPLASH_5": {
+   "game": "rcsnd",
+   "path": "\\LARGE_SIDE_SPLASH\\LARGE_SIDE_SPLASH_5.OGG",
+   "sha256": "9c57f11f8806a3e2d5a2965c8fe0f08e719314300452638532fffff1f45018a7",
+   "size": 31829
+  },
+  "rcsnd.skip.LARGE_SIDE_SPLASH_6": {
+   "game": "rcsnd",
+   "path": "\\LARGE_SIDE_SPLASH\\LARGE_SIDE_SPLASH_6.OGG",
+   "sha256": "b8911d5102da193e2c25258232227d84a6c3de18064071f468a58dce31f856df",
+   "size": 35606
+  },
+  "rcsnd.skip.SAILS_FLAP_1": {
+   "game": "rcsnd",
+   "path": "\\SAILS_FLAP\\SAILS_FLAP_1.OGG",
+   "sha256": "fc5cf0270abdb523987ebf3a60f2cad041fd58af210434a3c7c9d96202427c10",
+   "size": 56357
+  },
+  "rcsnd.skip.SAILS_FLAP_10": {
+   "game": "rcsnd",
+   "path": "\\SAILS_FLAP\\SAILS_FLAP_10.OGG",
+   "sha256": "d8080c7c7433cae87a06cc586e322b6fd3d6ba0a160327193cb7f8e2c6a908f3",
+   "size": 46273
+  },
+  "rcsnd.skip.SAILS_FLAP_11": {
+   "game": "rcsnd",
+   "path": "\\SAILS_FLAP\\SAILS_FLAP_11.OGG",
+   "sha256": "8a6a77a8c264621fee53924a3d80eb90bade6b8fd9c9910dbebe085b3059e08b",
+   "size": 32499
+  },
+  "rcsnd.skip.SAILS_FLAP_12": {
+   "game": "rcsnd",
+   "path": "\\SAILS_FLAP\\SAILS_FLAP_12.OGG",
+   "sha256": "3bbf35a90dbf4e9fd047faec414f62fb6f718a7bcdfdd88ba713b9c82f16e53b",
+   "size": 31014
+  },
+  "rcsnd.skip.SAILS_FLAP_13": {
+   "game": "rcsnd",
+   "path": "\\SAILS_FLAP\\SAILS_FLAP_13.OGG",
+   "sha256": "4487c15036d03994d65af3af354002c4ac12ca64964d36808dd4a445c6bac800",
+   "size": 30583
+  },
+  "rcsnd.skip.SAILS_FLAP_14": {
+   "game": "rcsnd",
+   "path": "\\SAILS_FLAP\\SAILS_FLAP_14.OGG",
+   "sha256": "9835c6a3fbd473b72db2125385bacfd9b0b4656901c33b7951bb881cfe4d6cd2",
+   "size": 31134
+  },
+  "rcsnd.skip.SAILS_FLAP_15": {
+   "game": "rcsnd",
+   "path": "\\SAILS_FLAP\\SAILS_FLAP_15.OGG",
+   "sha256": "5e2f27eeded3267890082ee6a2027bf47f1575b0131afbd8563672cd0203fb5f",
+   "size": 24640
+  },
+  "rcsnd.skip.SAILS_FLAP_16": {
+   "game": "rcsnd",
+   "path": "\\SAILS_FLAP\\SAILS_FLAP_16.OGG",
+   "sha256": "4bd406407a589035986efbf8f84bb30e4adbb7783b68dffb2047828179c420c1",
+   "size": 21603
+  },
+  "rcsnd.skip.SAILS_MOUNT_1": {
+   "game": "rcsnd",
+   "path": "\\SAILS_MOUNT\\SAILS_MOUNT_1.OGG",
+   "sha256": "75b422d5beabeccf3f8675c94871c98106bdb818bd68ce3866eb6758c06ffa72",
+   "size": 26003
+  },
+  "rcsnd.skip.SAILS_MOUNT_2": {
+   "game": "rcsnd",
+   "path": "\\SAILS_MOUNT\\SAILS_MOUNT_2.OGG",
+   "sha256": "fdf3126d511019e50d35f28e18f8ee38a40f9e36037676dcf45f551f00f68334",
+   "size": 23811
+  },
+  "rcsnd.skip.SAILS_MOUNT_3": {
+   "game": "rcsnd",
+   "path": "\\SAILS_MOUNT\\SAILS_MOUNT_3.OGG",
+   "sha256": "8d62b851d347273b8571eae8812701892658fc6e56f6bc4eae2555b3ec01720b",
+   "size": 26714
+  },
+  "rcsnd.skip.SAILS_MOUNT_4": {
+   "game": "rcsnd",
+   "path": "\\SAILS_MOUNT\\SAILS_MOUNT_4.OGG",
+   "sha256": "ad5d62650bfa2de0a92dbfe823557b7dfd2ce5e35ea6412b423ef9f4c1e6dcbc",
+   "size": 26451
+  },
+  "rcsnd.skip.SAILS_UNMOUNT_1": {
+   "game": "rcsnd",
+   "path": "\\SAILS_UNMOUNT\\SAILS_UNMOUNT_1.OGG",
+   "sha256": "003d9283ee8bf061563a18bc94e51bb2feb96b11b01c03834009e3c979060cde",
+   "size": 17103
+  },
+  "rcsnd.skip.SAILS_UNMOUNT_2": {
+   "game": "rcsnd",
+   "path": "\\SAILS_UNMOUNT\\SAILS_UNMOUNT_2.OGG",
+   "sha256": "df1760a78ca0f06fa7d8df0df6f6b85211062cb9a7ac46c3938ad285bdc4b722",
+   "size": 17914
+  },
+  "rcsnd.skip.SAILS_UNMOUNT_3": {
+   "game": "rcsnd",
+   "path": "\\SAILS_UNMOUNT\\SAILS_UNMOUNT_3.OGG",
+   "sha256": "6799cacf21bba1e25c6af058cf7d4b147f95ed241167b44f4c224aec4f7b2db0",
+   "size": 16135
+  },
+  "rcsnd.skip.SAILS_UNMOUNT_4": {
+   "game": "rcsnd",
+   "path": "\\SAILS_UNMOUNT\\SAILS_UNMOUNT_4.OGG",
+   "sha256": "50159cf211b7f10a1753424222a9d5f9f9eb31c7c557180c87e7b36f5a1fdabb",
+   "size": 18083
+  },
+  "rcsnd.skip.STERRIN_WHEEL_15": {
+   "game": "rcsnd",
+   "path": "\\STERRIN_WHEEL\\STERRIN_WHEEL_15.OGG",
+   "sha256": "ce50cb5c51f0a99482dfc2a289770b8597378f6ae7648f387a7e36a02ca3ad36",
+   "size": 11447
+  },
+  "rcsnd.skip.STERRIN_WHEEL_16": {
+   "game": "rcsnd",
+   "path": "\\STERRIN_WHEEL\\STERRIN_WHEEL_16.OGG",
+   "sha256": "c43b84913c454e4a96a357804aaaef93d67d80aa7d243deeea4cea467d2086b2",
+   "size": 14965
+  },
+  "rcsnd.skip.STERRIN_WHEEL_17": {
+   "game": "rcsnd",
+   "path": "\\STERRIN_WHEEL\\STERRIN_WHEEL_17.OGG",
+   "sha256": "e825b2a7083d7401a1822b0d69599c10b0c2a24779c3dcda2c1ddf0fb5b05336",
+   "size": 15339
+  },
+  "rcsnd.skip.STERRIN_WHEEL_18": {
+   "game": "rcsnd",
+   "path": "\\STERRIN_WHEEL\\STERRIN_WHEEL_18.OGG",
+   "sha256": "b644247413fd237051d8add9b427a5ac78013ddf59d0c7ac7b1b6f870df06a4e",
+   "size": 16474
+  },
+  "rcsnd.skip.MISSILE_WOOD_HIT_": {
+   "game": "rcsnd",
+   "path": "\\MISSILE_WOOD_HIT\\MISSILE_WOOD_HIT_.OGG",
+   "sha256": "56ef997e2da5c63bf9e22d2301e187395f3a0887d79a437e9692f7bae2d33378",
+   "size": 24516
+  },
+  "rcsnd.skip.MISSILE_WOOD_HIT_1": {
+   "game": "rcsnd",
+   "path": "\\MISSILE_WOOD_HIT\\MISSILE_WOOD_HIT_1.OGG",
+   "sha256": "de75180531f5fd30e5d23a86ef74f5e8eb1043886774911affc2507eaadf7837",
+   "size": 32388
+  },
+  "rcsnd.skip.MISSILE_WOOD_HIT_10": {
+   "game": "rcsnd",
+   "path": "\\MISSILE_WOOD_HIT\\MISSILE_WOOD_HIT_10.OGG",
+   "sha256": "8949d4f68e57fe40a76ebcf0a8c02a888237ad67250d373c5a134ff0e792ce96",
+   "size": 27138
+  },
+  "rcsnd.skip.MISSILE_WOOD_HIT_11": {
+   "game": "rcsnd",
+   "path": "\\MISSILE_WOOD_HIT\\MISSILE_WOOD_HIT_11.OGG",
+   "sha256": "b6ca8fc74ca9891073c349ee02a0fde8763411f769fefa0b5379783e941d7d5e",
+   "size": 22633
+  },
+  "rcsnd.skip.MISSILE_WOOD_HIT_12": {
+   "game": "rcsnd",
+   "path": "\\MISSILE_WOOD_HIT\\MISSILE_WOOD_HIT_12.OGG",
+   "sha256": "71d5537e6d9d330497e68b9afbdded63ca69d7730916e057fe865d3a2bdc0a13",
+   "size": 22785
+  },
+  "rcsnd.skip.MISSILE_WOOD_HIT_13": {
+   "game": "rcsnd",
+   "path": "\\MISSILE_WOOD_HIT\\MISSILE_WOOD_HIT_13.OGG",
+   "sha256": "a1b8badfaba7227bb1cd462fe7c4d5d3fc7442e175ca9c73fa2a6c30b55be276",
+   "size": 24765
+  },
+  "rcsnd.skip.MISSILE_WOOD_HIT_14": {
+   "game": "rcsnd",
+   "path": "\\MISSILE_WOOD_HIT\\MISSILE_WOOD_HIT_14.OGG",
+   "sha256": "72df2a347a9ed0c8c214d058f802aedd0ba6cf8c8711423a2c87398decfc673f",
+   "size": 17738
+  },
+  "rcsnd.skip.MISSILE_WOOD_HIT_15": {
+   "game": "rcsnd",
+   "path": "\\MISSILE_WOOD_HIT\\MISSILE_WOOD_HIT_15.OGG",
+   "sha256": "dff020a23bea9ef821a158684588f6b57e221ca5386607d9dc44e808758d46a1",
+   "size": 22824
+  },
+  "rcsnd.skip.MAST_BRAKE_FALL_1": {
+   "game": "rcsnd",
+   "path": "\\MAST_BRAKE_FALL\\MAST_BRAKE_FALL_1.OGG",
+   "sha256": "0ba972875074e1c68c72203594ce7329b78d2e50cb15beadd0af5e40f06f1886",
+   "size": 66099
+  },
+  "rcsnd.skip.MAST_BRAKE_FALL_2": {
+   "game": "rcsnd",
+   "path": "\\MAST_BRAKE_FALL\\MAST_BRAKE_FALL_2.OGG",
+   "sha256": "187c1a6772e41e53a6e8862d7d59a2354ad9642a8c9728d2efb59f867ca1a8ed",
+   "size": 64308
+  },
+  "rcsnd.skip.MAST_BRAKE_FALL_3": {
+   "game": "rcsnd",
+   "path": "\\MAST_BRAKE_FALL\\MAST_BRAKE_FALL_3.OGG",
+   "sha256": "15b9a14a0f29093d98caa841ba049bc20cd7ed157df3b5dec9988471527d7fa5",
+   "size": 50259
+  },
+  "rcsnd.skip.SHIP_COLLISION_SHIP_1": {
+   "game": "rcsnd",
+   "path": "\\SHIP_COLLISION_SHIP\\SHIP_COLLISION_SHIP_1.OGG",
+   "sha256": "735cec4a19b9b846feb2628d053ddd3fbe7f356d38cb726b898dad4fa6537fc6",
+   "size": 16133
+  },
+  "rcsnd.skip.SHIP_COLLISION_SHIP_10": {
+   "game": "rcsnd",
+   "path": "\\SHIP_COLLISION_SHIP\\SHIP_COLLISION_SHIP_10.OGG",
+   "sha256": "830f4cc1b23bc9ea4f01b59cab658d5bc94de2cb24eb3f346831865d485f8a9e",
+   "size": 24120
+  },
+  "rcsnd.skip.SHIP_COLLISION_SHIP_11": {
+   "game": "rcsnd",
+   "path": "\\SHIP_COLLISION_SHIP\\SHIP_COLLISION_SHIP_11.OGG",
+   "sha256": "4fab810f67e245af98ec6d93fbaa6a4a8bf77b94db87acf12d7924100f6234df",
+   "size": 22415
+  },
+  "rcsnd.skip.SHIP_COLLISION_SHIP_12": {
+   "game": "rcsnd",
+   "path": "\\SHIP_COLLISION_SHIP\\SHIP_COLLISION_SHIP_12.OGG",
+   "sha256": "142f438c1f37fbcb40c6d37c2a206c37bd659863e403d295510229aadf0b003b",
+   "size": 16943
+  },
+  "rcsnd.skip.SHIP_COLLISION_SHIP_13": {
+   "game": "rcsnd",
+   "path": "\\SHIP_COLLISION_SHIP\\SHIP_COLLISION_SHIP_13.OGG",
+   "sha256": "c5e9caccc053aa0c0625f6d9338ff575d4d62c975a73a8a9ca96abf398a85b20",
+   "size": 20119
+  },
+  "rcsnd.skip.SHIP_COLLISION_SHIP_14": {
+   "game": "rcsnd",
+   "path": "\\SHIP_COLLISION_SHIP\\SHIP_COLLISION_SHIP_14.OGG",
+   "sha256": "28501a2624007580c172aab63829c0d0e5cc28a4f819c03b4ea7844ce90895a7",
+   "size": 18643
   }
  },
  "key": {

@@ -7,6 +7,7 @@ changes, a few changed values) is in data/. No game content is part of the insta
 import json, os, time
 from .recipes import models, icon, par, hero_sm, small, sounds
 from . import exepatch, wd
+from .recipes import skiplyd
 
 WD_PATH = 'WDFiles\\Mods\\ZZ_RCMusket.wd'
 EXE_NAME = 'TwoWorlds2_RCMusket.exe'
@@ -54,7 +55,7 @@ def _data(data_dir, name):
 def build(gf, data_dir, log=print, progress=lambda f: None):
     get = gf.get
     root = {}
-    steps = 9
+    steps = 10
     step = [0]
 
     def done(msg):
@@ -122,6 +123,9 @@ def build(gf, data_dir, log=print, progress=lambda f: None):
     out['RCMusket\\ready.wav'] = small.ogg_to_wav(get('rcsnd.TRIGGER_MUSKET_1'))
     out['RCMusket\\dry.wav'] = small.ogg_to_wav(get('rcsnd.DRY_SHOT_PISTOL_1'))
     out['RCMusket\\skip.ini'] = _data(data_dir, 'static/skip.ini')   # skip, kanoner, mannskap, handel, fiendeskip (runde 29f)
+    out['RCMusket\\kanon.wav'] = small.ogg_to_wav(get('rcsnd.SHOT_CANNONS_1'))
+    out['RCMusket\\skiplyd.bin'] = skiplyd.make(get)   # the exe's ship sound mixer (78 RC sounds)
+    done('  ship sounds')
     del out['SOUNDDATA\\']
     done('  sounds')
 
