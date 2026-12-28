@@ -126,3 +126,10 @@ UKJENT: argumentene a/b/c til 0x8af360 og n2 til 0x8b5bf0 (krever avgrenset disa
 - Krok 0x4e4d29 -> `camstub`/`c_kamz`: ved roret settes avstanden `[esp+0x70]` og maks `[esp+0x48]` til kz. Første frame ved roret tar kz den avstanden kameraet allerede har. Nærmeste er 40.
 - «Hold S i 3 s» (skip2, `losne`) er slått av med 5 nop på 0xf112c9. Ryggingen med S er urørt.
 - Emulator: 274/274 PASS. Angres med `angre_runde26.bat`.
+
+## Runde 26b – spillets zoommål (28.12)
+
+- Spilltest 26: Tab satte fortsatt kameraet ut. Zoom inn virket etterpå, men ikke zoom ut.
+- BEVIST: 0x4e4d29 er bare kameraets oppstart. Den gang for gang kjører den ved modusskifte, f.eks. Tab. Hver frame legges musehjulet til zoommålet 0xdd8314 (0x4e6e9c), 0xdd82e8 glir mot det med 3/s, og avstandsfjæra 0xdd85b8 settes fra 0xdd82e8 (0x4e6fe2).
+- Ny: ved roret skrives kz til 0xdd8314 hver frame. Første gang ved roret tar kz spillets zoommål. Siden huskes kz, også etter Tab.
+- Emulator: 275/275 PASS. Angres med `angre_runde26b.bat`.

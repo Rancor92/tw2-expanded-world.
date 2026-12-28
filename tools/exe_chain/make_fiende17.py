@@ -2596,14 +2596,14 @@ kjor(sl9, 0.5, lambda q, t: q.S.__setitem__('v', [0, 10, 0])); check('sprut: tas
 kjor(sl9, 0.5, lambda q, t: q.S.__setitem__('v', [0, 28, 0])); check('sprut: kommer ikke tilbake før over 35', not sp9(sl9))
 
 # runde 17: kameraet om bord
-sl10 = Slag((3000, 2500), (3700, 2500)); sl10.t += 32; sl10.tikk(sl10.S)
-check('kamera ved roret: zoomen låst på start 250 (zoom.min = BoatZoomMax = 250), blikkhøyde 60', (round(rdf(sl10.mu, 0xd71918)), round(rdf(sl10.mu, 0xd71758)), round(rdf(sl10.mu, 0xd71788))) == (250, 250, 60), str((rdf(sl10.mu, 0xd71918), rdf(sl10.mu, 0xd71758), rdf(sl10.mu, 0xd71788))))
+sl10 = Slag((3000, 2500), (3700, 2500)); sl10.mu.mem_write(0xdd8314, struct.pack('<f', 250.0)); sl10.t += 32; sl10.tikk(sl10.S)
+check('kamera ved roret: første gang tas spillets zoommål (250) (zoom.min = BoatZoomMax = 250), blikkhøyde 60', (round(rdf(sl10.mu, 0xd71918)), round(rdf(sl10.mu, 0xd71758)), round(rdf(sl10.mu, 0xd71788))) == (250, 250, 60), str((rdf(sl10.mu, 0xd71918), rdf(sl10.mu, 0xd71758), rdf(sl10.mu, 0xd71788))))
 def kamz(sl, dist, maks=100.0):
     a_ = sl.h.alloc(0x40, struct.pack('<16f', *([maks] + [0.0] * 9 + [dist] + [0.0] * 5))); sp_ = STACK + 0x80000
     sl.mu.mem_write(sp_, struct.pack('<II', STOP, a_)); sl.mu.reg_write(UC_X86_REG_ESP, sp_); sl.mu.emu_start(CS['c_kamz'], STOP, count=20000)
     return struct.unpack('<16f', sl.mu.mem_read(a_, 0x40))
-sl10.w(CDATA + CS['dkny'], 1); k26 = kamz(sl10, 55.0)
-check('kamera (26): første frame ved roret -> kz = avstanden kameraet har (55), både avstand og maks settes til 55', (round(k26[0]), round(k26[10])) == (55, 55) and round(rdf(sl10.mu, CDATA + CS['dkz'])) == 55, str((k26[0], k26[10])))
+sl10.mu.mem_write(CDATA + CS['dkz'], struct.pack('<f', 55.0)); k26 = kamz(sl10, 70.0)
+check('kamera (26): ved roret settes både avstand og maks til kz (55)', (round(k26[0]), round(k26[10])) == (55, 55), str((k26[0], k26[10])))
 k26b = kamz(sl10, 900.0, 900.0)
 check('kamera (26): Tab/tilbakestilling (avstanden hopper til 900) -> kameraet holdes på kz = 55', (round(k26b[0]), round(k26b[10])) == (55, 55), str((k26b[0], k26b[10])))
 for _ in range(20): sl10.tast = {0x28: 0x8000}; sl10.t += 32; sl10.tikk(sl10.S)
@@ -2612,11 +2612,14 @@ for _ in range(10): sl10.t += 32; sl10.tikk(sl10.S)
 z_inn = rdf(sl10.mu, 0xd71758)
 k26c = kamz(sl10, 50.0)
 check('kamera (26): pilene virker på selve avstanden (avstand = maks = kz etter zoom)', round(k26c[10]) == round(z_inn) and round(k26c[0]) == round(z_inn), str((k26c[0], k26c[10], z_inn)))
-check('pil ned zoomer ut (250 enheter/s fra 55: ~215), pil opp zoomer inn', 205 <= z_ut <= 225 and abs(z_inn - (z_ut - 80)) < 10 and rdf(sl10.mu, 0xd71918) == z_inn, '%.0f / %.0f' % (z_ut, z_inn))
+check('pil ned zoomer ut (250 enheter/s fra 55: ~215), pil opp zoomer inn; spillets zoommål 0xdd8314 følger', 205 <= z_ut <= 225 and rdf(sl10.mu, 0xdd8314) == z_inn and abs(z_inn - (z_ut - 80)) < 10 and rdf(sl10.mu, 0xd71918) == z_inn, '%.0f / %.0f' % (z_ut, z_inn))
 for _ in range(60): sl10.t += 32; sl10.tikk(sl10.S)
 check('zoom inn stopper på 40 (26)', abs(rdf(sl10.mu, 0xd71758) - 40) < 0.01)
 sl10.tast = {}; sl10.w(sl10.hero + 0x140, 0); sl10.t += 32; sl10.tikk(sl10.S)
 check('går fra roret: spillets egne verdier tilbake (zoom.min 30, BoatZoomMax 100)', (rdf(sl10.mu, 0xd71918), rdf(sl10.mu, 0xd71758)) == (30.0, 100.0), str((rdf(sl10.mu, 0xd71918), rdf(sl10.mu, 0xd71758))))
+sl10.mu.mem_write(0xdd8314, struct.pack('<f', 900.0)); sl10.w(sl10.hero + 0x140, sl10.S['p']); sl10.t += 32; sl10.tikk(sl10.S); z26 = rdf(sl10.mu, 0xdd8314)
+check('kamera (26b): tilbake ved roret etter Tab (spillets zoommål hoppet til 900) -> kz huskes (40), zoommålet settes tilbake', round(z26) == 40 and round(rdf(sl10.mu, 0xd71758)) == 40, str(z26))
+sl10.w(sl10.hero + 0x140, 0); sl10.t += 32; sl10.tikk(sl10.S)
 check('originalen: BoatZoomMax 100, AddZOnBoat 48', struct.unpack_from('<2f', data, off(0xd71758))[0] == 100.0 and struct.unpack_from('<f', data, off(0xd71788))[0] == 48.0)
 
 # runde 19: TW2s egne HUD-elementer viser skipet

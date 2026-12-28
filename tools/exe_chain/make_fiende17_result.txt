@@ -25,11 +25,11 @@ PASS beholde-koden passer 136 byte
 PASS siste seksjon er .reloc, skrivbar, og bildet slutter på 0xf1c000 
 PASS heltens tilstandsmaskin: spillets egen kode foran 0x89bc80 (0x53a020) bruker +0x3f8 0x3f8
 PASS krok ved 0xb1cfd0: originalbyte 
-PASS C-koden passer 26976 byte
+PASS C-koden passer 27040 byte
 PASS C-områdene er ledige (0xf15300-0xf1bd00), og fiendedataene (FD, 0x2f4 byte brukt) slutter før 
 PASS dataene får plass (0xf3c000-0xf3d000) 4060 byte
 PASS C-del 2 (.t2) passer og området var ledig 2000 byte
-PASS C-del 3 (.t3, HUD) passer og området var ledig 3054 byte
+PASS C-del 3 (.t3, HUD) passer og området var ledig 2998 byte
 PASS avstigningskallet 0x52e2c5 = call 0x52c7c0 
 PASS Create-kroken: originalbyte e8 (0x59b250) c2 1c 00 ved 0x8f6d54 
 PASS samtalekroken: originalbyte 8b8ef4030000 85c9 7416 ved 0x62ea84 
@@ -237,13 +237,14 @@ PASS sprut: en effekt som er brent ut festes på nytt, de andre står
 PASS sprut: står i fart 28 (mellom 20 og 35) 
 PASS sprut: tas bort under 20 
 PASS sprut: kommer ikke tilbake før over 35 
-PASS kamera ved roret: zoomen låst på start 250 (zoom.min = BoatZoomMax = 250), blikkhøyde 60 (250.0, 250.0, 60.0)
-PASS kamera (26): første frame ved roret -> kz = avstanden kameraet har (55), både avstand og maks settes til 55 (55.0, 55.0)
+PASS kamera ved roret: første gang tas spillets zoommål (250) (zoom.min = BoatZoomMax = 250), blikkhøyde 60 (250.0, 250.0, 60.0)
+PASS kamera (26): ved roret settes både avstand og maks til kz (55) (55.0, 55.0)
 PASS kamera (26): Tab/tilbakestilling (avstanden hopper til 900) -> kameraet holdes på kz = 55 (55.0, 55.0)
 PASS kamera (26): pilene virker på selve avstanden (avstand = maks = kz etter zoom) (135.0, 135.0, 135.0)
-PASS pil ned zoomer ut (250 enheter/s fra 55: ~215), pil opp zoomer inn 215 / 135
+PASS pil ned zoomer ut (250 enheter/s fra 55: ~215), pil opp zoomer inn; spillets zoommål 0xdd8314 følger 215 / 135
 PASS zoom inn stopper på 40 (26) 
 PASS går fra roret: spillets egne verdier tilbake (zoom.min 30, BoatZoomMax 100) (30.0, 100.0)
+PASS kamera (26b): tilbake ved roret etter Tab (spillets zoommål hoppet til 900) -> kz huskes (40), zoommålet settes tilbake 40.0
 PASS originalen: BoatZoomMax 100, AddZOnBoat 48 
 PASS HUD ved roret (runde 22): helsekula urørt (heltens helse), hestestolpen = kanonvinkel 10 av 0-20 = 50 % [0, 300, 250, 77, 80, 0, 100, 0, 0, 0, 0, 250, 66, 40, 0, 50]
 PASS HUD: laveste vinkel gir 1 % (så stolpen tegnes), høyeste 100 % (1, 100)
@@ -282,6 +283,6 @@ PASS kuler (25): 1 kule igjen -> neste pakke tas (1, [('fjern', 202430544, 900, 
 PASS kuler (25): ingen pakker -> ingen salve (0), ingenting fjernes (0, [])
 PASS kuler (25): tomt inventar (liste 0) -> ingen salve, ingen krasj (0, [])
 PASS kuler (25): pekeren FKULE (FCODE+25) = c_kuler, og skudd kaller den (ff 15) 
-PASS bare de to krokene, ny kode, konstanter og strenger endret 32735 byte
-resultat: 274/274 PASS
-ut /tmp/r26.exe 624dd25722c4905ba1f59e93e0500543ba1b0618a573a7f06607b0885c18f9fc
+PASS bare de to krokene, ny kode, konstanter og strenger endret 32744 byte
+resultat: 275/275 PASS
+ut /tmp/r26b.exe e04aab21eaddc229ae80de856e76f5a11444d2dd615a8c1add0b8d077c732a35
