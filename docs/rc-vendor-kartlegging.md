@@ -61,3 +61,7 @@ UKJENT: argumentene a/b/c til 0x8af360 og n2 til 0x8b5bf0 (krever avgrenset disa
 
 - Logg fra 24d-testen: laget 2, butikk 1, varer 0 -> 1 -> 2, nett 0. Varene kommer inn; vinduet i 24c var ikke butikken (ANTATT). Trykket nådde ikke c_tale med retur 0x64dead.
 - 24e: vendor.bin har nå de 6 første ulike returadressene til 0x62e980 for handleren (r[6][2] = adresse, antall). 259/259 PASS.
+
+## Krasj i Bayan (28.12)
+- Også med runde 23 (exe lik runde23, ZZ_RCVendor_1.wd ute av Mods): krasjer fortsatt, og sektoren lastes mange ganger. Siste krasj skrev ingen kanon_krasj.bin. Runde 24 er utelukket.
+- Neste: test_uten_mods.bat (alle Mods\*.wd til RCMusket_backup\mods_parkert) + vanlig TwoWorlds2.exe; legg_mods_tilbake.bat.
