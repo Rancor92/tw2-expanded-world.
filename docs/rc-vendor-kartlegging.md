@@ -158,3 +158,11 @@ UKJENT: argumentene a/b/c til 0x8af360 og n2 til 0x8b5bf0 (krever avgrenset disa
   - Hode `<7I6if`: m 'KAD2', n, T, vart, n0, tab (antall Tab-trykk), tprev, nb[6] (frames ved roret i gren 0 [0xdd5330], A [0xdd532c], B [0xdd5328], C [0xdd5514&&0xdd5538], D, og med [0xd71a48+modus*4]), best.
   - 4 bilder `<2I6f` (første ved roret, siste, før og etter største avstandshopp): T, flagg (bit 0–7 = 0xdd5330, 532c, 5328, C, 5324, 5314, 5318, 5334; 256 = a48, 512 = a70, 1024 = Tab, 2048 = ved roret, modus << 16), avstand² kamera 0xdd535c – mål 0xdd83dc, 0xdd82d0, 0xdd82e8, 0xdd8314, kamera z, mål z.
 - Emulator: 270/270 PASS. Ingen kameraverdi endres med piler eller Tab. Styring, avstigning og skudd er urørt. Angres med `angre_runde26e.bat`.
+
+## RCs skipskamera – kartlagt (28.12, ingen endringer)
+
+- RC (game.exe) har 12 kameraoppsett med 38 innstillinger hver: Normal, Armed, Pistol, PistolCrouch, Crouch, Climb, Idle, Overturn, MiniGame, CurrMiniGame, HitHardRagdoll og **Ship**. Skipet har altså ett kameraoppsett. I tillegg finnes vinkelgrenser for kanonsikting forover og til sidene (`camera.ShipFrontCannonAngleLimit*`, `camera.ShipLeftRightCannonAngleLimit*`, verdier ikke funnet).
+- Oppsettene ligger med 0xa0 byte mellomrom fra 0xf95d78. Ship-blokka ligger på 0xf96138. Standardverdier settes i koden 0x6a7a5b–0x6a9374, likt for alle oppsett: OffsetZ 15, OffsetX −4, OffsetXRun −1, MinAngleB −0,4, MaxAngleB 0,8, DefAngleB 0,2 (radianer), MaxZoom 23.
+- `Parameters\autoexecCommon.con` (startup og update0 er like) overstyrer for skipet: `camera.Ship.OffsetZ 25.0`, `camera.Ship.MaxZoom 20`, `camera.Ship.MinLevelBelowLookAtPosZ 0`.
+- Tolkning (ANTATT): et banekamera som ser på et punkt 25 enheter over skipet, litt til siden (X −4), 20 enheter unna, hellet ca. 11° ned (0,2 rad, mellom −23° og +46°). Det følger skipets retning og kan dreies med musa.
+- UKJENT: forholdet mellom RCs og TW2s måleenheter, og om AngleARelative/AngleBRelative betyr at kameraet følger skipets kurs.
