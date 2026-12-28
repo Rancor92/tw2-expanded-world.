@@ -7,7 +7,7 @@ changes, a few changed values) is in data/. No game content is part of the insta
 import json, os, time
 from .recipes import models, icon, par, hero_sm, small, sounds
 from . import exepatch, wd
-from .recipes import skiplyd
+from .recipes import skiplyd, ror
 
 WD_PATH = 'WDFiles\\Mods\\ZZ_RCMusket.wd'
 EXE_NAME = 'TwoWorlds2_RCMusket.exe'
@@ -92,6 +92,9 @@ def build(gf, data_dir, log=print, progress=lambda f: None):
     smt, act = hero_sm.make(get('tw2.hero_smt'), get('tw2.hero_act'), get('rc.hero_act'))
     root['Machines/hero.smt'] = smt
     root['ActionSets/HERO.act'] = hero_sm.flintlock_aim(act)
+    # RC ship helm (was ZZ_RCSkonnert_5.wd): helm states on the hero, RC's wheel animation
+    root['Machines/hero.smt'], root['ActionSets/HERO.act'] = ror.apply(root['Machines/hero.smt'], root['ActionSets/HERO.act'], get('rc.hero_act'))
+    root['Models/MOD/RC/ANI_CREW_WHEEL.chm'] = ror.chm(get('rc.crew_wheel_chm'))
     done('  hero animations')
 
     root['Particles/MOD/RC/musket_shot.prt'] = small.musket_shot_prt(get('rc.pistol_shoot_prt'), get('rc.musket_ball_prt'))

@@ -972,6 +972,12 @@
    "path": "\\SHIP_COLLISION_SHIP\\SHIP_COLLISION_SHIP_14.OGG",
    "sha256": "28501a2624007580c172aab63829c0d0e5cc28a4f819c03b4ea7844ce90895a7",
    "size": 18643
+  },
+  "rc.crew_wheel_chm": {
+   "game": "rc",
+   "path": "Models/SHIPS/CREW_WHEEL/ANI_CREW_WHEEL.chm",
+   "sha256": "2a89ee0fdada4df90cba3ee7390283cc02f5c833ed1874183574458e11c6a6a8",
+   "size": 137613
   }
  },
  "key": {
