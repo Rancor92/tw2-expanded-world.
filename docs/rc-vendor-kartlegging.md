@@ -141,3 +141,10 @@ UKJENT: argumentene a/b/c til 0x8af360 og n2 til 0x8b5bf0 (krever avgrenset disa
 - 26c: `RCMusket\kamera.bin` (104 byte, hvert 250. ms ved roret): kz og spillets kameraverdier før (f[0]) og etter (f[1]) at vi skriver: 0xdd8314, 0xdd82e8, fjær +0xc/+0x10, 0xdd82d8, 0xd71918, 0xd7191c, 0xd71758. cam.mount.zoom.max 0xd7191c settes nå også til kz ved roret (tilbake ved avstigning).
 - Runde 18s ubrukte HUD-felt (htex/hco/hl) i data er byttet med kameraloggen.
 - Emulator: 275/275 PASS. Angres med `angre_runde26c.bat`.
+
+## Runde 26d – kameraet helt ut ved roret, ingen zoom (28.12)
+
+- Kameraloggen fra 26c (329 poster) viste at alle spillets zoomverdier fulgte kz (0xdd8314, 0xdd82e8, fjær, min og begge maks = 151), men kameraet flyttet seg ikke. BEVIST at disse verdiene ikke styrer hvor skipskameraet står.
+- Kameraets plassering 0x4e4d8f regnes fra den målte avstanden `[esp+0x20]`, ikke fra den kappede `[esp+0x70]`. Det forklarer at Tab (kameraet starter på nytt, langt unna) gir et utzoomet kamera.
+- Rancor 14:29: dropp zoomen og la kameraet være helt ute. kz er nå skip.ini [kamera] avstand (350). Piltastene er av. Kamerastarten får `[esp+0x20]`, `[esp+0x70]` og `[esp+0x48]` = 350. `kamera.bin` teller kall til kroken (k1).
+- Emulator: 271/271 PASS. Angres med `angre_runde26d.bat`.

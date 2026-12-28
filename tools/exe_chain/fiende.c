@@ -596,10 +596,8 @@ static void kamera(int paa){ u32 T=now(); float dt=(T-D->kt)*0.001f; short (SC*k
     if(!D->kakt) D->kl.kmx1=GF(0xd7191c);   /* 26c: cam.mount.zoom.max (68) – den andre greina (0x4e47f9) kapper med den */
     kamlogg(0,paa);
     /* 26b: første gang ved roret tar kz spillets eget zoommål (0xdd8314); siden huskes kz, også når Tab setter skipet ut på nytt */
-    if(!D->kakt&&!D->kny){ float z=GF(0xdd8314); D->kz=z<KNAER?KNAER:z>D->kmax?D->kmax:z; D->kny=1; }
-    if(ks(D->kopp)&0x8000) D->kz-=D->kfart*dt;
-    if(ks(D->kned)&0x8000) D->kz+=D->kfart*dt;
-    D->kz=clamp(D->kz,KNAER,D->kmax); D->kakt=1; GF(0xd71918)=D->kz; GF(0xd71758)=D->kz;
+    /* 26d (Rancor 14:29: «droppe mulighet til å zoome, bare la det være helt zoomet ut»): kz = skip.ini [kamera] avstand (350), piltastene brukes ikke */
+    (void)ks; (void)dt; D->kz=D->kmax; D->kakt=1; GF(0xd71918)=D->kz; GF(0xd71758)=D->kz;
     GF(0xdd8314)=D->kz; GF(0xd7191c)=D->kz; kamlogg(1,paa);   /* 26b: spillets zoommål hver frame (0x4e6e9c: musehjulet legges til her, 0xdd82e8 glir mot det med 3/s og gir avstanden 0x4e6fe2) */ }
 /* 26 (Rancor 13:53: «piltast tar cam inn og ut. det har aldri fungert. når jeg trykka tab gikk cam ut»): kameraets avstand er den målte avstanden
    mellom kamera og mål (0x4e4d02), bare kappet ovenfra av maks (0x4e4d29, [esp+0x48] = BoatZoomMax) – derfor flyttet piltastene ingenting før
@@ -607,7 +605,7 @@ static void kamera(int paa){ u32 T=now(); float dt=(T-D->kt)*0.001f; short (SC*k
    ved roret settes både avstanden [esp+0x70] og maks [esp+0x48] til kz, så kameraet står der piltastene sier, også etter Tab.
    Første frame ved roret: kz = avstanden kameraet allerede har (slik det er når man går til roret). */
 T3 void c_kamz(float *m){ if(!D->kakt) return;
-    m[0]=D->kz; m[10]=D->kz; }
+    m[0]=D->kz; m[10]=D->kz; m[-10]=D->kz; D->kl.k1++; }   /* 26d: også [esp+0x20], som kameraets plassering 0x4e4d8f regnes fra; k1 = antall kall (logg) */
 __asm__(".section .t3,\"ax\",@progbits\n.globl camstub\ncamstub:\n pushal\n lea 0x68(%esp),%eax\n push %eax\n call c_kamz\n add $4,%esp\n popal\n movss 0x48(%esp),%xmm0\n jmp 0x4e4d2f\n.text\n");
 /* Runde 19 (Rancor 27.12: «bruke TW2s egne HUD-elementer: hestens stolpe viser kanonvinkelen, heltens helse viser skipets når man er i kontroll»).
    Runde 18 (RCs bredsidehjul tegnet selv) er tatt bort. Kroken 0x80ceeb i TW2s HUD-tegning (etter at verdiene er lest inn, før heltens helsekule)

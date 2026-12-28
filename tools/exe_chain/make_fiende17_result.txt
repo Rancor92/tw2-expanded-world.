@@ -25,7 +25,7 @@ PASS beholde-koden passer 136 byte
 PASS siste seksjon er .reloc, skrivbar, og bildet slutter på 0xf1c000 
 PASS heltens tilstandsmaskin: spillets egen kode foran 0x89bc80 (0x53a020) bruker +0x3f8 0x3f8
 PASS krok ved 0xb1cfd0: originalbyte 
-PASS C-koden passer 27104 byte
+PASS C-koden passer 26752 byte
 PASS C-områdene er ledige (0xf15300-0xf1bd00), og fiendedataene (FD, 0x2f4 byte brukt) slutter før 
 PASS dataene får plass (0xf3c000-0xf3d000) 3904 byte
 PASS C-del 2 (.t2) passer og området var ledig 2000 byte
@@ -43,7 +43,7 @@ PASS fiende-områdene er ledige (0xf14000-0xf15300)
 PASS terrengkoden passer 165 byte
 PASS 0xca46ec+0x28 = 0x7b0820 (deaktiver: grunn != 2 -> vt+0x90(1,0)), vt+0x20 = 0x7b9290 (oppdatering, ret uten argumenter) 
 PASS ingen overlapp med de nye områdene (deaktiver-stubb, beholde-kode, data) []
-PASS venstre klikk: salve 1-2-3 med 200 ms mellom (kuler etter frame: [1, 1, 2, 2, 3, 3]), lyd og røyk per kule, MIS_STONE/EXPLOSION_DLC [24, 51, 5, 3, 3, 3, 3, 0, 0, 2, 9, 3] 
+PASS venstre klikk: salve 1-2-3 med 200 ms mellom (kuler etter frame: [1, 1, 2, 2, 3, 3]), lyd og røyk per kule, MIS_STONE/EXPLOSION_DLC [12, 51, 5, 3, 3, 3, 3, 0, 0, 2, 9, 3] 
 PASS babord: munning for kanon 1, 2, 3 i rekkefølge, retning ut til venstre 5°, ortonormal [[2503.4, 2654.9, -139.5], [2501.7, 2735.5, -141.9], [2510.9, 2790.4, -138.8]]
 PASS fart: [0xddf6c8] = 900·2,54 under hver launch, tilbake til 7,0 etterpå [2286.0, 2286.0, 2286.0]
 PASS rekkevidde [m+0x1d4] = 20320 (8000·2,54), tyngde [bane+0x88] = 2489,2 (98·25,4) 20320 2489.20
@@ -109,7 +109,7 @@ PASS treffeffekten kommer på fiendeskipet (før: i feil sektor, 5120 unna) [497
 PASS munningen til dine skudd ligger ved skipet ditt i riktig sektor [5003, 5006, 4997]
 PASS senket: synker over 300 enheter og skyter ikke z -455
 PASS skadelag: festet til fiendeskipet, nivå 1 -> 3 i truffet sone, gammelt lag fjernes [('31', False), ('11', False), ('12', False), ('32', False), ('13', True), ('33', True)]
-PASS treff på babord/styrbord side gir soner på den siden kulene kom fra {'1', '3'}
+PASS treff på babord/styrbord side gir soner på den siden kulene kom fra {'3', '1'}
 PASS brann (4) og røyk etter hvert som HP faller, eksplosjon ved senking; brannen slukkes under vann og referansene slippes [('FX_RC_LANTERNE_LYS', True), ('FX_RC_LANTERNE_LYS', True), ('FX_RC_SKIP_BRANN1', False), ('FX_RC_SKIP_BRANN2', False), ('FX_RC_SKIP_ROYK', False), ('FX_RC_SKIP_BRANN1', False), ('FX_RC_SKIP_DOD', True), ('FX_RC_SKIP_BRANN2', False)]
 PASS referanser: hver fjernet effekt er sluppet én gang [2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 2, 1, 2, 1, 1, 2, 1, 1, 1]
 PASS treffeffekten på skipet er RCs treverk 
@@ -237,14 +237,10 @@ PASS sprut: en effekt som er brent ut festes på nytt, de andre står
 PASS sprut: står i fart 28 (mellom 20 og 35) 
 PASS sprut: tas bort under 20 
 PASS sprut: kommer ikke tilbake før over 35 
-PASS kamera ved roret: første gang tas spillets zoommål (250) (zoom.min = BoatZoomMax = 250), blikkhøyde 60 (250.0, 250.0, 60.0)
-PASS kamera (26): ved roret settes både avstand og maks til kz (55) (55.0, 55.0)
-PASS kamera (26): Tab/tilbakestilling (avstanden hopper til 900) -> kameraet holdes på kz = 55 (55.0, 55.0)
-PASS kamera (26): pilene virker på selve avstanden (avstand = maks = kz etter zoom) (135.0, 135.0, 135.0)
-PASS pil ned zoomer ut (250 enheter/s fra 55: ~215), pil opp zoomer inn; spillets zoommål 0xdd8314 følger 215 / 135
-PASS zoom inn stopper på 40 (26) 
-PASS går fra roret: spillets egne verdier tilbake (zoom.min 30, BoatZoomMax 100) (30.0, 100.0)
-PASS kamera (26b): tilbake ved roret etter Tab (spillets zoommål hoppet til 900) -> kz huskes (40), zoommålet settes tilbake 40.0
+PASS kamera (26d): ved roret helt zoomet ut: zoom.min = mount.zoom.max = BoatZoomMax = zoommålet = 350, blikkhøyde 60 [350.0, 350.0, 350.0, 350.0]
+PASS kamera (26d): kamerastarten (0x4e4d29) får avstand [esp+0x70], maks [esp+0x48] og plasseringsavstand [esp+0x20] = 350 (350.0, 350.0, 350.0)
+PASS kamera (26d): piltastene endrer ingenting 
+PASS går fra roret: spillets egne verdier tilbake (zoom.min 30, mount.zoom.max 68, BoatZoomMax 100) (30.0, 68.0, 100.0)
 PASS originalen: BoatZoomMax 100, AddZOnBoat 48 
 PASS HUD ved roret (runde 22): helsekula urørt (heltens helse), hestestolpen = kanonvinkel 10 av 0-20 = 50 % [0, 300, 250, 77, 80, 0, 100, 0, 0, 0, 0, 250, 66, 40, 0, 50]
 PASS HUD: laveste vinkel gir 1 % (så stolpen tegnes), høyeste 100 % (1, 100)
@@ -283,6 +279,6 @@ PASS kuler (25): 1 kule igjen -> neste pakke tas (1, [('fjern', 202430544, 900, 
 PASS kuler (25): ingen pakker -> ingen salve (0), ingenting fjernes (0, [])
 PASS kuler (25): tomt inventar (liste 0) -> ingen salve, ingen krasj (0, [])
 PASS kuler (25): pekeren FKULE (FCODE+25) = c_kuler, og skudd kaller den (ff 15) 
-PASS bare de to krokene, ny kode, konstanter og strenger endret 32989 byte
-resultat: 275/275 PASS
-ut /tmp/r26c.exe 4f2e4064058addfbd213abc3127ed91567b35f4d5696a049c79b8e066227083d
+PASS bare de to krokene, ny kode, konstanter og strenger endret 32673 byte
+resultat: 271/271 PASS
+ut /tmp/r26d.exe a6fa239ca3c7409a40d1952f8a96248dae3b9b3c83553d0e7c0fb656742680d2
