@@ -2645,7 +2645,7 @@ def create16(q, navn):
 sl16 = Slag((3000, 2500), (3700, 2500)); fset(sl16, sj=0); kjor(sl16, 0.2)
 o16, d16, b16 = create16(sl16, b'RC_SHIP_VENDOR')
 check('vendor: Create RC_SHIP_VENDOR -> objektet returneres, stakken som ret 0x1c (8 arg + retur + 7 arg)', o16 and d16 == 4 * 8 + 4 + 0x1c and sl16.laget[-1][1] == b'RC_SHIP_VENDOR', str((hex(o16), d16)))
-check('vendor (24g): butikk med butikktype 50 (50,1,1), ingen AddObjectToShop, butikken åpnes, og han merkes som samtaleenhet (0x8b26e0(unit, 0))', b16 == [('lag', o16, 50, 1, 1), ('apne', o16, 1), ('samtale', o16, 0)], str(b16))
+check('vendor (24h): butikktype 50 (50,1,1), RC_CANNONBALL x300 og RC_CREW x20 legges inn, butikken åpnes, samtaleenhet (0x8b26e0(unit, 0))', b16 == [('lag', o16, 50, 1, 1), ('vare', o16, 'RC_CANNONBALL', 0, 300), ('vare', o16, 'RC_CREW', 0, 20), ('apne', o16, 1), ('samtale', o16, 0)], str(b16))
 o16b, d16b, b16b = create16(sl16, b'RC_SKONNERT_01')
 check('vendor: Create av noe annet (RC_SKONNERT_01) gir ingen butikk og samme retur', o16b and d16b == d16 and b16b == [], str(b16b))
 sl16.w(o16 + 0xc, rdu(sl16.mu, o16 + 0xc)); n16 = len(sl16.butikk); sl16.mu.reg_write(UC_X86_REG_EAX, 0)

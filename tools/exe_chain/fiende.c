@@ -647,6 +647,10 @@ T3 void c_vend(char *o){ int id,h,kk;
     D->vl.m=0x444e4556; D->vl.laget++; D->vl.butikk=P(o,0x198)?1:0; D->vl.v0=D->vl.v1=D->vl.v2=-1;
     if(!P(o,0x198)){ stegfil(&D->vl,1,VLF,sizeof(D->vl)); return; }
     D->vl.v0=I(P(o,0x198),8);
+    /* 24h (Rancor 01:46: «nå hadde han items, men bare attribute crystals»): butikktypen gir pris/antall per pristype (0x53f940 slår opp hver vare
+       i +0x28-lista i typens tabell), men varene må fortsatt legges inn. Krystallene er PRICETYPE1 (pristype 37). */
+    ((void(SC*)(char*,const char*,int,int))0x8b5bf0)(o,VN1,0,ini(kk,VS0,VS1,300));
+    ((void(SC*)(char*,const char*,int,int))0x8b5bf0)(o,VN2,0,ini(kk,VS0,VS2,20));
     D->vl.v1=(int)P(P(o,0x198),0x54); D->vl.v2=I(P(o,0x198),0x2c); D->vl.nett=G(0xddc6f4)?1+(G(0xdd4aa8)?2:0)+(I((char*)G(0xddc6f4),0xbc)?4:0):0;
     ((void(SC*)(char*,int))0x8af530)(o,1);
     /* 24b (Rancor 00:20: «ship vendor kan ikke samhandles med»): som byens handelsmenn (0x6069a0) merkes han som samtaleenhet, verdi 0 (ec.SetIsDialogUnit -> 0x8b26e0 -> unit+0x360) */
