@@ -6,5 +6,6 @@ RC_CREW ['EQ\\TOOLS\\SCROLL.vdf'] pris 60 pristype 66 SP
 SP_RC_SHIP_01 [] pris - pristype - SP [16385, 50, 0, 100, 10, 0, 0]
 SP_RC_SHIP_02 [] pris - pristype - SP [16385, 50, 65, 100, 15, 100, 200]
 SP_RC_SHIP_03 [] pris - pristype - SP [16385, 50, 66, 100, 15, 5, 10]
+SP_RC_SHIP_04 [] pris - pristype - SP [16385, 50, 38, 100, 15, 3, 5]
 kanonkule-hjørner 163
-/mnt/user-data/outputs/vendor3/ZZ_RCVendor_1.wd 6133760 [('Parameters\\ZZ_RCVendor.par', 2406), ('Language\\GAME_DATA_RCVENDOR.lan', 146), ('Models\\MOD\\RC\\CANNONBALL.vdf', 8466), ('Textures\\CANNON_02.DDS', 2796344), ('Textures\\CANNON_02_BUMP.DDS', 5592560)]
+/mnt/user-data/outputs/vendor4/ZZ_RCVendor_1.wd 6133760 [('Parameters\\ZZ_RCVendor.par', 2454), ('Language\\GAME_DATA_RCVENDOR.lan', 146), ('Models\\MOD\\RC\\CANNONBALL.vdf', 8466), ('Textures\\CANNON_02.DDS', 2796344), ('Textures\\CANNON_02_BUMP.DDS', 5592560)]

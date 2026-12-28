@@ -86,3 +86,6 @@ UKJENT: argumentene a/b/c til 0x8af360 og n2 til 0x8b5bf0 (krever avgrenset disa
 
 - Klassene SHOPKEEPER_01-16/MERCHANT/NPC_TRADER har ingen butikktype i klassen (forskjell: modell, penger, felt 9/25-28/44). Butikktypen settes per plassering.
 - 24k: butikktypen fra skip.ini [handel] butikktype (standard 50); satt til 11 (55 SP-grupper) for å teste om handleren får vanlige varer. 260/260 PASS.
+
+- 24k-test: med butikktype 11 hadde handleren «masse varer». BEVIST: handleren (Create + 0x8af360 + 0x53f940(1) + space-kroken) virker som en ekte handelsmann.
+- 24l: SP_RC_SHIP_04 = dirker (pristype 38) i butikktype 50 som kontroll, skip.ini butikktype=50. Dirker men ikke kanonkuler = gjenstander fra egne par-filer er ikke med i samlingen.
