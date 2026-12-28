@@ -7,11 +7,12 @@ changes, a few changed values) is in data/. No game content is part of the insta
 import json, os, time
 from .recipes import models, icon, par, hero_sm, small, sounds
 from . import exepatch, wd
-from .recipes import skiplyd, ror, pirat
+from .recipes import skiplyd, ror, pirat, vendor
 
 WD_PATH = 'WDFiles\\Mods\\ZZ_RCMusket.wd'
 PIRAT_WD = 'WDFiles\\Mods\\ZZ_RCPirat_1.wd'
-OWN_WDS = {WD_PATH, PIRAT_WD}   # archives the installer packs (values in the output are file lists)
+VENDOR_WD = 'WDFiles\\Mods\\ZZ_RCVendor_1.wd'
+OWN_WDS = {WD_PATH, PIRAT_WD, VENDOR_WD}   # archives the installer packs (values in the output are file lists)
 EXE_NAME = 'TwoWorlds2_RCMusket.exe'
 
 # files copied unchanged from the games: archive path in the mod wd <- sources.json key
@@ -57,7 +58,7 @@ def _data(data_dir, name):
 def build(gf, data_dir, log=print, progress=lambda f: None):
     get = gf.get
     root = {}
-    steps = 11
+    steps = 12
     step = [0]
 
     def done(msg):
@@ -106,6 +107,12 @@ def build(gf, data_dir, log=print, progress=lambda f: None):
                      musket_hero_act, get('rc.human_act'), get('tw2.sm_human_new'), moc)
     done('  pirates')
 
+    # ship vendor, cannonballs and crew contracts (was ZZ_RCVendor_1.wd). NB: the hand-installed pack cloned the vendor NPC from
+    # World Merge's TwoWorlds.par; here it comes from the game's own (same objects, NPC stats as the game's NPC_TRADER_01)
+    vend = vendor.make(get('tw2.par_base'), pir['Language\\GAME_DATA_RCPIRAT.lan'], get('rc.cannonball_vdf'), get('rc.cannon_02_dds'),
+                       get('rc.cannon_02_bump_dds'), get('rc.ship_icon_dds'), get('rc.boarding_dds'), data_dir)
+    done('  ship vendor')
+
     root['Particles/MOD/RC/musket_shot.prt'] = small.musket_shot_prt(get('rc.pistol_shoot_prt'), get('rc.musket_ball_prt'))
     patches = json.loads(_data(data_dir, 'crit_patches.json'))
     for name, runs in patches.items():
@@ -150,5 +157,6 @@ def build(gf, data_dir, log=print, progress=lambda f: None):
     files = sorted((p.replace('/', '\\'), b) for p, b in root.items())
     out[WD_PATH] = files   # packed by the installer straight to disk
     out[PIRAT_WD] = sorted(pir.items())   # own archive, as when installed by hand (own .par)
+    out[VENDOR_WD] = vend
     done('  %d files for the mod archive' % len(files))
     return out

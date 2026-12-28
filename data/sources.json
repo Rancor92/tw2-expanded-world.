@@ -1032,6 +1032,36 @@
    "path": "Models/MOCAP/RAVENSCRY/MUSKET/N_MUSKET_RUN.chm",
    "sha256": "77daba25d5cfd5d42e3acf21a16b99b711513b09a6a3fb27abd8174ddbe3c801",
    "size": 24316
+  },
+  "rc.cannonball_vdf": {
+   "game": "rc",
+   "path": "Models/SHIPS/PARTS/CANNONBALL.vdf",
+   "sha256": "57926475c62f82dd3b4bd5bebaf3f5e0b2b371c5d2262205f9956416d3e9dfe1",
+   "size": 8466
+  },
+  "rc.cannon_02_dds": {
+   "game": "rc",
+   "path": "Textures/CANNON_02.DDS",
+   "sha256": "5a1426f7282d85f8814a403dbb40c49642258034c4b09be71cb1b7278523ce57",
+   "size": 2796344
+  },
+  "rc.cannon_02_bump_dds": {
+   "game": "rc",
+   "path": "Textures/CANNON_02_BUMP.DDS",
+   "sha256": "05583d1b264c685ade95f0a29211dcf0a082f2327957d723d2ba54de3601a01e",
+   "size": 5592560
+  },
+  "rc.ship_icon_dds": {
+   "game": "rc",
+   "path": "Textures/PARTICLES/INTERFACE/ship_icon.dds",
+   "sha256": "a3fee8e2a36f635016bff90f9ac04dbeed6eea5b8316d0496355b001b27133b9",
+   "size": 1398256
+  },
+  "rc.boarding_dds": {
+   "game": "rc",
+   "path": "Textures/PARTICLES/INTERFACE/BOARDING.dds",
+   "sha256": "8f0f54f385bbded38aac57fa242349034665035cae3b809419d02722c40a1ecc",
+   "size": 1048704
   }
  },
  "key": {
