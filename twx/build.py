@@ -7,9 +7,11 @@ changes, a few changed values) is in data/. No game content is part of the insta
 import json, os, time
 from .recipes import models, icon, par, hero_sm, small, sounds
 from . import exepatch, wd
-from .recipes import skiplyd, ror
+from .recipes import skiplyd, ror, pirat
 
 WD_PATH = 'WDFiles\\Mods\\ZZ_RCMusket.wd'
+PIRAT_WD = 'WDFiles\\Mods\\ZZ_RCPirat_1.wd'
+OWN_WDS = {WD_PATH, PIRAT_WD}   # archives the installer packs (values in the output are file lists)
 EXE_NAME = 'TwoWorlds2_RCMusket.exe'
 
 # files copied unchanged from the games: archive path in the mod wd <- sources.json key
@@ -55,7 +57,7 @@ def _data(data_dir, name):
 def build(gf, data_dir, log=print, progress=lambda f: None):
     get = gf.get
     root = {}
-    steps = 10
+    steps = 11
     step = [0]
 
     def done(msg):
@@ -92,10 +94,17 @@ def build(gf, data_dir, log=print, progress=lambda f: None):
     smt, act = hero_sm.make(get('tw2.hero_smt'), get('tw2.hero_act'), get('rc.hero_act'))
     root['Machines/hero.smt'] = smt
     root['ActionSets/HERO.act'] = hero_sm.flintlock_aim(act)
+    musket_hero_act = root['ActionSets/HERO.act']
     # RC ship helm (was ZZ_RCSkonnert_5.wd): helm states on the hero, RC's wheel animation
     root['Machines/hero.smt'], root['ActionSets/HERO.act'] = ror.apply(root['Machines/hero.smt'], root['ActionSets/HERO.act'], get('rc.hero_act'))
     root['Models/MOD/RC/ANI_CREW_WHEEL.chm'] = ror.chm(get('rc.crew_wheel_chm'))
     done('  hero animations')
+
+    # pirate musketeers (was ZZ_RCPirat_1.wd): RC_PIRAT_MUSKETT_01/_02, their musket and action set
+    moc = {n: get('rc.musket_mocap.' + n) for n in ('MUSKET_SHOOT', 'MUSKET_TIGHTENED_1', 'MUSKET_SHOOT_1_R', 'N_MUSKET_WALK', 'N_MUSKET_RUN')}
+    pir = pirat.make(root['Parameters/ZZ_RCMusket.par'], root['Language/GAME_DATA_RCMUSKET.lan'], get('tw2.par_u20'), get('tw2.human_act'),
+                     musket_hero_act, get('rc.human_act'), get('tw2.sm_human_new'), moc)
+    done('  pirates')
 
     root['Particles/MOD/RC/musket_shot.prt'] = small.musket_shot_prt(get('rc.pistol_shoot_prt'), get('rc.musket_ball_prt'))
     patches = json.loads(_data(data_dir, 'crit_patches.json'))
@@ -140,5 +149,6 @@ def build(gf, data_dir, log=print, progress=lambda f: None):
     root['RCMusket_build.txt'] = stamp + os.urandom(1500)
     files = sorted((p.replace('/', '\\'), b) for p, b in root.items())
     out[WD_PATH] = files   # packed by the installer straight to disk
+    out[PIRAT_WD] = sorted(pir.items())   # own archive, as when installed by hand (own .par)
     done('  %d files for the mod archive' % len(files))
     return out

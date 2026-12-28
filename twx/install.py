@@ -4,7 +4,7 @@ Every file the installer writes is recorded in <TW2>\\RCMusket\\install.json (pa
 removes exactly those files and nothing else. The original game files are never changed."""
 import hashlib, json, os, subprocess, sys, time
 from . import wd
-from .build import WD_PATH, EXE_NAME
+from .build import WD_PATH, EXE_NAME, OWN_WDS
 
 RECORD = 'RCMusket\\install.json'
 SHORTCUT = 'Two Worlds II - Expanded World.lnk'
@@ -27,7 +27,7 @@ def other_mods(tw2):
     mods = os.path.join(tw2, 'WDFiles', 'Mods')
     if os.path.isdir(mods):
         out += [os.path.join('WDFiles', 'Mods', f) for f in os.listdir(mods)
-                if f.lower().endswith('.wd') and f.lower() != 'zz_rcmusket.wd']
+                if f.lower().endswith('.wd') and ('WDFiles\\Mods\\' + f).lower() not in {w.lower() for w in OWN_WDS}]
     known = {'graphics.wd', 'levels.wd', 'physx.wd', 'startup.wd', 'editor.wd', 'language.wd'}
     wdf = os.path.join(tw2, 'WDFiles')
     if os.path.isdir(wdf):
@@ -50,7 +50,7 @@ def install(tw2, outputs, version, log=print):
     rec = {'version': version, 'time': time.strftime('%Y-%m-%d %H:%M:%S'), 'files': {}}
     for rel, data in outputs.items():
         path = _p(tw2, rel)
-        if rel == WD_PATH:
+        if rel in OWN_WDS:
             os.makedirs(os.path.dirname(path), exist_ok=True)
             wd.pack(data, path)
             data = open(path, 'rb').read()

@@ -978,6 +978,60 @@
    "path": "Models/SHIPS/CREW_WHEEL/ANI_CREW_WHEEL.chm",
    "sha256": "2a89ee0fdada4df90cba3ee7390283cc02f5c833ed1874183574458e11c6a6a8",
    "size": 137613
+  },
+  "tw2.par_u20": {
+   "game": "tw2",
+   "path": "Parameters/TwoWorlds.par",
+   "sha256": "71162e3cac2530f08a355ae0fd24609291f01902ea591bec05486c323b2c8183",
+   "size": 988341
+  },
+  "tw2.human_act": {
+   "game": "tw2",
+   "path": "ActionSets/HUMAN.act",
+   "sha256": "04a935c753b556eb86a8111418d7b97a977969841053fe856bdc0cfc015f87be",
+   "size": 670953
+  },
+  "tw2.sm_human_new": {
+   "game": "tw2",
+   "path": "Machines/SM_HUMAN_NEW.smt",
+   "sha256": "20bd64437671a4be1a22cec285eecc9049dc3eaeebed1642ec3ac0d5993dbbeb",
+   "size": 233860
+  },
+  "rc.human_act": {
+   "game": "rc",
+   "path": "ActionSets/HUMAN.act",
+   "sha256": "409905edac87681b50e96d9d2b10861a45de15262b923ef7fe8519ad5311e2bd",
+   "size": 1050731
+  },
+  "rc.musket_mocap.MUSKET_SHOOT": {
+   "game": "rc",
+   "path": "Models/MOCAP/RAVENSCRY/MUSKET/MUSKET_SHOOT.chm",
+   "sha256": "acfc0950b43be007d4e7d74f0f89074cf18003f8331caa04a25cabe39c3f8120",
+   "size": 33737
+  },
+  "rc.musket_mocap.MUSKET_TIGHTENED_1": {
+   "game": "rc",
+   "path": "Models/MOCAP/RAVENSCRY/MUSKET/MUSKET_TIGHTENED_1.chm",
+   "sha256": "09b6768db97b33072c28f788b227b93b468c6190eb9ddcea505cff2266956577",
+   "size": 22110
+  },
+  "rc.musket_mocap.MUSKET_SHOOT_1_R": {
+   "game": "rc",
+   "path": "Models/MOCAP/RAVENSCRY/MUSKET/MUSKET_SHOOT_1_R.chm",
+   "sha256": "684b040d4746de0f8bc6608c9ab36ce03d25f4696e838bb6d2217d77a94a52e6",
+   "size": 68036
+  },
+  "rc.musket_mocap.N_MUSKET_WALK": {
+   "game": "rc",
+   "path": "Models/MOCAP/RAVENSCRY/MUSKET/N_MUSKET_WALK.chm",
+   "sha256": "119c3f858b31c03d4ba3c4a271febda9ddc4ccf60e4de69a422abdaf43c08c7c",
+   "size": 33156
+  },
+  "rc.musket_mocap.N_MUSKET_RUN": {
+   "game": "rc",
+   "path": "Models/MOCAP/RAVENSCRY/MUSKET/N_MUSKET_RUN.chm",
+   "sha256": "77daba25d5cfd5d42e3acf21a16b99b711513b09a6a3fb27abd8174ddbe3c801",
+   "size": 24316
   }
  },
  "key": {
