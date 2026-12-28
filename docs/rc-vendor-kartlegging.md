@@ -83,3 +83,6 @@ UKJENT: argumentene a/b/c til 0x8af360 og n2 til 0x8b5bf0 (krever avgrenset disa
 - 24i-test: fortsatt bare krystaller. Logg: 2 varer (shop+8), 4 i typelista (shop+0x2c), typedef funnet.
 - World Merge (Downloads\Worldmerge_1.4a_setup.exe, pakket ut med innoextract, ikke kjørt): samme TwoWorlds2Shops.eco og SP-poster som originalen. Handelsmennene (SHOPKEEPER_xx) er plassert i nivåfilene (.lnd) med editoren.
 - 24j: pristype 65/66 i stedet for 91/92 (bare vendor-pakka). ANTATT: hyllene fylles fra en samling per pristype som ikke tar med pristyper over 90.
+
+- Klassene SHOPKEEPER_01-16/MERCHANT/NPC_TRADER har ingen butikktype i klassen (forskjell: modell, penger, felt 9/25-28/44). Butikktypen settes per plassering.
+- 24k: butikktypen fra skip.ini [handel] butikktype (standard 50); satt til 11 (55 SP-grupper) for å teste om handleren får vanlige varer. 260/260 PASS.

@@ -636,14 +636,15 @@ __asm__(".section .t3,\"ax\",@progbits\n.globl avstub\navstub:\n push %ecx\n cal
    0x8b5bf0(unit, navn, 0, antall) for hver vare (som ec.AddObjectToShop), og 0x8af530(unit,1) (som ec.EnableShop 1).
    Antall fra skip.ini [handel] kanonkuler (300) og mannskap (20). */
 static const char VN0[] T3D="RC_SHIP_VENDOR"; static const char VN1[] T3D="RC_CANNONBALL"; static const char VN2[] T3D="RC_CREW";
-static const char VS0[] T3D="handel"; static const char VLF[] T3D="RCMusket\\vendor.bin"; static const char VS1[] T3D="kanonkuler"; static const char VS2[] T3D="mannskap";
+static const char VS0[] T3D="handel"; static const char VLF[] T3D="RCMusket\\vendor.bin"; static const char VBT[] T3D="butikktype"; static const char VS1[] T3D="kanonkuler"; static const char VS2[] T3D="mannskap";
 T3 void c_vend(char *o){ int id,h,kk;
     if(!o) return;
     id=((int(*)(const char*))LOOKUP)(VN0); if(id<=0||I(o,0xc)!=id||P(o,0x198)) return;
     h=((int(SC*)(const char*))G(GMH))((const char*)S_K32); kk=h?((int(SC*)(int,const char*))G(GPA))(h,(const char*)S_GPPI):0;
     /* 24g (Rancor 01:18: «samme class, ulike item tables»): butikktype 50 = SP_RC_SHIP_* i ZZ_RCVendor_1.wd (kanonkuler pristype 91, mannskap 92).
        Varene fylles av spillet selv ut fra varetabellen (0x5419b0 -> 0x53f940); ingen AddObjectToShop lenger. */
-    ((void(SC*)(char*,int,int,int))0x8af360)(o,50,1,1);
+    /* 24k (Rancor 12:28: «lage en vanlig trader og bestemme varene»): butikktypen fra skip.ini [handel] butikktype (50 = vår SP_RC_SHIP_*); spillets egne typer (f.eks. 0, 4, 6, 23) for å teste handleren med vanlige varer. */
+    ((void(SC*)(char*,int,int,int))0x8af360)(o,ini(kk,VS0,VBT,50),1,1);
     D->vl.m=0x444e4556; D->vl.laget++; D->vl.butikk=P(o,0x198)?1:0; D->vl.v0=D->vl.v1=D->vl.v2=-1;
     if(!P(o,0x198)){ stegfil(&D->vl,1,VLF,sizeof(D->vl)); return; }
     D->vl.v0=I(P(o,0x198),8);
