@@ -79,5 +79,7 @@ Hver runde har en `angre_rundeNN.bat` i spillmappa. Den flytter de nye filene ti
 
 ## Senere
 
+- Små ikoner i inventaret (oppdaget 28.12, trolig der før vendor-arbeidet). Ikke vendor-pakka og ikke exe-en (testet: like små uten ZZ_RCVendor_1.wd og med original TwoWorlds2_DX10.exe). Ingen endrede filer i WDFiles/parameters. Gjenstår: spillets innstillinger utenfor spillmappa, oppløsning eller Windows-skalering. Lagt til side etter Rancors ønske.
+
 - Faste steder og props i uferdige områder, så nye quester (`.qtx`) og en fast handler i en havn med ekte dialog.
 - Raven's Cry: open world med fri seiling mellom øyene. Krasjfiksen for RC: `docs/rc-krasjfiks.md`.
