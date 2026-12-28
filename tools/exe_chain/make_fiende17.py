@@ -2020,7 +2020,8 @@ class Slag:
         def vare(): s.butikk.append(('vare', S(0), cstr(mu, S(1)).decode(), S(2), S(3)))
         def apne(): s.butikk.append(('apne', S(0), S(1)))
         def samtale(): s.butikk.append(('samtale', S(0), S(1)))
-        for a_, n_, cb_ in ((0x8af360, 16, lagbutikk), (0x8b5bf0, 16, vare), (0x8af530, 8, apne), (0x8b26e0, 8, samtale), (0x85fa50, 12, lambda: s.butikk.append(('dialog', S(0), S(1), S(2))))):
+        def pris(): s.butikk.append(('pris', mu.reg_read(UC_X86_REG_ECX), S(0)))
+        for a_, n_, cb_ in ((0x8af360, 16, lagbutikk), (0x8b5bf0, 16, vare), (0x8af530, 8, apne), (0x8b26e0, 8, samtale), (0x85fa50, 12, lambda: s.butikk.append(('dialog', S(0), S(1), S(2)))), (0x53f940, 4, pris)):
             f_ = native(n_, cb_); mu.mem_write(a_, b'\xe9' + struct.pack('<i', f_ - (a_ + 5)))
         s.tin = []
         f_ = native(4, lambda: s.tin.append((s.t, ecx(), S(0)))); mu.mem_write(0x7079c0, b'\xe9' + struct.pack('<i', f_ - (0x7079c0 + 5)))   # 21b: tining av båten (tas opp)
@@ -2645,7 +2646,7 @@ def create16(q, navn):
 sl16 = Slag((3000, 2500), (3700, 2500)); fset(sl16, sj=0); kjor(sl16, 0.2)
 o16, d16, b16 = create16(sl16, b'RC_SHIP_VENDOR')
 check('vendor: Create RC_SHIP_VENDOR -> objektet returneres, stakken som ret 0x1c (8 arg + retur + 7 arg)', o16 and d16 == 4 * 8 + 4 + 0x1c and sl16.laget[-1][1] == b'RC_SHIP_VENDOR', str((hex(o16), d16)))
-check('vendor (24h): butikktype 50 (50,1,1), RC_CANNONBALL x300 og RC_CREW x20 legges inn, butikken åpnes, samtaleenhet (0x8b26e0(unit, 0))', b16 == [('lag', o16, 50, 1, 1), ('vare', o16, 'RC_CANNONBALL', 0, 300), ('vare', o16, 'RC_CREW', 0, 20), ('apne', o16, 1), ('samtale', o16, 0)], str(b16))
+check('vendor (24i): butikktype 50 (50,1,1), RC_CANNONBALL x300 og RC_CREW x20 legges inn, pris/antall settes på nytt (shop->0x53f940(1)), butikken åpnes, samtaleenhet (0x8b26e0(unit, 0))', b16 == [('lag', o16, 50, 1, 1), ('vare', o16, 'RC_CANNONBALL', 0, 300), ('vare', o16, 'RC_CREW', 0, 20), ('pris', rdu(sl16.mu, o16 + 0x198), 1), ('apne', o16, 1), ('samtale', o16, 0)], str(b16))
 o16b, d16b, b16b = create16(sl16, b'RC_SKONNERT_01')
 check('vendor: Create av noe annet (RC_SKONNERT_01) gir ingen butikk og samme retur', o16b and d16b == d16 and b16b == [], str(b16b))
 sl16.w(o16 + 0xc, rdu(sl16.mu, o16 + 0xc)); n16 = len(sl16.butikk); sl16.mu.reg_write(UC_X86_REG_EAX, 0)

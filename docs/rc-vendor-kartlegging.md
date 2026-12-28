@@ -76,3 +76,6 @@ UKJENT: argumentene a/b/c til 0x8af360 og n2 til 0x8b5bf0 (krever avgrenset disa
 
 - 24g-test: butikken hadde bare attributtkrystaller (pristype 37 = PRICETYPE1 [0x8001, 37, 1, 0, 0], ANTATT lagt i alle butikker).
 - 24h: butikktype 50 + AddObjectToShop for RC_CANNONBALL/RC_CREW igjen. ANTATT: 0x53f940 slår opp hver innlagt vare (+0x28-lista) i typens tabell; uten innlagte varer bare PRICETYPE-varene. 260/260 PASS.
+
+- 24h-test: fortsatt bare krystaller. Logg: type 50 funnet (typedef 0x360f97c0), 2 varer i butikklista, nett 0.
+- 24i: etter AddObjectToShop kalles shop->0x53f940(1), som når en butikk lastes fra lagring (0x540f6d). ANTATT: pris/antall settes bare av 0x53f940, og konstruktøren kjørte den før varene var lagt inn. 260/260 PASS.
