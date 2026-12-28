@@ -32,7 +32,7 @@ typedef struct { char *sek; int init; u32 tprev; u32 seed; char *own[NO]; int no
                  int f_init,f_sj,f_maks,f_pause,f_fjern,f_avst; char *fsek; u32 ft; char *sp[4]; struct { u32 m; int n; int r[16][6]; } fl;
                  char *sfx[NKS][4]; int idsp[4], spon[NKS]; u32 snext[NKS][4]; int sint, c_senk, c_senkpaa, c_ksperr, c_kro; u32 tkamp; int nsperr, nvend, ntale; struct { int m, laget, butikk, v0, v1, v2, nett, n, ntale, vare; u32 ra, t; int sp; } vl;
                  float kz,kmax,kmin0,kbmax0; int kin,kopp,kned,kfart,kakt; u32 kt;
-                 int hinit,hpaa,hx,hy,hsk; char *htex[2]; int hn; struct { int a,b,c,d,e,f,g,h; } hco[5]; struct { u32 m; int n,hud[4],r2d8[4],r2fc[4],r0[4],tex[4]; } hl; int kinit, kpaa, kside, kpakke, kb, kpk, ktom, kskudd, khud, kny; } Data;
+                 int hinit,hpaa,hx,hy,hsk; struct { u32 m,n,T; int paa,kakt,k1,k2,kin; float kz,kmx1,f[2][8]; } kl;   /* 26c: kameralogg (erstatter runde 18s ubrukte HUD-felt) */ int kinit, kpaa, kside, kpakke, kb, kpk, ktom, kskudd, khud, kny; } Data;
 #define D ((Data*)DATA)
 #define KNAER 40.0f   /* 26: nærmeste kameraavstand ved roret */
 
@@ -582,15 +582,25 @@ T3 static void sprut(char *b,int i){ char *a=P(b,0x178); float v_[4],*v,s; int k
         if(D->idsp[k]>0&&!lever(&D->sfx[i][k])&&(int)(T-D->snext[i][k])>=0){ D->sfx[i][k]=fest(D->idsp[k],b,SPP[k][0],SPP[k][1],SPP[k][2]); D->snext[i][k]=T+D->sint; } } }
 /* Runde 17b (Rancor 27.12: «musehjulet setter vinkel på kanon nå; piltastene opp og ned til kamerazoom»): ved roret på et RC-skip låses TW2s båtzoom
    (cam.mount.zoom.min 0xd71918 = interface.Camera.BoatZoomMax 0xd71758 = kz), og piltastene flytter kz (fart enheter/s, 60..avstand). Ellers tilbake til spillets verdier. */
+/* 26c (Rancor 14:15: «zoom med piler funka fortsatt ikke»): RCMusket\\kamera.bin hvert 250. ms ved roret: spillets kameraverdier før (f[0]) og etter (f[1]) at vi skriver.
+   f = zoommål 0xdd8314, glidende 0xdd82e8, fjær 0xdd85b8 +0xc og +0x10, 0xdd82d8, zoom.min 0xd71918, mount.zoom.max 0xd7191c, BoatZoomMax 0xd71758. */
+static const int KLA[8] T3D={0xdd8314,0xdd82e8,0xdd85c4,0xdd85c8,0xdd82d8,0xd71918,0xd7191c,0xd71758}; static const char KLF[] T3D="RCMusket\\kamera.bin";
+T3 void kamlogg(int etter,int paa){ int i; u32 T=now();
+    for(i=0;i<8;i++) D->kl.f[etter][i]=GF(KLA[i]);
+    if(!etter||T-D->kl.T<250) return;
+    D->kl.T=T; D->kl.m=0x4d414b43; D->kl.n++; D->kl.paa=paa; D->kl.kz=D->kz;
+    stegfil(&D->kl,1,KLF,sizeof(D->kl)); }
 static void kamera(int paa){ u32 T=now(); float dt=(T-D->kt)*0.001f; short (SC*ks)(int)=(short(SC*)(int))G(GAKS);
     D->kt=T; if(!D->kin) return; if(dt>0.1f||dt<0) dt=0;
-    if(!paa){ if(D->kakt){ D->kakt=0; GF(0xd71918)=D->kmin0; GF(0xd71758)=D->kbmax0; } return; }
+    if(!paa){ if(D->kakt){ D->kakt=0; GF(0xd71918)=D->kmin0; GF(0xd71758)=D->kbmax0; GF(0xd7191c)=D->kl.kmx1; } return; }
+    if(!D->kakt) D->kl.kmx1=GF(0xd7191c);   /* 26c: cam.mount.zoom.max (68) – den andre greina (0x4e47f9) kapper med den */
+    kamlogg(0,paa);
     /* 26b: første gang ved roret tar kz spillets eget zoommål (0xdd8314); siden huskes kz, også når Tab setter skipet ut på nytt */
     if(!D->kakt&&!D->kny){ float z=GF(0xdd8314); D->kz=z<KNAER?KNAER:z>D->kmax?D->kmax:z; D->kny=1; }
     if(ks(D->kopp)&0x8000) D->kz-=D->kfart*dt;
     if(ks(D->kned)&0x8000) D->kz+=D->kfart*dt;
     D->kz=clamp(D->kz,KNAER,D->kmax); D->kakt=1; GF(0xd71918)=D->kz; GF(0xd71758)=D->kz;
-    GF(0xdd8314)=D->kz;   /* 26b: spillets zoommål hver frame (0x4e6e9c: musehjulet legges til her, 0xdd82e8 glir mot det med 3/s og gir avstanden 0x4e6fe2) */ }
+    GF(0xdd8314)=D->kz; GF(0xd7191c)=D->kz; kamlogg(1,paa);   /* 26b: spillets zoommål hver frame (0x4e6e9c: musehjulet legges til her, 0xdd82e8 glir mot det med 3/s og gir avstanden 0x4e6fe2) */ }
 /* 26 (Rancor 13:53: «piltast tar cam inn og ut. det har aldri fungert. når jeg trykka tab gikk cam ut»): kameraets avstand er den målte avstanden
    mellom kamera og mål (0x4e4d02), bare kappet ovenfra av maks (0x4e4d29, [esp+0x48] = BoatZoomMax) – derfor flyttet piltastene ingenting før
    kz kom under den faktiske avstanden, og Tab (Pirat-DLC-ens tilbakestilling) lot kameraet falle ut til maks = kz. Krok 0x4e4d29 -> camstub:

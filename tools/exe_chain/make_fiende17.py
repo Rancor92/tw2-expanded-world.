@@ -2373,7 +2373,9 @@ class Inn(Lyd):                                         # innkjøring med steg.b
         def rf():
             if S(0) != 0x66: return gl[a['ReadFile']]()
             mu.mem_write(S(1), s.disk[0]); s.w(S(3), 16); ret(1)
-        def wf(): assert S(0) == 0x66 and S(2) == 16; s.disk[:] = [bytes(mu.mem_read(S(1), 16))]; s.w(S(3), 16); ret(1)
+        def wf():
+            if S(0) != 0x66: s.w(S(3), S(2)); ret(1); return      # 26c: andre logger (kamera.bin) går forbi steg.bin-disken
+            assert S(2) == 16; s.disk[:] = [bytes(mu.mem_read(S(1), 16))]; s.w(S(3), 16); ret(1)
         s.hook[a['CreateFileA']] = cf; s.hook[a['ReadFile']] = rf; s.api['WriteFile'] = a['Sleep'] + 0; q = s.h.alloc(16, b'\x90\xc2\x14\0'); s.api['WriteFile'] = q
         from unicorn import UC_HOOK_CODE
         mu.hook_add(UC_HOOK_CODE, lambda *z: wf(), None, q, q)

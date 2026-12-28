@@ -133,3 +133,11 @@ UKJENT: argumentene a/b/c til 0x8af360 og n2 til 0x8b5bf0 (krever avgrenset disa
 - BEVIST: 0x4e4d29 er bare kameraets oppstart. Den gang for gang kjører den ved modusskifte, f.eks. Tab. Hver frame legges musehjulet til zoommålet 0xdd8314 (0x4e6e9c), 0xdd82e8 glir mot det med 3/s, og avstandsfjæra 0xdd85b8 settes fra 0xdd82e8 (0x4e6fe2).
 - Ny: ved roret skrives kz til 0xdd8314 hver frame. Første gang ved roret tar kz spillets zoommål. Siden huskes kz, også etter Tab.
 - Emulator: 275/275 PASS. Angres med `angre_runde26b.bat`.
+
+## Runde 26c – kameralogg og krasjen 14:15 (28.12)
+
+- Spilltest 26b: piltastene virker fortsatt ikke. Spillet krasjet.
+- Krasjlogg (`kanon_krasj.bin`): c0000005, eip = 0x10, returadresse 0xad90eb. Motorens løkke 0xad90c0 (kalt fra hovedløkka 0x460c23) kaller `vt[0](0)` på hvert objekt i lista [x+0x7928]. Et objekt der hadde en ugyldig vtabell (første post 0x10), trolig et objekt som allerede var frigjort. Ingen av våre adresser ligger på stakken. Fiendeloggen viser sektorbytter rett før. UKJENT om det har med oss å gjøre.
+- 26c: `RCMusket\kamera.bin` (104 byte, hvert 250. ms ved roret): kz og spillets kameraverdier før (f[0]) og etter (f[1]) at vi skriver: 0xdd8314, 0xdd82e8, fjær +0xc/+0x10, 0xdd82d8, 0xd71918, 0xd7191c, 0xd71758. cam.mount.zoom.max 0xd7191c settes nå også til kz ved roret (tilbake ved avstigning).
+- Runde 18s ubrukte HUD-felt (htex/hco/hl) i data er byttet med kameraloggen.
+- Emulator: 275/275 PASS. Angres med `angre_runde26c.bat`.
