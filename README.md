@@ -3,9 +3,9 @@
 Muskets, flintlocks, dueling pistols and new skills from *Raven's Cry* in *Two Worlds II HD*
 (with *Pirates of the Flying Fortress*).
 
-> **Note:** the installer currently builds the muskets, pistols and skills only. The sailable Raven's Cry schooner,
-> enemy ships, cannons, the Shipwright vendor and crew are in development and installed by hand for now;
-> see `docs/status.md`.
+> **Note:** the installer builds the whole mod: muskets, pistols and skills, the sailable Raven's Cry schooner with
+> crew, cannons, lanterns and damage, enemy ships, pirate musketeers and the Shipwright vendor. Everything is still
+> in development; see `docs/status.md`.
 
 ## You need
 

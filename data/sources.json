@@ -1374,6 +1374,780 @@
    "path": "Textures/Zzzz_bump.dds",
    "sha256": "765f6eec46635b40c72c7e8ab6d2f319db17c34a2d2e721488e0c3a6c60fccae",
    "size": 1492
+  },
+  "tw2.boat_chv": {
+   "game": "tw2",
+   "path": "Models/EQ/BOAT_01/EQ_BOAT_01.chv",
+   "sha256": "d10338d04e1cad38b5a70437cd728237bea25622890abf4ceee6fff394e65b2b",
+   "size": 1036840
+  },
+  "rc.ship.phx.1": {
+   "game": "rc",
+   "path": "Physic/SHIPS/SHIP_01/SHIP_01_1.phx",
+   "sha256": "82cce412aa40fefe38c9bd15f26b7a0bbdcbce537443d736353b5941042833a7",
+   "size": 3236
+  },
+  "rc.ship.phx.2": {
+   "game": "rc",
+   "path": "Physic/SHIPS/SHIP_01/SHIP_01_2.phx",
+   "sha256": "a2e2158ce65ac305dec36f5d7833a94b1f4a1f87cb2a13a201cb1a6ba1052d39",
+   "size": 3240
+  },
+  "rc.ship.phx.3": {
+   "game": "rc",
+   "path": "Physic/SHIPS/SHIP_01/SHIP_01_3.phx",
+   "sha256": "604d9abca0195dd54604a5ac93ddff5e5991a9e95eb93070bf8343323c2cedc9",
+   "size": 934
+  },
+  "rc.ship.phx.4": {
+   "game": "rc",
+   "path": "Physic/SHIPS/SHIP_01/SHIP_01_4.phx",
+   "sha256": "cf757003c92114d672abc66d2d42fbac7f9c30dac5258522561a7ae3cd4c6f33",
+   "size": 935
+  },
+  "rc.ship.phx.5": {
+   "game": "rc",
+   "path": "Physic/SHIPS/SHIP_01/SHIP_01_5.phx",
+   "sha256": "0c43c35e822b1e41468b4c0c054f42418918f0501b68cb19f960cbc4917f27b7",
+   "size": 2314
+  },
+  "rc.ship.phx.6": {
+   "game": "rc",
+   "path": "Physic/SHIPS/SHIP_01/SHIP_01_6.phx",
+   "sha256": "afe7b1e135b301bb9951abe9fc650bcb3b29906c278ca2dd2fc6391a3bb4ac69",
+   "size": 2318
+  },
+  "tw2.boat_phs": {
+   "game": "tw2",
+   "path": "Models/EQ/Boat_01/EQ_BOAT_01.phs",
+   "sha256": "06c74cbb61c17daab576fa712c92578ab7711790050bbf64d8507bcbc2741619",
+   "size": 1973
+  },
+  "rc.ship.MASTS/MAST_01_A.vdf": {
+   "game": "rc",
+   "path": "Models/SHIPS/MASTS/MAST_01_A.vdf",
+   "sha256": "10e4986cfe711131daaf51908294bfd74e928f695732dd176294d290926b58f0",
+   "size": 320364
+  },
+  "rc.ship.MASTS/MAST_02_A.vdf": {
+   "game": "rc",
+   "path": "Models/SHIPS/MASTS/MAST_02_A.vdf",
+   "sha256": "ef9ca0491dc7619016fc5c8191918abf5674e2f46f041253695746d7c16c9641",
+   "size": 494424
+  },
+  "rc.ship.STEERING_WHEEL/STEERING_WHEEL_01.vdf": {
+   "game": "rc",
+   "path": "Models/SHIPS/STEERING_WHEEL/STEERING_WHEEL_01.vdf",
+   "sha256": "a04c3f571fa1fff68ca02a52d38eacdf4ad622065a59cc986b82b32b6b08bb8a",
+   "size": 717678
+  },
+  "rc.ship.PARTS/BARREL_01.vdf": {
+   "game": "rc",
+   "path": "Models/SHIPS/PARTS/BARREL_01.vdf",
+   "sha256": "7db1468186813f2c6d01d66fff1d29d037933b3421ab22b610d8e527da9f48e1",
+   "size": 68675
+  },
+  "rc.ship.PARTS/BARREL_02.vdf": {
+   "game": "rc",
+   "path": "Models/SHIPS/PARTS/BARREL_02.vdf",
+   "sha256": "0902cf0c931a9bd38aa5f724e83569b4ecbd6358813aa13ba1a82f6dda1137d6",
+   "size": 266363
+  },
+  "rc.ship.PARTS/HATCH_01.vdf": {
+   "game": "rc",
+   "path": "Models/SHIPS/PARTS/HATCH_01.vdf",
+   "sha256": "54984e7b3650cff5150b53e476e96dd90276889071dbb5e813a98a904d4b55d1",
+   "size": 99997
+  },
+  "rc.ship.PARTS/PILE_01.vdf": {
+   "game": "rc",
+   "path": "Models/SHIPS/PARTS/PILE_01.vdf",
+   "sha256": "fcae85880301da6fbcaaeaca58427f3ab9f2bcb5ff3a1605996b24df1a19925c",
+   "size": 360619
+  },
+  "rc.ship.PARTS/PILE_02.vdf": {
+   "game": "rc",
+   "path": "Models/SHIPS/PARTS/PILE_02.vdf",
+   "sha256": "f3fcd2141c340f282ac36aedd158b33204485feb944583585cdf350cbcad687b",
+   "size": 330104
+  },
+  "rc.ship.PARTS/PILE_03.vdf": {
+   "game": "rc",
+   "path": "Models/SHIPS/PARTS/PILE_03.vdf",
+   "sha256": "14f62fbebdf98dfa0aef3847d85824e2beb14a787a6756cf215cc302eb75117e",
+   "size": 498703
+  },
+  "rc.ship.PARTS/CRATE_02.vdf": {
+   "game": "rc",
+   "path": "Models/SHIPS/PARTS/CRATE_02.vdf",
+   "sha256": "1c36c8658ffa50078e1e2df626eaff2fc41ada0a5a8164d6f14c9ec5e9b342d8",
+   "size": 21202
+  },
+  "rc.ship.PARTS/CRATE_01.vdf": {
+   "game": "rc",
+   "path": "Models/SHIPS/PARTS/CRATE_01.vdf",
+   "sha256": "e7ba50e74f1f70b6ff3ba05b5ced62405e1224bd18c6c8f917ba0abefda226cf",
+   "size": 22392
+  },
+  "rc.ship.PARTS/CAPSTAN_01.vdf": {
+   "game": "rc",
+   "path": "Models/SHIPS/PARTS/CAPSTAN_01.vdf",
+   "sha256": "b1eec7468b0d437f37f6955b8818e0dfdf49e20cb99ceaf5689d2b047f0e138b",
+   "size": 426845
+  },
+  "rc.ship.CANNONS/CANNON_01.vdf": {
+   "game": "rc",
+   "path": "Models/SHIPS/CANNONS/CANNON_01.vdf",
+   "sha256": "3d81c62d2631afcf1f8b415bc65d3fb510efd33e495612913e2fbcdfd8ce997b",
+   "size": 826360
+  },
+  "rc.ship.SHIP_01/SHIP_01.vdf": {
+   "game": "rc",
+   "path": "Models/SHIPS/SHIP_01/SHIP_01.vdf",
+   "sha256": "329cbc828699e4c9c3d22cdfa73a0a83c649cdc94c216570830dee77668e82d7",
+   "size": 272766
+  },
+  "rc.ship.MASTS/BOWSPRIT_01_A.vdf": {
+   "game": "rc",
+   "path": "Models/SHIPS/MASTS/BOWSPRIT_01_A.vdf",
+   "sha256": "b66fd0f01494a9115201302bce31e6b2c0efe1c76fcab2985467dc456ed69813",
+   "size": 700113
+  },
+  "rc.ship.MASTS/MAST_02_B.vdf": {
+   "game": "rc",
+   "path": "Models/SHIPS/MASTS/MAST_02_B.vdf",
+   "sha256": "d7c99d80e3bf7d79eab829d0ae4daa9f58ca64a27a25f7e942a2b62a3b703a0d",
+   "size": 346129
+  },
+  "rc.ship.TOPS/MASTTOP_05.vdf": {
+   "game": "rc",
+   "path": "Models/SHIPS/TOPS/MASTTOP_05.vdf",
+   "sha256": "a004602caf42043fd0f4027761a6caa8df3df62b57d9966316c5ed540f9beedf",
+   "size": 14387
+  },
+  "rc.ship.SQSAIL_01/SQSAIL_01.vdf": {
+   "game": "rc",
+   "path": "Models/SHIPS/SQSAIL_01/SQSAIL_01.vdf",
+   "sha256": "4e4ea420485c352b97335d597f49f99a6300006a1281fe21128714cc1e3d187c",
+   "size": 661974
+  },
+  "rc.ship.SQSAIL_02/SQSAIL_02.vdf": {
+   "game": "rc",
+   "path": "Models/SHIPS/SQSAIL_02/SQSAIL_02.vdf",
+   "sha256": "059af8954cb05fa8d5485fe346737ec06779e7f5f4bd183b7ee903cf132afa55",
+   "size": 909626
+  },
+  "rc.ship.SAIL_01/SAIL_01_A.vdf": {
+   "game": "rc",
+   "path": "Models/SHIPS/SAIL_01/SAIL_01_A.vdf",
+   "sha256": "f627bc86548b42d869ef92089278a70fe899194700f87b2c2fbddf80099577d1",
+   "size": 1219870
+  },
+  "rc.ship.STAYSAIL_01/STAYSAIL_01.vdf": {
+   "game": "rc",
+   "path": "Models/SHIPS/STAYSAIL_01/STAYSAIL_01.vdf",
+   "sha256": "6c3b1ebacc97e057c63ed00ae756be13fd312150eb5c032a778791d633b6c3ac",
+   "size": 100244
+  },
+  "rc.ship.SHROUDS/SHROUD_03.vdf": {
+   "game": "rc",
+   "path": "Models/SHIPS/SHROUDS/SHROUD_03.vdf",
+   "sha256": "ba904074baa82d0d33398f0c0e38ae71e2bdd44e6485f1925af246a6cc9b25a8",
+   "size": 626780
+  },
+  "rc.ship.SHROUDS/SHROUD_01.vdf": {
+   "game": "rc",
+   "path": "Models/SHIPS/SHROUDS/SHROUD_01.vdf",
+   "sha256": "ccd97309b879a7994e0140a5fa20c483552c20e07a232f9d2901c236fb6e4d75",
+   "size": 1081256
+  },
+  "rc.ship.PARTS/ROPE_HOLDER.vdf": {
+   "game": "rc",
+   "path": "Models/SHIPS/PARTS/ROPE_HOLDER.vdf",
+   "sha256": "12179c3be627fadfe47d4c31130257ae53ab7ad0fa95c2085ca996ca033840a9",
+   "size": 989116
+  },
+  "rc.ship.LINES/LINES_01.vdf": {
+   "game": "rc",
+   "path": "Models/SHIPS/LINES/LINES_01.vdf",
+   "sha256": "95ef990557acb44d28f6fa648aef91a6b0b97a3a853cbf3a15580316da3a960f",
+   "size": 623384
+  },
+  "rc.ship.PARTS/ROPE_HOLDER_02.vdf": {
+   "game": "rc",
+   "path": "Models/SHIPS/PARTS/ROPE_HOLDER_02.vdf",
+   "sha256": "08a79b64aef2c6dd8b8e0ab830c0b1150d3b459967515f602d72190c2bb6f035",
+   "size": 719713
+  },
+  "rc.ship.LINES/LINES_03.vdf": {
+   "game": "rc",
+   "path": "Models/SHIPS/LINES/LINES_03.vdf",
+   "sha256": "988695dd55c14f743da47bff0d79bb18129d6e38e437c5130bfe19254a97ca1e",
+   "size": 607526
+  },
+  "rc.ship.LINES/LINES_02.vdf": {
+   "game": "rc",
+   "path": "Models/SHIPS/LINES/LINES_02.vdf",
+   "sha256": "7581b6ad88752ecf8ee5048d20575682ca1eee8df3be38edf7c040f6f761da45",
+   "size": 623390
+  },
+  "rc.ship.PARTS/LINE_01.vdf": {
+   "game": "rc",
+   "path": "Models/SHIPS/PARTS/LINE_01.vdf",
+   "sha256": "a09c5ee39bc4e88a0d654f0c688b13e5b8a7b54e34217676a5af67546debf3fd",
+   "size": 5378
+  },
+  "rc.ship.SHROUDS/SHROUD_10.vdf": {
+   "game": "rc",
+   "path": "Models/SHIPS/SHROUDS/SHROUD_10.vdf",
+   "sha256": "8ef98d0dd31234e696fce781c42f626875bb796cb2903ca46b2df728e1b40017",
+   "size": 177620
+  },
+  "rc.ship.FLAG/FLAG_01.vdf": {
+   "game": "rc",
+   "path": "Models/SHIPS/FLAG/FLAG_01.vdf",
+   "sha256": "746f33cb903a5904acf5ae060fd9de7e9a08db94d8b0e4dc519e0d130e45d13a",
+   "size": 463747
+  },
+  "rc.ship.GALIONS/GALION_01.vdf": {
+   "game": "rc",
+   "path": "Models/SHIPS/GALIONS/GALION_01.vdf",
+   "sha256": "a893fb6f72ba3e0ac9bf07d3994a46a802d60c6d4231c5fb613530bbd21d50aa",
+   "size": 166679
+  },
+  "rc.ship.PARTS/HATCH_03.vdf": {
+   "game": "rc",
+   "path": "Models/SHIPS/PARTS/HATCH_03.vdf",
+   "sha256": "168eb838aa3ba7397ff8464412928de8c86e2fc66aacfab6d84e6075e43306d2",
+   "size": 189589
+  },
+  "rc.ship.PARTS/LAMP_01.vdf": {
+   "game": "rc",
+   "path": "Models/SHIPS/PARTS/LAMP_01.vdf",
+   "sha256": "869c0915f706a276205420ce56b25e458e30fd5a2a111014a66b9e1c005f8609",
+   "size": 142530
+  },
+  "rc.ship.PARTS/ANCHOR_01.vdf": {
+   "game": "rc",
+   "path": "Models/SHIPS/PARTS/ANCHOR_01.vdf",
+   "sha256": "19d77050c44a338f05bfb15990accf7564b085909697dfd602589a187bec359e",
+   "size": 288266
+  },
+  "rc.ship.PARTS/ANCHOR_HOLDER_01.vdf": {
+   "game": "rc",
+   "path": "Models/SHIPS/PARTS/ANCHOR_HOLDER_01.vdf",
+   "sha256": "a36a964199ce9efedb4889b485dbc6e3b12f0a03cdcefc9c04524faf224bd80c",
+   "size": 39010
+  },
+  "rc.ship.PARTS/ROPE_02.vdf": {
+   "game": "rc",
+   "path": "Models/SHIPS/PARTS/ROPE_02.vdf",
+   "sha256": "e9b8013fac701d250a0883f8d71f4e02d8388de1d2b64245929058b8ebb6c5b5",
+   "size": 224306
+  },
+  "rc.ship.PARTS/ROPE_03.vdf": {
+   "game": "rc",
+   "path": "Models/SHIPS/PARTS/ROPE_03.vdf",
+   "sha256": "2af5d274980b4255bb65337786a50b6e0fa002078c69f1ecb28336f1b647a906",
+   "size": 107582
+  },
+  "rc.ship.PARTS/LAMP_02.vdf": {
+   "game": "rc",
+   "path": "Models/SHIPS/PARTS/LAMP_02.vdf",
+   "sha256": "2c688de0b2fb8371199eb9f88ef8476ee569d9baa798d96f7d33da1298059233",
+   "size": 66058
+  },
+  "rc.ship.PARTS/ROPE_01.vdf": {
+   "game": "rc",
+   "path": "Models/SHIPS/PARTS/ROPE_01.vdf",
+   "sha256": "5ea23cc56df327fdc0d3dbbd5636ffcc64eaa4f005b6987fc786d70870df9a63",
+   "size": 90374
+  },
+  "rc.ship.PARTS/MAST_HOLDER_02.vdf": {
+   "game": "rc",
+   "path": "Models/SHIPS/PARTS/MAST_HOLDER_02.vdf",
+   "sha256": "d4b8743e4a6d5ddcceba7e39f1ab5125c6d99608a158db29c43ceaa5cee140f3",
+   "size": 354554
+  },
+  "rc.ship.PARTS/PUMP_01.vdf": {
+   "game": "rc",
+   "path": "Models/SHIPS/PARTS/PUMP_01.vdf",
+   "sha256": "97e269f2a63b65a1e7a7c843dde236df9ca98aa47a0e595065009a3588a7c340",
+   "size": 444120
+  },
+  "rc.ship.PARTS/SHROUD_SHELF_02.vdf": {
+   "game": "rc",
+   "path": "Models/SHIPS/PARTS/SHROUD_SHELF_02.vdf",
+   "sha256": "0874bb351f0e74e769aa1dec1a44b4ede97c4fe92a95478a66ae17a2b86d7569",
+   "size": 31370
+  },
+  "rc.ship.PARTS/SHROUD_SHELF_03.vdf": {
+   "game": "rc",
+   "path": "Models/SHIPS/PARTS/SHROUD_SHELF_03.vdf",
+   "sha256": "f4781b3b1d57922e0fe1d048a44c7b45625b4b1f6ef22f91de4cefaa7659f405",
+   "size": 30298
+  },
+  "rc.ship.SHIP_01/SHIP_01_1.vdf": {
+   "game": "rc",
+   "path": "Models/SHIPS/SHIP_01/SHIP_01_1.vdf",
+   "sha256": "e9e099dcf4ce7510404c23993aa24b4abecb5bd994a6cc79e66b8a1721bea8d7",
+   "size": 105002
+  },
+  "rc.ship.SHIP_01/SHIP_01_2.vdf": {
+   "game": "rc",
+   "path": "Models/SHIPS/SHIP_01/SHIP_01_2.vdf",
+   "sha256": "f212e8fe6eff0539e760f35d48d8e780149366dd8ba75bdae9ce096d0a4debd5",
+   "size": 174980
+  },
+  "rc.ship.SHIP_01/SHIP_01_3.vdf": {
+   "game": "rc",
+   "path": "Models/SHIPS/SHIP_01/SHIP_01_3.vdf",
+   "sha256": "c2eb9ec4af73b867ca24c8478f19e6e1c3caa605cd262ac360551f3286dcb090",
+   "size": 73616
+  },
+  "rc.ship.SHIP_01/SHIP_01_4.vdf": {
+   "game": "rc",
+   "path": "Models/SHIPS/SHIP_01/SHIP_01_4.vdf",
+   "sha256": "b11a8145e0fbafea57eeb08682c055a49db251f0722982010ac35518ec53a653",
+   "size": 105812
+  },
+  "rc.ship.SHIP_01/SHIP_01_5.vdf": {
+   "game": "rc",
+   "path": "Models/SHIPS/SHIP_01/SHIP_01_5.vdf",
+   "sha256": "3da6891b9fac262eaa98998ac6225a56c3ca291dc1677c6aa857e1bc3db18239",
+   "size": 163652
+  },
+  "rc.ship.SHIP_01/SHIP_01_6.vdf": {
+   "game": "rc",
+   "path": "Models/SHIPS/SHIP_01/SHIP_01_6.vdf",
+   "sha256": "b00553eb605531cfda12af38c5ddefdda1bf2eaad4e962064b7811e6cccaaecc",
+   "size": 156188
+  },
+  "rc.prt.CANNON/shoot.prt": {
+   "game": "rc",
+   "path": "Particles/CANNON/shoot.prt",
+   "sha256": "4b16e8e30c85c6e90a4d94683f665aff0efda4a9628e7d832ebfe38634ef8ea5",
+   "size": 107842
+  },
+  "rc.prt.CANNON/smoke.prt": {
+   "game": "rc",
+   "path": "Particles/CANNON/smoke.prt",
+   "sha256": "16bb826cd440c4848e64f344ffed6bb7af3a4da80d1685ef97a2ebaf73ac9ec4",
+   "size": 147552
+  },
+  "rc.prt.CANNON/expl_ground.prt": {
+   "game": "rc",
+   "path": "Particles/CANNON/expl_ground.prt",
+   "sha256": "8c01dea46e547faadcdf09921840e926744f5dd4da7d69abf26cb72b8de6487d",
+   "size": 114059
+  },
+  "rc.prt.CANNON/explw.prt": {
+   "game": "rc",
+   "path": "Particles/CANNON/explw.prt",
+   "sha256": "e6791cf50aae22bd0bb75db5b217769563a54d741dbe05731d42f3934093066d",
+   "size": 18659
+  },
+  "rc.prt.SHIP/ship_crash.prt": {
+   "game": "rc",
+   "path": "Particles/SHIP/ship_crash.prt",
+   "sha256": "5ba4c92e57f3ef617b1da8b8535e0f651895a48e1be83a13fdbd8174d5e35ad6",
+   "size": 24532
+  },
+  "rc.prt.ShipBurn/ship_burn1.prt": {
+   "game": "rc",
+   "path": "Particles/ShipBurn/ship_burn1.prt",
+   "sha256": "5a900aa1f348a4de78c716a058e732641641e2e5ef817cb5758f80dc4874972e",
+   "size": 59584
+  },
+  "rc.prt.ShipBurn/ship_burnB1.prt": {
+   "game": "rc",
+   "path": "Particles/ShipBurn/ship_burnB1.prt",
+   "sha256": "b025cec45bd4b9d4b86f10bd0c84a9c90a65b877cc0d8f3d5917028147f1a02f",
+   "size": 59288
+  },
+  "rc.prt.SHIP/mast_smoke1.prt": {
+   "game": "rc",
+   "path": "Particles/SHIP/mast_smoke1.prt",
+   "sha256": "11cefb4e8ff5faf22c3189d471a8f778f99bc5692a0b3f7c0b6d9d264523a06a",
+   "size": 38381
+  },
+  "rc.prt.CANNON/ship_big_expl.prt": {
+   "game": "rc",
+   "path": "Particles/CANNON/ship_big_expl.prt",
+   "sha256": "9f6f36533637bde8c343d749041abd2fe283a60cd73972eb0f860c7ecf844973",
+   "size": 110443
+  },
+  "rc.prt.SHIP/splash1.prt": {
+   "game": "rc",
+   "path": "Particles/SHIP/splash1.prt",
+   "sha256": "28d4f4f43f30ed56edbf9edd71191e72efd179e4300b5fec5b0b64dc8b138660",
+   "size": 27845
+  },
+  "rc.prt.SHIP/splashLeft.prt": {
+   "game": "rc",
+   "path": "Particles/SHIP/splashLeft.prt",
+   "sha256": "f45af1af59a49fcd8bb4b0bfce19a6dc6bea537da37d7f051d62293ba521a885",
+   "size": 35595
+  },
+  "rc.prt.SHIP/splashRight.prt": {
+   "game": "rc",
+   "path": "Particles/SHIP/splashRight.prt",
+   "sha256": "6272b275a79c505871bccd2b8e1b993f28a37d79aa2ed56382fd430d7ea0542a",
+   "size": 35595
+  },
+  "rc.prt.SHIP/splashBack.prt": {
+   "game": "rc",
+   "path": "Particles/SHIP/splashBack.prt",
+   "sha256": "30e0e5ca92f79c19494ed474560e7220f3f51e0b6aa36325cdeaa7e8a9f4588e",
+   "size": 39312
+  },
+  "rc.ptex.FIRE_NEW/FIRE_FLAMES.DDS": {
+   "game": "rc",
+   "path": "Textures/PARTICLES/FIRE_NEW/FIRE_FLAMES.DDS",
+   "sha256": "b238d7d5a3d1f952d82112b3a4303916e0f9187edd31081d26fbeee799d9edd8",
+   "size": 43832
+  },
+  "rc.ptex.RC/SMOKE03.DDS": {
+   "game": "rc",
+   "path": "Textures/PARTICLES/RC/SMOKE03.DDS",
+   "sha256": "269bc0ec9e566e93d0f4dcf47818eb828c7d1fdfdaeb9d7496da5fda2a0cd4ba",
+   "size": 699216
+  },
+  "rc.ptex.RC/SMOKE_03.DDS": {
+   "game": "rc",
+   "path": "Textures/PARTICLES/RC/SMOKE_03.DDS",
+   "sha256": "a41c03951c509fecc39e8a68dc78c1f40cd52057a2b0f24380a89c20cc925dc6",
+   "size": 699216
+  },
+  "rc.ptex.RC/water_splah.dds": {
+   "game": "rc",
+   "path": "Textures/PARTICLES/RC/water_splah.dds",
+   "sha256": "60dc4d837ca7dcc73d9b56ef75c6cde4759becca27f5a04f371db21ded8c80ee",
+   "size": 349680
+  },
+  "rc.ptex.RC/SMOKE_02.DDS": {
+   "game": "rc",
+   "path": "Textures/PARTICLES/RC/SMOKE_02.DDS",
+   "sha256": "1c0e9b3e88d966bdcc7e8590e31d1f0da0c6c013827390a5a52bf4ccf185acfa",
+   "size": 1398256
+  },
+  "rc.ptex.RC/fire_01.dds": {
+   "game": "rc",
+   "path": "Textures/PARTICLES/RC/fire_01.dds",
+   "sha256": "a6af873f7184aef1c6bdc7720149a10504fbe9168c2ed9d336b896b0c30cedd2",
+   "size": 2796344
+  },
+  "rc.ptex.particles_003.dds": {
+   "game": "rc",
+   "path": "Textures/PARTICLES/particles_003.dds",
+   "sha256": "ac5e80398e07c2b29b2bb9e1d0d5eb09f3cdc9a7ced98a51073b76bac9e5f78d",
+   "size": 2796344
+  },
+  "rc.crew.CHARACTERS/NPC_HEADS/NPC_HEAD_1.chv": {
+   "game": "rc",
+   "path": "Models/CHARACTERS/NPC_HEADS/NPC_HEAD_1.chv",
+   "sha256": "799cd74b6d58fd3b98bc40fbda4e8f8b88ccaf93e47171c3cc2a5dbc4497861a",
+   "size": 66548
+  },
+  "rc.crew.EQ/HATS/HAT_01_1.chv": {
+   "game": "rc",
+   "path": "Models/EQ/HATS/HAT_01_1.chv",
+   "sha256": "c4af0d1442209358440bffeeb0324cf812e9b88455b16434fefed47dd571ab49",
+   "size": 90565
+  },
+  "rc.crew.CHARACTERS/NPC/NPC_05/NPC_05_1_NH.chv": {
+   "game": "rc",
+   "path": "Models/CHARACTERS/NPC/NPC_05/NPC_05_1_NH.chv",
+   "sha256": "0321aa8019f862d0111fcda7be89ea4d770037eb3ca8e9fcda8652185c8dc4f8",
+   "size": 721638
+  },
+  "rc.crew.CHARACTERS/NPC_HEADS/NPC_HEAD_2.chv": {
+   "game": "rc",
+   "path": "Models/CHARACTERS/NPC_HEADS/NPC_HEAD_2.chv",
+   "sha256": "35937dc166c0cdd8329b00197cae4053d2282ab9677dea759ddf0756db892dba",
+   "size": 66518
+  },
+  "rc.crew.CHARACTERS/NPC/NPC_06/NPC_06_1_NH.chv": {
+   "game": "rc",
+   "path": "Models/CHARACTERS/NPC/NPC_06/NPC_06_1_NH.chv",
+   "sha256": "d12690ed96942ed26db1a5dd0bf9d0b1292118b840e0708075084fb2917c191d",
+   "size": 552450
+  },
+  "rc.crew.CHARACTERS/NPC_HEADS/NPC_HEAD_5.chv": {
+   "game": "rc",
+   "path": "Models/CHARACTERS/NPC_HEADS/NPC_HEAD_5.chv",
+   "sha256": "ff76b18787af0ead07e0e139c3836b9db0438e763ff2f484b0cb69e791c3c1b8",
+   "size": 66518
+  },
+  "rc.crew.CHARACTERS/NPC/NPC_14/NPC_14_1_NH.chv": {
+   "game": "rc",
+   "path": "Models/CHARACTERS/NPC/NPC_14/NPC_14_1_NH.chv",
+   "sha256": "a8774188ca3f4ff568ace969b9edd36b328e3d15459224068b5ddd7d7e1f1e83",
+   "size": 1024096
+  },
+  "rc.crew.EQ/HATS/HAT_01_2.chv": {
+   "game": "rc",
+   "path": "Models/EQ/HATS/HAT_01_2.chv",
+   "sha256": "ded74a27bd5b3a5353b3e920bbfcebb18b9ebd653c8e90360d0c95e8a9f20871",
+   "size": 168743
+  },
+  "rc.crew.CHARACTERS/NPC/NPC_02/NPC_02_1_NH.chv": {
+   "game": "rc",
+   "path": "Models/CHARACTERS/NPC/NPC_02/NPC_02_1_NH.chv",
+   "sha256": "9baa90ad0b116dd16616710f3f97e8a3e3f4639e0cc598e0a6b53426c896f08e",
+   "size": 976171
+  },
+  "rc.crew.CHARACTERS/NPC/NPC_01/NPC_01_2.chv": {
+   "game": "rc",
+   "path": "Models/CHARACTERS/NPC/NPC_01/NPC_01_2.chv",
+   "sha256": "54d46aba763f1293a85de71272447673ea27e263d9550945653a67af410f5807",
+   "size": 767760
+  },
+  "rc.crew.CHARACTERS/NPC_HEADS/NPC_HEAD_6.chv": {
+   "game": "rc",
+   "path": "Models/CHARACTERS/NPC_HEADS/NPC_HEAD_6.chv",
+   "sha256": "89673286fda50f018805287151bc1a5fa28826dc0b22491ea9b10aa229e74e60",
+   "size": 66518
+  },
+  "rc.crew.HAIR/01/HAIR_26.chv": {
+   "game": "rc",
+   "path": "Models/HAIR/01/HAIR_26.chv",
+   "sha256": "04ffb03b650f4e530e59e43c01d1ba6161d34b0873a93760e580981b2bfc5ec8",
+   "size": 122473
+  },
+  "rc.crew.CHARACTERS/NPC/NPC_16/NPC_16_1_NH.chv": {
+   "game": "rc",
+   "path": "Models/CHARACTERS/NPC/NPC_16/NPC_16_1_NH.chv",
+   "sha256": "6fabb779dd441d9f2a93d3a3a30e8bad498ebfdee618cb605de81ff811ce5689",
+   "size": 863711
+  },
+  "rc.crew.tex.npc_01.dds": {
+   "game": "rc",
+   "path": "Textures/NPC_01.DDS",
+   "sha256": "1312dafc5724c5617f5979c7919e9bcd6ae5e0239fae6288bc65372681eacccc",
+   "size": 5592560
+  },
+  "rc.crew.tex.npc_01_bump.dds": {
+   "game": "rc",
+   "path": "Textures/NPC_01_BUMP.DDS",
+   "sha256": "de16014f19379e4f0afc8759ccf9d7c30722742f873dd8591720610343ce021e",
+   "size": 5592560
+  },
+  "rc.crew.tex.npc_01_c1.dds": {
+   "game": "rc",
+   "path": "Textures/NPC_01_C1.DDS",
+   "sha256": "9607ec1d4616760282f8baebc4362a8e3544d092d3b46f2d696aa5307a4de031",
+   "size": 11064
+  },
+  "rc.crew.tex.npc_02_body_bump.dds": {
+   "game": "rc",
+   "path": "Textures/NPC_02_BODY_BUMP.DDS",
+   "sha256": "7ce39b568b4ba2b78ca37b45480b483d4d9dd9a98cfe4d51a0b11e4d9ac6e17b",
+   "size": 5592560
+  },
+  "rc.crew.tex.npc_02_body_nc.dds": {
+   "game": "rc",
+   "path": "Textures/NPC_02_BODY_NC.DDS",
+   "sha256": "2229e8a851cc301cf4cb95b13140d179ab2b607b50bb25818fb56d75da8461a1",
+   "size": 2796344
+  },
+  "rc.crew.tex.npc_02_c1.dds": {
+   "game": "rc",
+   "path": "Textures/NPC_02_C1.dds",
+   "sha256": "1e18958af73e41d26b643e30bbcbda692e0a0e8f8f5e0b675105065f5be406db",
+   "size": 2872
+  },
+  "rc.crew.tex.npc_02_head.dds": {
+   "game": "rc",
+   "path": "Textures/NPC_02_HEAD.DDS",
+   "sha256": "0835acca68237459c4ef7efe8ee112ef8b0a7f1e06b05444f0d6e2fdd54049cd",
+   "size": 2796344
+  },
+  "rc.crew.tex.npc_02_head_bump.dds": {
+   "game": "rc",
+   "path": "Textures/NPC_02_HEAD_BUMP.DDS",
+   "sha256": "0d1bdbb32d2192b4211946f60b2acc1589a71e9b0cb95518ca334a53eaac5e4b",
+   "size": 5592560
+  },
+  "rc.crew.tex.npc_02_head_nc.dds": {
+   "game": "rc",
+   "path": "Textures/NPC_02_HEAD_NC.DDS",
+   "sha256": "c195f0c7a5ab10e62969531f8081f49100d4a9934b807d37940ad37654d1a088",
+   "size": 699192
+  },
+  "rc.crew.tex.npc_05_body.dds": {
+   "game": "rc",
+   "path": "Textures/NPC_05_BODY.DDS",
+   "sha256": "27ce2f3c5898212192bafefe171eb73dbca7f2a94552b1a9274647a292cbfbae",
+   "size": 2796344
+  },
+  "rc.crew.tex.npc_05_body_bump.dds": {
+   "game": "rc",
+   "path": "Textures/NPC_05_BODY_BUMP.DDS",
+   "sha256": "19d4116339ddcc0461b7c90d425b1ab8a4d1b174d23f36e95e12aa3a1e357cfd",
+   "size": 5592560
+  },
+  "rc.crew.tex.npc_05_c1.dds": {
+   "game": "rc",
+   "path": "Textures/NPC_05_C1.DDS",
+   "sha256": "dd61dfc0962757481436f443a7dc09dc09283c112b3021241c9a714659613903",
+   "size": 2872
+  },
+  "rc.crew.tex.npc_05_c2.dds": {
+   "game": "rc",
+   "path": "Textures/NPC_05_C2.DDS",
+   "sha256": "40d97af82423773b0a58ad222ea28216a2a90e7c376ccacb981d4804a267360b",
+   "size": 2872
+  },
+  "rc.crew.tex.npc_05_c6.dds": {
+   "game": "rc",
+   "path": "Textures/NPC_05_C6.dds",
+   "sha256": "af21ba0b5f35f10f3f70897703db3d8b26e1c989b95cb39ac959b288a67bb997",
+   "size": 2872
+  },
+  "rc.crew.tex.npc_14.dds": {
+   "game": "rc",
+   "path": "Textures/NPC_14.DDS",
+   "sha256": "1c198aa83eabd4200a44b6e74d20d9509d2bcdf525892de1d561f01ad7d6a8e8",
+   "size": 2796344
+  },
+  "rc.crew.tex.npc_14_bump.dds": {
+   "game": "rc",
+   "path": "Textures/NPC_14_BUMP.DDS",
+   "sha256": "97346389349f3a9621a5825fa6818fcd95c34cd9a48cead05c9b1cd29bfa10b4",
+   "size": 5592560
+  },
+  "rc.crew.tex.npc_14_head.dds": {
+   "game": "rc",
+   "path": "Textures/NPC_14_HEAD.DDS",
+   "sha256": "9fab94b4533f54728fb2089f36863ca02bc38fe2007f6da0eff10afe794adf24",
+   "size": 699192
+  },
+  "rc.crew.tex.npc_14_head_bump.dds": {
+   "game": "rc",
+   "path": "Textures/NPC_14_HEAD_BUMP.DDS",
+   "sha256": "acd60e892664ba520762b2d6ef1f7d6f079405c9610861ba9c6bcdf0b4e565bb",
+   "size": 1398256
+  },
+  "rc.crew.tex.npc_16.dds": {
+   "game": "rc",
+   "path": "Textures/NPC_16.DDS",
+   "sha256": "6d126e6900b4494b0fefb6c2623f3a4b04819f4fd568aec4afb10f275774eb74",
+   "size": 2796344
+  },
+  "rc.crew.tex.npc_16_bump.dds": {
+   "game": "rc",
+   "path": "Textures/NPC_16_BUMP.DDS",
+   "sha256": "dd6c17e1e6f96d98debeda243ad6b28507df7a4c52c99c976e9528cdbe7c88d8",
+   "size": 5592560
+  },
+  "rc.crew.tex.npc_16_head.dds": {
+   "game": "rc",
+   "path": "Textures/NPC_16_HEAD.DDS",
+   "sha256": "aa53ef74c6e8eb668882a17d7db2313faeac24f1effe466617806e8b39cfea90",
+   "size": 2796344
+  },
+  "rc.crew.tex.npc_16_head_bump.dds": {
+   "game": "rc",
+   "path": "Textures/NPC_16_HEAD_BUMP.DDS",
+   "sha256": "87e7587cc6f7cd6c0aa41bd0deeecfe87c85c35de61105a6bae8dddc0e68bf4e",
+   "size": 5592560
+  },
+  "rc.crew.tex.npc_head_01.dds": {
+   "game": "rc",
+   "path": "Textures/NPC_HEAD_01.DDS",
+   "sha256": "a7c1d6a4f6b2fbb470d561f64df678627498bbc5f3d773c9348eeb931ee73e0a",
+   "size": 174904
+  },
+  "rc.crew.tex.npc_head_01_bump.dds": {
+   "game": "rc",
+   "path": "Textures/NPC_HEAD_01_BUMP.DDS",
+   "sha256": "806541cba997a68526669bc95086794a9b97bef9035ce741ad8a54c4ee5774c4",
+   "size": 349680
+  },
+  "rc.crew.tex.npc_head_02.dds": {
+   "game": "rc",
+   "path": "Textures/NPC_HEAD_02.dds",
+   "sha256": "b41cef405a5be01eb7ed7223e7f9602bf346288b4802f74b6df11d66d237393a",
+   "size": 174904
+  },
+  "rc.crew.tex.npc_head_05.dds": {
+   "game": "rc",
+   "path": "Textures/NPC_HEAD_05.dds",
+   "sha256": "5612fd9756dce7fb71f79e5ebbc34709188fdaad240ebd42a7261a0f12d090d5",
+   "size": 174904
+  },
+  "rc.crew.tex.npc_head_06.dds": {
+   "game": "rc",
+   "path": "Textures/NPC_HEAD_06.dds",
+   "sha256": "006a88aa44ef99549e8624fbb3b87c5644addc17676f7574d4d0b508d837d393",
+   "size": 174904
+  },
+  "rc.crew.SHIPS/CREW_CANNON/ANI_CREW_CANNON.chm": {
+   "game": "rc",
+   "path": "Models/SHIPS/CREW_CANNON/ANI_CREW_CANNON.chm",
+   "sha256": "61714cd252b15f3799c514b38d5e13e80d6673cf5a32e75835acc41642c391c0",
+   "size": 177933
+  },
+  "rc.crew.SHIPS/CREW_CANNON_02/ANI_CREW_CANNON_02.chm": {
+   "game": "rc",
+   "path": "Models/SHIPS/CREW_CANNON_02/ANI_CREW_CANNON_02.chm",
+   "sha256": "ad713483bb54c54bbc1714f17dde8ad2bf2460204800ad3d6b98d795c0e8934c",
+   "size": 181953
+  },
+  "rc.crew.SHIPS/CREW_CANNON_03/ANI_CREW_CANNON_03.chm": {
+   "game": "rc",
+   "path": "Models/SHIPS/CREW_CANNON_03/ANI_CREW_CANNON_03.chm",
+   "sha256": "134e573d24e02c15328bb1ae8aef5001420033c04609511d8365e704e7bb643c",
+   "size": 184573
+  },
+  "rc.crew.MOCAP/WORK/DECK_CLEAN_cut.chm": {
+   "game": "rc",
+   "path": "Models/MOCAP/WORK/DECK_CLEAN_cut.chm",
+   "sha256": "b5dcd8c329cf86b3acee3b562a90203c02f78ffa4871283dc58528a6a1dd35f8",
+   "size": 67956
+  },
+  "rc.crew.MOCAP/WORK_MAIN/SWEEP.chm": {
+   "game": "rc",
+   "path": "Models/MOCAP/WORK_MAIN/SWEEP.chm",
+   "sha256": "fc713ed99178623b50dfcbf5aa6744513eea8d24ea363dc99b5b51f31ef49fe5",
+   "size": 122761
+  },
+  "rc.crew.MOCAP/RAVENSCRY/SHIP_IDLE.chm": {
+   "game": "rc",
+   "path": "Models/MOCAP/RAVENSCRY/SHIP_IDLE.chm",
+   "sha256": "1a6c8b656df5bf72ab679448730c092b690feea9e6fa895bf6ec97d6f04c22b7",
+   "size": 262393
+  },
+  "rc.ship.tex.BUILDING_GEN_WINDOWS_GLASS_01.DDS": {
+   "game": "rc",
+   "path": "Textures/BUILDING_GEN_WINDOWS_GLASS_01.DDS",
+   "sha256": "904419b4b8e756ba03d9d9fe563dea011f6732432ef12cf084b365d0afc56512",
+   "size": 1398256
+  },
+  "rc.ship.tex.BUILDING_GEN_WINDOWS_GLASS_01_BUMP.DDS": {
+   "game": "rc",
+   "path": "Textures/BUILDING_GEN_WINDOWS_GLASS_01_BUMP.DDS",
+   "sha256": "cbcbe89c1c0bd509e35d851393cbbc48e6f4fd76c4c478a97dc5dbf97e94ff63",
+   "size": 349680
+  },
+  "rc.ship.tex.BUILDING_GEN_WINDOWS_GLASS_02.DDS": {
+   "game": "rc",
+   "path": "Textures/BUILDING_GEN_WINDOWS_GLASS_02.DDS",
+   "sha256": "6dd8f9ac9ea4c3338b63a29b0b01ba465b82f1288fad55506d4216c76d2bb0e5",
+   "size": 349680
+  },
+  "rc.ship.tex.BUILDING_GEN_WINDOWS_NIGHT_ILLUMINATION_01.dds": {
+   "game": "rc",
+   "path": "Textures/BUILDING_GEN_WINDOWS_NIGHT_ILLUMINATION_01.dds",
+   "sha256": "12d70102d765b5ef6f573e856b51e276c09024b13fec5548be3970a2bd49e367",
+   "size": 3197
+  },
+  "rc.ship.tex.CANNON_01.DDS": {
+   "game": "rc",
+   "path": "Textures/CANNON_01.DDS",
+   "sha256": "aa5ee37df93bde5c81590796b1934d3e07aa47eba26bc69603af06adbeea556d",
+   "size": 6291616
   }
  },
  "key": {

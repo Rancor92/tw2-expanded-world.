@@ -47,3 +47,83 @@ def make(get):
     for ut, rel in ANIMS:
         files.append(('Models\\MOD\\RC\\ANI_%s.chm' % ut, get('rc.crew.' + rel)))
     return files
+
+
+def kanon(anims, cannon_vdf, ship_chv):
+    """KANON.chv (RC's CANNON_01 as its own two-bone model: barrel and carriage roll, ropes stretch, the rest stands) and
+    ANI_KANONREKYL.chm (417 frames, the recoil curve read from the crew's hands in ANI_KANON1-3). anims = {'KANON1': chm bytes, ...};
+    cannon_vdf = RC CANNON_01.vdf converted; ship_chv = the schooner .chv with its cannons. Returns [(path, bytes)]."""
+    import copy
+    import numpy as np
+    from . import fk
+    M = 'Models\\MOD\\RC\\'
+    props = lambda x: {p[2]: p for p in x[2] if p[0] == 'P'}
+    # kurven
+    def hender(n):
+        B = fk.ani(anims['KANON%d' % n])
+        return np.array([fk.pose(B, i)['LeftHand'][2] for i in range(417)])
+    H = np.array([hender(n) for n in (1, 2, 3)])
+    h = H.mean(0); d = np.zeros(417); D = h[375] - h[396]
+    for i in range(417):
+        if 150 < i < 166: u = (i - 150) / 16; d[i] = D * (1 - (1 - u) ** 2)
+        elif 166 <= i < 375: d[i] = D
+        elif 375 <= i < 396: d[i] = min(0.0, h[i] - h[396])
+    assert (np.diff(d[375:397]) >= 0).all() and d[130] == d[416] == 0
+    # animasjonen: to bein (Hips står, Spine ruller), laget av mannskapets egen fil
+    mg, r = load(anims['KANON1']); top = r[0]; hips = [x for x in top[2] if x[0] == 'N'][0]; spine = [x for x in hips[2] if x[0] == 'N' and x[1] == 0 and props(x)[b'Name'][3].startswith(b'Spine')][0]
+    def spor(nd, tr):
+        q = props([x for x in nd[2] if x[0] == 'N' and x[1] == 0xffffff01][0])
+        q[b'FramedataTNM'][3] = struct.pack('<I', len(tr)); q[b'FramedataTRN'][3] = b''.join(struct.pack('<I4f', i, 0, 0, float(v), 1) for i, v in enumerate(tr))
+        q[b'FramedataSNM'][3] = struct.pack('<I', 1); q[b'FramedataSCL'][3] = struct.pack('<I4f', 0, 1, 1, 1, 1)
+        q[b'FramedataRNM'][3] = struct.pack('<I', 1); q[b'FramedataROT'][3] = struct.pack('<I4f', 0, 0, 0, 0, 1)
+    # alle underbeina MÅ bli stående: spillet (0xb14e48) åpner bein 0..ChildCount-1 og leser søppel hvis ett mangler (krasj 0xb964d0, 26.12 kl. 17:11)
+    spor(hips, [0.0]); spor(spine, d)
+    def beinfeil(it):
+        r = []
+        for x in it:
+            if x[0] != 'N': continue
+            c = [struct.unpack('<I', q[3])[0] for q in x[2] if q[0] == 'P' and q[2] == b'ChildCount']; n = sorted(q[1] for q in x[2] if q[0] == 'N' and q[1] < 0x1000)
+            if x[1] < 0x1000 and n != list(range(c[0] if c else 0)): r.append((c, n))
+            r += beinfeil(x[2])
+        return r
+    assert not beinfeil([top]), beinfeil([top])
+    chm = dump(mg, [top])
+    # modellen: skipets egen kanonnode (samme shader og format som i dag), regnet tilbake til kanonens eget akserom via RC-meshen
+    smg, sr = load(ship_chv); root = [x for x in sr if x[0] == 'N'][0]
+    node = copy.deepcopy([x for x in root[2] if x[0] == 'N' and props(x)[b'Name'][3].startswith(b'CANNON')][0]); P = props(node)
+    n = struct.unpack('<i', P[b'NumVertexes'][3][:4])[0]; V = np.frombuffer(P[b'Vertexes'][3], np.uint8).reshape(n, 52).copy()
+    baked = V[:, :12].copy().view('<f4').reshape(n, 3).astype(float); loc = None
+    def walk(it):
+        nonlocal loc
+        for x in it:
+            if x[0] != 'N': continue
+            p = props(x)
+            if b'Vertexes' in p and struct.unpack('<i', p[b'NumVertexes'][3][:4])[0] == n and struct.unpack('<i', p.get(b'LODLevel', [0, 0, 0, b'\0' * 4])[3][:4])[0] == 0:
+                v = np.frombuffer(p[b'Vertexes'][3], np.uint8).reshape(n, -1)[:, :12].copy().view('<f4').reshape(n, 3).astype(float); m = lambda k: np.frombuffer(p[k][3][:64], '<f4').reshape(4, 4).astype(float) if k in p else np.eye(4)
+                N = m(b'SelfMatrix') @ np.linalg.inv(m(b'ParentMatrix')); loc = v @ N[:3, :3] + N[3, :3]
+            walk(x[2])
+    walk(load(cannon_vdf)[1])
+    X = np.c_[loc, np.ones(n)]; T = np.linalg.lstsq(X, baked, rcond=None)[0]; R = T[:3]
+    assert abs(np.linalg.det(R) - 1) < 1e-3
+    V[:, :12] = loc.astype('<f4').view(np.uint8).reshape(n, 12)
+    def snu(k):                                             # normal/tangent: samme pakking som build_var
+        b = V[:, k:k + 4]; v = (b[:, [2, 1, 0]].astype(float) - 127.5) / 127.5 @ R.T; v /= np.linalg.norm(v, axis=1, keepdims=True) + 1e-12
+        V[:, [k + 2, k + 1, k]] = np.clip(np.round(v * 127.5 + 127.5), 0, 255).astype(np.uint8)
+    snu(28); snu(32)
+    # hvilke deler ruller
+    from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components, dijkstra
+    F = np.frombuffer(P[b'Faces'][3], '<u2').reshape(-1, 3); u, ix = np.unique(np.round(loc, 2), axis=0, return_inverse=True); g = ix.ravel()[F]
+    ka, kb = np.r_[g[:, 0], g[:, 1], g[:, 2]], np.r_[g[:, 1], g[:, 2], g[:, 0]]; G = coo_matrix((np.linalg.norm(u[ka] - u[kb], axis=1) + 1e-6, (ka, kb)), (len(u),) * 2).tocsr(); G = G.maximum(G.T)
+    k, lab = connected_components(G, directed=False); w = np.zeros(len(u)); tau = 0; still = 0
+    for c in range(k):
+        m = np.where(lab == c)[0]; q = np.abs(u[m, 0])
+        if q.max() < 5.4: w[m] = 1                                        # løp og lavett
+        elif q.min() < 5 and q.max() > 12: s = dijkstra(G, indices=m[q.argmin()], directed=False)[m]; ende = s[(q < 8.3) & (u[m, 2] > 4)].max(); w[m] = np.clip(1 - s / ende, 0, 1); tau += 1      # tau
+        else: still += 1
+    assert tau == 2
+    w = w[ix.ravel()].astype('<f4'); V[:, 12:16] = (1 - w).astype('<f4').view(np.uint8).reshape(n, 4); V[:, 16:20] = w.view(np.uint8).reshape(n, 4); V[:, 20:24] = 0; V[:, 24:28] = (0, 1, 0, 0)
+    ident = struct.pack('<16f', *np.eye(4).ravel()); P[b'NumBones'][3] = struct.pack('<I', 2); P[b'BindMatrix'][3] = ident * 2
+    P[b'Vertexes'][3] = V.tobytes(); node[1] = 0; P[b'SelfID'][3] = struct.pack('<I', 0); P[b'Name'][3] = b'CANNON_01'; P[b'BoneIDS'][3] = b'Hips'.ljust(512, b'\0') + b'Spine'.ljust(512, b'\0')
+    lods = [x for x in root[2] if x[0] == 'P' and x[2] == b'LODScaler']
+    chv = dump(smg, [['N', root[1], copy.deepcopy(lods) + [node]]]); assert dump(*load(chv)) == chv
+    return [(M + 'KANON.chv', chv), (M + 'ANI_KANONREKYL.chm', chm)]

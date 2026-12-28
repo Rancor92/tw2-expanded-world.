@@ -16,8 +16,14 @@ BEVIST = testet i spillet eller bevist i koden. ANTATT = ikke bekreftet.
 Hver runde har en `angre_rundeNN.bat` i spillmappa (og `angre_vendor9.bat` for prisene). Den flytter de nye filene til
 `RCMusket_backup\Skonnert_rundeNN` og legger tilbake forrige runde fra `..._inst`. Ingenting slettes.
 
-**Installeren** (`installer.py`, `twx/`) bygger muskett-delen (`ZZ_RCMusket.wd`), exe-en fra runde 29f, `skip.ini`, `skiplyd.bin` og `kanon.wav`.
-Skipspakkene, piratene og handleren er ennå ikke med (se arbeidslisten).
+**Installeren** (`installer.py`, `twx/`) bygger nå hele modden fra spillenes egne filer (28.12):
+`ZZ_RCMusket.wd` (muskett, pistoler, ferdigheter og rorgrepet som før lå i `ZZ_RCSkonnert_5`), `ZZ_RCPirat_1.wd`, `ZZ_RCVendor_1.wd`,
+`ZZ_RCSkonnert_1/2/3/4/6.wd`, exe-en fra runde 29f, `skip.ini`, `skiplyd.bin` og `kanon.wav`. Kontrollert med `tests/run_build.py`:
+alle filer i alle pakker er byte-like med det som er installert, med ett unntak: `ZZ_RCVendor.par`. Den håndinstallerte handleren
+var klonet fra World Merges `TwoWorlds.par`. Installeren bruker spillets egen, så handleren får spillets vanlige handler-stats (helse o.l.).
+Priser og varer er de samme. `tests/run_install.py` installerer og avinstallerer rent.
+Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskriver med samme innhold), og Avinstaller fjerner dem.
+`ZZ_RCSkonnert_5.wd` skrives ikke lenger. Ligger den igjen, er innholdet det samme som i `ZZ_RCMusket.wd`.
 
 ## Spillets skip og kamp – hva virker (spilltestet)
 
@@ -54,13 +60,8 @@ Skipspakkene, piratene og handleren er ennå ikke med (se arbeidslisten).
 ## Arbeidsliste
 
 1. **Test 29f:** flykter fienden videre og forsvinner når du er senket, uten krasj?
-2. **Installeren** (egen økt): steg 1 (exe fra runde 29f + skip.ini) og steg 2 (skiplyd.bin + kanon.wav) er ferdige. Igjen er de 7 pakkene, i denne rekkefølgen:
-   - `ZZ_RCSkonnert_5` (rorgrep: hero.smt, HERO.act, ANI_CREW_WHEEL.chm)
-   - `ZZ_RCPirat_1`
-   - `ZZ_RCVendor_1` (har `tools/vendor/make_vendor.py`)
-   - `ZZ_RCSkonnert_6` (mannskap)
-   - `ZZ_RCSkonnert_1–4` (skip, teksturer, kanoner, skader)
-   Hver fil gjøres om til en oppskrift i `twx/recipes/` og sjekkes mot den installerte pakka. RC-filene hentes etter `manifest_skip.tsv`, `manifest_kanon.tsv` og `mannskap2_indeks.tsv` (i spillmappa).
+2. **Installeren**: alle pakkene er med (se over). Gjenstår: bygge installer-exe-en (GitHub Actions) og teste den på PC-en
+   mot de ekte spillmappene, ikke bare mot testmappene her. Når en runde endrer en pakke, må oppskriften i `twx/recipes/` oppdateres også.
 3. **Vise antall mann i HUD-en**, som kanonkulene.
 4. **Proviant (rations):** mannskapet trenger mat og forlater skipet uten, som i RC.
 5. **World Merge og editoren**
@@ -74,3 +75,17 @@ Skipspakkene, piratene og handleren er ennå ikke med (se arbeidslisten).
 - **Zoom ved roret** (stoppet etter runde 26–27; se `rc-vendor-kartlegging.md`, «Runde 28»). Musehjul-kjeden til fots er funnet (0xdd8314 → 0xdd82e8 → fjær 0xdd85b8). Ved roret holder en ukjent grense glidet på 30.
 - Faste steder og props i uferdige områder, så nye quester (`.qtx`) og en fast handler i en havn med ekte dialog.
 - Raven's Cry: open world med fri seiling mellom øyene. Krasjfiksen for RC: `docs/rc-krasjfiks.md`.
+
+## Installerens oppskrifter (28.12)
+
+| Pakke | Oppskrift | Bygget fra |
+|---|---|---|
+| rorgrep (i `ZZ_RCMusket.wd`) | `twx/recipes/ror.py` | `tools/rc_ship/mannskap/make_ror.py` |
+| `ZZ_RCPirat_1.wd` | `twx/recipes/pirat.py` (+ `fk.py`) | `tools/pirat/make_pirat.py` |
+| `ZZ_RCVendor_1.wd` | `twx/recipes/vendor.py` (+ `data/static/count_*.png`, tallmerkene på ikonene) | `tools/vendor/make_vendor.py` + `prisjuster.py` |
+| `ZZ_RCSkonnert_1.wd` | `twx/recipes/skonnert.py` (+ `phsfile.py`, `phxprim.py`, `data/skonnert_deler.tsv`, `data/skonnert_vant.json`) | `fase2d_kjor/build_var.py … skonnert` + `fase2a/convert_2a.py`, `cand_sails_2a.py` |
+| `ZZ_RCSkonnert_2/3.wd` | RC-filer uendret (`data/ship_textures.json`) | `fase2d_kjor/lag_skonnertpakke.py` |
+| `ZZ_RCSkonnert_4.wd` | `twx/recipes/skade.py` | `skip_skade/make_skade.py` |
+| `ZZ_RCSkonnert_6.wd` | `twx/recipes/crew.py` (`make` + `kanon`) | `mannskap/make_mannskap.py` + `make_kanon.py` |
+
+`tools/local_sources.py` sier hvor de nye kildene ligger i arbeidsområdet, og `tests/make_fake_games.py` legger dem i testspillmappene.

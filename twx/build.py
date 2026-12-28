@@ -7,14 +7,16 @@ changes, a few changed values) is in data/. No game content is part of the insta
 import json, os, time
 from .recipes import models, icon, par, hero_sm, small, sounds
 from . import exepatch, wd
-from .recipes import skiplyd, ror, pirat, vendor, skade
+from .recipes import skiplyd, ror, pirat, vendor, skade, skonnert, crew
 
 WD_PATH = 'WDFiles\\Mods\\ZZ_RCMusket.wd'
 PIRAT_WD = 'WDFiles\\Mods\\ZZ_RCPirat_1.wd'
 VENDOR_WD = 'WDFiles\\Mods\\ZZ_RCVendor_1.wd'
 SKADE_WD = 'WDFiles\\Mods\\ZZ_RCSkonnert_4.wd'
+SHIP_WD = 'WDFiles\\Mods\\ZZ_RCSkonnert_1.wd'
+CREW_WD = 'WDFiles\\Mods\\ZZ_RCSkonnert_6.wd'
 SHIP_TEX_WDS = ('WDFiles\\Mods\\ZZ_RCSkonnert_2.wd', 'WDFiles\\Mods\\ZZ_RCSkonnert_3.wd')
-OWN_WDS = {WD_PATH, PIRAT_WD, VENDOR_WD, SKADE_WD} | set(SHIP_TEX_WDS)   # archives the installer packs (values in the output are file lists)
+OWN_WDS = {WD_PATH, PIRAT_WD, VENDOR_WD, SKADE_WD, SHIP_WD, CREW_WD} | set(SHIP_TEX_WDS)   # archives the installer packs (values in the output are file lists)
 EXE_NAME = 'TwoWorlds2_RCMusket.exe'
 
 # files copied unchanged from the games: archive path in the mod wd <- sources.json key
@@ -60,7 +62,7 @@ def _data(data_dir, name):
 def build(gf, data_dir, log=print, progress=lambda f: None):
     get = gf.get
     root = {}
-    steps = 13
+    steps = 15
     step = [0]
 
     def done(msg):
@@ -122,6 +124,15 @@ def build(gf, data_dir, log=print, progress=lambda f: None):
     skade_files = skade.make(get)
     done('  ship textures and damage layers')
 
+    # the schooner itself (was ZZ_RCSkonnert_1.wd): model, physics, classes, lanterns, RC particles
+    ship_files = skonnert.make(get, data_dir)
+    done('  the schooner')
+    # its crew (was ZZ_RCSkonnert_6.wd): 6 sailors, their animations, the rolling cannon model and its recoil
+    crew_files = crew.make(get)
+    anims = {n.split('ANI_')[-1][:-4]: b for n, b in crew_files if '\\ANI_KANON' in n}
+    crew_files += crew.kanon(anims, skonnert.convert(get('rc.ship.CANNONS/CANNON_01.vdf')), skonnert.make.cannon_chv)
+    done('  the crew')
+
     root['Particles/MOD/RC/musket_shot.prt'] = small.musket_shot_prt(get('rc.pistol_shoot_prt'), get('rc.musket_ball_prt'))
     patches = json.loads(_data(data_dir, 'crit_patches.json'))
     for name, runs in patches.items():
@@ -165,9 +176,11 @@ def build(gf, data_dir, log=print, progress=lambda f: None):
     root['RCMusket_build.txt'] = stamp + os.urandom(1500)
     files = sorted((p.replace('/', '\\'), b) for p, b in root.items())
     out[WD_PATH] = files   # packed by the installer straight to disk
-    out[PIRAT_WD] = sorted(pir.items())   # own archive, as when installed by hand (own .par)
+    out[PIRAT_WD] = list(pir.items())   # own archive, as when installed by hand (own .par)
     out[VENDOR_WD] = vend
     out[SKADE_WD] = skade_files
+    out[SHIP_WD] = ship_files
+    out[CREW_WD] = crew_files
     out.update(ship_tex)
     done('  %d files for the mod archive' % len(files))
     return out

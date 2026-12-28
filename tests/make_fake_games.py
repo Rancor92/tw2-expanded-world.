@@ -15,6 +15,22 @@ wd.pack([(p.replace('/', '\\'), open(l, 'rb').read()) for k, (p, l) in ns['TW'].
 p, l = ns['TW']['tw2.crossbow_chv']   # sources.json names its archive
 wd.pack([(p.replace('/', '\\'), open(l, 'rb').read())], tw2 + '/WDFiles/DLC_PIRATES_PC.wd')
 wd.pack([(p.replace('/', '\\'), open(l, 'rb').read()) for p, l in ns['RC'].values()], rc + '/wdfiles/graphics.wd')
+# sources make_sources.py does not list (ship, crew, pirates, vendor, helm, ship sounds): tools/local_sources.py
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tools'))
+import local_sources
+X = T + '/_extra_src'; os.makedirs(X)
+groups = {'tw2': [], 'rc': []}
+for k, v in sorted(local_sources.extras().items()):
+    lp = os.path.join(X, k.replace('/', '_')); open(lp, 'wb').write(local_sources.local(k, v['path']))
+    if v['game'] == 'rcsnd': ns['SND'][k] = (v['path'], lp); continue
+    g = groups[v['game']]; name = v['path'].replace('/', '\\')
+    for grp in g:
+        if name.lower() not in grp: grp[name.lower()] = (name, lp); break
+    else: g.append({name.lower(): (name, lp)})
+for game, g in groups.items():
+    for i, grp in enumerate(g):
+        out = (tw2 + '/WDFiles/Extra_%d.wd' % i) if game == 'tw2' else (rc + '/wdfiles/extra_%d.wd' % i)
+        wd.pack([(n, open(l, 'rb').read()) for n, l in grp.values()], out)
 dat = bytearray(); idx = bytearray(b'DW2F' + struct.pack('<I', 15) + b'SFX.idx.asncdat\0' + struct.pack('<I', len(ns['SND'])))
 for p, l in ns['SND'].values():
     b = open(l, 'rb').read(); off = len(dat); dat += b + bytes((-len(b)) % 4096)
