@@ -79,3 +79,7 @@ UKJENT: argumentene a/b/c til 0x8af360 og n2 til 0x8b5bf0 (krever avgrenset disa
 
 - 24h-test: fortsatt bare krystaller. Logg: type 50 funnet (typedef 0x360f97c0), 2 varer i butikklista, nett 0.
 - 24i: etter AddObjectToShop kalles shop->0x53f940(1), som når en butikk lastes fra lagring (0x540f6d). ANTATT: pris/antall settes bare av 0x53f940, og konstruktøren kjørte den før varene var lagt inn. 260/260 PASS.
+
+- 24i-test: fortsatt bare krystaller. Logg: 2 varer (shop+8), 4 i typelista (shop+0x2c), typedef funnet.
+- World Merge (Downloads\Worldmerge_1.4a_setup.exe, pakket ut med innoextract, ikke kjørt): samme TwoWorlds2Shops.eco og SP-poster som originalen. Handelsmennene (SHOPKEEPER_xx) er plassert i nivåfilene (.lnd) med editoren.
+- 24j: pristype 65/66 i stedet for 91/92 (bare vendor-pakka). ANTATT: hyllene fylles fra en samling per pristype som ikke tar med pristyper over 90.

@@ -10,7 +10,7 @@ from twx.tree import load, dump
 import lanfmt
 PAR, BALL, T0, T1, PIR, OUT = sys.argv[1:7]; assert not os.path.exists(OUT)
 rd = lambda p: open(p, 'rb').read()
-BUTIKK, PT_KULE, PT_MANN = 50, 91, 92
+BUTIKK, PT_KULE, PT_MANN = 50, 65, 66  # 24j: 91/92 ga bare krystaller; 65/66 finnes i spillets pristyper (selges av butikktype 39/40), ingen gjenstand har dem
 base = parfmt.parse_full(rd(PAR))
 def hent(p, n, ny, over):
     o = copy.deepcopy([x for x in p['objs'] if x['name'] == n][0]); o['name'] = ny; nav = lambda v: None if v is None or v <= 0 else p['objs'][v]['name']
@@ -38,7 +38,7 @@ def r_(n):
     if n not in hale: hale.append(n)
     return len(objs) + hale.index(n)
 for o in objs[1:]: o['vals'] = [(s_(v[1]) if v[0] == 'S' else r_(v[1]) if v[0] == 'R' else [r_(x) for x in v[1]]) if isinstance(v, tuple) else v for v in o['vals']]
-par = parfmt.build(dict(h=(0, 8), guid=b'RCVENDR\x02tw2mod1\x00', pool=bytes(pool), counts=(len(objs), len(objs), 0), objs=objs, tail=hale, tailz=0))
+par = parfmt.build(dict(h=(0, 8), guid=b"RCVENDR\x03tw2mod1\x00", pool=bytes(pool), counts=(len(objs), len(objs), 0), objs=objs, tail=hale, tailz=0))
 chk = parfmt.parse_full(par); assert parfmt.build(chk) == par
 finnes = {x['name'] for x in base['objs']}; print('referanser utenfor pakka', hale); print('mangler i TwoWorlds.par:', [h for h in hale if h not in finnes])
 for o in chk['objs'][1:]: print(o['name'], [parfmt.pstr(chk['pool'], v) for t, v in zip(o['types'], o['vals']) if t == 5 and v > 0], 'pris', o['vals'][30] if o['nf'] == 52 else '-', 'pristype', o['vals'][27] if o['nf'] == 52 else '-', 'SP', o['vals'] if o['nf'] == 7 else '')
