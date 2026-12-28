@@ -89,3 +89,8 @@ UKJENT: argumentene a/b/c til 0x8af360 og n2 til 0x8b5bf0 (krever avgrenset disa
 
 - 24k-test: med butikktype 11 hadde handleren «masse varer». BEVIST: handleren (Create + 0x8af360 + 0x53f940(1) + space-kroken) virker som en ekte handelsmann.
 - 24l: SP_RC_SHIP_04 = dirker (pristype 38) i butikktype 50 som kontroll, skip.ini butikktype=50. Dirker men ikke kanonkuler = gjenstander fra egne par-filer er ikke med i samlingen.
+
+## 24m – innholdsflagget (28.12)
+- 24l-test: krystaller og dirker, ingen kanonkuler/kontrakter. BEVIST: SP-postene våre leses, men gjenstander fra par-filene våre tas ikke med.
+- BEVIST: andre tall i par-hodet (offset 8) er innholdsflagget: TwoWorlds.par 1, PotFF 2, NET_ADV 4, TwoWorlds_DLC2.par 16, våre 8. CAMPAIGN_CONFIG_*.txt har `ParametersContentFlag` («shop, random etc. parameters: base + DLC»): DLC2 0x11, World Merge/PotFF 0x3.
+- 24m: ZZ_RCVendor.par får flagg 1 (h=(0,1)), pristype 91/92, uten kontrollrad. ANTATT: våre andre par-filer (musketter, pirater, skonnert) har samme flagg 8 og er derfor ikke med i butikker eller tilfeldige gjenstander.

@@ -10,7 +10,7 @@ from twx.tree import load, dump
 import lanfmt
 PAR, BALL, T0, T1, PIR, OUT = sys.argv[1:7]; assert not os.path.exists(OUT)
 rd = lambda p: open(p, 'rb').read()
-BUTIKK, PT_KULE, PT_MANN = 50, 65, 66  # 24j: 91/92 ga bare krystaller; 65/66 finnes i spillets pristyper (selges av butikktype 39/40), ingen gjenstand har dem
+BUTIKK, PT_KULE, PT_MANN = 50, 91, 92  # 24m: ingen av spillets butikker selger 91/92 (24j-forsøket med 65/66 skyldtes innholdsflagget, se under)
 base = parfmt.parse_full(rd(PAR))
 def hent(p, n, ny, over):
     o = copy.deepcopy([x for x in p['objs'] if x['name'] == n][0]); o['name'] = ny; nav = lambda v: None if v is None or v <= 0 else p['objs'][v]['name']
@@ -24,7 +24,7 @@ objs = [nul,
 # 24g (Rancor 01:18: «alle vendors er av samme class, men har ulike item tables»): spillets varetabeller er SP_-postene (felt 0 = 16385,
 # 1 = butikktype, 2 = pristype, 3 = prosent av prisen, 4 = ?, 5-6 = min/maks antall). Gjenstandens pristype står i felt 27 (dirken 38, pigmentene 61).
 # Butikktype 50 og pristypene 91/92 er ledige (ingen SP-post eller gjenstand bruker dem). Handleren får butikktype 50 av exe-en.
-for _n, _pt, _lo, _hi in (('SP_RC_SHIP_01', 0, 0, 0), ('SP_RC_SHIP_02', PT_KULE, 100, 200), ('SP_RC_SHIP_03', PT_MANN, 5, 10), ('SP_RC_SHIP_04', 38, 3, 5)):  # 24l: dirker (pristype 38, spillets egen gjenstand) som kontroll
+for _n, _pt, _lo, _hi in (('SP_RC_SHIP_01', 0, 0, 0), ('SP_RC_SHIP_02', PT_KULE, 100, 200), ('SP_RC_SHIP_03', PT_MANN, 5, 10)):
     objs.append(hent(base, 'SP_101', _n, {1: BUTIKK, 2: _pt, 3: 100, 4: 15 if _pt else 10, 5: _lo, 6: _hi}))
 lok = {q['name']: i for i, q in enumerate(objs)}; hale = []; pool = bytearray(b'\0')
 def s_(v):
@@ -38,7 +38,9 @@ def r_(n):
     if n not in hale: hale.append(n)
     return len(objs) + hale.index(n)
 for o in objs[1:]: o['vals'] = [(s_(v[1]) if v[0] == 'S' else r_(v[1]) if v[0] == 'R' else [r_(x) for x in v[1]]) if isinstance(v, tuple) else v for v in o['vals']]
-par = parfmt.build(dict(h=(0, 8), guid=b"RCVENDR\x04tw2mod1\x00", pool=bytes(pool), counts=(len(objs), len(objs), 0), objs=objs, tail=hale, tailz=0))
+# 24m: andre tall i par-hodet er innholdsflagget (TwoWorlds.par 1, PotFF 2, NET_ADV 4, DLC2 16). Kampanjen tar bare med par-filer med flagg i
+# ParametersContentFlag (CAMPAIGN_CONFIG: «shop, random etc. parameters: base + DLC») når butikker og tilfeldige gjenstander fylles. 8 var med i ingen.
+par = parfmt.build(dict(h=(0, 1), guid=b"RCVENDR\x05tw2mod1\x00", pool=bytes(pool), counts=(len(objs), len(objs), 0), objs=objs, tail=hale, tailz=0))
 chk = parfmt.parse_full(par); assert parfmt.build(chk) == par
 finnes = {x['name'] for x in base['objs']}; print('referanser utenfor pakka', hale); print('mangler i TwoWorlds.par:', [h for h in hale if h not in finnes])
 for o in chk['objs'][1:]: print(o['name'], [parfmt.pstr(chk['pool'], v) for t, v in zip(o['types'], o['vals']) if t == 5 and v > 0], 'pris', o['vals'][30] if o['nf'] == 52 else '-', 'pristype', o['vals'][27] if o['nf'] == 52 else '-', 'SP', o['vals'] if o['nf'] == 7 else '')
