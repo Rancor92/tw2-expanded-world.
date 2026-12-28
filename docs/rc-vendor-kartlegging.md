@@ -251,3 +251,10 @@ UKJENT: argumentene a/b/c til 0x8af360 og n2 til 0x8b5bf0 (krever avgrenset disa
 - Fiender: et skip som har flyktet (`e->fly`, satt når det går i tilstand 3) fjernes med `fjern()` når du er utenfor rekkevidde (over 3000, eller ikke i samme eller nabosektor). Logg-kode 10.
 - Ditt skip: `[skiphelse] fjern_sunket` (30) sekunder etter synkingen, på bunnen og uten helten om bord, fjernes det (`slippe` + `fobj_bort`). Logg-kode 11. own-lista holder fortsatt en referanse, så objektet frigjøres ikke under spillets kode. I runde 21b krasjet en tidligere fjerning (kall til NULL fra båtkoden 0x7abdc8). UKJENT om denne varianten unngår det. `fjern_sunket=0` slår det av.
 - kontrakt og mannlagre er flyttet til .t2 (plass i .t3). Emulator: 278/278 PASS. Angres med `angre_runde29e.bat`.
+
+## Runde 29f – eget skip fjernes ikke, fiender flykter videre (28.12)
+
+- Spilltest 29e: krasj. `fiendeskip.bin` viser logg-kode 11 (ditt skip fjernet) som siste post, og `kanon_krasj.bin` viser c0000005 ved 0x7abdca med lesing fra 0x124. Det er samme sted som i 21b. BEVIST at fjerningen av ditt eget skip gir krasjen. Fjerningen bruker samme kall som for fiendene (`slippe` + `fobj_bort`), men spillets båtkode (0x7abd0c…, parkeringa 0xf10000/0xf11800) kjører videre på ditt skip etterpå. Hvorfor fiendeskip tåler det og ditt ikke gjør det, er UKJENT (ANTATT: helten/spillet husker «siste båt»).
+- 29f: fjerningen er tatt bort. Ditt sunkne skip blir liggende på bunnen som før. `fjern_sunket` er ute av skip.ini.
+- Rancor 21:56: de flyktende stoppet etter en stund. ANTATT årsak: ditt skip slutter å tikke når det er parkert på bunnen, og c_ai ble drevet derfra. 29f driver `c_ai(D->my.boat)` med aflykt fra hvilken som helst båts tikk når du ikke står ved roret på ditt skip.
+- Emulator: 278/278 PASS. Angres med `angre_runde29f.bat`.

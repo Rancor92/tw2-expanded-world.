@@ -253,7 +253,7 @@ static void start(void){
       D->kmax=av>=60?(float)av:350; D->kz=(float)ini(k,"kamera","start",250); if(D->kz>D->kmax) D->kz=D->kmax; if(D->kz<KNAER) D->kz=KNAER;
       D->kopp=ini(k,"kamera","tast_inn",0x26); D->kned=ini(k,"kamera","tast_ut",0x28); D->kfart=ini(k,"kamera","fart",250); D->kin=1;
       (void)ho; }
-    D->hpaa=ini(k,"hud","paa",1); D->sint=ini(k,"sprut","intervall",500); D->c_senkpaa=ini(k,"skiphelse","synk",1); D->c_senk=ini(k,"skiphelse","synk_ved",0); D->c_fjeget=ini(k,"skiphelse","fjern_sunket",30); D->c_ksperr=ini(k,"kamp","sperr_roret",1); D->c_kro=ini(k,"kamp","ro_sekunder",8);
+    D->hpaa=ini(k,"hud","paa",1); D->sint=ini(k,"sprut","intervall",500); D->c_senkpaa=ini(k,"skiphelse","synk",1); D->c_senk=ini(k,"skiphelse","synk_ved",0); D->c_ksperr=ini(k,"kamp","sperr_roret",1); D->c_kro=ini(k,"kamp","ro_sekunder",8);
     D->c_lyd=ini(k,"lyd","paa",1); D->c_vol=ini(k,"lyd","volum",70); if(D->c_vol<0) D->c_vol=0; if(D->c_vol>200) D->c_vol=200;
     if(D->c_hp<1) D->c_hp=1; if(D->c_v<1) D->c_v=900;
 }
@@ -417,6 +417,9 @@ void c_tick(char *b){
     char *h=hero(),*a,*sm,t[16]; int i,f,ror,rc; En *e; u32 T;
     if(!D->init){ start(); godkjent(); } vern(); if(!h) return; aktiv();
     a=P(b,0x178); rc=a&&shapes(a)>=100; ror=P(h,0x140)==b;
+    /* 29c/29f: uten deg ved roret på ditt skip styres fiendene videre (de flykter) fra hvilken som helst båts tikk – ditt sunkne skip tikker
+       ikke lenger når det ligger på bunnen (Rancor 21:56: «de andre fleed, men stoppet etter en stund og ble bare stående») */
+    if(D->my.boat&&P(h,0x140)!=D->my.boat&&now()-D->tprev>150){ D->aflykt=1; c_ai(D->my.boat); D->aflykt=0; }
     if(ror&&rc) innkjor(now());
     if(ror||!P(h,0x140)) kamera(ror&&rc);
     if(ror&&rc) kontrakt(b);
@@ -432,8 +435,6 @@ void c_tick(char *b){
     if(ror) sett(b,"RC_SKIP_EIER","1"); else if(!hent(b,"RC_SKIP_EIER",t)) goto fremmed;
     i=D->nown++&(NO-1); if(D->own[i]) rel(D->own[i]); D->own[i]=b; I(b,4)++;
   eget:
-    /* 29c: uten deg ved roret styres fiendene videre (de flykter) fra skipet ditt sin egen tikk */
-    if(!ror&&b==D->my.boat&&now()-D->tprev>150){ D->aflykt=1; c_ai(b); D->aflykt=0; }
     if(ror) for(i=0;i<NE;i++) if(D->e[i].boat==b) slippe(&D->e[i]);
     e=&D->my;
     if(e->boat!=b){ if(e->boat&&!ror) return; if(e->boat) slippe(e); mannbort(); D->nmann=0; tom(e); e->boat=b; I(b,4)++; les(e,D->c_shp); }
@@ -620,9 +621,8 @@ T3 static int senkeget(char *b,u32 T){ En *e=&D->my; char *a=P(b,0x178),*h=hero(
     if(!a) return 1;
     getpose(a,E); cx=fwdx(E); cy=fwdy(E);
     if(E[11]<=e->z0-330||T-e->tdead>60000){                            /* på bunnen: parkeringa får fryse det der */
-        /* 29e (Rancor 21:41: «hero ship blir heller aldri slettet når det har synki»): [skiphelse] fjern_sunket sekunder etter synkingen, når helten
-           ikke står på det, fjernes det fra spillet (som fiendene). Vi holder fortsatt en referanse i own-lista, så objektet frigjøres ikke under oss. */
-        if(D->c_fjeget>0&&T-e->tdead>(u32)D->c_fjeget*1000&&(!h||P(h,0x140)!=b)){ I(b,4)++; slippe(e); flogg(11,0,0,0,0); fobj_bort(b); rel(b); return 2; }
+        /* 29f: fjerning av ditt sunkne skip (29e) er tatt bort – det krasjet i spillet (0x7abdca, samme som i 21b) rett etter fjerningen.
+           Skipet blir liggende på bunnen. */
         return 1; }
     ((void(TC*)(char*,int))0x7079c0)(b,0);
     if(T-e->tdead<6000&&T-e->tfx>700&&s){ e->tfx=T; lok(E,rnd()*35,125+rnd()*140,10,c); fx(G(G_FX3),s,c[0],c[1],c[2]); }

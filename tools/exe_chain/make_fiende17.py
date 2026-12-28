@@ -2670,7 +2670,7 @@ check('synk (21b): tar du roret på det sunkne skipet, tas helten av igjen', len
 S12['z'] = rdf(sl12.mu, CDATA + CS['dmy'] + 16) - 340; nt = len(sl12.tin); kjor(sl12, 1)
 check('synk (21b): på bunnen (330 under) tines det ikke lenger, så parkeringa kan fryse det', len(sl12.tin) == nt, str(len(sl12.tin) - nt))
 kjor(sl12, 9)
-check('synk (29e): 30 s etter synkingen, på bunnen og uten helten om bord, fjernes ditt skip fra spillet og slippes (referansen i own-lista holdes)', S12['p'] in sl12.fjernet and rdu(sl12.mu, CDATA + CS['dmy']) == 0, str((sl12.fjernet, rdu(sl12.mu, CDATA + CS['dmy']))))
+check('synk (29f): ditt sunkne skip fjernes ikke (krasjet i spillet ved 0x7abdca), også etter 30 s', S12['p'] not in sl12.fjernet and rdu(sl12.mu, CDATA + CS['dmy']) == S12['p'], str(sl12.fjernet))
 sl13 = Slag((3000, 2500), (3700, 2500)); fset(sl13, sj=0); kjor(sl13, 0.5); sl13.w(CDATA + CS['dmy'] + 4, struct.unpack('<I', struct.pack('<f', 3.0))[0]); kjor(sl13, 1)
 check('synk: helse 3 (over synk_ved 0) synker ikke', rdu(sl13.mu, CDATA + CS['dmy'] + 8) == 0)
 
