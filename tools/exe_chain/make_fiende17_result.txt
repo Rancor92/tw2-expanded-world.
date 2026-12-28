@@ -25,11 +25,11 @@ PASS beholde-koden passer 136 byte
 PASS siste seksjon er .reloc, skrivbar, og bildet slutter på 0xf1c000 
 PASS heltens tilstandsmaskin: spillets egen kode foran 0x89bc80 (0x53a020) bruker +0x3f8 0x3f8
 PASS krok ved 0xb1cfd0: originalbyte 
-PASS C-koden passer 26784 byte
+PASS C-koden passer 26848 byte
 PASS C-områdene er ledige (0xf15300-0xf1bd00), og fiendedataene (FD, 0x2f4 byte brukt) slutter før 
-PASS dataene får plass (0xf3c000-0xf3d000) 3820 byte
-PASS C-del 2 (.t2) passer og området var ledig 2000 byte
-PASS C-del 3 (.t3, HUD) passer og området var ledig 3266 byte
+PASS dataene får plass (0xf3c000-0xf3d000) 3844 byte
+PASS C-del 2 (.t2) passer og området var ledig 2246 byte
+PASS C-del 3 (.t3, HUD) passer og området var ledig 3118 byte
 PASS avstigningskallet 0x52e2c5 = call 0x52c7c0 
 PASS Create-kroken: originalbyte e8 (0x59b250) c2 1c 00 ved 0x8f6d54 
 PASS samtalekroken: originalbyte 8b8ef4030000 85c9 7416 ved 0x62ea84 
@@ -117,7 +117,7 @@ PASS treffeffekten på skipet er RCs treverk
 PASS skipet fjernes fra verden: skadelagene fjernes 2 før
 PASS skip langt unna (1900) på z -152 og skjevt: opp i samme høyde som ditt skip (-126) på under 5 s, rett kjøl, rolig gynging z etter 5 s -124.7, siste -127.4, krenging maks 0.063 rad
 PASS med spillets oppdrift i tillegg (+0,12 per frame): fortsatt riktig høyde z -125.6
-PASS HP 20 %: flykter (tilstand 3), avstanden øker avstand start 704 slutt 3627, tilstander [0, 3], salver 1, treff på deg 2, helse 920
+PASS HP 20 %: flykter (tilstand 3), avstanden øker avstand start 704 slutt 4101, tilstander [3], salver 1, treff på deg 2, helse 920
 PASS øy mellom skipene: seiler rundt, går ikke på land, og kommer på skuddhold avstand start 2200 slutt 2137, tilstander [1, 2, 3, 4], salver 17, treff på deg 34, helse 40, på land 0 frames, nærmest 493
 PASS lagt inntil fjellvegg: kommer seg ut og skyter avstand start 806 slutt 731, tilstander [2], salver 10, treff på deg 23, helse 80
 PASS kinematisk (parkert) skip: flyttes ikke, ingen feil avstand start 700 slutt 700, tilstander [2], salver 3, treff på deg 8, helse 680
@@ -258,10 +258,12 @@ PASS synk: helse 0 -> skipet merkes sunket, helten tas fra roret forbi kant-sper
 PASS synk (21b): skipet fjernes IKKE (krasjet i spillet), det er fortsatt ditt sunkne skip []
 PASS synk (21b): tar du roret på det sunkne skipet, tas helten av igjen 
 PASS synk (21b): på bunnen (330 under) tines det ikke lenger, så parkeringa kan fryse det 0
+PASS synk (29e): 30 s etter synkingen, på bunnen og uten helten om bord, fjernes ditt skip fra spillet og slippes (referansen i own-lista holdes) ([202429536, 202428208], 0)
 PASS synk: helse 3 (over synk_ved 0) synker ikke 
 PASS kamp: fienden har deg som mål (tilstand 2): roret kan ikke forlates (ingen avstigning, stakken i orden) 
 PASS fiende (29c): du går fra roret i kamp -> fienden flykter (tilstand 3), avstanden øker, ingen nye salver (3, 630, 984, 0, 0)
 PASS fiende (29d): ditt skip synker 300 mens du er av roret -> fiendens flytehøyde (zref) står stille, fienden synker ikke med (-126.0, -126.0, -124.66331298828155)
+PASS fiende (29e): det flyktende skipet fjernes fra spillet når det er utenfor rekkevidde (3000) ([202429536], 3038)
 PASS ingen kamp: avstigning som før (0x52c7c0 med helten) 
 PASS avstigningskallet 0x52e2c5 går til avstub 
 PASS vendor: Create RC_SHIP_VENDOR -> objektet returneres, stakken som ret 0x1c (8 arg + retur + 7 arg) ('0xc10f740', 64)
@@ -284,6 +286,6 @@ PASS kuler (25): 1 kule igjen -> neste pakke tas (1, [('fjern', 202430560, 900, 
 PASS kuler (25): ingen pakker -> ingen salve (0), ingenting fjernes (0, [])
 PASS kuler (25): tomt inventar (liste 0) -> ingen salve, ingen krasj (0, [])
 PASS kuler (25): pekeren FKULE (FCODE+25) = c_kuler, og skudd kaller den (ff 15) 
-PASS bare de to krokene, ny kode, konstanter og strenger endret 32714 byte
-resultat: 276/276 PASS
-ut /tmp/r29d.exe 035593209075d1feedb65b83ca5f1e82f8327dee9213abc2307651b5ceb126e9
+PASS bare de to krokene, ny kode, konstanter og strenger endret 32825 byte
+resultat: 278/278 PASS
+ut /tmp/r29e.exe 6f1cf0b699ab781f9addc05459ef03cf68868e58896f13cdf61dd940eabe7dad

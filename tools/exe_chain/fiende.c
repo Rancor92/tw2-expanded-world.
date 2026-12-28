@@ -20,7 +20,7 @@ typedef unsigned int u32;
 #define NKS 6
 typedef struct { char *boat; float hp; int dead; u32 tdead; float z0; int rem, side; u32 t0, tlast; float spd, yr; int circ, state;
                  u32 tst; float sx, sy; char *ssec; u32 trev, tfx, tlog; float want; u32 tturn;
-                 int niva[6], satt[6]; char *fxs[6], *fxb[4], *fxr; float bx, by; u32 tved; } En;
+                 int niva[6], satt[6]; char *fxs[6], *fxb[4], *fxr; float bx, by; u32 tved; int fly; } En;
 typedef struct Mk Mk;
 typedef struct { char *sek; int init; u32 tprev; u32 seed; char *own[NO]; int nown; char *sown[NSL];
                  int c_hp, c_dmg, c_avst, c_oml, c_arc, c_akt, c_fart, c_skade, c_v, c_g; int idbrann;
@@ -32,7 +32,7 @@ typedef struct { char *sek; int init; u32 tprev; u32 seed; char *own[NO]; int no
                  int f_init,f_sj,f_maks,f_pause,f_fjern,f_avst; char *fsek; u32 ft; char *sp[4]; struct { u32 m; int n; int r[16][6]; } fl;
                  char *sfx[NKS][4]; int idsp[4], spon[NKS]; u32 snext[NKS][4]; int sint, c_senk, c_senkpaa, c_ksperr, c_kro; u32 tkamp; int nsperr, nvend, ntale; struct { int m, laget, butikk, v0, v1, v2, nett, n, ntale, vare; u32 ra, t; int sp; } vl;
                  float kz,kmax,kmin0,kbmax0; int kin,kopp,kned,kfart,kakt; u32 kt;
-                 int hinit,hpaa,hx,hy,hsk; int c_mmaks, c_kontr, nkontr; u32 tkontr; int aflykt;   /* 29: mannskap – maks, mann per kontrakt, kontrakter brukt; siste forsøk */ int kinit, kpaa, kside, kpakke, kb, kpk, ktom, kskudd, khud, kny; } Data;
+                 int hinit,hpaa,hx,hy,hsk; int c_mmaks, c_kontr, nkontr; u32 tkontr; int aflykt, c_fjeget;   /* 29: mannskap – maks, mann per kontrakt, kontrakter brukt; siste forsøk */ int kinit, kpaa, kside, kpakke, kb, kpk, ktom, kskudd, khud, kny; } Data;
 #define D ((Data*)DATA)
 #define KNAER 40.0f   /* 26: nærmeste kameraavstand ved roret */
 
@@ -253,7 +253,7 @@ static void start(void){
       D->kmax=av>=60?(float)av:350; D->kz=(float)ini(k,"kamera","start",250); if(D->kz>D->kmax) D->kz=D->kmax; if(D->kz<KNAER) D->kz=KNAER;
       D->kopp=ini(k,"kamera","tast_inn",0x26); D->kned=ini(k,"kamera","tast_ut",0x28); D->kfart=ini(k,"kamera","fart",250); D->kin=1;
       (void)ho; }
-    D->hpaa=ini(k,"hud","paa",1); D->sint=ini(k,"sprut","intervall",500); D->c_senkpaa=ini(k,"skiphelse","synk",1); D->c_senk=ini(k,"skiphelse","synk_ved",0); D->c_ksperr=ini(k,"kamp","sperr_roret",1); D->c_kro=ini(k,"kamp","ro_sekunder",8);
+    D->hpaa=ini(k,"hud","paa",1); D->sint=ini(k,"sprut","intervall",500); D->c_senkpaa=ini(k,"skiphelse","synk",1); D->c_senk=ini(k,"skiphelse","synk_ved",0); D->c_fjeget=ini(k,"skiphelse","fjern_sunket",30); D->c_ksperr=ini(k,"kamp","sperr_roret",1); D->c_kro=ini(k,"kamp","ro_sekunder",8);
     D->c_lyd=ini(k,"lyd","paa",1); D->c_vol=ini(k,"lyd","volum",70); if(D->c_vol<0) D->c_vol=0; if(D->c_vol>200) D->c_vol=200;
     if(D->c_hp<1) D->c_hp=1; if(D->c_v<1) D->c_v=900;
 }
@@ -619,7 +619,11 @@ T3 static int senkeget(char *b,u32 T){ En *e=&D->my; char *a=P(b,0x178),*h=hero(
     if(h&&P(h,0x140)==b) ((void(TC*)(char*))tvangav)(h);
     if(!a) return 1;
     getpose(a,E); cx=fwdx(E); cy=fwdy(E);
-    if(E[11]<=e->z0-330||T-e->tdead>60000) return 1;                  /* på bunnen: parkeringa får fryse det der */
+    if(E[11]<=e->z0-330||T-e->tdead>60000){                            /* på bunnen: parkeringa får fryse det der */
+        /* 29e (Rancor 21:41: «hero ship blir heller aldri slettet når det har synki»): [skiphelse] fjern_sunket sekunder etter synkingen, når helten
+           ikke står på det, fjernes det fra spillet (som fiendene). Vi holder fortsatt en referanse i own-lista, så objektet frigjøres ikke under oss. */
+        if(D->c_fjeget>0&&T-e->tdead>(u32)D->c_fjeget*1000&&(!h||P(h,0x140)!=b)){ I(b,4)++; slippe(e); flogg(11,0,0,0,0); fobj_bort(b); rel(b); return 2; }
+        return 1; }
     ((void(TC*)(char*,int))0x7079c0)(b,0);
     if(T-e->tdead<6000&&T-e->tfx>700&&s){ e->tfx=T; lok(E,rnd()*35,125+rnd()*140,10,c); fx(G(G_FX3),s,c[0],c[1],c[2]); }
     kin=kinem(a);
@@ -720,8 +724,8 @@ T3 int c_kuler(int side){ char *h=hero(); int id,m,p;
 /* 29 (Rancor 20:42: «vi går med dine forslag»): crew-kontrakter. Skipet starter uten mannskap ([mannskap] start=0). Ved roret tas én
    «Crew Contract (x5)» (RC_CREW) fra inventaret når det er plass til 5 til (maks 12), og gir 5 mann. Antallet lagres på skipet (RC_SKIP_MANN,
    som før) og følger lagringen. Uten mannskap: ingen salve (c_kuler). Treff på ditt skip: 30 % sjanse for at én mann dør. */
-T3 void mannlagre(char *b,int n){ char t[4]; if(n<0) n=0; if(n>99) n=99; D->nmann=n+1; t[0]='0'+n/10; t[1]='0'+n%10; t[2]=0; if(b) sett(b,"RC_SKIP_MANN",n<10?t+1:t); }
-T3 void kontrakt(char *b){ char *h=hero(); int id,n; u32 T=now();
+T2 void mannlagre(char *b,int n){ char t[4]; if(n<0) n=0; if(n>99) n=99; D->nmann=n+1; t[0]='0'+n/10; t[1]='0'+n%10; t[2]=0; if(b) sett(b,"RC_SKIP_MANN",n<10?t+1:t); }
+T2 void kontrakt(char *b){ char *h=hero(); int id,n; u32 T=now();
     if(!D->nmann||!h||T-D->tkontr<1000) return; D->tkontr=T;
     n=D->nmann-1; if(D->c_kontr<=0||n+D->c_kontr>D->c_mmaks) return;
     id=((int(*)(const char*))LOOKUP)(MK0); if(id<=0||pakker(h,id)<=0) return;
@@ -769,13 +773,16 @@ void c_ai(char *pb){
         h=fatan2(cy,cx); lok(E,0,125,0,c);
         lok(D->pp,0,125,-15,pw); have=conv(ps,s,pw,pc);
         if(have){ dx=pc[0]-c[0]; dy=pc[1]-c[1]; d=fsq(dx*dx+dy*dy); brg=fatan2(dy,dx); if(d>3000) have=0; }
+        /* 29e (Rancor 21:41: «blir fleed ships slettet … når de er x antall unna»): et skip som har flyktet, fjernes fra spillet når det er utenfor
+           rekkevidde (3000, eller ikke i samme/nabosektor) */
+        if(e->fly&&!have){ flogg(10,i,0,0,0); fjern(e); continue; }
         /* --- valg av oppførsel, RCs rekkefølge: flykte, jage, sirkle; ellers patrulje --- */
         vmax=D->c_fart;
         /* 29c (Rancor 21:27: «fiendeskip stopper med engang helten mister roret … kan vi få de til å flee?»): er ditt skip sunket, eller er du
            ikke ved roret (c_ai kjøres da fra c_tick med aflykt), flykter de: bort fra skipet ditt i 3/4 fart, og skyter ikke. Utenfor 3000: patrulje som før. */
-        if(have&&(D->aflykt||D->my.dead)){ e->state=3; want=brg+PI; spd=vmax*0.75f; }
+        if(have&&(D->aflykt||D->my.dead)){ e->state=3; want=brg+PI; spd=vmax*0.75f; e->fly=1; }
         else if(!have){ e->state=0; want=h; spd=vmax*0.4f; }
-        else if(e->hp<=D->c_hp*0.3f){ e->state=3; want=brg+PI; spd=vmax*0.75f; }
+        else if(e->hp<=D->c_hp*0.3f){ e->state=3; want=brg+PI; spd=vmax*0.75f; e->fly=1; }
         else if(d>(e->state==2?1700.0f:1300.0f)||(e->state==4&&d>900)){
             /* jage; er kanonene ladd (eller snart ladd) innen 2000, sving bredsiden til og fyr (RCs Aim) */
             if(d<2000&&(e->rem||T-e->tlast+2500>=(u32)D->c_oml)){

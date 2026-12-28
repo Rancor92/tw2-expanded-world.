@@ -244,3 +244,10 @@ UKJENT: argumentene a/b/c til 0x8af360 og n2 til 0x8b5bf0 (krever avgrenset disa
 - Årsak: fiendenes flytehøyde `zref` er et glidende snitt av ditt skips høyde (D->pp[11]). Når ditt skip sank, fulgte fiendene med ned.
 - 29d: `zref` oppdateres ikke når du er av roret (`aflykt`) eller skipet ditt er sunket. Fiendene holder den siste høyden.
 - Emulator: 276/276 PASS. Ditt skip 300 ned ga zref uendret −126, og fienden ble liggende på −125. Angres med `angre_runde29d.bat`.
+
+## Runde 29e – flyktede og sunkne skip fjernes (28.12)
+
+- Rancor 21:41: flyktede skip må fjernes når de er langt unna, og ditt sunkne skip blir aldri fjernet.
+- Fiender: et skip som har flyktet (`e->fly`, satt når det går i tilstand 3) fjernes med `fjern()` når du er utenfor rekkevidde (over 3000, eller ikke i samme eller nabosektor). Logg-kode 10.
+- Ditt skip: `[skiphelse] fjern_sunket` (30) sekunder etter synkingen, på bunnen og uten helten om bord, fjernes det (`slippe` + `fobj_bort`). Logg-kode 11. own-lista holder fortsatt en referanse, så objektet frigjøres ikke under spillets kode. I runde 21b krasjet en tidligere fjerning (kall til NULL fra båtkoden 0x7abdc8). UKJENT om denne varianten unngår det. `fjern_sunket=0` slår det av.
+- kontrakt og mannlagre er flyttet til .t2 (plass i .t3). Emulator: 278/278 PASS. Angres med `angre_runde29e.bat`.

@@ -2669,6 +2669,8 @@ sl12.w(sl12.hero + 0x140, S12['p']); n12 = len(av12); kjor(sl12, 0.2)
 check('synk (21b): tar du roret på det sunkne skipet, tas helten av igjen', len(av12) > n12)
 S12['z'] = rdf(sl12.mu, CDATA + CS['dmy'] + 16) - 340; nt = len(sl12.tin); kjor(sl12, 1)
 check('synk (21b): på bunnen (330 under) tines det ikke lenger, så parkeringa kan fryse det', len(sl12.tin) == nt, str(len(sl12.tin) - nt))
+kjor(sl12, 9)
+check('synk (29e): 30 s etter synkingen, på bunnen og uten helten om bord, fjernes ditt skip fra spillet og slippes (referansen i own-lista holdes)', S12['p'] in sl12.fjernet and rdu(sl12.mu, CDATA + CS['dmy']) == 0, str((sl12.fjernet, rdu(sl12.mu, CDATA + CS['dmy']))))
 sl13 = Slag((3000, 2500), (3700, 2500)); fset(sl13, sj=0); kjor(sl13, 0.5); sl13.w(CDATA + CS['dmy'] + 4, struct.unpack('<I', struct.pack('<f', 3.0))[0]); kjor(sl13, 1)
 check('synk: helse 3 (over synk_ved 0) synker ikke', rdu(sl13.mu, CDATA + CS['dmy'] + 8) == 0)
 
@@ -2684,6 +2686,11 @@ d29 = sl14.avst(); sl14.w(sl14.hero + 0x140, 0); sk29 = sl14.antall(struct.pack(
 check('fiende (29c): du går fra roret i kamp -> fienden flykter (tilstand 3), avstanden øker, ingen nye salver', sl14.fienden()['state'] == 3 and sl14.avst() > d29 + 40 and sl14.antall(struct.pack('<I', 0x594b5346)) == sk29, str((sl14.fienden()['state'], round(d29), round(sl14.avst()), sk29, sl14.antall(struct.pack('<I', 0x594b5346)))))
 zr29 = rdf(sl14.mu, CDATA + CS['dzr']); sl14.S['z'] -= 300; sl14.sync(sl14.S); kjor(sl14, 3)
 check('fiende (29d): ditt skip synker 300 mens du er av roret -> fiendens flytehøyde (zref) står stille, fienden synker ikke med', abs(rdf(sl14.mu, CDATA + CS['dzr']) - zr29) < 0.01 and abs(sl14.F['z'] - (zr29)) < 40, str((zr29, rdf(sl14.mu, CDATA + CS['dzr']), sl14.F['z'])))
+fj29 = []
+for _ in range(90):
+    kjor(sl14, 1)
+    if sl14.F['p'] in sl14.fjernet: break
+check('fiende (29e): det flyktende skipet fjernes fra spillet når det er utenfor rekkevidde (3000)', sl14.F['p'] in sl14.fjernet and sl14.fienden()['boat'] == 0, str((sl14.fjernet, round(sl14.avst()))))
 sl15 = Slag((3000, 2500), (3700, 2500)); fset(sl15, sj=0); sl15.w(sl15.F['p'] + 8, rdu(sl15.mu, sl15.F['p'] + 8) & ~1); kjor(sl15, 1)
 sp_ = STACK + 0x80000; sl15.mu.mem_write(sp_, struct.pack('<I', STOP)); sl15.mu.reg_write(UC_X86_REG_ESP, sp_); sl15.mu.reg_write(UC_X86_REG_ECX, sl15.hero); sl15.mu.emu_start(CS['avstub'], STOP, count=200000)
 check('ingen kamp: avstigning som før (0x52c7c0 med helten)', len(sl15.avstig) == 1 and sl15.avstig[0][1] == sl15.hero)
