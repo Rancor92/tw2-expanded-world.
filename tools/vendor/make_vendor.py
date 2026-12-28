@@ -19,9 +19,9 @@ def hent(p, n, ny, over):
 nul = copy.deepcopy([x for x in base['objs'] if x['name'] == '--NULL--'][0]); nul['name'] = '--NULL--extRC_Vendor'
 objs = [nul,
         hent(base, 'NPC_TRADER_01', 'RC_SHIP_VENDOR', {1: ('R', 'RC_SHIP_VENDOR'), 2: ('S', 'MOD\\RC\\MANN_[1-6].chv')}),
-        hent(base, 'LOCKPICK', 'RC_CANNONBALL', {2: ('S', 'MOD\\RC\\CANNONBALL.vdf'), 27: PT_KULE, 30: 35000}),  # 24p (Rancor 12:56: kjøpes i bulk, «x100 på item ikonet»): pakke à 100 kuler, 100 x ca. 175 -> 35000
+        hent(base, 'LOCKPICK', 'RC_CANNONBALL', {2: ('S', 'MOD\\RC\\CANNONBALL.vdf'), 27: PT_KULE, 30: 290}),  # 24p (Rancor 12:56: kjøpes i bulk, «x100 på item ikonet»): pakke à 100 kuler, 100 x ca. 175 -> 35000
 
-        hent(base, 'LOCKPICK', 'RC_CREW', {2: ('S', 'MOD\\RC\\CREW_CONTRACT.vdf'), 27: PT_MANN, 30: 5000})]  # 24p: pakke à 5 mann, 5 x 500 -> 5000
+        hent(base, 'LOCKPICK', 'RC_CREW', {2: ('S', 'MOD\\RC\\CREW_CONTRACT.vdf'), 27: PT_MANN, 30: 1020})]  # 24p: pakke à 5 mann, 5 x 500 -> 5000
 # 24g (Rancor 01:18: «alle vendors er av samme class, men har ulike item tables»): spillets varetabeller er SP_-postene (felt 0 = 16385,
 # 1 = butikktype, 2 = pristype, 3 = prosent av prisen, 4 = ?, 5-6 = min/maks antall). Gjenstandens pristype står i felt 27 (dirken 38, pigmentene 61).
 # Butikktype 50 og pristypene 91/92 er ledige (ingen SP-post eller gjenstand bruker dem). Handleren får butikktype 50 av exe-en.

@@ -216,3 +216,9 @@ UKJENT: argumentene a/b/c til 0x8af360 og n2 til 0x8b5bf0 (krever avgrenset disa
 - skip.ini `[mannskap] start=0 maks=12 kontrakt=5` (antall=12 er erstattet). Uten skip.ini er start 4, som før.
 - Dataplass: den døde kameradiagnosen (kd) er fjernet, så dataene bruker 3816 av 4096 byte. Byggeskriptet viser nå gcc-feil direkte.
 - Emulator: 274/274 PASS. Angres med `angre_runde29.bat`.
+
+## Vendor9 – nye priser (28.12)
+
+- Spilltest: butikken viste 30 100 for kulepakka (grunnpris 35 000) og 4 900 for kontrakten (grunnpris 5 000). Rancor: «helt sinnsyke», kontrakten kan godt koste 1000.
+- Mål: kulepakka ca. 250, kontrakten ca. 1000. Viste priser delt på grunnpriser gir 0,86 og 0,98, så grunnprisene er satt til 290 og 1020 (ANTATT at forholdet holder også ved lave priser).
+- `tools/vendor/prisjuster.py` bytter bare felt 30 i ZZ_RCVendor.par. Alle andre filer i pakka er byte-like. make_vendor.py er oppdatert med de samme prisene. Angres med `angre_vendor9.bat`.
