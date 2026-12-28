@@ -112,3 +112,9 @@ UKJENT: argumentene a/b/c til 0x8af360 og n2 til 0x8b5bf0 (krever avgrenset disa
 - Magasinet (0–99 kuler) lagres ikke i lagringen (ANTATT).
 - Funnet underveis: den gamle størrelsessjekken (`< 0x1000`) slapp gjennom at fiendekoden overlappet .t2. Sjekken bruker nå C2ADR.
 - Emulator: 267/267 PASS. Installert med backup i `RCMusket_backup\Skonnert_runde25_inst`, angres med `angre_runde25.bat`.
+
+## Runde 25b – magasinet i HUD
+
+- Den eksisterende HUD-kroken (0x80ceeb, `c_hudv`) setter ved roret L[3] = per_pakke og L[12] = kuler i magasinet. Spillet tegner da HUD-element +0x2d8 (verdiene fra HUD+0x548/+0x544; ANTATT den blå kula) som magasinet.
+- Tomt magasin (0) betyr at kula ikke tegnes. Magasinet lastes først ved første salve.
+- skip.ini `[kanonkuler] hud=1`. Emulator: 269/269 PASS. Angres med `angre_runde25b.bat`.

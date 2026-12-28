@@ -27,9 +27,9 @@ PASS heltens tilstandsmaskin: spillets egen kode foran 0x89bc80 (0x53a020) bruke
 PASS krok ved 0xb1cfd0: originalbyte 
 PASS C-koden passer 26944 byte
 PASS C-områdene er ledige (0xf15300-0xf1bd00), og fiendedataene (FD, 0x2f4 byte brukt) slutter før 
-PASS dataene får plass (0xf3c000-0xf3d000) 4052 byte
+PASS dataene får plass (0xf3c000-0xf3d000) 4056 byte
 PASS C-del 2 (.t2) passer og området var ledig 2000 byte
-PASS C-del 3 (.t3, HUD) passer og området var ledig 2798 byte
+PASS C-del 3 (.t3, HUD) passer og området var ledig 2938 byte
 PASS avstigningskallet 0x52e2c5 = call 0x52c7c0 
 PASS Create-kroken: originalbyte e8 (0x59b250) c2 1c 00 ved 0x8f6d54 
 PASS samtalekroken: originalbyte 8b8ef4030000 85c9 7416 ved 0x62ea84 
@@ -242,6 +242,8 @@ PASS går fra roret: spillets egne verdier tilbake (zoom.min 30, BoatZoomMax 100
 PASS originalen: BoatZoomMax 100, AddZOnBoat 48 
 PASS HUD ved roret (runde 22): helsekula urørt (heltens helse), hestestolpen = kanonvinkel 10 av 0-20 = 50 % [0, 300, 250, 77, 80, 0, 100, 0, 0, 0, 0, 250, 66, 40, 0, 50]
 PASS HUD: laveste vinkel gir 1 % (så stolpen tegnes), høyeste 100 % (1, 100)
+PASS HUD (25b): med kanonkuler viser element +0x2d8 magasinet: L[3] = 100 (per pakke), L[12] = 61 kuler; resten som før [0, 300, 250, 100, 80, 0, 100, 0, 0, 0, 0, 250, 61, 40, 0, 100]
+PASS HUD (25b): tomt magasin -> L[12] = 0 (kula tegnes ikke = tom) [0, 300, 250, 100, 80, 0, 100, 0, 0, 0, 0, 250, 0, 40, 0, 100]
 PASS HUD: ingenting endres når du ikke står ved roret 
 PASS HUD: kroken 0x80ceeb hopper til hudstub 
 PASS HUD: 0x80d0b4 (runde 18) er urørt 
@@ -275,6 +277,6 @@ PASS kuler (25): 1 kule igjen -> neste pakke tas (1, [('fjern', 202430544, 900, 
 PASS kuler (25): ingen pakker -> ingen salve (0), ingenting fjernes (0, [])
 PASS kuler (25): tomt inventar (liste 0) -> ingen salve, ingen krasj (0, [])
 PASS kuler (25): pekeren FKULE (FCODE+25) = c_kuler, og skudd kaller den (ff 15) 
-PASS bare de to krokene, ny kode, konstanter og strenger endret 32483 byte
-resultat: 267/267 PASS
-ut /tmp/r25.exe 459e072ff7242732a95f1cef6cfc37b042fc185423293e10e873138da8e1a924
+PASS bare de to krokene, ny kode, konstanter og strenger endret 32590 byte
+resultat: 269/269 PASS
+ut /tmp/r25b.exe 9b22a33bee9cde25879cea082d36e0a4fd3e518c82dcc1ea7ac39a3ead418688

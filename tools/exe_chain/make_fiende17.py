@@ -1286,8 +1286,8 @@ def bygg_c():
         '-fno-tree-loop-distribute-patterns', '-mpreferred-stack-boundary=2', '-fno-strict-aliasing', '-fno-math-errno', '-fno-tree-vectorize', '-c', 'fiende.c', '-o', 'f.o')
     run('ld', '-m', 'elf_i386', '-T', 'l.ld', '-e', 'c_ai', 'f.o', '-o', 'f.elf'); run('objcopy', '-O', 'binary', '-R', '.t2', '-R', '.t3', 'f.elf', 'f.bin'); run('objcopy', '-O', 'binary', '-j', '.t3', 'f.elf', 'f3.bin'); run('objcopy', '-O', 'binary', '-j', '.t2', 'f.elf', 'f2.bin')
     sy = {l.split()[2]: int(l.split()[0], 16) for l in run('nm', 'f.elf').splitlines() if len(l.split()) == 3}
-    open(d_ + '/s.c', 'w').write(open(d_ + '/fiende.c').read() + '\nchar dstr_[sizeof(Data)]; char dtre_[__builtin_offsetof(Data,idtreff)]; char dmy_[__builtin_offsetof(Data,my)]; char dvs_[__builtin_offsetof(Data,vs)]; char dniv_[__builtin_offsetof(En,niva)]; char dfi_[__builtin_offsetof(Data,f_init)]; char dsp_[__builtin_offsetof(Data,sp)]; char dfl_[__builtin_offsetof(Data,fl)]; char dmid_[__builtin_offsetof(Data,mid)]; char dvl_[__builtin_offsetof(Data,vl)];'); run('gcc', '-m32', '-msse2', '-ffreestanding', '-fno-pic', '-w', '-c', 's.c', '-o', 's.o')
-    for z_ in ('dstr', 'dtre', 'dmy', 'dvs', 'dniv', 'dfi', 'dsp', 'dfl', 'dmid', 'dvl'): sy[z_] = [int(l.split()[1], 16) for l in run('nm', '-S', 's.o').splitlines() if l.endswith(' ' + z_ + '_')][0]
+    open(d_ + '/s.c', 'w').write(open(d_ + '/fiende.c').read() + '\nchar dstr_[sizeof(Data)]; char dtre_[__builtin_offsetof(Data,idtreff)]; char dmy_[__builtin_offsetof(Data,my)]; char dvs_[__builtin_offsetof(Data,vs)]; char dniv_[__builtin_offsetof(En,niva)]; char dfi_[__builtin_offsetof(Data,f_init)]; char dsp_[__builtin_offsetof(Data,sp)]; char dfl_[__builtin_offsetof(Data,fl)]; char dmid_[__builtin_offsetof(Data,mid)]; char dvl_[__builtin_offsetof(Data,vl)]; char dkb_[__builtin_offsetof(Data,kb)];'); run('gcc', '-m32', '-msse2', '-ffreestanding', '-fno-pic', '-w', '-c', 's.c', '-o', 's.o')
+    for z_ in ('dstr', 'dtre', 'dmy', 'dvs', 'dniv', 'dfi', 'dsp', 'dfl', 'dmid', 'dvl', 'dkb'): sy[z_] = [int(l.split()[1], 16) for l in run('nm', '-S', 's.o').splitlines() if l.endswith(' ' + z_ + '_')][0]
     sy['_c2'] = open(d_ + '/f2.bin', 'rb').read(); sy['_c3'] = open(d_ + '/f3.bin', 'rb').read(); return open(d_ + '/f.bin', 'rb').read(), sy
 cbin, CS = bygg_c(); c2bin = CS.pop('_c2'); c3bin = CS.pop('_c3')
 CDATA_E = CDATA + 4 * (4 + NOWN_ + 1 + 8 + 10 + 1) + 64 + 64 + 3 * 48; E_STATE = 4 * 12
@@ -2613,6 +2613,10 @@ shp_ = rdf(sl11.mu, CDATA + CS['dmy'] + 4) if 'dmy' in CS else None
 check('HUD ved roret (runde 22): helsekula urørt (heltens helse), hestestolpen = kanonvinkel 10 av 0-20 = 50 %', L1[6] == 100 and L1[15] == 50 and (L1[1], L1[2], L1[11], L1[3], L1[12], L1[4], L1[13]) == (300, 250, 250, 77, 66, 80, 40), str(L1[:16]))
 sl11.mu.mem_write(G_ELEV, struct.pack('<f', 0.0)); L2 = kallv(L0); sl11.mu.mem_write(G_ELEV, struct.pack('<f', 20.0)); L3 = kallv(L0)
 check('HUD: laveste vinkel gir 1 % (så stolpen tegnes), høyeste 100 %', L2[15] == 1 and L3[15] == 100, str((L2[15], L3[15])))
+sl11.kuleid = 900; sl11.w(CDATA + CS['dkb'], 61); L5 = kallv(L0)
+check('HUD (25b): med kanonkuler viser element +0x2d8 magasinet: L[3] = 100 (per pakke), L[12] = 61 kuler; resten som før', (L5[3], L5[12]) == (100, 61) and L5[15] == 100 and (L5[1], L5[2], L5[4], L5[13]) == (300, 250, 80, 40), str(L5[:16]))
+sl11.w(CDATA + CS['dkb'], 0); L6 = kallv(L0); check('HUD (25b): tomt magasin -> L[12] = 0 (kula tegnes ikke = tom)', (L6[3], L6[12]) == (100, 0), str(L6[:16]))
+sl11.kuleid = 0
 sl11.w(sl11.hero + 0x140, 0); L4 = kallv(L0); check('HUD: ingenting endres når du ikke står ved roret', L4 == L0)
 check('HUD: kroken 0x80ceeb hopper til hudstub', struct.unpack_from('<i', new, off(0x80ceeb) + 1)[0] + 0x80ceeb + 5 == CS['hudstub'] and new[off(0x80ceeb)] == 0xe9 and new[off(0x80ceeb) + 5] == 0x90)
 check('HUD: 0x80d0b4 (runde 18) er urørt', bytes(new[off(0x80d0b4):off(0x80d0b4) + 6]) == bytes(data[off(0x80d0b4):off(0x80d0b4) + 6]))

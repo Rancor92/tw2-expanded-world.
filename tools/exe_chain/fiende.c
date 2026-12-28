@@ -32,7 +32,7 @@ typedef struct { char *sek; int init; u32 tprev; u32 seed; char *own[NO]; int no
                  int f_init,f_sj,f_maks,f_pause,f_fjern,f_avst; char *fsek; u32 ft; char *sp[4]; struct { u32 m; int n; int r[16][6]; } fl;
                  char *sfx[NKS][4]; int idsp[4], spon[NKS]; u32 snext[NKS][4]; int sint, c_senk, c_senkpaa, c_ksperr, c_kro; u32 tkamp; int nsperr, nvend, ntale; struct { int m, laget, butikk, v0, v1, v2, nett, n, ntale, vare; u32 ra, t; int sp; } vl;
                  float kz,kmax,kmin0,kbmax0; int kin,kopp,kned,kfart,kakt; u32 kt;
-                 int hinit,hpaa,hx,hy,hsk; char *htex[2]; int hn; struct { int a,b,c,d,e,f,g,h; } hco[5]; struct { u32 m; int n,hud[4],r2d8[4],r2fc[4],r0[4],tex[4]; } hl; int kinit, kpaa, kside, kpakke, kb, kpk, ktom, kskudd; } Data;
+                 int hinit,hpaa,hx,hy,hsk; char *htex[2]; int hn; struct { int a,b,c,d,e,f,g,h; } hco[5]; struct { u32 m; int n,hud[4],r2d8[4],r2fc[4],r0[4],tex[4]; } hl; int kinit, kpaa, kside, kpakke, kb, kpk, ktom, kskudd, khud; } Data;
 #define D ((Data*)DATA)
 
 static inline float fsq(float x){ __asm__("sqrtss %0,%0":"+x"(x)); return x; }
@@ -591,12 +591,16 @@ static void kamera(int paa){ u32 T=now(); float dt=(T-D->kt)*0.001f; short (SC*k
    Runde 18 (RCs bredsidehjul tegnet selv) er tatt bort. Kroken 0x80ceeb i TW2s HUD-tegning (etter at verdiene er lest inn, før heltens helsekule)
    kaller c_hudv(L) med funksjonens lokale tall: L[1] = maks helse, L[2] = helse, L[11] = delgrense (den røde kula +0x2c8), L[6] = maks og L[15] = nå for hestestolpen (+0x2fc).
    Ved roret på ditt RC-skip byttes de: kula = skrogets helse (c_shp / my.hp), hestestolpen = kanonvinkelen (G_ELEV mellom KEMIN og KEMAX) i prosent. Bare det som tegnes endres. */
+T3 void kul_init(void); static const char HV1[] T3D="RC_CANNONBALL";
 T3 void c_hudv(int *L){ char *h=hero(),*b=D->my.boat; float e,e0,e1; int p;
     if(!h||!b||P(h,0x140)!=b||!D->hpaa) return;
     /* 22 (Rancor 23:33: «health bar viser ikke helsen til skipet fortsatt. Jeg tror vi stryker det»): helsekula viser alltid heltens helse igjen.
        Skaden på skipet ses på skadelagene (brann, røyk, hull). Hestestolpen = kanonvinkelen beholdes. */
     e0=GF(KEMIN); e1=GF(KEMAX); e=GF(G_ELEV);
-    if(e1>e0){ p=(int)(100*(e-e0)/(e1-e0)+0.5f); if(p<1) p=1; if(p>100) p=100; L[6]=100; L[15]=p; } }
+    if(e1>e0){ p=(int)(100*(e-e0)/(e1-e0)+0.5f); if(p<1) p=1; if(p>100) p=100; L[6]=100; L[15]=p; }
+    /* 25b (Rancor 13:32: «vanskelig å teste uten å se hvor mange som er i magasinet»): ved roret viser den neste kula (HUD-element +0x2d8,
+       verdiene L[3] = maks og L[12] = nå, ANTATT mana-kula) magasinet: full = per_pakke kuler, tom = ingen kuler lastet. skip.ini [kanonkuler] hud=0 slår av. */
+    if(((int(*)(const char*))LOOKUP)(HV1)>0){ kul_init(); if(D->kpaa&&D->khud&&D->kpakke>0){ L[3]=D->kpakke; L[12]=D->kb; } } }
 __asm__(".section .t3,\"ax\",@progbits\n.globl hudstub\nhudstub:\n pushal\n lea 0x20(%esp),%eax\n push %eax\n call c_hudv\n add $4,%esp\n popal\n mov 0xc(%esp),%ecx\n test %ecx,%ecx\n jmp 0x80cef1\n.text\n");
 /* Runde 21 (Rancor 27.12: «kan vi få skuta til å synke når den har lav helse»; skipsverft kommer senere): når ditt skip har helse <= skip.ini [skiphelse] synk_ved
    (standard 0) synker det som fiendene: helten tas fra roret med spillerens egen avstigning 0x52c7c0, eksplosjoner de første 6 s, ned 330 og krengning,
@@ -691,11 +695,13 @@ T3 int pakker(char *h,int id){ int i,n=0,c; char *l=P(h,0xa2c);
     if(!l) return 0;
     for(i=0;i<I(h,0xa30);i++) if(I(l+i*0x2c,4)==id){ c=(short)((*(unsigned short*)(l+i*0x2c+0x18))^0x6a39); if(c>0) n+=c; }
     return n; }
+static const char KU4[] T3D="hud";
+T3 void kul_init(void){ if(!D->kinit){ int hh=((int(SC*)(const char*))G(GMH))((const char*)S_K32),kk=hh?((int(SC*)(int,const char*))G(GPA))(hh,(const char*)S_GPPI):0;
+        D->kpaa=ini(kk,KU0,KU1,1); D->kside=ini(kk,KU0,KU2,3); D->kpakke=ini(kk,KU0,KU3,100); D->khud=ini(kk,KU0,KU4,1); D->kinit=1; } }
 T3 int c_kuler(int side){ char *h=hero(); int id,m,p;
     (void)side;
     id=((int(*)(const char*))LOOKUP)(VN1); if(id<=0) return 1;          /* uten vendor-pakka (ingen RC_CANNONBALL): kanonene som før */
-    if(!D->kinit){ int hh=((int(SC*)(const char*))G(GMH))((const char*)S_K32),kk=hh?((int(SC*)(int,const char*))G(GPA))(hh,(const char*)S_GPPI):0;
-        D->kpaa=ini(kk,KU0,KU1,1); D->kside=ini(kk,KU0,KU2,3); D->kpakke=ini(kk,KU0,KU3,100); D->kinit=1; }
+    kul_init();
     if(!D->kpaa) return 1;
     if(D->kb<D->kside&&h){
         if(pakker(h,id)>0){ ((int(__attribute__((thiscall))*)(char*,int,int,int))0x6481b0)(h,id,-1,1); D->kb+=D->kpakke; D->kpk++; } }
