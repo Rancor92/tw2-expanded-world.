@@ -182,3 +182,11 @@ UKJENT: argumentene a/b/c til 0x8af360 og n2 til 0x8b5bf0 (krever avgrenset disa
 - 26g: ved roret flytter `c_kmat` posisjonen m[12..14] = obj + (pos − obj)·faktor og legger til «over» i z, før motoren får matrisen. `c_krest` (krok 0x4404c7, `movq xmm0,[0xdd53ec]`, 8 byte) legger originalen tilbake rett etter. Spillets egne verdier (0xdd535c, 0xdd536c) ser derfor aldri endringen og kan ikke drive kameraet videre utover.
 - skip.ini `[kamera] faktor=4 over=80`. faktor=1 og over=0 gir spillets eget kamera.
 - Emulator: 278/278 PASS. Angres med `angre_runde26g.bat`.
+
+## Runde 26h – hva musehjul-zoomen endrer (28.12)
+
+- Spilltest 26g: å flytte matriseposisjonen før motoren fikk den, endret ingenting på skjermen. Flyttingen og tilbakekroken 0x4404c7 er fjernet.
+- Rancor 19:59: finn hva som endrer seg når helten zoomer med musehjulet.
+- 26h: `c_kmat` (matrisekroken 0x4404b5, bare lesing) noterer hver frame minste og største verdi til fots og ved roret av: zoommålet 0xdd8314 (musehjulet legges til ved 0x4e6e9c), glidet 0xdd82e8, fjæra 0xdd85c8 og avstand² mellom matriseposisjonen 0xdd53ec og objektet kameraet følger ([0xdd8348]+0x658).
+- kamera.bin: mm ligger på byte 200 (2 moduser × 4 verdier × min/maks, float).
+- skip.ini er tilbake til versjonen før 26g. Emulator: 272/272 PASS. Angres med `angre_runde26h.bat`.
