@@ -55,10 +55,29 @@ Hver runde har en `angre_rundeNN.bat` i spillmappa. Den flytter de nye filene ti
 - De gamle testpakkene for RC-øya ligger fortsatt i Mods: `ZZ_RCIsland_test*.wd` og `ZZ_RCIsland_7_PHXFIX_test.wd`.
 - Krasjloggen skrives til `RCMusket\kanon_krasj.bin`.
 
-## Neste
+## Arbeidsliste 28.12
 
-1. Test handleren med 24h. Hvis varene ikke vises, prøv pristyper ≤ 90 (65–68 eller 71–75 selges av få butikktyper) i stedet for 91 og 92.
-2. Nytt navn på handleren.
-3. Kanonkuler: 3 per side per bredside trekkes fra inventaret, og du kan ikke skyte uten.
-4. Mannskapskontrakter blir mannskap om bord. Mannskap kan dø i kamp, og senere forlate skipet uten rations, som i RC.
-5. Hjelpefilene `test_uten_mods.bat` og `legg_mods_tilbake.bat` ligger i spillmappa (`tools/bisect/`).
+1. **Tester som mangler fra 27.12** (skip: `Create RC_SKONNERT_01`)
+   - [ ] Handleren (24h): vises Cannonball og Crew Contract i butikken? `Create RC_SHIP_VENDOR`, sikt og trykk space.
+   - [ ] Runde 22: fjernes mannskapet når ditt skip synker?
+   - [ ] Runde 23: hindres du i å gå fra roret i skipskamp, med tørt klikk?
+2. **Handleren ferdig**
+   - [ ] Nytt navn i stedet for «Ship Chandler». Rancor bestemmer.
+   - [ ] Vises ikke varene: bytt til pristyper ≤ 90 (65–68 eller 71–75) i stedet for 91 og 92.
+3. **Kanonkuler brukes**
+   - [ ] 3 kuler per side per bredside trekkes fra inventaret. Uten kuler kan du ikke skyte, og du hører et tørt klikk.
+4. **Mannskapskontrakter blir mannskap**
+   - [ ] Kontraktene i inventaret blir mannskap om bord når du tar roret.
+   - [ ] Mannskap kan dø når skipet blir truffet.
+   - Senere: rations, og at mannskap forlater skipet uten mat, som i RC.
+5. **World Merge og editoren**
+   - [ ] Tilgang til mappa `tw shit` på skrivebordet (Claude-appen: + → Add folder). Se hvordan quester og steder er laget.
+   - [ ] Sjekk om `Editor.wd` hører til en editor vi kan bruke. `campaign_mod.WD` (Sedatistans kart) viser formatet: `Levels\Config\*.txt`, `.lnd` og `Quests\*.qtx/.dat/.lan`, der `.qtx` er en quest-tekst med QUEST/NPC/GIVER/FC/ACTION.
+6. **Opprydding**
+   - [ ] Flytt `ZZ_RCIsland_test*.wd` og `ZZ_RCIsland_7_PHXFIX_test.wd` ut av Mods, med en angre-fil.
+   - [ ] Eventuelt LOD-fiksen tilbake med lavere tall.
+
+## Senere
+
+- Faste steder og props i uferdige områder, så nye quester (`.qtx`) og en fast handler i en havn med ekte dialog.
+- Raven's Cry: open world med fri seiling mellom øyene. Krasjfiksen for RC: `docs/rc-krasjfiks.md`.
