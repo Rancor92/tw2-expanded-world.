@@ -69,3 +69,7 @@ UKJENT: argumentene a/b/c til 0x8af360 og n2 til 0x8b5bf0 (krever avgrenset disa
 - Bayan-krasjet var LOD-fiksen (parameters\AutoexecGame2.con); flyttet til RCMusket_backup\lod_fiks. Runde 24e lagt tilbake.
 - 0x605a60 er bygningsoppsett i landsbyen (0x6059b0, flagg 0x80000), ikke trykk -> vei 1 forkastet.
 - 24f (01:27 «det er space»): c_tale åpner handelsvinduet (0x85fa50) når space går fra sluppet til trykket mens markørsjekken kjører for handleren med helten, høyst hvert 1. s. 260/260 PASS.
+
+## 24g – spillets varetabeller (01:36 «han hadde ingenting til salgs»)
+- BEVIST: butikkens type (word +0x18 = 1. arg til 0x8af360) slås opp i tabellen 0xd7cbb4 (0x53f940), bygd fra par-poster med felt 0 = 16385 (SP_*, 0x542fb0). SP-felt: 1 butikktype, 2 pristype, 3 prosent, 4 ?, 5-6 min/maks. Gjenstandens pristype: felt 27 (52-felt), felt 29 (våpen/klær). Type 1 fantes ikke -> tom butikk.
+- Butikktype 50 med SP_RC_SHIP_01-03 (pristype 91 kanonkuler 100-200, 92 mannskap 5-10); RC_CANNONBALL felt 27 = 91, RC_CREW = 92. Exe: 0x8af360(o,50,1,1), ingen AddObjectToShop. 260/260 PASS.

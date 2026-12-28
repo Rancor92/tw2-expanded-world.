@@ -641,12 +641,13 @@ T3 void c_vend(char *o){ int id,h,kk;
     if(!o) return;
     id=((int(*)(const char*))LOOKUP)(VN0); if(id<=0||I(o,0xc)!=id||P(o,0x198)) return;
     h=((int(SC*)(const char*))G(GMH))((const char*)S_K32); kk=h?((int(SC*)(int,const char*))G(GPA))(h,(const char*)S_GPPI):0;
-    ((void(SC*)(char*,int,int,int))0x8af360)(o,1,1,1);
+    /* 24g (Rancor 01:18: «samme class, ulike item tables»): butikktype 50 = SP_RC_SHIP_* i ZZ_RCVendor_1.wd (kanonkuler pristype 91, mannskap 92).
+       Varene fylles av spillet selv ut fra varetabellen (0x5419b0 -> 0x53f940); ingen AddObjectToShop lenger. */
+    ((void(SC*)(char*,int,int,int))0x8af360)(o,50,1,1);
     D->vl.m=0x444e4556; D->vl.laget++; D->vl.butikk=P(o,0x198)?1:0; D->vl.v0=D->vl.v1=D->vl.v2=-1;
     if(!P(o,0x198)){ stegfil(&D->vl,1,VLF,sizeof(D->vl)); return; }
     D->vl.v0=I(P(o,0x198),8);
-    ((void(SC*)(char*,const char*,int,int))0x8b5bf0)(o,VN1,0,ini(kk,VS0,VS1,300)); D->vl.v1=I(P(o,0x198),8);
-    ((void(SC*)(char*,const char*,int,int))0x8b5bf0)(o,VN2,0,ini(kk,VS0,VS2,20)); D->vl.v2=I(P(o,0x198),8); D->vl.nett=G(0xddc6f4)?1+(G(0xdd4aa8)?2:0)+(I((char*)G(0xddc6f4),0xbc)?4:0):0;
+    D->vl.v1=(int)P(P(o,0x198),0x54); D->vl.v2=I(P(o,0x198),0x2c); D->vl.nett=G(0xddc6f4)?1+(G(0xdd4aa8)?2:0)+(I((char*)G(0xddc6f4),0xbc)?4:0):0;
     ((void(SC*)(char*,int))0x8af530)(o,1);
     /* 24b (Rancor 00:20: «ship vendor kan ikke samhandles med»): som byens handelsmenn (0x6069a0) merkes han som samtaleenhet, verdi 0 (ec.SetIsDialogUnit -> 0x8b26e0 -> unit+0x360) */
     ((void(SC*)(char*,int))0x8b26e0)(o,0);
