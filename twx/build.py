@@ -7,12 +7,14 @@ changes, a few changed values) is in data/. No game content is part of the insta
 import json, os, time
 from .recipes import models, icon, par, hero_sm, small, sounds
 from . import exepatch, wd
-from .recipes import skiplyd, ror, pirat, vendor
+from .recipes import skiplyd, ror, pirat, vendor, skade
 
 WD_PATH = 'WDFiles\\Mods\\ZZ_RCMusket.wd'
 PIRAT_WD = 'WDFiles\\Mods\\ZZ_RCPirat_1.wd'
 VENDOR_WD = 'WDFiles\\Mods\\ZZ_RCVendor_1.wd'
-OWN_WDS = {WD_PATH, PIRAT_WD, VENDOR_WD}   # archives the installer packs (values in the output are file lists)
+SKADE_WD = 'WDFiles\\Mods\\ZZ_RCSkonnert_4.wd'
+SHIP_TEX_WDS = ('WDFiles\\Mods\\ZZ_RCSkonnert_2.wd', 'WDFiles\\Mods\\ZZ_RCSkonnert_3.wd')
+OWN_WDS = {WD_PATH, PIRAT_WD, VENDOR_WD, SKADE_WD} | set(SHIP_TEX_WDS)   # archives the installer packs (values in the output are file lists)
 EXE_NAME = 'TwoWorlds2_RCMusket.exe'
 
 # files copied unchanged from the games: archive path in the mod wd <- sources.json key
@@ -58,7 +60,7 @@ def _data(data_dir, name):
 def build(gf, data_dir, log=print, progress=lambda f: None):
     get = gf.get
     root = {}
-    steps = 12
+    steps = 13
     step = [0]
 
     def done(msg):
@@ -113,6 +115,13 @@ def build(gf, data_dir, log=print, progress=lambda f: None):
                        get('rc.cannon_02_bump_dds'), get('rc.ship_icon_dds'), get('rc.boarding_dds'), data_dir)
     done('  ship vendor')
 
+    # the schooner: RC textures copied as they are (was ZZ_RCSkonnert_2/_3.wd) and RC's hull damage layers (was _4)
+    ship_tex = json.loads(_data(data_dir, 'ship_textures.json'))
+    assert set(ship_tex) == set(SHIP_TEX_WDS)
+    ship_tex = {w: [(n, get(k)) for n, k in lst] for w, lst in ship_tex.items()}
+    skade_files = skade.make(get)
+    done('  ship textures and damage layers')
+
     root['Particles/MOD/RC/musket_shot.prt'] = small.musket_shot_prt(get('rc.pistol_shoot_prt'), get('rc.musket_ball_prt'))
     patches = json.loads(_data(data_dir, 'crit_patches.json'))
     for name, runs in patches.items():
@@ -158,5 +167,7 @@ def build(gf, data_dir, log=print, progress=lambda f: None):
     out[WD_PATH] = files   # packed by the installer straight to disk
     out[PIRAT_WD] = sorted(pir.items())   # own archive, as when installed by hand (own .par)
     out[VENDOR_WD] = vend
+    out[SKADE_WD] = skade_files
+    out.update(ship_tex)
     done('  %d files for the mod archive' % len(files))
     return out

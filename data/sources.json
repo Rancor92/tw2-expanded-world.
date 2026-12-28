@@ -1062,6 +1062,318 @@
    "path": "Textures/PARTICLES/INTERFACE/BOARDING.dds",
    "sha256": "8f0f54f385bbded38aac57fa242349034665035cae3b809419d02722c40a1ecc",
    "size": 1048704
+  },
+  "rc.skade.11": {
+   "game": "rc",
+   "path": "Models/SHIPS/SHIP_01/SHIP_01_1_D1.vdf",
+   "sha256": "55c1f8486c82f39d348d3a8d295a1773b8aeb2b4b0c0166a773b51e7ecc7a11a",
+   "size": 165199
+  },
+  "rc.skade.12": {
+   "game": "rc",
+   "path": "Models/SHIPS/SHIP_01/SHIP_01_1_D2.vdf",
+   "sha256": "339003777f47867c87eefcfcefa02cc3ad5e9050906a85e2ed6a3eb9dabbfda8",
+   "size": 269677
+  },
+  "rc.skade.13": {
+   "game": "rc",
+   "path": "Models/SHIPS/SHIP_01/SHIP_01_1_D3.vdf",
+   "sha256": "71304d9ab2164b05d4bf606ba64ee3a4d1101201a26ea78ceb063817d81a61bb",
+   "size": 266011
+  },
+  "rc.skade.21": {
+   "game": "rc",
+   "path": "Models/SHIPS/SHIP_01/SHIP_01_2_D1.vdf",
+   "sha256": "311b89e87a1d2f45fb3a44e94342db7b4a927cb467775e8f60324bd5bbd76d1f",
+   "size": 249392
+  },
+  "rc.skade.22": {
+   "game": "rc",
+   "path": "Models/SHIPS/SHIP_01/SHIP_01_2_D2.vdf",
+   "sha256": "14e23f8129efacb9364554cd51dab5e88f7d3dcb9b79c779cbd67912dc3e99f7",
+   "size": 332723
+  },
+  "rc.skade.23": {
+   "game": "rc",
+   "path": "Models/SHIPS/SHIP_01/SHIP_01_2_D3.vdf",
+   "sha256": "469ffc2b225bd69eee9fc8cf06f3251f35b40946a933590bd7fc740a2bb4eefa",
+   "size": 332723
+  },
+  "rc.skade.31": {
+   "game": "rc",
+   "path": "Models/SHIPS/SHIP_01/SHIP_01_3_D1.vdf",
+   "sha256": "d60dbc68be19a85dfa8239a59ab1272bb6bda9dad2b3e23b8898a934c24061b5",
+   "size": 99374
+  },
+  "rc.skade.32": {
+   "game": "rc",
+   "path": "Models/SHIPS/SHIP_01/SHIP_01_3_D2.vdf",
+   "sha256": "dca687a5bf790b292b46dfb4c542f7580e54908eb051f19ce0199e3e797363c2",
+   "size": 179912
+  },
+  "rc.skade.33": {
+   "game": "rc",
+   "path": "Models/SHIPS/SHIP_01/SHIP_01_3_D3.vdf",
+   "sha256": "dd6bd7eaf2b67ee6b39e1d44dc3a71af3e65587e022043f0d31c02151281a56a",
+   "size": 179912
+  },
+  "rc.skade.41": {
+   "game": "rc",
+   "path": "Models/SHIPS/SHIP_01/SHIP_01_4_D1.vdf",
+   "sha256": "bb63adb11440cabecc6bdb1f75483f9943cd22c35167699361ace467d41678f5",
+   "size": 152630
+  },
+  "rc.skade.42": {
+   "game": "rc",
+   "path": "Models/SHIPS/SHIP_01/SHIP_01_4_D2.vdf",
+   "sha256": "4e314000dcf71dc2a5c6f12b5ec13f426855a2a876b3ef27fe74fbe0a239e60d",
+   "size": 255668
+  },
+  "rc.skade.43": {
+   "game": "rc",
+   "path": "Models/SHIPS/SHIP_01/SHIP_01_4_D3.vdf",
+   "sha256": "d39a8e3861e42af791a8e98f44f64cb475eefee971fa2f163eb0c07c8b63297c",
+   "size": 255668
+  },
+  "rc.skade.51": {
+   "game": "rc",
+   "path": "Models/SHIPS/SHIP_01/SHIP_01_5_D1.vdf",
+   "sha256": "d63110c7e5bd71699477ee5829c3a6be33d9e799a73d3e2ad8e9d81fcc154b38",
+   "size": 212714
+  },
+  "rc.skade.52": {
+   "game": "rc",
+   "path": "Models/SHIPS/SHIP_01/SHIP_01_5_D2.vdf",
+   "sha256": "16ba7680c112604a65b943da764645742f05fc049f75f9e52c3cd26ce1e9ac50",
+   "size": 329816
+  },
+  "rc.skade.53": {
+   "game": "rc",
+   "path": "Models/SHIPS/SHIP_01/SHIP_01_5_D3.vdf",
+   "sha256": "e71ed6678c760f4d8c6f09047c309099b76364e26413299df4035c46c61afd68",
+   "size": 344186
+  },
+  "rc.skade.61": {
+   "game": "rc",
+   "path": "Models/SHIPS/SHIP_01/SHIP_01_6_D1.vdf",
+   "sha256": "333762ed7840a52d86aeedd9d786acc9ac78f5cff9585705e08d3fa6048ca6c6",
+   "size": 247952
+  },
+  "rc.skade.62": {
+   "game": "rc",
+   "path": "Models/SHIPS/SHIP_01/SHIP_01_6_D2.vdf",
+   "sha256": "7b3b60ea1353e691d3a0f8b933ef9005621f48b4ccc66106fd43dc6c4d95ef7f",
+   "size": 371870
+  },
+  "rc.skade.63": {
+   "game": "rc",
+   "path": "Models/SHIPS/SHIP_01/SHIP_01_6_D3.vdf",
+   "sha256": "31c44934e1c497326c7776ceebc939bb9ab67ecff5aad03e13e98a8f59c94526",
+   "size": 383642
+  },
+  "rc.skade.tex.SHIP_DAMAGE_01.dds": {
+   "game": "rc",
+   "path": "Textures/SHIP_DAMAGE_01.dds",
+   "sha256": "45642902d0f20bef4b03fd487387cab0121b71520da032ce97347641aa5808b1",
+   "size": 22369776
+  },
+  "rc.skade.tex.SHIP_DAMAGE_BURN_01.dds": {
+   "game": "rc",
+   "path": "Textures/SHIP_DAMAGE_BURN_01.dds",
+   "sha256": "d8d951c80ef19e103551864acaee427bdcf798b0919f8338b36b7531d722c702",
+   "size": 22369776
+  },
+  "rc.shiptex.cannon_01_BUMP.dds": {
+   "game": "rc",
+   "path": "Textures/cannon_01_BUMP.dds",
+   "sha256": "29f25676cbab29e810b292892a8d05baf3575ed925a61282abf9c7fb33795cea",
+   "size": 12583104
+  },
+  "rc.shiptex.CANNON_02.DDS": {
+   "game": "rc",
+   "path": "Textures/CANNON_02.DDS",
+   "sha256": "5a1426f7282d85f8814a403dbb40c49642258034c4b09be71cb1b7278523ce57",
+   "size": 2796344
+  },
+  "rc.shiptex.CANNON_02_BUMP.DDS": {
+   "game": "rc",
+   "path": "Textures/CANNON_02_BUMP.DDS",
+   "sha256": "05583d1b264c685ade95f0a29211dcf0a082f2327957d723d2ba54de3601a01e",
+   "size": 5592560
+  },
+  "rc.shiptex.cannon_AO1.dds": {
+   "game": "rc",
+   "path": "Textures/cannon_AO1.dds",
+   "sha256": "450ed11a00a1db63adafdfcdc4db75590f36e8974051d0d222cc3c22fe540d4d",
+   "size": 349672
+  },
+  "rc.shiptex.CUBE_METAL_02.dds": {
+   "game": "rc",
+   "path": "Textures/CUBE_METAL_02.dds",
+   "sha256": "c78301357f19f862d9f679e24976e957de368eb944fa1c3bf8ca20dcb08ef605",
+   "size": 393338
+  },
+  "rc.shiptex.HOUSE_FUR_GLASS.DDS": {
+   "game": "rc",
+   "path": "Textures/HOUSE_FUR_GLASS.DDS",
+   "sha256": "a8e8e2d802d6ab0c8ba0b802a5f9ce1895d650e706af6dae4ba88eeb46b5bb22",
+   "size": 5616
+  },
+  "rc.shiptex.PORT_BARREL.DDS": {
+   "game": "rc",
+   "path": "Textures/PORT_BARREL.DDS",
+   "sha256": "528ec35be2a9548b7e7889842d5789a03e5a9d29da237d5be4e50f52992320f5",
+   "size": 699192
+  },
+  "rc.shiptex.SHIP_DECK_00.DDS": {
+   "game": "rc",
+   "path": "Textures/SHIP_DECK_00.DDS",
+   "sha256": "d3613ad176a0a3105d0a245ed07674c630997164f1abb1aaba131a954cf75fbb",
+   "size": 1398248
+  },
+  "rc.shiptex.SHIP_DECK_00_BUMP.DDS": {
+   "game": "rc",
+   "path": "Textures/SHIP_DECK_00_BUMP.DDS",
+   "sha256": "8026e2161f98df3ae72243f6837eca4595bc8ba70760fc981720bf10935ba8a9",
+   "size": 2796368
+  },
+  "rc.shiptex.SHIP_FLAG_01.DDS": {
+   "game": "rc",
+   "path": "Textures/SHIP_FLAG_01.DDS",
+   "sha256": "aef194e62099313488549c7ee0995402c4c86d3703bef61f0fb5fdfea15c08ad",
+   "size": 349672
+  },
+  "rc.shiptex.SHIP_FLAG_01_BUMP.DDS": {
+   "game": "rc",
+   "path": "Textures/SHIP_FLAG_01_BUMP.DDS",
+   "sha256": "8d493694b62f213e3a69aa21e70b7a7c2c6f365d843a99142fe24ac02a1353e6",
+   "size": 699216
+  },
+  "rc.shiptex.SHIP_GALION_01.DDS": {
+   "game": "rc",
+   "path": "Textures/SHIP_GALION_01.DDS",
+   "sha256": "b3e6a308d4ee92a20b1162e8bf3500790cf0fbe10a192e7603b4b0338f7c48d9",
+   "size": 699192
+  },
+  "rc.shiptex.SHIP_GALION_01_BUMP.DDS": {
+   "game": "rc",
+   "path": "Textures/SHIP_GALION_01_BUMP.DDS",
+   "sha256": "460ebb1c2be16440bb98b62c9de5501d46c78a8f419af5cc5a4e5ed148f3ab6b",
+   "size": 1398256
+  },
+  "rc.shiptex.SHIP_GALION_01_LM.DDS": {
+   "game": "rc",
+   "path": "Textures/SHIP_GALION_01_LM.DDS",
+   "sha256": "288d14b3ccd7359868069e6640769b466bba7f8ddf9a9b07e1199c9467451edf",
+   "size": 699192
+  },
+  "rc.shiptex.SHIP_GEN_BLACK.DDS": {
+   "game": "rc",
+   "path": "Textures/SHIP_GEN_BLACK.DDS",
+   "sha256": "c5b263b678c44f1e438bd4975bea27bb53a8dc46592c65d54e191c86ca900e50",
+   "size": 312
+  },
+  "rc.shiptex.SHIP_GEN_PLANKS_03.DDS": {
+   "game": "rc",
+   "path": "Textures/SHIP_GEN_PLANKS_03.DDS",
+   "sha256": "8d1676accd5590d8b5cb5ac1d87172d07026fcda5ec57950b4be6120f9e25119",
+   "size": 699192
+  },
+  "rc.shiptex.SHIP_GEN_PLANKS_03_BUMP.DDS": {
+   "game": "rc",
+   "path": "Textures/SHIP_GEN_PLANKS_03_BUMP.DDS",
+   "sha256": "f74615b0f5396f449228c345a9f28c121585561b97b27dbf48de8d45e05048b5",
+   "size": 1398256
+  },
+  "rc.shiptex.SHIP_GEN_ROPE_01.DDS": {
+   "game": "rc",
+   "path": "Textures/SHIP_GEN_ROPE_01.DDS",
+   "sha256": "013e11f04ebdcbde2a30f3b7856bbe16b567ea29ac7de13107c7957f1107f493",
+   "size": 43832
+  },
+  "rc.shiptex.SHIP_GEN_WOOD_01.DDS": {
+   "game": "rc",
+   "path": "Textures/SHIP_GEN_WOOD_01.DDS",
+   "sha256": "426c3381c994b3e70a700be8b43b998d35c277a04b5e281af09050db2b9c82de",
+   "size": 2796344
+  },
+  "rc.shiptex.SHIP_GEN_WOOD_01_BUMP.DDS": {
+   "game": "rc",
+   "path": "Textures/SHIP_GEN_WOOD_01_BUMP.DDS",
+   "sha256": "21a78c2d5dbcae23f54d84e5fdde2cf00eafdaecfa1325a02dd9e5fa090d0d6b",
+   "size": 5592560
+  },
+  "rc.shiptex.SHIP_GEN_WOOD_02.DDS": {
+   "game": "rc",
+   "path": "Textures/SHIP_GEN_WOOD_02.DDS",
+   "sha256": "570cdc067f6a3138a9d884674718b67d0dc6d3730ffa7dbecef50692544ed665",
+   "size": 2796344
+  },
+  "rc.shiptex.SHIP_GEN_WOOD_02_BUMP.DDS": {
+   "game": "rc",
+   "path": "Textures/SHIP_GEN_WOOD_02_BUMP.DDS",
+   "sha256": "68073de400f7d9e36ed3186f4f87b13f0aacffbbefe074afb12e777d27f40f13",
+   "size": 1398256
+  },
+  "rc.shiptex.SHIP_ROPE_03.DDS": {
+   "game": "rc",
+   "path": "Textures/SHIP_ROPE_03.DDS",
+   "sha256": "013e11f04ebdcbde2a30f3b7856bbe16b567ea29ac7de13107c7957f1107f493",
+   "size": 43832
+  },
+  "rc.shiptex.SHIP_SAIL_1_2_3DOL.DDS": {
+   "game": "rc",
+   "path": "Textures/SHIP_SAIL_1_2_3DOL.DDS",
+   "sha256": "47a3828081cc9e0ac192bc890041b6741fc42d1ffec4b0fe78a0385851a7bf95",
+   "size": 5592560
+  },
+  "rc.shiptex.SHIP_SAIL_LM_00.DDS": {
+   "game": "rc",
+   "path": "Textures/SHIP_SAIL_LM_00.DDS",
+   "sha256": "6da5fe8823c3d736a4ad6002ab7ab7a7172eb63db68658b3db78de91deeca71e",
+   "size": 174904
+  },
+  "rc.shiptex.SHIP_SIDE_00.DDS": {
+   "game": "rc",
+   "path": "Textures/SHIP_SIDE_00.DDS",
+   "sha256": "68b72a6e6ad4e4b1d51f0c72ed1c733e995a75b414f3272148889330a01eb44e",
+   "size": 699208
+  },
+  "rc.shiptex.SHIP_SIDE_00_BUMP.DDS": {
+   "game": "rc",
+   "path": "Textures/SHIP_SIDE_00_BUMP.DDS",
+   "sha256": "e36693bf335f5a765e1c2421ae61b027ff31bea8c8c604cd9dc947809923563f",
+   "size": 1398288
+  },
+  "rc.shiptex.SHIP_SIDE_01.DDS": {
+   "game": "rc",
+   "path": "Textures/SHIP_SIDE_01.DDS",
+   "sha256": "78ea262b2c389729f8f57d4f1d7eec7a31505935c2e35ab7261a9f608c85c370",
+   "size": 699208
+  },
+  "rc.shiptex.SHIP_SIDE_01_BUMP.DDS": {
+   "game": "rc",
+   "path": "Textures/SHIP_SIDE_01_BUMP.DDS",
+   "sha256": "41f4c5b0ed7b6072c3072ecfcefad0fca457003c93304af61e1f998b267a82bb",
+   "size": 1398288
+  },
+  "rc.shiptex.SHIP_SQSAIL_1_2_3.DDS": {
+   "game": "rc",
+   "path": "Textures/SHIP_SQSAIL_1_2_3.DDS",
+   "sha256": "22e8fa97795164f41022c0db9903304f14971659a2441d60ec34b39cbaa335b5",
+   "size": 3845040
+  },
+  "rc.shiptex.SHIP_STAYSAIL_1_2.DDS": {
+   "game": "rc",
+   "path": "Textures/SHIP_STAYSAIL_1_2.DDS",
+   "sha256": "407b543b62b86229b6c74097e82e76c24ad7273612eebcf9e64990600692d7aa",
+   "size": 2796368
+  },
+  "rc.shiptex.Zzzz_bump.dds": {
+   "game": "rc",
+   "path": "Textures/Zzzz_bump.dds",
+   "sha256": "765f6eec46635b40c72c7e8ab6d2f319db17c34a2d2e721488e0c3a6c60fccae",
+   "size": 1492
   }
  },
  "key": {
