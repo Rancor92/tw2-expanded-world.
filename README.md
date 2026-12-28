@@ -50,4 +50,5 @@ Developer tools (not part of the installer):
 - `tests/` holds the tests:
   - `selftest.py` needs no game files.
   - `make_fake_games.py` + `run_build.py` + `run_install.py` run the whole chain end to end.
+- `docs/status.md` is the current overview: what is installed, what works, known problems and what comes next.
 - `docs/rc-skip-oppskrift.md` is the recipe for turning a Raven's Cry ship into a sailable TW2 ship (scripts, order, pitfalls, ship-specific values).
