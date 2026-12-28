@@ -32,8 +32,9 @@ typedef struct { char *sek; int init; u32 tprev; u32 seed; char *own[NO]; int no
                  int f_init,f_sj,f_maks,f_pause,f_fjern,f_avst; char *fsek; u32 ft; char *sp[4]; struct { u32 m; int n; int r[16][6]; } fl;
                  char *sfx[NKS][4]; int idsp[4], spon[NKS]; u32 snext[NKS][4]; int sint, c_senk, c_senkpaa, c_ksperr, c_kro; u32 tkamp; int nsperr, nvend, ntale; struct { int m, laget, butikk, v0, v1, v2, nett, n, ntale, vare; u32 ra, t; int sp; } vl;
                  float kz,kmax,kmin0,kbmax0; int kin,kopp,kned,kfart,kakt; u32 kt;
-                 int hinit,hpaa,hx,hy,hsk; char *htex[2]; int hn; struct { int a,b,c,d,e,f,g,h; } hco[5]; struct { u32 m; int n,hud[4],r2d8[4],r2fc[4],r0[4],tex[4]; } hl; int kinit, kpaa, kside, kpakke, kb, kpk, ktom, kskudd, khud; } Data;
+                 int hinit,hpaa,hx,hy,hsk; char *htex[2]; int hn; struct { int a,b,c,d,e,f,g,h; } hco[5]; struct { u32 m; int n,hud[4],r2d8[4],r2fc[4],r0[4],tex[4]; } hl; int kinit, kpaa, kside, kpakke, kb, kpk, ktom, kskudd, khud, kny; } Data;
 #define D ((Data*)DATA)
+#define KNAER 40.0f   /* 26: nærmeste kameraavstand ved roret */
 
 static inline float fsq(float x){ __asm__("sqrtss %0,%0":"+x"(x)); return x; }
 static float fatan2(float y,float x){ float r; __asm__("fpatan":"=t"(r):"0"(x),"u"(y):"st(1)"); return r; }
@@ -249,7 +250,7 @@ static void start(void){
     D->c_mann=ini(k,"mannskap","antall",4); D->c_snu=ini(k,"ror","snu",0)?-1:1; D->c_shp=ini(k,"skiphelse","hp",100); D->c_land=ini(k,"skiphelse","land",100); D->c_treff=ini(k,"skiphelse","treff",3); if(D->c_shp<1) D->c_shp=1;
     /* runde 17: kameraet om bord (TW2s interface.Camera.BoatZoomMax 0xd71758 = 100, AddZOnBoat 0xd71788 = 48; brukt i 0x4e48e9 når helten er om bord) */
     { int av=ini(k,"kamera","avstand",350),ho=ini(k,"kamera","hoyde",60); D->kmin0=GF(0xd71918); D->kbmax0=GF(0xd71758);
-      D->kmax=av>=60?(float)av:350; D->kz=(float)ini(k,"kamera","start",250); if(D->kz>D->kmax) D->kz=D->kmax; if(D->kz<60) D->kz=60;
+      D->kmax=av>=60?(float)av:350; D->kz=(float)ini(k,"kamera","start",250); if(D->kz>D->kmax) D->kz=D->kmax; if(D->kz<KNAER) D->kz=KNAER;
       D->kopp=ini(k,"kamera","tast_inn",0x26); D->kned=ini(k,"kamera","tast_ut",0x28); D->kfart=ini(k,"kamera","fart",250); D->kin=1;
       if(ho>=0) GF(0xd71788)=(float)ho; }
     D->hpaa=ini(k,"hud","paa",1); D->sint=ini(k,"sprut","intervall",500); D->c_senkpaa=ini(k,"skiphelse","synk",1); D->c_senk=ini(k,"skiphelse","synk_ved",0); D->c_ksperr=ini(k,"kamp","sperr_roret",1); D->c_kro=ini(k,"kamp","ro_sekunder",8);
@@ -584,9 +585,19 @@ T3 static void sprut(char *b,int i){ char *a=P(b,0x178); float v_[4],*v,s; int k
 static void kamera(int paa){ u32 T=now(); float dt=(T-D->kt)*0.001f; short (SC*ks)(int)=(short(SC*)(int))G(GAKS);
     D->kt=T; if(!D->kin) return; if(dt>0.1f||dt<0) dt=0;
     if(!paa){ if(D->kakt){ D->kakt=0; GF(0xd71918)=D->kmin0; GF(0xd71758)=D->kbmax0; } return; }
+    if(!D->kakt) D->kny=1;              /* 26: nettopp tatt roret -> c_kamz tar over kameraets egen avstand */
     if(ks(D->kopp)&0x8000) D->kz-=D->kfart*dt;
     if(ks(D->kned)&0x8000) D->kz+=D->kfart*dt;
-    D->kz=clamp(D->kz,60,D->kmax); D->kakt=1; GF(0xd71918)=D->kz; GF(0xd71758)=D->kz; }
+    D->kz=clamp(D->kz,KNAER,D->kmax); D->kakt=1; GF(0xd71918)=D->kz; GF(0xd71758)=D->kz; }
+/* 26 (Rancor 13:53: «piltast tar cam inn og ut. det har aldri fungert. når jeg trykka tab gikk cam ut»): kameraets avstand er den målte avstanden
+   mellom kamera og mål (0x4e4d02), bare kappet ovenfra av maks (0x4e4d29, [esp+0x48] = BoatZoomMax) – derfor flyttet piltastene ingenting før
+   kz kom under den faktiske avstanden, og Tab (Pirat-DLC-ens tilbakestilling) lot kameraet falle ut til maks = kz. Krok 0x4e4d29 -> camstub:
+   ved roret settes både avstanden [esp+0x70] og maks [esp+0x48] til kz, så kameraet står der piltastene sier, også etter Tab.
+   Første frame ved roret: kz = avstanden kameraet allerede har (slik det er når man går til roret). */
+T3 void c_kamz(float *m){ if(!D->kakt) return;
+    if(D->kny){ D->kny=0; D->kz=m[10]<KNAER?KNAER:m[10]>D->kmax?D->kmax:m[10]; }
+    m[0]=D->kz; m[10]=D->kz; }
+__asm__(".section .t3,\"ax\",@progbits\n.globl camstub\ncamstub:\n pushal\n lea 0x68(%esp),%eax\n push %eax\n call c_kamz\n add $4,%esp\n popal\n movss 0x48(%esp),%xmm0\n jmp 0x4e4d2f\n.text\n");
 /* Runde 19 (Rancor 27.12: «bruke TW2s egne HUD-elementer: hestens stolpe viser kanonvinkelen, heltens helse viser skipets når man er i kontroll»).
    Runde 18 (RCs bredsidehjul tegnet selv) er tatt bort. Kroken 0x80ceeb i TW2s HUD-tegning (etter at verdiene er lest inn, før heltens helsekule)
    kaller c_hudv(L) med funksjonens lokale tall: L[1] = maks helse, L[2] = helse, L[11] = delgrense (den røde kula +0x2c8), L[6] = maks og L[15] = nå for hestestolpen (+0x2fc).

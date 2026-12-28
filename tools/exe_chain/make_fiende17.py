@@ -1286,8 +1286,8 @@ def bygg_c():
         '-fno-tree-loop-distribute-patterns', '-mpreferred-stack-boundary=2', '-fno-strict-aliasing', '-fno-math-errno', '-fno-tree-vectorize', '-c', 'fiende.c', '-o', 'f.o')
     run('ld', '-m', 'elf_i386', '-T', 'l.ld', '-e', 'c_ai', 'f.o', '-o', 'f.elf'); run('objcopy', '-O', 'binary', '-R', '.t2', '-R', '.t3', 'f.elf', 'f.bin'); run('objcopy', '-O', 'binary', '-j', '.t3', 'f.elf', 'f3.bin'); run('objcopy', '-O', 'binary', '-j', '.t2', 'f.elf', 'f2.bin')
     sy = {l.split()[2]: int(l.split()[0], 16) for l in run('nm', 'f.elf').splitlines() if len(l.split()) == 3}
-    open(d_ + '/s.c', 'w').write(open(d_ + '/fiende.c').read() + '\nchar dstr_[sizeof(Data)]; char dtre_[__builtin_offsetof(Data,idtreff)]; char dmy_[__builtin_offsetof(Data,my)]; char dvs_[__builtin_offsetof(Data,vs)]; char dniv_[__builtin_offsetof(En,niva)]; char dfi_[__builtin_offsetof(Data,f_init)]; char dsp_[__builtin_offsetof(Data,sp)]; char dfl_[__builtin_offsetof(Data,fl)]; char dmid_[__builtin_offsetof(Data,mid)]; char dvl_[__builtin_offsetof(Data,vl)]; char dkb_[__builtin_offsetof(Data,kb)];'); run('gcc', '-m32', '-msse2', '-ffreestanding', '-fno-pic', '-w', '-c', 's.c', '-o', 's.o')
-    for z_ in ('dstr', 'dtre', 'dmy', 'dvs', 'dniv', 'dfi', 'dsp', 'dfl', 'dmid', 'dvl', 'dkb'): sy[z_] = [int(l.split()[1], 16) for l in run('nm', '-S', 's.o').splitlines() if l.endswith(' ' + z_ + '_')][0]
+    open(d_ + '/s.c', 'w').write(open(d_ + '/fiende.c').read() + '\nchar dstr_[sizeof(Data)]; char dtre_[__builtin_offsetof(Data,idtreff)]; char dmy_[__builtin_offsetof(Data,my)]; char dvs_[__builtin_offsetof(Data,vs)]; char dniv_[__builtin_offsetof(En,niva)]; char dfi_[__builtin_offsetof(Data,f_init)]; char dsp_[__builtin_offsetof(Data,sp)]; char dfl_[__builtin_offsetof(Data,fl)]; char dmid_[__builtin_offsetof(Data,mid)]; char dvl_[__builtin_offsetof(Data,vl)]; char dkb_[__builtin_offsetof(Data,kb)]; char dkny_[__builtin_offsetof(Data,kny)]; char dkz_[__builtin_offsetof(Data,kz)];'); run('gcc', '-m32', '-msse2', '-ffreestanding', '-fno-pic', '-w', '-c', 's.c', '-o', 's.o')
+    for z_ in ('dstr', 'dtre', 'dmy', 'dvs', 'dniv', 'dfi', 'dsp', 'dfl', 'dmid', 'dvl', 'dkb', 'dkny', 'dkz'): sy[z_] = [int(l.split()[1], 16) for l in run('nm', '-S', 's.o').splitlines() if l.endswith(' ' + z_ + '_')][0]
     sy['_c2'] = open(d_ + '/f2.bin', 'rb').read(); sy['_c3'] = open(d_ + '/f3.bin', 'rb').read(); return open(d_ + '/f.bin', 'rb').read(), sy
 cbin, CS = bygg_c(); c2bin = CS.pop('_c2'); c3bin = CS.pop('_c3')
 CDATA_E = CDATA + 4 * (4 + NOWN_ + 1 + 8 + 10 + 1) + 64 + 64 + 3 * 48; E_STATE = 4 * 12
@@ -1312,6 +1312,14 @@ new[off(VENDK):off(VENDK) + 8] = b'\xe9' + struct.pack('<i', CS['vendstub'] - (V
 TALEK = 0x62ea84
 check('samtalekroken: originalbyte 8b8ef4030000 85c9 7416 ved 0x62ea84', bytes(data[off(TALEK):off(TALEK) + 10]) == bytes.fromhex('8b8ef403000085c97416'))
 new[off(TALEK):off(TALEK) + 6] = b'\xe9' + struct.pack('<i', CS['talestub'] - (TALEK + 5)) + b'\x90'
+# 26: kameraavstanden ved roret (0x4e4d29: movss xmm0,[esp+0x48]) -> jmp camstub
+CAMK = 0x4e4d29
+check('kamerakroken: originalbyte f30f10442448 ved 0x4e4d29 (maks-kappingen av kameraavstanden)', bytes(data[off(CAMK):off(CAMK) + 6]) == bytes.fromhex('f30f10442448'))
+new[off(CAMK):off(CAMK) + 6] = b'\xe9' + struct.pack('<i', CS['camstub'] - (CAMK + 5)) + b'\x90'
+# 26: «hold S i 3 s» (skip2, losne) slås av: Pirat-DLC-ens Tab setter skipet ut i vannet. Ryggingen med S er urørt.
+LOSK = 0xf112c9
+check('losne-kallet: mov [G_STUCK],0 ; call losne ved 0xf112c9', bytes(data[off(LOSK) - 10:off(LOSK) - 4]) == b'\xc7\x05' + struct.pack('<I', 0xf10b60) and data[off(LOSK)] == 0xe8)
+new[off(LOSK):off(LOSK) + 5] = b'\x90' * 5
 HUDK = 0x80ceeb
 check('HUD-kroken: originalbyte 8b4c240c85c9 0f8e ved 0x80ceeb', bytes(data[off(HUDK):off(HUDK) + 8]) == bytes.fromhex('8b4c240c85c90f8e'))
 new[off(HUDK):off(HUDK) + 6] = b'\xe9' + struct.pack('<i', CS['hudstub'] - (HUDK + 5)) + b'\x90'
@@ -2590,13 +2598,23 @@ kjor(sl9, 0.5, lambda q, t: q.S.__setitem__('v', [0, 28, 0])); check('sprut: kom
 # runde 17: kameraet om bord
 sl10 = Slag((3000, 2500), (3700, 2500)); sl10.t += 32; sl10.tikk(sl10.S)
 check('kamera ved roret: zoomen låst på start 250 (zoom.min = BoatZoomMax = 250), blikkhøyde 60', (round(rdf(sl10.mu, 0xd71918)), round(rdf(sl10.mu, 0xd71758)), round(rdf(sl10.mu, 0xd71788))) == (250, 250, 60), str((rdf(sl10.mu, 0xd71918), rdf(sl10.mu, 0xd71758), rdf(sl10.mu, 0xd71788))))
+def kamz(sl, dist, maks=100.0):
+    a_ = sl.h.alloc(0x40, struct.pack('<16f', *([maks] + [0.0] * 9 + [dist] + [0.0] * 5))); sp_ = STACK + 0x80000
+    sl.mu.mem_write(sp_, struct.pack('<II', STOP, a_)); sl.mu.reg_write(UC_X86_REG_ESP, sp_); sl.mu.emu_start(CS['c_kamz'], STOP, count=20000)
+    return struct.unpack('<16f', sl.mu.mem_read(a_, 0x40))
+sl10.w(CDATA + CS['dkny'], 1); k26 = kamz(sl10, 55.0)
+check('kamera (26): første frame ved roret -> kz = avstanden kameraet har (55), både avstand og maks settes til 55', (round(k26[0]), round(k26[10])) == (55, 55) and round(rdf(sl10.mu, CDATA + CS['dkz'])) == 55, str((k26[0], k26[10])))
+k26b = kamz(sl10, 900.0, 900.0)
+check('kamera (26): Tab/tilbakestilling (avstanden hopper til 900) -> kameraet holdes på kz = 55', (round(k26b[0]), round(k26b[10])) == (55, 55), str((k26b[0], k26b[10])))
 for _ in range(20): sl10.tast = {0x28: 0x8000}; sl10.t += 32; sl10.tikk(sl10.S)
 z_ut = rdf(sl10.mu, 0xd71758); sl10.tast = {0x26: 0x8000}
 for _ in range(10): sl10.t += 32; sl10.tikk(sl10.S)
 z_inn = rdf(sl10.mu, 0xd71758)
-check('pil ned zoomer ut (250 enheter/s, høyst 350), pil opp zoomer inn', 330 <= z_ut <= 350 and abs(z_inn - (z_ut - 80)) < 10 and rdf(sl10.mu, 0xd71918) == z_inn, '%.0f / %.0f' % (z_ut, z_inn))
+k26c = kamz(sl10, 50.0)
+check('kamera (26): pilene virker på selve avstanden (avstand = maks = kz etter zoom)', round(k26c[10]) == round(z_inn) and round(k26c[0]) == round(z_inn), str((k26c[0], k26c[10], z_inn)))
+check('pil ned zoomer ut (250 enheter/s fra 55: ~215), pil opp zoomer inn', 205 <= z_ut <= 225 and abs(z_inn - (z_ut - 80)) < 10 and rdf(sl10.mu, 0xd71918) == z_inn, '%.0f / %.0f' % (z_ut, z_inn))
 for _ in range(60): sl10.t += 32; sl10.tikk(sl10.S)
-check('zoom inn stopper på 60', abs(rdf(sl10.mu, 0xd71758) - 60) < 0.01)
+check('zoom inn stopper på 40 (26)', abs(rdf(sl10.mu, 0xd71758) - 40) < 0.01)
 sl10.tast = {}; sl10.w(sl10.hero + 0x140, 0); sl10.t += 32; sl10.tikk(sl10.S)
 check('går fra roret: spillets egne verdier tilbake (zoom.min 30, BoatZoomMax 100)', (rdf(sl10.mu, 0xd71918), rdf(sl10.mu, 0xd71758)) == (30.0, 100.0), str((rdf(sl10.mu, 0xd71918), rdf(sl10.mu, 0xd71758))))
 check('originalen: BoatZoomMax 100, AddZOnBoat 48', struct.unpack_from('<2f', data, off(0xd71758))[0] == 100.0 and struct.unpack_from('<f', data, off(0xd71788))[0] == 48.0)
@@ -2653,7 +2671,7 @@ check('ingen kamp: avstigning som før (0x52c7c0 med helten)', len(sl15.avstig) 
 check('avstigningskallet 0x52e2c5 går til avstub', struct.unpack_from('<i', new, off(0x52e2c5) + 1)[0] + 0x52e2c5 + 5 == CS['avstub'])
 diff = [i for i in range(len(orig)) if orig[i] != new[i]]
 allowed = set(HHDR) | set(range(off(0x525a88) + 1, off(0x525a88) + 5))
-for a, n in (*HSITES, (TSITE, 5), (VSITE, 5), (WSITE, 6), (CODE, len(code)), (ENDF, 6), (HCODE, len(hcode)), (VCODE, len(vcode)), (KCODE, len(kcode)), (KCODE + 0x100, len(kcode2)), (VTSTUB, len(vtcode)), (VTE, 4), (VT2, len(v2code)), (KEEPC, len(kccode)), (VTE2, 4), (K, 4 * len(KV)), (G_TZ, 0), (TCODE, len(tcode)), (K_VEGG, 4), (FCODE, len(fcode)), (FD, 0x300), (CADR, len(cbin)), (C2ADR, len(c2bin)), (C3ADR, len(c3bin)), (HUDK, 6), (AVSK, 5), (VENDK, 8), (TALEK, 6), (G_LADE, 4), (TAB, 4 * len(TABV)), (TRH, 0), (S_TRLOG, 0), (V, 0), (SL_M, 0)): allowed |= set(range(off(a), off(a) + n))
+for a, n in (*HSITES, (TSITE, 5), (VSITE, 5), (WSITE, 6), (CODE, len(code)), (ENDF, 6), (HCODE, len(hcode)), (VCODE, len(vcode)), (KCODE, len(kcode)), (KCODE + 0x100, len(kcode2)), (VTSTUB, len(vtcode)), (VTE, 4), (VT2, len(v2code)), (KEEPC, len(kccode)), (VTE2, 4), (K, 4 * len(KV)), (G_TZ, 0), (TCODE, len(tcode)), (K_VEGG, 4), (FCODE, len(fcode)), (FD, 0x300), (CADR, len(cbin)), (C2ADR, len(c2bin)), (C3ADR, len(c3bin)), (HUDK, 6), (CAMK, 6), (LOSK, 5), (AVSK, 5), (VENDK, 8), (TALEK, 6), (G_LADE, 4), (TAB, 4 * len(TABV)), (TRH, 0), (S_TRLOG, 0), (V, 0), (SL_M, 0)): allowed |= set(range(off(a), off(a) + n))
 for a, b in STRS.items(): allowed |= set(range(off(a), off(a) + len(b)))
 # vendor steg 1: Create RC_SHIP_VENDOR gir butikk med kanonkuler og mannskap; andre objekter røres ikke
 def create16(q, navn):

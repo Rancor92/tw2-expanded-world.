@@ -118,3 +118,11 @@ UKJENT: argumentene a/b/c til 0x8af360 og n2 til 0x8b5bf0 (krever avgrenset disa
 - Den eksisterende HUD-kroken (0x80ceeb, `c_hudv`) setter ved roret L[3] = per_pakke og L[12] = kuler i magasinet. Spillet tegner da HUD-element +0x2d8 (verdiene fra HUD+0x548/+0x544; ANTATT den blå kula) som magasinet.
 - Tomt magasin (0) betyr at kula ikke tegnes. Magasinet lastes først ved første salve.
 - skip.ini `[kanonkuler] hud=1`. Emulator: 269/269 PASS. Angres med `angre_runde25b.bat`.
+
+## Runde 26 – kamera ved roret og Tab i stedet for hold-S (28.12)
+
+- Rancor: piltastene har aldri zoomet, og Tab (Pirat-DLC-ens tilbakestilling til vannet) sendte kameraet ut.
+- BEVIST: TW2s kameraavstand er den målte avstanden mellom kamera og mål (0x4e4d02), og den kappes bare ovenfra av maks (0x4e4d29, `[esp+0x48]` = BoatZoomMax). Vi satte maks = kz (start 250), så piltastene bet først når kz kom under den faktiske avstanden. Etter Tab falt kameraet ut til maks.
+- Krok 0x4e4d29 -> `camstub`/`c_kamz`: ved roret settes avstanden `[esp+0x70]` og maks `[esp+0x48]` til kz. Første frame ved roret tar kz den avstanden kameraet allerede har. Nærmeste er 40.
+- «Hold S i 3 s» (skip2, `losne`) er slått av med 5 nop på 0xf112c9. Ryggingen med S er urørt.
+- Emulator: 274/274 PASS. Angres med `angre_runde26.bat`.
