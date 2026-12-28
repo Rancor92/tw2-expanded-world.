@@ -22,6 +22,7 @@ typedef struct { char *boat; float hp; int dead; u32 tdead; float z0; int rem, s
                  u32 tst; float sx, sy; char *ssec; u32 trev, tfx, tlog; float want; u32 tturn;
                  int niva[6], satt[6]; char *fxs[6], *fxb[4], *fxr; float bx, by; u32 tved; } En;
 typedef struct Mk Mk;
+typedef struct { u32 T,fl; float d2,a,b,c,cz,tz; } Kb;   /* 26e: ett kamerabilde */
 typedef struct { char *sek; int init; u32 tprev; u32 seed; char *own[NO]; int nown; char *sown[NSL];
                  int c_hp, c_dmg, c_avst, c_oml, c_arc, c_akt, c_fart, c_skade, c_v, c_g; int idbrann;
                  float mat[16]; float m2[16]; float pp[12], ep[12], hp_[12]; En e[NE]; float zref; int zinit;
@@ -32,7 +33,7 @@ typedef struct { char *sek; int init; u32 tprev; u32 seed; char *own[NO]; int no
                  int f_init,f_sj,f_maks,f_pause,f_fjern,f_avst; char *fsek; u32 ft; char *sp[4]; struct { u32 m; int n; int r[16][6]; } fl;
                  char *sfx[NKS][4]; int idsp[4], spon[NKS]; u32 snext[NKS][4]; int sint, c_senk, c_senkpaa, c_ksperr, c_kro; u32 tkamp; int nsperr, nvend, ntale; struct { int m, laget, butikk, v0, v1, v2, nett, n, ntale, vare; u32 ra, t; int sp; } vl;
                  float kz,kmax,kmin0,kbmax0; int kin,kopp,kned,kfart,kakt; u32 kt;
-                 int hinit,hpaa,hx,hy,hsk; struct { u32 m,n,T; int paa,kakt,k1,k2,kin; float kz,kmx1,f[2][8]; } kl;   /* 26c: kameralogg (erstatter runde 18s ubrukte HUD-felt) */ int kinit, kpaa, kside, kpakke, kb, kpk, ktom, kskudd, khud, kny; } Data;
+                 int hinit,hpaa,hx,hy,hsk; struct { u32 m,n,T; int vart,n0,tab,tprev,nb[6]; float best; Kb s[4]; } kd;   /* 26e: kameradiagnose (bare lesing) */ int kinit, kpaa, kside, kpakke, kb, kpk, ktom, kskudd, khud, kny; } Data;
 #define D ((Data*)DATA)
 #define KNAER 40.0f   /* 26: nærmeste kameraavstand ved roret */
 
@@ -252,7 +253,7 @@ static void start(void){
     { int av=ini(k,"kamera","avstand",350),ho=ini(k,"kamera","hoyde",60); D->kmin0=GF(0xd71918); D->kbmax0=GF(0xd71758);
       D->kmax=av>=60?(float)av:350; D->kz=(float)ini(k,"kamera","start",250); if(D->kz>D->kmax) D->kz=D->kmax; if(D->kz<KNAER) D->kz=KNAER;
       D->kopp=ini(k,"kamera","tast_inn",0x26); D->kned=ini(k,"kamera","tast_ut",0x28); D->kfart=ini(k,"kamera","fart",250); D->kin=1;
-      if(ho>=0) GF(0xd71788)=(float)ho; }
+      (void)ho; }   /* 26e: AddZOnBoat (blikkhøyde) settes ikke lenger – spillets eget kamera */
     D->hpaa=ini(k,"hud","paa",1); D->sint=ini(k,"sprut","intervall",500); D->c_senkpaa=ini(k,"skiphelse","synk",1); D->c_senk=ini(k,"skiphelse","synk_ved",0); D->c_ksperr=ini(k,"kamp","sperr_roret",1); D->c_kro=ini(k,"kamp","ro_sekunder",8);
     D->c_lyd=ini(k,"lyd","paa",1); D->c_vol=ini(k,"lyd","volum",70); if(D->c_vol<0) D->c_vol=0; if(D->c_vol>200) D->c_vol=200;
     if(D->c_hp<1) D->c_hp=1; if(D->c_v<1) D->c_v=900;
@@ -582,31 +583,28 @@ T3 static void sprut(char *b,int i){ char *a=P(b,0x178); float v_[4],*v,s; int k
         if(D->idsp[k]>0&&!lever(&D->sfx[i][k])&&(int)(T-D->snext[i][k])>=0){ D->sfx[i][k]=fest(D->idsp[k],b,SPP[k][0],SPP[k][1],SPP[k][2]); D->snext[i][k]=T+D->sint; } } }
 /* Runde 17b (Rancor 27.12: «musehjulet setter vinkel på kanon nå; piltastene opp og ned til kamerazoom»): ved roret på et RC-skip låses TW2s båtzoom
    (cam.mount.zoom.min 0xd71918 = interface.Camera.BoatZoomMax 0xd71758 = kz), og piltastene flytter kz (fart enheter/s, 60..avstand). Ellers tilbake til spillets verdier. */
-/* 26c (Rancor 14:15: «zoom med piler funka fortsatt ikke»): RCMusket\\kamera.bin hvert 250. ms ved roret: spillets kameraverdier før (f[0]) og etter (f[1]) at vi skriver.
-   f = zoommål 0xdd8314, glidende 0xdd82e8, fjær 0xdd85b8 +0xc og +0x10, 0xdd82d8, zoom.min 0xd71918, mount.zoom.max 0xd7191c, BoatZoomMax 0xd71758. */
-static const int KLA[8] T3D={0xdd8314,0xdd82e8,0xdd85c4,0xdd85c8,0xdd82d8,0xd71918,0xd7191c,0xd71758}; static const char KLF[] T3D="RCMusket\\kamera.bin";
-T3 void kamlogg(int etter,int paa){ int i; u32 T=now();
-    for(i=0;i<8;i++) D->kl.f[etter][i]=GF(KLA[i]);
-    if(!etter||T-D->kl.T<250) return;
-    D->kl.T=T; D->kl.m=0x4d414b43; D->kl.n++; D->kl.paa=paa; D->kl.kz=D->kz;
-    stegfil(&D->kl,1,KLF,sizeof(D->kl)); }
-static void kamera(int paa){ u32 T=now(); float dt=(T-D->kt)*0.001f; short (SC*ks)(int)=(short(SC*)(int))G(GAKS);
-    D->kt=T; if(!D->kin) return; if(dt>0.1f||dt<0) dt=0;
-    if(!paa){ if(D->kakt){ D->kakt=0; GF(0xd71918)=D->kmin0; GF(0xd71758)=D->kbmax0; GF(0xd7191c)=D->kl.kmx1; } return; }
-    if(!D->kakt) D->kl.kmx1=GF(0xd7191c);   /* 26c: cam.mount.zoom.max (68) – den andre greina (0x4e47f9) kapper med den */
-    kamlogg(0,paa);
-    /* 26b: første gang ved roret tar kz spillets eget zoommål (0xdd8314); siden huskes kz, også når Tab setter skipet ut på nytt */
-    /* 26d (Rancor 14:29: «droppe mulighet til å zoome, bare la det være helt zoomet ut»): kz = skip.ini [kamera] avstand (350), piltastene brukes ikke */
-    (void)ks; (void)dt; D->kz=D->kmax; D->kakt=1; GF(0xd71918)=D->kz; GF(0xd71758)=D->kz;
-    GF(0xdd8314)=D->kz; GF(0xd7191c)=D->kz; kamlogg(1,paa);   /* 26b: spillets zoommål hver frame (0x4e6e9c: musehjulet legges til her, 0xdd82e8 glir mot det med 3/s og gir avstanden 0x4e6fe2) */ }
-/* 26 (Rancor 13:53: «piltast tar cam inn og ut. det har aldri fungert. når jeg trykka tab gikk cam ut»): kameraets avstand er den målte avstanden
-   mellom kamera og mål (0x4e4d02), bare kappet ovenfra av maks (0x4e4d29, [esp+0x48] = BoatZoomMax) – derfor flyttet piltastene ingenting før
-   kz kom under den faktiske avstanden, og Tab (Pirat-DLC-ens tilbakestilling) lot kameraet falle ut til maks = kz. Krok 0x4e4d29 -> camstub:
-   ved roret settes både avstanden [esp+0x70] og maks [esp+0x48] til kz, så kameraet står der piltastene sier, også etter Tab.
-   Første frame ved roret: kz = avstanden kameraet allerede har (slik det er når man går til roret). */
-T3 void c_kamz(float *m){ if(!D->kakt) return;
-    m[0]=D->kz; m[10]=D->kz; m[-10]=D->kz; D->kl.k1++; }   /* 26d: også [esp+0x20], som kameraets plassering 0x4e4d8f regnes fra; k1 = antall kall (logg) */
-__asm__(".section .t3,\"ax\",@progbits\n.globl camstub\ncamstub:\n pushal\n lea 0x68(%esp),%eax\n push %eax\n call c_kamz\n add $4,%esp\n popal\n movss 0x48(%esp),%xmm0\n jmp 0x4e4d2f\n.text\n");
+/* 26e (Rancor 14:57: «fjern alle våre kameraendringer fra 26a–26d … minimal, reverserbar logg»): kameraet er spillets eget igjen; kamera() LESER bare.
+   Kamerafunksjonen 0x4e3b50 velger gren etter globale flagg (0x4e4699..0x4e4775): [0xdd5330] -> gren 0 (0x4e4777), [0xdd532c] -> A (0x4e47f9),
+   [0xdd5328] -> B (0x4e487e, BoatZoomMax), [0xdd5514]&&[0xdd5538] -> C (0x4e4900), ellers D. Modus [0xdd8344], og [0xd71a48+modus*4] avgjør om
+   0x4e4c6a-delen (der krokene i 26–26d satt) kjøres. Avstand² = |kamera 0xdd535c - mål 0xdd83dc|² (som 0x4e4ce0).
+   RCMusket\kamera.bin hvert 250. ms: antall frames ved roret per gren, Tab-teller, og 4 bilder: første ved roret, siste, og to rundt det største hoppet i avstand. */
+#define T2D __attribute__((section(".t2d")))
+static const char KLF[] T2D="RCMusket\\kamera.bin";
+T2 static void kbilde(Kb *b,int paa){ float *c=(float*)0xdd535c,*t=(float*)0xdd83dc,dx=c[0]-t[0],dy=c[1]-t[1],dz=c[2]-t[2]; int m=I((char*)0xdd8344,0)&0xff;
+    b->T=now(); b->fl=(I((char*)0xdd5330,0)?1:0)|(I((char*)0xdd532c,0)?2:0)|(I((char*)0xdd5328,0)?4:0)|(I((char*)0xdd5514,0)&&I((char*)0xdd5538,0)?8:0)
+        |(I((char*)0xdd5324,0)?16:0)|(I((char*)0xdd5314,0)?32:0)|(I((char*)0xdd5318,0)?64:0)|(I((char*)0xdd5334,0)?128:0)
+        |(I((char*)(0xd71a48+4*m),0)?256:0)|(I((char*)(0xd71a70+4*m),0)?512:0)|(paa?2048:0)|(m<<16);
+    b->d2=dx*dx+dy*dy+dz*dz; b->a=GF(0xdd82d0); b->b=GF(0xdd82e8); b->c=GF(0xdd8314); b->cz=c[2]; b->tz=t[2]; }
+T2 static void kamera(int paa){ Kb k; u32 T=now(); float h; short (SC*ks)(int)=(short(SC*)(int))G(GAKS); int tb;
+    if(paa) D->kd.vart=1; if(!D->kd.vart) return;
+    kbilde(&k,paa); tb=ks(9)&0x8000?1:0; if(tb) k.fl|=1024;
+    if(tb&&!D->kd.tprev) D->kd.tab++; D->kd.tprev=tb;
+    if(paa){ D->kd.nb[k.fl&1?0:k.fl&2?1:k.fl&4?2:k.fl&8?3:4]++; if(k.fl&256) D->kd.nb[5]++; }
+    if(!D->kd.n0){ D->kd.s[0]=k; D->kd.s[1]=k; D->kd.n0=1; }
+    h=k.d2-D->kd.s[1].d2; if(h<0) h=-h; if(h>D->kd.best){ D->kd.best=h; D->kd.s[2]=D->kd.s[1]; D->kd.s[3]=k; }
+    D->kd.s[1]=k;
+    if(T-D->kd.T<250) return;
+    D->kd.T=T; D->kd.m=0x3244414b; D->kd.n++; stegfil(&D->kd,1,KLF,sizeof(D->kd)); }
 /* Runde 19 (Rancor 27.12: «bruke TW2s egne HUD-elementer: hestens stolpe viser kanonvinkelen, heltens helse viser skipets når man er i kontroll»).
    Runde 18 (RCs bredsidehjul tegnet selv) er tatt bort. Kroken 0x80ceeb i TW2s HUD-tegning (etter at verdiene er lest inn, før heltens helsekule)
    kaller c_hudv(L) med funksjonens lokale tall: L[1] = maks helse, L[2] = helse, L[11] = delgrense (den røde kula +0x2c8), L[6] = maks og L[15] = nå for hestestolpen (+0x2fc).

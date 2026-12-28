@@ -148,3 +148,13 @@ UKJENT: argumentene a/b/c til 0x8af360 og n2 til 0x8b5bf0 (krever avgrenset disa
 - Kameraets plassering 0x4e4d8f regnes fra den målte avstanden `[esp+0x20]`, ikke fra den kappede `[esp+0x70]`. Det forklarer at Tab (kameraet starter på nytt, langt unna) gir et utzoomet kamera.
 - Rancor 14:29: dropp zoomen og la kameraet være helt ute. kz er nå skip.ini [kamera] avstand (350). Piltastene er av. Kamerastarten får `[esp+0x20]`, `[esp+0x70]` og `[esp+0x48]` = 350. `kamera.bin` teller kall til kroken (k1).
 - Emulator: 271/271 PASS. Angres med `angre_runde26d.bat`.
+
+## Runde 26e – spillets eget kamera og kameradiagnose (28.12)
+
+- 26d-loggen: kroken 0x4e4d29 ble aldri kalt ved roret (k1 = 0). Fire kameraforsøk har feilet. Rancor 14:57: fjern 26a–26d, legg inn en logg, ikke gjett mer.
+- Fjernet: kroken 0x4e4d29, alle skrivinger til kameraverdier (0xd71918, 0xd7191c, 0xd71758, 0xdd8314) og blikkhøyden AddZOnBoat 0xd71788 = 60 (runde 17). Piltastene brukes ikke. Kamerafunksjonen 0x4e3b50–0x4eb600 og konstantene 0xd71700–0xd71a80 er byte-like originalen (kontrollert).
+- Beholdt: «hold S» av (5 nop på 0xf112c9). Tab er Pirat-DLC-ens egen.
+- Kameraloggen `RCMusket\kamera.bin` (bare lesing, hvert 250. ms fra første gang ved roret), 184 byte:
+  - Hode `<7I6if`: m 'KAD2', n, T, vart, n0, tab (antall Tab-trykk), tprev, nb[6] (frames ved roret i gren 0 [0xdd5330], A [0xdd532c], B [0xdd5328], C [0xdd5514&&0xdd5538], D, og med [0xd71a48+modus*4]), best.
+  - 4 bilder `<2I6f` (første ved roret, siste, før og etter største avstandshopp): T, flagg (bit 0–7 = 0xdd5330, 532c, 5328, C, 5324, 5314, 5318, 5334; 256 = a48, 512 = a70, 1024 = Tab, 2048 = ved roret, modus << 16), avstand² kamera 0xdd535c – mål 0xdd83dc, 0xdd82d0, 0xdd82e8, 0xdd8314, kamera z, mål z.
+- Emulator: 270/270 PASS. Ingen kameraverdi endres med piler eller Tab. Styring, avstigning og skudd er urørt. Angres med `angre_runde26e.bat`.
