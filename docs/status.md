@@ -16,8 +16,8 @@ BEVIST = testet i spillet eller bevist i koden. ANTATT = ikke bekreftet.
 Hver runde har en `angre_rundeNN.bat` i spillmappa (og `angre_vendor9.bat` for prisene). Den flytter de nye filene til
 `RCMusket_backup\Skonnert_rundeNN` og legger tilbake forrige runde fra `..._inst`. Ingenting slettes.
 
-**Installeren** (`installer.py`, `twx/`) bygger bare muskett-delen (`ZZ_RCMusket.wd` + `TwoWorlds2_RCMusket.exe`).
-Skip, fiender, handler og alt fra runde 1–29f er ennå ikke med i installeren.
+**Installeren** (`installer.py`, `twx/`) bygger muskett-delen (`ZZ_RCMusket.wd`), exe-en fra runde 29f, `skip.ini`, `skiplyd.bin` og `kanon.wav`.
+Skipspakkene, piratene og handleren er ennå ikke med (se arbeidslisten).
 
 ## Spillets skip og kamp – hva virker (spilltestet)
 
@@ -54,7 +54,13 @@ Skip, fiender, handler og alt fra runde 1–29f er ennå ikke med i installeren.
 ## Arbeidsliste
 
 1. **Test 29f:** flykter fienden videre og forsvinner når du er senket, uten krasj?
-2. **Installeren:** ta med skip, fiender, handler, kanonkuler og mannskap (se plan i svaret 28.12 kveld).
+2. **Installeren** (egen økt): steg 1 (exe fra runde 29f + skip.ini) og steg 2 (skiplyd.bin + kanon.wav) er ferdige. Igjen er de 7 pakkene, i denne rekkefølgen:
+   - `ZZ_RCSkonnert_5` (rorgrep: hero.smt, HERO.act, ANI_CREW_WHEEL.chm)
+   - `ZZ_RCPirat_1`
+   - `ZZ_RCVendor_1` (har `tools/vendor/make_vendor.py`)
+   - `ZZ_RCSkonnert_6` (mannskap)
+   - `ZZ_RCSkonnert_1–4` (skip, teksturer, kanoner, skader)
+   Hver fil gjøres om til en oppskrift i `twx/recipes/` og sjekkes mot den installerte pakka. RC-filene hentes etter `manifest_skip.tsv`, `manifest_kanon.tsv` og `mannskap2_indeks.tsv` (i spillmappa).
 3. **Vise antall mann i HUD-en**, som kanonkulene.
 4. **Proviant (rations):** mannskapet trenger mat og forlater skipet uten, som i RC.
 5. **World Merge og editoren**
