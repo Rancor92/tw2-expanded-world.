@@ -141,3 +141,6 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - Ikke sjekket: at objekter laget slik følger lagringen. Gjør de ikke det, forsvinner de etter lagring og lasting (egenskapen sier «laget»).
 - Exe 1746c3a4…, 299/299. Angre: RCMusket_backup\fast1_inst\angre_fast1.bat.
 - fast1 i spillet (Rancor 23.36): lastet lagring fra før plasseringen, og alle tre sto der. Lagre og laste på nytt er ikke prøvd ennå.
+- fast1 lagring (Rancor 23.39): de tre var der etter lasting av autolagring. Men modusen var på da det ble lagret, og ved lasting ble det laget tilfeldige ting (plassering.bin uendret, så det var forhåndsvisninger, ikke plasseringer).
+- last1: ny helt (lasting) -> modusen av, gamle pekere glemmes uten å røres. HUD borte > 3 s med samme helt (meny) -> forhåndsvisningen fjernes og modusen av. Hindrer IKKE at en forhåndsvisning havner i en lagring som tas mens modusen er på. Exe 16c6f469…, 301/301. Angre: RCMusket_backup\last1_inst\angre_last1.bat.
+- Ønske: fjerne de tilfeldige tingene i lagringen. Krever et fjerneverktøy (sektorens objektliste ikke kartlagt; 0x59b250 -> 0x591bc0 -> sektor+0x360).

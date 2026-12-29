@@ -2712,6 +2712,12 @@ check('kategorier: [kat1] Barrels (2) -> 6 gir PHX_BARREL_02 -> * hopper over to
 pmf({0x6f: 0x8000}); pmf({}); k5_ = sl11.laget[-1][1]
 check('kategorier: numpad / går bakover (Barrels -> People)', k5_ == b'SHOPKEEPER_01', str(k5_))
 pmf({0x60: 0x8000}); pmf({}); sl11.w(GMH, gmh0_); sl11.w(GPA, gpa0_)
+# lasting (fast1): ny helt -> modusen av, ingen gamle pekere røres
+sl11.w(CDATA + CS['dpm'] + 4 * 46, sl11.hero); pmf({0x60: 0x8000}); pmf({}); nL_ = len(sl11.laget); nLf_ = len(sl11.fjernet); on_ = rdu(sl11.mu, CDATA + CS['dpm'])
+sl11.w(CDATA + CS['dpm'] + 4 * 46, sl11.hero + 4); pmf({}); pmf({})
+check('plassering (lasting): ny helt (spill lastet) slår modusen av; den gamle forhåndsvisningen røres ikke, ingenting nytt lages', on_ == 1 and pm_(0) == 0 and len(sl11.laget) == nL_ and len(sl11.fjernet) == nLf_ and rdu(sl11.mu, CDATA + CS['dpm'] + 4 * 14) == 0, str((on_, pm_(0), len(sl11.laget) - nL_, len(sl11.fjernet) - nLf_)))
+pmf({0x60: 0x8000}); pmf({}); pvP_ = rdu(sl11.mu, CDATA + CS['dpm'] + 4 * 14); nPf_ = len(sl11.fjernet); pmf({}, 5000)
+check('plassering (meny): HUD-en borte i 5 s med samme helt -> forhåndsvisningen fjernes og modusen slås av', pvP_ and pm_(0) == 0 and pvP_ in sl11.fjernet[nPf_:], str((hex(pvP_), pm_(0), sl11.fjernet[nPf_:])))
 # faste plasseringer (29.12): [fast] lages én gang per lagring i sektoren med riktig opphav
 INI11.update({('fast', 'antall'): '2', ('fast', '1'): 'F1,PHX_BARREL_01,100,200,0,128,0,0', ('fast', '2'): 'F2,PHX_CRATE_01,50,50,0,0,5120,0'})
 sl11.w(GMH, nat11(4, lambda: sl11.mu.reg_write(UC_X86_REG_EAX, 0x77))); sl11.w(GPA, nat11(8, gpa11))

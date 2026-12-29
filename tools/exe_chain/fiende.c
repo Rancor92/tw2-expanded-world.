@@ -32,7 +32,7 @@ typedef struct { char *sek; int init; u32 tprev; u32 seed; char *own[NO]; int no
                  int f_init,f_sj,f_maks,f_pause,f_fjern,f_avst; char *fsek; u32 ft; char *sp[4]; struct { u32 m; int n; int r[16][6]; } fl;
                  char *sfx[NKS][4]; int idsp[4], spon[NKS]; u32 snext[NKS][4]; int sint, c_senk, c_senkpaa, c_ksperr, c_kro; u32 tkamp; int nsperr, nvend, ntale; struct { int m, laget, butikk, v0, v1, v2, nett, n, ntale, vare; u32 ra, t; int sp; u32 mal, akt, nnei; } vl;
                  float kz,kmax,kmin0,kbmax0; int kin,kopp,kned,kfart,kakt; u32 kt;
-                 int hinit,hpaa,hx,hy,hsk; int c_mmaks, c_kontr, nkontr; u32 tkontr; int aflykt, c_fjeget;   /* 29: mannskap – maks, mann per kontrakt, kontrakter brukt; siste forsøk */ int kinit, kpaa, kside, kpakke, kb, kpk, ktom, kskudd, khud, kny; int mkned, nmk; char *plsek; int plinit, plx, ply, plz, plpaa; int pm, pmned, pk, pn, pd, ph, pr, pnob, pnr, pvk, pvh, pvr; u32 prt, pvt; char *pv; float pvx, pvy; char *pob[8]; char *pgrav[8]; int pgi, pc, pnc, pvu; u32 pgt[8]; char *pfsek; } Data;
+                 int hinit,hpaa,hx,hy,hsk; int c_mmaks, c_kontr, nkontr; u32 tkontr; int aflykt, c_fjeget;   /* 29: mannskap – maks, mann per kontrakt, kontrakter brukt; siste forsøk */ int kinit, kpaa, kside, kpakke, kb, kpk, ktom, kskudd, khud, kny; int mkned, nmk; char *plsek; int plinit, plx, ply, plz, plpaa; int pm, pmned, pk, pn, pd, ph, pr, pnob, pnr, pvk, pvh, pvr; u32 prt, pvt; char *pv; float pvx, pvy; char *pob[8]; char *pgrav[8]; int pgi, pc, pnc, pvu; u32 pgt[8]; char *pfsek, *phelt; u32 ptid; } Data;
 #define D ((Data*)DATA)
 #define KNAER 40.0f   /* 26: nærmeste kameraavstand ved roret */
 
@@ -686,6 +686,12 @@ T4 static int tast(int vk,int bit,int rep){ int ned=(((short(SC*)(int))G(GAKS))(
     if(!ned) return 0; if(!var){ D->prt=T+350; return 1; }
     if(rep&&(int)(T-D->prt)>=0){ D->prt=T+70; return 1; } return 0; }
 T4 static void pmodus(void){ char *h=hero(),*s=h?P(h,0x24):0,kl[64],*o; float x,y,z,dx,dy;
+    /* fast1 (Rancor 23.39: modusen var på da han lagret, og ved lasting ble det plassert tilfeldige ting): ny helt = spill lastet. Modusen slås av,
+       og alle pekere til objekter fra forrige verden glemmes uten å røres (de finnes ikke lenger). */
+    if(h&&h!=D->phelt){ int i; if(D->phelt){ D->pm=0; D->pv=0; D->pnob=0; for(i=0;i<8;i++){ D->pob[i]=0; D->pgrav[i]=0; } } D->phelt=h; }
+    /* Meny/pause (HUD-en ikke tegnet i over 3 s, samme helt): forhåndsvisningen fjernes og modusen slås av, så den ikke havner i neste lagring. */
+    if(D->pm&&D->ptid&&now()-D->ptid>3000){ pvbort(); D->pm=0; }
+    D->ptid=now();
     if(tast(0x60,0,0)){ D->pm=!D->pm;
         if(D->pm){ int g=k32(PM8); D->pnc=ini(g,PM0,PM16,1); if(D->pnc<1) D->pnc=1; if(D->pnc>99) D->pnc=99; if(D->pc<1||D->pc>D->pnc) D->pc=1; velgkat(D->pc,1); if(!D->pd) D->pd=30; pmlyd(PM10); vis(PM17,1); }
         else { pvbort(); pmlyd(PM4); vis(PM18,0); } }
