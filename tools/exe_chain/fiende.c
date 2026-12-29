@@ -248,11 +248,8 @@ static void start(void){
     D->c_fart=ini(k,"fiende","fart",120); D->c_skade=ini(k,"fiende","skade",4);
     D->c_v=ini(k,"kanon","kulefart",900); D->c_g=ini(k,"kanon","tyngde",98);
     D->c_mann=ini(k,"mannskap","start",4);   /* 29: skip.ini start=0 (tomt skip); 4 uten ini */ D->c_mmaks=ini(k,"mannskap","maks",12); D->c_kontr=ini(k,"mannskap","kontrakt",5); if(D->c_mmaks<0) D->c_mmaks=0; D->c_snu=ini(k,"ror","snu",0)?-1:1; D->c_shp=ini(k,"skiphelse","hp",100); D->c_land=ini(k,"skiphelse","land",100); D->c_treff=ini(k,"skiphelse","treff",3); if(D->c_shp<1) D->c_shp=1;
-    /* runde 17: kameraet om bord (TW2s interface.Camera.BoatZoomMax 0xd71758 = 100, AddZOnBoat 0xd71788 = 48; brukt i 0x4e48e9 når helten er om bord) */
-    { int av=ini(k,"kamera","avstand",350),ho=ini(k,"kamera","hoyde",60); D->kmin0=GF(0xd71918); D->kbmax0=GF(0xd71758);
-      D->kmax=av>=60?(float)av:350; D->kz=(float)ini(k,"kamera","start",250); if(D->kz>D->kmax) D->kz=D->kmax; if(D->kz<KNAER) D->kz=KNAER;
-      D->kopp=ini(k,"kamera","tast_inn",0x26); D->kned=ini(k,"kamera","tast_ut",0x28); D->kfart=ini(k,"kamera","fart",250); D->kin=1;
-      (void)ho; }
+    /* runde 30: skipskamera = spillets eget frikamera (cam.mode 1) som flyttes bak skipet; [kamera] paa, avstand, hoyde, snu */
+    { D->kopp=ini(k,"kamera","paa",1); D->kmax=(float)ini(k,"kamera","avstand",250); D->kfart=ini(k,"kamera","hoyde",110); D->kin=ini(k,"kamera","snu",0)?-1:1; D->kakt=0; }
     D->hpaa=ini(k,"hud","paa",1); D->sint=ini(k,"sprut","intervall",500); D->c_senkpaa=ini(k,"skiphelse","synk",1); D->c_senk=ini(k,"skiphelse","synk_ved",0); D->c_ksperr=ini(k,"kamp","sperr_roret",1); D->c_kro=ini(k,"kamp","ro_sekunder",8);
     D->c_lyd=ini(k,"lyd","paa",1); D->c_vol=ini(k,"lyd","volum",70); if(D->c_vol<0) D->c_vol=0; if(D->c_vol>200) D->c_vol=200;
     if(D->c_hp<1) D->c_hp=1; if(D->c_v<1) D->c_v=900;
@@ -589,7 +586,22 @@ T3 static void sprut(char *b,int i){ char *a=P(b,0x178); float v_[4],*v,s; int k
    (cam.mount.zoom.min 0xd71918 = interface.Camera.BoatZoomMax 0xd71758 = kz), og piltastene flytter kz (fart enheter/s, 60..avstand). Ellers tilbake til spillets verdier. */
 /* 28 (Rancor 20:36 «ok»): kamerasporet stoppet – ingen kamerakroker, ingen kameralogg; kameraet ved roret er spillets eget (TW2 + Pirat-DLC).
    Funnene (runde 26–27) står i docs/rc-vendor-kartlegging.md. */
-T2 static void kamera(int paa){ (void)paa; }
+/* Runde 30 (Rancor 29.12: «Oculus som kamera bak skipet, men input fortsatt til skipet»). Kartlagt i exe-en:
+   cam.mode (0xdd83a4) = 1 er spillets frikamera: kameraet står i 0xdd83f0 og ser med vinklene 0xdd82e0 (sving) / 0xdd82d0 (helling).
+   Styringen spør 0x4dce60 («er frikameraet på?») 12 steder og stenger tastene da; den svarer nå alltid nei (patch i make_fiende17).
+   Ved roret på et RC-skip: ved start huskes skipets kurs, kameraets sving og kameraets retning fra midtpunktet (0xdd535c = det spillets
+   kamera ser på, helten). Hver tick: kameraet = midtpunkt + (retning + kursendring) × avstand, + høyde; svingen følger kursendringen. */
+T2 static void kamera(int paa){
+    float *cp=(float*)0xdd83f0,*C=(float*)0xdd535c,k,a; int *mode=(int*)0xdd83a4; char *h=hero(),*b=h?P(h,0x140):0;
+    if(!D->kopp) return;
+    if(!paa||!b){ if(D->kakt){ D->kakt=0; if(*mode==1) *mode=0; } return; }
+    k=fatan2(F(b,0x3c),F(b,0x38));
+    if(!D->kakt){ if(*mode) return;                      /* noen bruker cam.mode selv */
+        D->kakt=1; D->kz=k; D->kmin0=GF(0xdd82e0); D->kbmax0=wrap(fatan2(cp[1]-C[1],cp[0]-C[0])-k); *mode=1; }
+    a=k+D->kbmax0;
+    cp[0]=C[0]+fcos_(a)*D->kmax; cp[1]=C[1]+fsin_(a)*D->kmax; cp[2]=C[2]+(float)D->kfart;
+    GF(0xdd82e0)=D->kmin0+D->kin*wrap(k-D->kz);
+}
 /* Runde 19 (Rancor 27.12: «bruke TW2s egne HUD-elementer: hestens stolpe viser kanonvinkelen, heltens helse viser skipets når man er i kontroll»).
    Runde 18 (RCs bredsidehjul tegnet selv) er tatt bort. Kroken 0x80ceeb i TW2s HUD-tegning (etter at verdiene er lest inn, før heltens helsekule)
    kaller c_hudv(L) med funksjonens lokale tall: L[1] = maks helse, L[2] = helse, L[11] = delgrense (den røde kula +0x2c8), L[6] = maks og L[15] = nå for hestestolpen (+0x2fc).
