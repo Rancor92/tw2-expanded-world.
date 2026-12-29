@@ -31,7 +31,7 @@ typedef struct { char *sek; int init; u32 tprev; u32 seed; char *own[NO]; int no
                  int p_init,p_min,p_max,p_el; struct { u32 m; int n; int r[12][5]; } pl;
                  int f_init,f_sj,f_maks,f_pause,f_fjern,f_avst; char *fsek; u32 ft; char *sp[4]; struct { u32 m; int n; int r[16][6]; } fl;
                  char *sfx[NKS][4]; int idsp[4], spon[NKS]; u32 snext[NKS][4]; int sint, c_senk, c_senkpaa, c_ksperr, c_kro; u32 tkamp; int nsperr, nvend, ntale; struct { int m, laget, butikk, v0, v1, v2, nett, n, ntale, vare; u32 ra, t; int sp; } vl;
-                 float kz,kmax,kmin0,kbmax0; int kin,kopp,kned,kfart,kakt; u32 kt;
+                 float kz,kmax,kmin0,kbmax0; int kin,kopp,kned,kfart,kakt; u32 kt; float kt0[3];
                  int hinit,hpaa,hx,hy,hsk; int c_mmaks, c_kontr, nkontr; u32 tkontr; int aflykt, c_fjeget;   /* 29: mannskap – maks, mann per kontrakt, kontrakter brukt; siste forsøk */ int kinit, kpaa, kside, kpakke, kb, kpk, ktom, kskudd, khud, kny; } Data;
 #define D ((Data*)DATA)
 #define KNAER 40.0f   /* 26: nærmeste kameraavstand ved roret */
@@ -248,8 +248,8 @@ static void start(void){
     D->c_fart=ini(k,"fiende","fart",120); D->c_skade=ini(k,"fiende","skade",4);
     D->c_v=ini(k,"kanon","kulefart",900); D->c_g=ini(k,"kanon","tyngde",98);
     D->c_mann=ini(k,"mannskap","start",4);   /* 29: skip.ini start=0 (tomt skip); 4 uten ini */ D->c_mmaks=ini(k,"mannskap","maks",12); D->c_kontr=ini(k,"mannskap","kontrakt",5); if(D->c_mmaks<0) D->c_mmaks=0; D->c_snu=ini(k,"ror","snu",0)?-1:1; D->c_shp=ini(k,"skiphelse","hp",100); D->c_land=ini(k,"skiphelse","land",100); D->c_treff=ini(k,"skiphelse","treff",3); if(D->c_shp<1) D->c_shp=1;
-    /* runde 31: skipskamera lenger ut ved roret; [kamera] paa, avstand */
-    { D->kopp=ini(k,"kamera","paa",1); D->kmax=(float)ini(k,"kamera","avstand",250); if(D->kmax<60) D->kmax=60; D->kakt=0; }
+    /* runde 30: skipskamera = spillets eget frikamera (cam.mode 1) som flyttes bak skipet; [kamera] paa, avstand, hoyde, snu */
+    { D->kopp=ini(k,"kamera","paa",1); D->kmax=(float)ini(k,"kamera","avstand",250); D->kfart=ini(k,"kamera","hoyde",110); D->kin=ini(k,"kamera","snu",0)?-1:1; D->kakt=0; }
     D->hpaa=ini(k,"hud","paa",1); D->sint=ini(k,"sprut","intervall",500); D->c_senkpaa=ini(k,"skiphelse","synk",1); D->c_senk=ini(k,"skiphelse","synk_ved",0); D->c_ksperr=ini(k,"kamp","sperr_roret",1); D->c_kro=ini(k,"kamp","ro_sekunder",8);
     D->c_lyd=ini(k,"lyd","paa",1); D->c_vol=ini(k,"lyd","volum",70); if(D->c_vol<0) D->c_vol=0; if(D->c_vol>200) D->c_vol=200;
     if(D->c_hp<1) D->c_hp=1; if(D->c_v<1) D->c_v=900;
@@ -586,23 +586,25 @@ T3 static void sprut(char *b,int i){ char *a=P(b,0x178); float v_[4],*v,s; int k
    (cam.mount.zoom.min 0xd71918 = interface.Camera.BoatZoomMax 0xd71758 = kz), og piltastene flytter kz (fart enheter/s, 60..avstand). Ellers tilbake til spillets verdier. */
 /* 28 (Rancor 20:36 «ok»): kamerasporet stoppet – ingen kamerakroker, ingen kameralogg; kameraet ved roret er spillets eget (TW2 + Pirat-DLC).
    Funnene (runde 26–27) står i docs/rc-vendor-kartlegging.md. */
-/* Runde 31 (Rancor 29.12: «det funka med far view cam på ship tidligere, med å trykke tab»). Runde 30/30b (frikameraet cam.mode 1) er tatt bort:
-   loggen viste at posisjon og vinkel ble satt, men bildet fulgte ikke.
-   BEVIST i exe-en: kameraets omstart (0x4e4c6a–0x4e4dc0) kjører når 0xdd8318 og 0xdd82b8 er satt (spillets egen kamerastart 0x4eb354 setter begge = 1).
-   Den måler avstanden fra kameraets plass 0xdd83dc til målet 0xdd535c (0x4e4d02), kapper den med maks (ved roret BoatZoomMax 0xd71758) og setter
-   avstandsfjæra 0xdd85b8 til det (0x4e4d4d). Det var dette Tab gjorde: skipet flyttes, kameraet står igjen langt unna, omstarten gir maks avstand.
-   Ved roret på RC-skipet: BoatZoomMax heves til [kamera] avstand, kameraets plass legges i den avstanden i samme retning, og omstarten bestilles én gang.
-   Går du fra roret, settes BoatZoomMax tilbake. */
+/* Runde 30 (Rancor 29.12: «Oculus som kamera bak skipet, men input fortsatt til skipet»). Kartlagt i exe-en:
+   cam.mode (0xdd83a4) = 1 er spillets frikamera: kameraet står i 0xdd83f0 og ser med vinklene 0xdd82e0 (sving) / 0xdd82d0 (helling).
+   Styringen spør 0x4dce60 («er frikameraet på?») 12 steder og stenger tastene da; den svarer nå alltid nei (patch i make_fiende17).
+   Ved roret på et RC-skip: ved start huskes skipets kurs, kameraets sving og kameraets retning fra midtpunktet (0xdd535c = det spillets
+   kamera ser på, helten). Hver tick: kameraet = midtpunkt + (retning + kursendring) × avstand, + høyde; svingen følger kursendringen. */
 T2 static void kamera(int paa){
-    float *cp=(float*)0xdd83dc,*C=(float*)0xdd535c,v[3],l;
+    float *cp=(float*)0xdd83f0,*C=(float*)0xdd535c,k,a,hx,hy,hz; int *mode=(int*)0xdd83a4; char *h=hero(),*b=h?P(h,0x140):0,*s=h?P(h,0x24):0; u32 T=now();
     if(!D->kopp) return;
-    if(!paa){ if(D->kakt){ D->kakt=0; GF(0xd71758)=D->kbmax0; } return; }
-    if(D->kakt) return;
-    D->kakt=1; D->kbmax0=GF(0xd71758); if(GF(0xd71758)<D->kmax) GF(0xd71758)=D->kmax;
-    v[0]=cp[0]-C[0]; v[1]=cp[1]-C[1]; v[2]=cp[2]-C[2]; l=fsq(v[0]*v[0]+v[1]*v[1]+v[2]*v[2]);
-    if(l<1){ v[0]=0; v[1]=-1; v[2]=0.4f; l=fsq(1.16f); }
-    cp[0]=C[0]+v[0]/l*D->kmax; cp[1]=C[1]+v[1]/l*D->kmax; cp[2]=C[2]+v[2]/l*D->kmax;
-    I(0xdd8318,0)=1; I(0xdd82b8,0)=1;
+    if(!paa||!b||!s){ if(D->kakt){ D->kakt=0; if(*mode==1) *mode=0; } return; }
+    k=fatan2(F(b,0x3c),F(b,0x38)); hx=F(h,0x58)+I(s,0x310); hy=F(h,0x5c)+I(s,0x314); hz=F(h,0x60);
+    if(!D->kakt){ if(*mode) return;                      /* noen bruker cam.mode selv */
+        D->kakt=1; D->kz=k; D->kmin0=GF(0xdd82e0); D->kbmax0=wrap(fatan2(cp[1]-C[1],cp[0]-C[0])-k);
+        D->kt0[0]=C[0]-hx; D->kt0[1]=C[1]-hy; D->kt0[2]=C[2]-hz; *mode=1; D->kt=T-5000; }
+    if(T-D->kt>2000){ D->kt=T;                            /* 30b: logg i fiendeskip.bin hvert 2. s (kode 20-23) */
+        flogg(20,*mode,GF(0xdd82e0)*1000,GF(0xdd82d0)*1000,(D->kmin0+PI-D->kin*wrap(k-D->kz))*1000);
+        flogg(21,(int)(k*1000),cp[0],cp[1],cp[2]); flogg(22,0,C[0],C[1],C[2]); flogg(23,0,hx,hy,hz); }
+    a=k+D->kbmax0; hx+=D->kt0[0]; hy+=D->kt0[1]; hz+=D->kt0[2];   /* midtpunktet = helten + forskyvningen ved start (spillets 0xdd535c oppdateres ikke i frikameraet) */
+    cp[0]=hx+fcos_(a)*D->kmax; cp[1]=hy+fsin_(a)*D->kmax; cp[2]=hz+(float)D->kfart;
+    GF(0xdd82e0)=D->kmin0+PI-D->kin*wrap(k-D->kz);        /* 30b: frikameraets sving ser motsatt vei av spillets kamera (+PI) og går motsatt vei av kursen */
 }
 
 /* Runde 19 (Rancor 27.12: «bruke TW2s egne HUD-elementer: hestens stolpe viser kanonvinkelen, heltens helse viser skipets når man er i kontroll»).
