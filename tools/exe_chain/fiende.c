@@ -32,7 +32,7 @@ typedef struct { char *sek; int init; u32 tprev; u32 seed; char *own[NO]; int no
                  int f_init,f_sj,f_maks,f_pause,f_fjern,f_avst; char *fsek; u32 ft; char *sp[4]; struct { u32 m; int n; int r[16][6]; } fl;
                  char *sfx[NKS][4]; int idsp[4], spon[NKS]; u32 snext[NKS][4]; int sint, c_senk, c_senkpaa, c_ksperr, c_kro; u32 tkamp; int nsperr, nvend, ntale; struct { int m, laget, butikk, v0, v1, v2, nett, n, ntale, vare; u32 ra, t; int sp; u32 mal, akt, nnei; } vl;
                  float kz,kmax,kmin0,kbmax0; int kin,kopp,kned,kfart,kakt; u32 kt;
-                 int hinit,hpaa,hx,hy,hsk; int c_mmaks, c_kontr, nkontr; u32 tkontr; int aflykt, c_fjeget;   /* 29: mannskap – maks, mann per kontrakt, kontrakter brukt; siste forsøk */ int kinit, kpaa, kside, kpakke, kb, kpk, ktom, kskudd, khud, kny; int mkned, nmk; char *plsek; int plinit, plx, ply, plz, plpaa; int pm, pmned, pk, pn, pd, ph, pr, pnob, pnr, pvk, pvh, pvr; u32 prt, pvt; char *pv; float pvx, pvy; char *pob[8]; char *pgrav[8]; int pgi; } Data;
+                 int hinit,hpaa,hx,hy,hsk; int c_mmaks, c_kontr, nkontr; u32 tkontr; int aflykt, c_fjeget;   /* 29: mannskap – maks, mann per kontrakt, kontrakter brukt; siste forsøk */ int kinit, kpaa, kside, kpakke, kb, kpk, ktom, kskudd, khud, kny; int mkned, nmk; char *plsek; int plinit, plx, ply, plz, plpaa; int pm, pmned, pk, pn, pd, ph, pr, pnob, pnr, pvk, pvh, pvr; u32 prt, pvt; char *pv; float pvx, pvy; char *pob[8]; char *pgrav[8]; int pgi, pc, pnc; } Data;
 #define D ((Data*)DATA)
 #define KNAER 40.0f   /* 26: nærmeste kameraavstand ved roret */
 
@@ -637,15 +637,32 @@ T2 static void plasser(void){ char *h=hero(),*s=h?P(h,0x24):0,t[16],*o; float dx
    retningen i 1/256 omdreining (int * pi / 128, 0x59b414). z = 0 gir bakkehøyden (0x587f00); ellers terrenghøyde + høyde. Katalogen leses fra
    skip.ini [plassering] antall, 1, 2, ... Hver plassering og angring legges til RCMusket\\plassering.bin ('PLAS'). RC_SHIP_VENDOR får butikk ved plassering. */
 typedef struct { u32 m,t; int type,n; char kl[32]; char *s; int ox,oy; float sx,sy,x,y,z; int rot,hoy,dist; char *o; float hx,hy,hz,fx,fy; int ob[24]; } Plas;
-static const char PM0[] T4D="plassering"; static const char PM1[] T4D="RCMusket\\plassering.bin"; static const char PM2[] T4D="GetPrivateProfileStringA"; static const char PM3[] T4D="antall"; static const char PM4[] T4D="RCMusket\\dry.wav"; static const char PM5[] T4D="CreateFileA"; static const char PM6[] T4D="WriteFile"; static const char PM7[] T4D="CloseHandle"; static const char PM8[] T4D="GetPrivateProfileIntA"; static const char PM9[] T4D=""; static const char PM10[] T4D="RCMusket\\ready.wav";
+static const char PM0[] T4D="plassering"; static const char PM1[] T4D="RCMusket\\plassering.bin"; static const char PM2[] T4D="GetPrivateProfileStringA"; static const char PM3[] T4D="antall"; static const char PM4[] T4D="RCMusket\\dry.wav"; static const char PM5[] T4D="CreateFileA"; static const char PM6[] T4D="WriteFile"; static const char PM7[] T4D="CloseHandle"; static const char PM8[] T4D="GetPrivateProfileIntA"; static const char PM9[] T4D=""; static const char PM10[] T4D="RCMusket\\ready.wav"; static const char PM11[] T4D="navn"; static const char PM12[] T4D="Props"; static const char PM13[] T4D=" "; static const char PM14[] T4D="/"; static const char PM15[] T4D=": "; static const char PM16[] T4D="kategorier"; static const char PM17[] T4D="Placement: "; static const char PM18[] T4D="Placement mode off"; static const char PM19[] T4D="Placed: "; static const char PM20[] T4D="Undone: ";
 static const char PMK[] T4D="PHX_BARREL_01\0PHX_CRATE_01\0PHX_CRATE_02\0PHX_LADDER_01\0PHX_WHEEL_01\0PHX_BUCKET_01\0PHX_ROADBLOCK\0PHX_RAFT_01\0PHX_BOOKS\0SHOPKEEPER_01\0CITIZEN_10_1\0RC_SHIP_VENDOR";
 #define NPMK 12
 T4 static int k32(const char *f){ int k=((int(SC*)(const char*))G(GMH))((const char*)S_K32); return k?((int(SC*)(int,const char*))G(GPA))(k,f):0; }
 T4 static void pmlyd(const char *w){ int m=((int(SC*)(const char*))G(GMH))(MK3),p=m?((int(SC*)(int,const char*))G(GPA))(m,MK4):0; if(p) ((int(SC*)(const char*,int,int))p)(w,0,0x20001); }
-T4 static void katalog(int k,char *b){ char n[4]; int g=k32(PM2); const char *d=PM9; if(k>=1&&k<=NPMK){ int j=1; d=PMK; while(j<k){ while(*d) d++; d++; j++; } }
-    n[0]=k>=10?'0'+k/10:'0'+k; n[1]=k>=10?'0'+k%10:0; n[2]=0; if(k>=100) n[0]=0;
-    b[0]=0; if(g) ((int(SC*)(const char*,const char*,const char*,char*,int,const char*))g)(PM0,n,d,b,32,(const char*)S_INI);
+/* Kategorier (Rancor 22.26): skip.ini [plassering] kategorier = antall; seksjon [katN]: navn, antall, 1, 2, ... Mangler [kat1], brukes den
+   innebygde lista (PMK) som kategori 1 «Props». Tekst på skjermen med spillets egen SetConsoleText (0x47a170, cdecl, ett argument:
+   vanlig tekst eller «translate...»-nøkkel; samme vei som quest-skriptenes meldinger, forsvinner av seg selv). */
+T4 static void tall(char *b,int k){ int i=0; if(k>=10) b[i++]='0'+k/10%10; b[i++]='0'+k%10; b[i]=0; }
+T4 static int kat_sek(int c,char *sek){ sek[0]='k'; sek[1]='a'; sek[2]='t'; tall(sek+3,c); return 0; }
+T4 static int kat_ant(int c){ char sek[8]; int g=k32(PM8); kat_sek(c,sek); return ini(g,sek,PM3,c==1?NPMK:0); }
+T4 static void katalog2(int c,int k,const char *key,char *b){ char n[4],sek[8]; int g=k32(PM2); const char *d=PM9;
+    if(c==1&&key==0&&k>=1&&k<=NPMK){ int j=1; d=PMK; while(j<k){ while(*d) d++; d++; j++; } }
+    if(key==PM11&&c==1) d=PM12;
+    tall(n,k); kat_sek(c,sek);
+    b[0]=0; if(g) ((int(SC*)(const char*,const char*,const char*,char*,int,const char*))g)(sek,key?key:n,d,b,32,(const char*)S_INI);
     else { int i=0; while(d[i]&&i<31){ b[i]=d[i]; i++; } b[i]=0; } b[31]=0; }
+T4 static void katalog(int k,char *b){ katalog2(D->pc,k,0,b); }
+T4 static int leggtil(char *t,int i,const char *s){ while(*s&&i<126) t[i++]=*s++; t[i]=0; return i; }
+T4 static void vis(const char *forst,int full){ char t[128],nm[32],kl[32],n[4]; int i=0;
+    i=leggtil(t,i,forst);
+    if(full){ katalog2(D->pc,0,PM11,nm); katalog(D->pk,kl); i=leggtil(t,i,nm); i=leggtil(t,i,PM13); tall(n,D->pk); i=leggtil(t,i,n); i=leggtil(t,i,PM14); tall(n,D->pn); i=leggtil(t,i,n); i=leggtil(t,i,PM15); i=leggtil(t,i,kl); }
+    ((void(*)(const char*))0x47a170)(t); }
+T4 static void velgkat(int c,int dir){ int f; if(D->pnc<1) D->pnc=1;   /* hopper over tomme kategorier i retning dir */
+    for(f=0;f<D->pnc;f++){ if(c<1) c=D->pnc; if(c>D->pnc) c=1; if(kat_ant(c)>0) break; c+=dir; }
+    D->pc=c; D->pn=kat_ant(c); if(D->pn<1) D->pn=1; if(D->pn>99) D->pn=99; if(D->pk<1||D->pk>D->pn) D->pk=1; }
 T4 static void plaslogg(int type,char *o,const char *kl,float x,float y,float z){ Plas r; char *h=hero(),*s=h?P(h,0x24):0; int f,cf,wr,ch,i; u32 n=0;
     r.m=0x53414c50; r.t=now(); r.type=type; r.n=++D->pnr; for(i=0;i<32;i++) r.kl[i]=0; for(i=0;i<31&&kl[i];i++) r.kl[i]=kl[i];
     r.s=s; r.ox=s?I(s,0x310):0; r.oy=s?I(s,0x314):0; r.sx=s?F(s,0x25c):0; r.sy=s?F(s,0x260):0; r.x=x; r.y=y; r.z=z; r.rot=D->pr; r.hoy=D->ph; r.dist=D->pd; r.o=o;
@@ -665,18 +682,20 @@ T4 static int tast(int vk,int bit,int rep){ int ned=(((short(SC*)(int))G(GAKS))(
     if(rep&&(int)(T-D->prt)>=0){ D->prt=T+70; return 1; } return 0; }
 T4 static void pmodus(void){ char *h=hero(),*s=h?P(h,0x24):0,kl[32],*o; float x,y,z,dx,dy;
     if(tast(0x60,0,0)){ D->pm=!D->pm;
-        if(D->pm){ int g=k32(PM8); D->pn=ini(g,PM0,PM3,NPMK); if(D->pn<1) D->pn=1; if(D->pn>99) D->pn=99; if(D->pk<1||D->pk>D->pn) D->pk=1; if(!D->pd) D->pd=30; pmlyd(PM10); }
-        else { pvbort(); pmlyd(PM4); } }
+        if(D->pm){ int g=k32(PM8); D->pnc=ini(g,PM0,PM16,1); if(D->pnc<1) D->pnc=1; if(D->pnc>99) D->pnc=99; if(D->pc<1||D->pc>D->pnc) D->pc=1; velgkat(D->pc,1); if(!D->pd) D->pd=30; pmlyd(PM10); vis(PM17,1); }
+        else { pvbort(); pmlyd(PM4); vis(PM18,0); } }
     if(!D->pm) return;
-    if(tast(0x66,1,0)) D->pk=D->pk%D->pn+1;
-    if(tast(0x64,2,0)) D->pk=D->pk>1?D->pk-1:D->pn;
+    if(tast(0x66,1,0)){ D->pk=D->pk%D->pn+1; vis(PM17,1); }
+    if(tast(0x64,2,0)){ D->pk=D->pk>1?D->pk-1:D->pn; vis(PM17,1); }
+    if(tast(0x6a,11,0)){ D->pk=1; velgkat(D->pc+1,1); vis(PM17,1); }   /* numpad * = neste kategori */
+    if(tast(0x6f,12,0)){ D->pk=1; velgkat(D->pc-1,-1); vis(PM17,1); }   /* numpad / = forrige kategori */
     if(tast(0x68,3,1)&&D->pd<1000) D->pd+=5;   /* 1 enhet ≈ 10 cm: 30 = 3 m, steg 0,5 m */
     if(tast(0x62,4,1)&&D->pd>10) D->pd-=5;
     if(tast(0x67,5,1)) D->pr=(D->pr+4)&255;
     if(tast(0x61,6,1)) D->pr=(D->pr-4)&255;
     if(tast(0x69,7,1)) D->ph+=2;
     if(tast(0x63,8,1)) D->ph-=2;
-    if(tast(0x6e,9,0)&&D->pnob>0){ o=D->pob[--D->pnob]; D->pob[D->pnob]=0; katalog(D->pk,kl); plaslogg(2,o,kl,0,0,0); grav(o); pmlyd(PM4); }
+    if(tast(0x6e,9,0)&&D->pnob>0){ o=D->pob[--D->pnob]; D->pob[D->pnob]=0; katalog(D->pk,kl); plaslogg(2,o,kl,0,0,0); grav(o); pmlyd(PM4); vis(PM20,0); }
     if(!h||!s||!P(s,0x90)) return;
     x=F(h,0x58)+F(h,0x38)*D->pd; y=F(h,0x5c)+F(h,0x3c)*D->pd;
     if(tast(0x65,10,0)&&D->pv){ o=D->pv; D->pv=0; katalog(D->pk,kl);
@@ -684,12 +703,12 @@ T4 static void pmodus(void){ char *h=hero(),*s=h?P(h,0x24):0,kl[32],*o; float x,
         if(D->pnob==8){ rel(D->pob[0]); { int i; for(i=0;i<7;i++) D->pob[i]=D->pob[i+1]; } D->pnob=7; }   /* bare de 8 siste kan angres; den eldste blir stående */
         D->pob[D->pnob++]=o;
         if(kl[0]=='R'&&kl[1]=='C'&&kl[3]=='S'&&kl[8]=='V') c_vend(o);
-        pmlyd(PM10); return; }
+        pmlyd(PM10); { char t[64]; int i=leggtil(t,0,PM19); leggtil(t,i,kl); vis(t,0); } return; }
     if(D->pv&&!(I(D->pv,8)&1)) pvbort();
     dx=x-D->pvx; dy=y-D->pvy; if(dx<0) dx=-dx; if(dy<0) dy=-dy;
-    if(D->pv&&dx<3&&dy<3&&D->pvk==D->pk&&D->pvh==D->ph&&D->pvr==D->pr) return;
+    if(D->pv&&dx<3&&dy<3&&D->pvk==D->pc*100+D->pk&&D->pvh==D->ph&&D->pvr==D->pr) return;
     if(now()-D->pvt<250) return;   /* høyst 4 nye forhåndsvisninger i sekundet */
-    pvbort(); D->pvt=now(); D->pvk=D->pk; D->pvh=D->ph; D->pvr=D->pr; D->pvx=x; D->pvy=y;
+    pvbort(); D->pvt=now(); D->pvk=D->pc*100+D->pk; D->pvh=D->ph; D->pvr=D->pr; D->pvx=x; D->pvy=y;
     katalog(D->pk,kl); if(!kl[0]) return;
     z=0; if(D->ph&&x>=1&&y>=1&&x<F(s,0x25c)-1&&y<F(s,0x260)-1) z=(float)((long double(TC*)(char*,int,int))TERRH)(s,(int)x,(int)y)+D->ph;
     o=((char*(TC*)(char*,const char*,float,float,float,int,int,int,int))LAG)(s,kl,x,y,z,D->pr,1,-1,1);

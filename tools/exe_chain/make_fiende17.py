@@ -1267,7 +1267,7 @@ pe_ = struct.unpack_from('<I', new, 0x3c)[0]; opt_ = pe_ + 24; ns_ = struct.unpa
 check('siste seksjon er .reloc, skrivbar, og bildet slutter på 0xf1c000', bytes(new[sh_:sh_ + 6]) == b'.reloc' and struct.unpack_from('<I', new, sh_ + 36)[0] & 0x80000000 and struct.unpack_from('<I', new, opt_ + 56)[0] + 0x400000 == HAV)
 HHDR = [sh_ + 8 + i_ for i_ in range(4)] + [opt_ + 56 + i_ for i_ in range(4)]
 struct.pack_into('<I', new, sh_ + 8, HAV + HAVN + 0x1000 - 0x400000 - struct.unpack_from('<I', new, sh_ + 12)[0]); struct.pack_into('<I', new, opt_ + 56, HAV + HAVN + 0x1000 - 0x400000)
-NOWN_ = 4; C2ADR, C2SLUTT = 0xf14240, 0xf15000; C3ADR, C3SLUTT = 0xf0e300, 0xf0f000; C4ADR, C4SLUTT = 0xf0d400, 0xf0e000; CADR = 0xf15300;   # 29.12: C4 = plasseringsmodus (.t4) i ledig hull i den ubrukte reloc-tabellen (katalog 5 har størrelse 0);   # runde 16: andre C-del (.t2) i det ledige hullet før FD
+NOWN_ = 4; C2ADR, C2SLUTT = 0xf14240, 0xf15000; C3ADR, C3SLUTT = 0xf0e300, 0xf0f000; C4ADR, C4SLUTT = 0xf0c400, 0xf0e000; CADR = 0xf15300;   # 29.12: C4 = plasseringsmodus (.t4) i ledig hull i den ubrukte reloc-tabellen (katalog 5 har størrelse 0);   # runde 16: andre C-del (.t2) i det ledige hullet før FD
 CDATA = 0xf3c000; CSLUTT = 0xf1bd00      # runde 15: C-koden starter på 0xf15300 (rett etter fiendedataene FD..FD+0x300) fordi lanternene ikke fikk plass; dataene ligger i egen plass etter havtabellen (bare minne)
 SEKKONV, SETHP = 0x56e400, 0x533c00
 HELT_SM = struct.unpack('<I', data[off(0x53a020) + 2:off(0x53a020) + 6])[0]     # leses ut av spillets egen instruksjon: mov ecx, [helt+X] foran tilstandsmaskinens oppdatering 0x89bc80
@@ -1299,7 +1299,7 @@ check('C-del 2 (.t2) passer og området var ledig', 0 < len(c2bin) < C2SLUTT - C
 new[off(C2ADR):off(C2ADR) + len(c2bin)] = c2bin
 check('C-del 3 (.t3, HUD) passer og området var ledig', 0 < len(c3bin) < C3SLUTT - C3ADR and not any(data[off(C3ADR):off(C3SLUTT)]), '%d byte' % len(c3bin))
 new[off(C3ADR):off(C3ADR) + len(c3bin)] = c3bin
-check('C-del 4 (.t4, plassering) passer og området var ledig', 0 < len(c4bin) < C4SLUTT - C4ADR and not any(data[off(C4ADR):off(C4SLUTT)]), '%d byte' % len(c4bin))
+check('C-del 4 (.t4, plassering) passer: 0xf0c400-0xf0d3c2 er gamle reloc-poster (katalog 5 har størrelse 0, lasteren leser dem ikke), resten var ledig', 0 < len(c4bin) < C4SLUTT - C4ADR and pefile.PE(data=bytes(data), fast_load=True).OPTIONAL_HEADER.DATA_DIRECTORY[5].Size == 0 and not any(data[off(0xf0d3c2):off(C4SLUTT)]), '%d byte' % len(c4bin))
 new[off(C4ADR):off(C4ADR) + len(c4bin)] = c4bin
 # runde 23: spillerens avstigning (0x52e2c5: call 0x52c7c0) -> avstub
 AVSK = 0x52e2c5
@@ -2668,6 +2668,11 @@ hx_, hy_ = rdf(sl11.mu, sl11.hero + 0x58), rdf(sl11.mu, sl11.hero + 0x5c); sl11.
 def pmf(t_=None, dt=200):
     sl11.tast = dict(t_ or {}); sl11.t += dt; kallv(L0)
 n_lag = len(sl11.laget); n_fj = len(sl11.fjernet)
+tekst11 = []
+def nat11(n, cb):
+    a_ = sl11.h.alloc(16, b'\x90' + (b'\xc2' + struct.pack('<H', n) if n else b'\xc3')); sl11.mu.hook_add(4, lambda *_: cb(), None, a_, a_); return a_
+_S11 = lambda i: rdu(sl11.mu, sl11.mu.reg_read(UC_X86_REG_ESP) + 4 + 4 * i)
+f_ = nat11(0, lambda: tekst11.append(bytes(sl11.mu.mem_read(_S11(0), 128)).split(b'\0')[0].decode())); sl11.mu.mem_write(0x47a170, b'\xe9' + struct.pack('<i', f_ - (0x47a170 + 5)))
 pmf({}); check('plassering: av som standard -> ingenting lages', len(sl11.laget) == n_lag and pm_(0) == 0)
 pmf({0x60: 0x8000}); pmf({}); l1_ = sl11.laget[n_lag:]
 check('plassering: numpad 0 slår på; forhåndsvisning PHX_BARREL_01 30 (3 m) foran helten (retning +0x38/+0x3c), z 0 = bakken, retning 0', pm_(0) == 1 and len(l1_) >= 1 and l1_[-1][1] == b'PHX_BARREL_01' and abs(l1_[-1][2][0] - (hx_ + 30)) < 0.5 and abs(l1_[-1][2][1] - hy_) < 0.5 and l1_[-1][2][2] == 0 and l1_[-1][3] == [0, 1, 0xffffffff, 1], str(l1_))
@@ -2684,6 +2689,25 @@ pmf({0x60: 0x8000}); pv2_ = sl11.fjernet[-1]; nl_ = len(sl11.laget); pmf({}); pm
 gr_ = [rdu(sl11.mu, CDATA + CS['dpm'] + 4 * (25 + i)) for i in range(8)]
 check('plassering (plass2-krasj): fjernede objekter slippes ikke med en gang, men holdes i ringen (minst 3 der nå)', sum(1 for g_ in gr_ if g_) >= 3 and all(rdu(sl11.mu, g_ + 4) >= 1 for g_ in gr_ if g_), str([hex(g_) for g_ in gr_]))
 check('plassering: numpad 0 igjen slår av, forhåndsvisningen fjernes, ingenting nytt lages', pm_(0) == 0 and len(sl11.laget) == nl_, str(pm_(0)))
+check('plassering: tekst på skjermen via SetConsoleText (0x47a170): på, bytte, plassert, angret, av', tekst11[:1] == ['Placement: Props 1/12: PHX_BARREL_01'] and 'Placement: Props 2/12: PHX_CRATE_01' in tekst11 and 'Placed: PHX_CRATE_01' in tekst11 and 'Undone: ' in tekst11 and tekst11[-1] == 'Placement mode off', str(tekst11))
+# kategorier fra skip.ini (GetPrivateProfileIntA/StringA emuleres her)
+INI11 = {('plassering', 'kategorier'): '3', ('kat1', 'navn'): 'Barrels', ('kat1', 'antall'): '2', ('kat1', '1'): 'PHX_BARREL_01', ('kat1', '2'): 'PHX_BARREL_02',
+         ('kat2', 'navn'): 'Empty', ('kat2', 'antall'): '0', ('kat3', 'navn'): 'People', ('kat3', 'antall'): '1', ('kat3', '1'): 'SHOPKEEPER_01'}
+def gpi11():
+    v_ = INI11.get((cstr(sl11.mu, _S11(0)).decode(), cstr(sl11.mu, _S11(1)).decode())); sl11.mu.reg_write(UC_X86_REG_EAX, int(v_) if v_ is not None else _S11(2))
+def gps11():
+    v_ = INI11.get((cstr(sl11.mu, _S11(0)).decode(), cstr(sl11.mu, _S11(1)).decode())); v_ = (v_.encode() if v_ is not None else cstr(sl11.mu, _S11(2)))[:_S11(4) - 1]
+    sl11.mu.mem_write(_S11(3), v_ + b'\0'); sl11.mu.reg_write(UC_X86_REG_EAX, len(v_))
+g1_, g2_ = nat11(16, gpi11), nat11(24, gps11)
+def gpa11():
+    sl11.mu.reg_write(UC_X86_REG_EAX, {b'GetPrivateProfileIntA': g1_, b'GetPrivateProfileStringA': g2_}.get(cstr(sl11.mu, _S11(1)), 0))
+gmh0_, gpa0_ = rdu(sl11.mu, GMH), rdu(sl11.mu, GPA); sl11.w(GMH, nat11(4, lambda: sl11.mu.reg_write(UC_X86_REG_EAX, 0x77))); sl11.w(GPA, nat11(8, gpa11))
+tekst11.clear(); sl11.w(CDATA + CS['dpm'] + 4 * 2, 1); sl11.w(CDATA + CS['dpm'] + 4 * 34, 1)
+pmf({0x60: 0x8000}); pmf({}); k1_ = sl11.laget[-1][1]; pmf({0x66: 0x8000}); pmf({}); k2_ = sl11.laget[-1][1]; pmf({0x6a: 0x8000}); pmf({}); k3_ = sl11.laget[-1][1]; pmf({0x6a: 0x8000}); pmf({}); k4_ = sl11.laget[-1][1]
+check('kategorier: [kat1] Barrels (2) -> 6 gir PHX_BARREL_02 -> * hopper over tom [kat2] til People (SHOPKEEPER_01) -> * tilbake til Barrels', (k1_, k2_, k3_, k4_) == (b'PHX_BARREL_01', b'PHX_BARREL_02', b'SHOPKEEPER_01', b'PHX_BARREL_01') and 'Placement: People 1/1: SHOPKEEPER_01' in tekst11 and 'Placement: Barrels 2/2: PHX_BARREL_02' in tekst11, str((k1_, k2_, k3_, k4_, tekst11)))
+pmf({0x6f: 0x8000}); pmf({}); k5_ = sl11.laget[-1][1]
+check('kategorier: numpad / går bakover (Barrels -> People)', k5_ == b'SHOPKEEPER_01', str(k5_))
+pmf({0x60: 0x8000}); pmf({}); sl11.w(GMH, gmh0_); sl11.w(GPA, gpa0_)
 sl11.tast = {}
 check('HUD: kroken 0x80ceeb hopper til hudstub', struct.unpack_from('<i', new, off(0x80ceeb) + 1)[0] + 0x80ceeb + 5 == CS['hudstub'] and new[off(0x80ceeb)] == 0xe9 and new[off(0x80ceeb) + 5] == 0x90)
 check('HUD: 0x80d0b4 (runde 18) er urørt', bytes(new[off(0x80d0b4):off(0x80d0b4) + 6]) == bytes(data[off(0x80d0b4):off(0x80d0b4) + 6]))

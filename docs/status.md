@@ -115,3 +115,11 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - Exe a3225f2f…, 292/292 PASS. Angre: RCMusket_backup\plass2_inst\angre_plass2.bat.
 - plass2 i spillet (Rancor 22.16): klikk ok, men ingen forhåndsvisning synlig, og krasj etter flere RC_SHIP_VENDOR-forhåndsvisninger. Loggen viser at objektene ble laget 300 enheter (≈ 30 m, 1 enhet ≈ 10 cm) foran ham: for langt unna.
 - plass3: start 30 (3 m), steg 5 (avstand) og 2 (høyde), 10–1000. Fjernede objekter slippes først når plassen i en ring på 8 brukes igjen. Høyst 4 nye forhåndsvisninger per sekund. Exe 67c14d10…, 293/293. Angre: RCMusket_backup\plass3_inst\angre_plass3.bat.
+- plass3 bekreftet i spillet (Rancor 22.26: «det funker!»).
+
+## Plassering: kategorier og tekst på skjermen (29.12, kat1)
+- Tekst på skjermen med spillets egen SetConsoleText: skripthandleren 0x47a170 (registrert 0xc327f1), cdecl, ett argument. Vanlig tekst vises direkte; «translate...» slås opp. Varianter: SetConsoleTextD 0x47a350, SetLowConsoleText 0x478b60, HideCurrentConsoleText.
+- Kategorier i skip.ini: [plassering] kategorier=N, [katN] navn/antall/1..n. Numpad * / = neste/forrige kategori (tomme hoppes over). Tekst: «Placement: <kategori> k/n: <klasse>», «Placed: », «Undone: », «Placement mode off».
+- .t4 flyttet til 0xf0c400–0xf0e000 (0xf0c400–0xf0d3c2 er gamle reloc-poster; katalog 5 har størrelse 0, så lasteren leser dem ikke). 3719 byte.
+- Exe 925ce8bb…, 296/296. Angre: RCMusket_backup\kat1_inst\angre_kat1.bat.
+- Neste (Rancor 22.28): bygninger, brygger, butikker, gjerder. Løvverk er ikke viktig.
