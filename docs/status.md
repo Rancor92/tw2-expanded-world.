@@ -131,3 +131,6 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - Exe: katalogpost «KLASSE|Navn», skjermteksten viser navnet. Exe 9f5d937c…, 296/296.
 - Ikke sjekket: at alle modellene finnes i Graphics.wd (2 GB, for stor til å hentes), og at MID-kloner lages riktig med 0x59b250.
 - Angre: RCMusket_backup\katalog1_inst\angre_katalog1.bat.
+- katalog1 i spillet (Rancor 23.22): «det funker», men krasj etter en stund med bytte mellom NPC-er (filloggen: CITIZEN_10 lastet om og om igjen).
+- npc1: objekter i ringen slippes bare etter ≥ 10 s (ellers blir de liggende); personer (enheter, vt+0xc & 0x112) lages høyst 1 gang/s og først etter 3 m. Exe a264d569…, 297/297. Angre: RCMusket_backup\npc1_inst\angre_npc1.bat.
+- Ønske (Rancor 23.24): butikkeiere skal kunne stå rolig, som i grunnspillet. Ikke kartlagt ennå.

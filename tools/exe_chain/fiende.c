@@ -32,7 +32,7 @@ typedef struct { char *sek; int init; u32 tprev; u32 seed; char *own[NO]; int no
                  int f_init,f_sj,f_maks,f_pause,f_fjern,f_avst; char *fsek; u32 ft; char *sp[4]; struct { u32 m; int n; int r[16][6]; } fl;
                  char *sfx[NKS][4]; int idsp[4], spon[NKS]; u32 snext[NKS][4]; int sint, c_senk, c_senkpaa, c_ksperr, c_kro; u32 tkamp; int nsperr, nvend, ntale; struct { int m, laget, butikk, v0, v1, v2, nett, n, ntale, vare; u32 ra, t; int sp; u32 mal, akt, nnei; } vl;
                  float kz,kmax,kmin0,kbmax0; int kin,kopp,kned,kfart,kakt; u32 kt;
-                 int hinit,hpaa,hx,hy,hsk; int c_mmaks, c_kontr, nkontr; u32 tkontr; int aflykt, c_fjeget;   /* 29: mannskap – maks, mann per kontrakt, kontrakter brukt; siste forsøk */ int kinit, kpaa, kside, kpakke, kb, kpk, ktom, kskudd, khud, kny; int mkned, nmk; char *plsek; int plinit, plx, ply, plz, plpaa; int pm, pmned, pk, pn, pd, ph, pr, pnob, pnr, pvk, pvh, pvr; u32 prt, pvt; char *pv; float pvx, pvy; char *pob[8]; char *pgrav[8]; int pgi, pc, pnc; } Data;
+                 int hinit,hpaa,hx,hy,hsk; int c_mmaks, c_kontr, nkontr; u32 tkontr; int aflykt, c_fjeget;   /* 29: mannskap – maks, mann per kontrakt, kontrakter brukt; siste forsøk */ int kinit, kpaa, kside, kpakke, kb, kpk, ktom, kskudd, khud, kny; int mkned, nmk; char *plsek; int plinit, plx, ply, plz, plpaa; int pm, pmned, pk, pn, pd, ph, pr, pnob, pnr, pvk, pvh, pvr; u32 prt, pvt; char *pv; float pvx, pvy; char *pob[8]; char *pgrav[8]; int pgi, pc, pnc, pvu; u32 pgt[8]; } Data;
 #define D ((Data*)DATA)
 #define KNAER 40.0f   /* 26: nærmeste kameraavstand ved roret */
 
@@ -675,7 +675,10 @@ T4 static void plaslogg(int type,char *o,const char *kl,float x,float y,float z)
     ((int(SC*)(int,void*,u32,u32*,int))wr)(f,&r,sizeof(r),&n,0); ((int(SC*)(int))ch)(f); }
 /* plass2 krasjet (Rancor 22.16, etter mange forhåndsvisninger av RC_SHIP_VENDOR): objekter som fjernes slippes ikke med en gang, men ligger i en
    ring på 8 og slippes først når plassen brukes igjen (sekunder senere), så spillet rekker å slutte å bruke dem (modell som lastes, markør, AI). */
-T4 static void grav(char *o){ int i=D->pgi++&7; fobj_bort(o); if(D->pgrav[i]) rel(D->pgrav[i]); D->pgrav[i]=o; }
+/* katalog1 krasjet (Rancor 23.22: «etter en stund bytta mellom ulike npc's»): et objekt i ringen slippes bare hvis det har ligget der i minst
+   10 s; ellers blir det liggende (et par fjernede figurer i minnet). Personer (enheter, 0x112 som markørsjekken 0x657421) lages høyst én gang i
+   sekundet og først når målet har flyttet seg 3 m. */
+T4 static void grav(char *o){ int i=D->pgi++&7; fobj_bort(o); if(D->pgrav[i]&&now()-D->pgt[i]>=10000) rel(D->pgrav[i]); D->pgrav[i]=o; D->pgt[i]=now(); }
 T4 static void pvbort(void){ char *o=D->pv; D->pv=0; if(o) grav(o); }
 /* tast: bit = tastens plass i D->pmned. 1 ved nytt trykk; rep=1 gir gjentakelse når den holdes (etter 350 ms, så hvert 70. ms) */
 T4 static int tast(int vk,int bit,int rep){ int ned=(((short(SC*)(int))G(GAKS))(vk)&0x8000)!=0,var=(D->pmned>>bit)&1; u32 T=now();
@@ -708,13 +711,13 @@ T4 static void pmodus(void){ char *h=hero(),*s=h?P(h,0x24):0,kl[64],*o; float x,
         pmlyd(PM10); { char t[128],v[64]; int i=leggtil(t,0,PM19); leggtil(t,i,visnavn(D->pk,v)); vis(t,0); } return; }
     if(D->pv&&!(I(D->pv,8)&1)) pvbort();
     dx=x-D->pvx; dy=y-D->pvy; if(dx<0) dx=-dx; if(dy<0) dy=-dy;
-    if(D->pv&&dx<3&&dy<3&&D->pvk==D->pc*100+D->pk&&D->pvh==D->ph&&D->pvr==D->pr) return;
-    if(now()-D->pvt<250) return;   /* høyst 4 nye forhåndsvisninger i sekundet */
+    if(D->pv&&dx<(D->pvu?30:3)&&dy<(D->pvu?30:3)&&D->pvk==D->pc*100+D->pk&&D->pvh==D->ph&&D->pvr==D->pr) return;
+    if(now()-D->pvt<(D->pvu?1000u:250u)) return;   /* høyst 4 nye forhåndsvisninger i sekundet */
     pvbort(); D->pvt=now(); D->pvk=D->pc*100+D->pk; D->pvh=D->ph; D->pvr=D->pr; D->pvx=x; D->pvy=y;
     katalog(D->pk,kl); if(!kl[0]) return;
     z=0; if(D->ph&&x>=1&&y>=1&&x<F(s,0x25c)-1&&y<F(s,0x260)-1) z=(float)((long double(TC*)(char*,int,int))TERRH)(s,(int)x,(int)y)+D->ph;
     o=((char*(TC*)(char*,const char*,float,float,float,int,int,int,int))LAG)(s,kl,x,y,z,D->pr,1,-1,1);
-    if(o){ I(o,4)++; D->pv=o; } }
+    if(o){ I(o,4)++; D->pv=o; D->pvu=(((int(TC*)(char*))I(P(o,0),0xc))(o)&0x112)==0x112; } }
 T3 void kul_init(void); static const char HV1[] T3D="RC_CANNONBALL";
 T3 void c_hudv(int *L){ char *h=hero(),*b=D->my.boat; float e,e0,e1; int p;
     merk(); plasser(); pmodus();

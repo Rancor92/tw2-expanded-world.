@@ -2672,6 +2672,7 @@ tekst11 = []
 def nat11(n, cb):
     a_ = sl11.h.alloc(16, b'\x90' + (b'\xc2' + struct.pack('<H', n) if n else b'\xc3')); sl11.mu.hook_add(4, lambda *_: cb(), None, a_, a_); return a_
 _S11 = lambda i: rdu(sl11.mu, sl11.mu.reg_read(UC_X86_REG_ESP) + 4 + 4 * i)
+sl11.w(sl11.mvt + 0xc, nat11(0, lambda: sl11.mu.reg_write(UC_X86_REG_EAX, 0x112 if getattr(sl11, 'enhet', 0) else 0)))
 f_ = nat11(0, lambda: tekst11.append(bytes(sl11.mu.mem_read(_S11(0), 128)).split(b'\0')[0].decode())); sl11.mu.mem_write(0x47a170, b'\xe9' + struct.pack('<i', f_ - (0x47a170 + 5)))
 pmf({}); check('plassering: av som standard -> ingenting lages', len(sl11.laget) == n_lag and pm_(0) == 0)
 pmf({0x60: 0x8000}); pmf({}); l1_ = sl11.laget[n_lag:]
@@ -2685,6 +2686,9 @@ pv_ = rdu(sl11.mu, CDATA + CS['dpm'] + 4 * 14); n5_ = len(sl11.fjernet); pmf({0x
 check('plassering: numpad 5 plasserer: objektet blir stående (ikke fjernet), angrelista får 1, ny forhåndsvisning lages', pm_(7) == 1 and pv_ not in sl11.fjernet[n5_:] and sl11.laget[-1][1] == b'PHX_CRATE_01' and len(sl11.laget) > n1_ + 2, str((pm_(7), hex(pv_))))
 pmf({0x6e: 0x8000}); pmf({})
 check('plassering: desimal angrer siste plassering (objektet fjernes), angrelista tom', pm_(7) == 0 and pv_ in sl11.fjernet, str((pm_(7), hex(pv_), sl11.fjernet[-3:])))
+sl11.enhet = 1; pmf({0x66: 0x8000}); pmf({}); nE_ = len(sl11.laget); sl11.mu.mem_write(sl11.hero + 0x58, struct.pack('<f', hx_ + 10)); pmf({}, 300); nE2_ = len(sl11.laget); sl11.mu.mem_write(sl11.hero + 0x58, struct.pack('<f', hx_ + 40)); pmf({}, 300); nE3_ = len(sl11.laget); pmf({}, 800); nE4_ = len(sl11.laget)
+sl11.mu.mem_write(sl11.hero + 0x58, struct.pack('<f', hx_)); sl11.enhet = 0
+check('plassering (katalog1-krasj): en person flyttes ikke for 1 m, og lages høyst én gang i sekundet etter 3 m', nE2_ == nE_ and nE3_ == nE_ and nE4_ == nE_ + 1, str((nE_, nE2_, nE3_, nE4_)))
 pmf({0x60: 0x8000}); pv2_ = sl11.fjernet[-1]; nl_ = len(sl11.laget); pmf({}); pmf({})
 gr_ = [rdu(sl11.mu, CDATA + CS['dpm'] + 4 * (25 + i)) for i in range(8)]
 check('plassering (plass2-krasj): fjernede objekter slippes ikke med en gang, men holdes i ringen (minst 3 der nå)', sum(1 for g_ in gr_ if g_) >= 3 and all(rdu(sl11.mu, g_ + 4) >= 1 for g_ in gr_ if g_), str([hex(g_) for g_ in gr_]))
