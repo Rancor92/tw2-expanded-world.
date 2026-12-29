@@ -25,10 +25,10 @@ PASS beholde-koden passer 136 byte
 PASS siste seksjon er .reloc, skrivbar, og bildet slutter på 0xf1c000 
 PASS heltens tilstandsmaskin: spillets egen kode foran 0x89bc80 (0x53a020) bruker +0x3f8 0x3f8
 PASS krok ved 0xb1cfd0: originalbyte 
-PASS C-koden passer 26752 byte
+PASS C-koden passer 26720 byte
 PASS C-områdene er ledige (0xf15300-0xf1bd00), og fiendedataene (FD, 0x2f4 byte brukt) slutter før 
-PASS dataene får plass (0xf3c000-0xf3d000) 3856 byte
-PASS C-del 2 (.t2) passer og området var ledig 3138 byte
+PASS dataene får plass (0xf3c000-0xf3d000) 3844 byte
+PASS C-del 2 (.t2) passer og området var ledig 2586 byte
 PASS C-del 3 (.t3, HUD) passer og området var ledig 3018 byte
 PASS avstigningskallet 0x52e2c5 = call 0x52c7c0 
 PASS Create-kroken: originalbyte e8 (0x59b250) c2 1c 00 ved 0x8f6d54 
@@ -36,7 +36,6 @@ PASS samtalekroken: originalbyte 8b8ef4030000 85c9 7416 ved 0x62ea84
 PASS båtflaggkroken: originalbyte a1 2853dd00 ved 0x4e46a5 
 PASS matrisekroken: originalbyte 68 bc53dd00 (push 0xdd53bc) ved 0x4404b5 
 PASS losne-kallet: mov [G_STUCK],0 ; call losne ved 0xf112c9 
-PASS frikamera-sjekken 0x4dce60: xor eax,eax ; cmp [cam.mode 0xdd83a4],1 ; sete al ; ret 
 PASS HUD-kroken: originalbyte 8b4c240c85c9 0f8e ved 0x80ceeb 
 PASS krok ved 0x525a88: spillets eget kall til skadeskriptet, og skytteren leses fra [ebp+0x10] like etter (0x525b37) 
 PASS fiendekoden passer (slutter før .t2 på C2ADR) 573 byte
@@ -45,7 +44,7 @@ PASS fiende-områdene er ledige (0xf14000-0xf15300)
 PASS terrengkoden passer 165 byte
 PASS 0xca46ec+0x28 = 0x7b0820 (deaktiver: grunn != 2 -> vt+0x90(1,0)), vt+0x20 = 0x7b9290 (oppdatering, ret uten argumenter) 
 PASS ingen overlapp med de nye områdene (deaktiver-stubb, beholde-kode, data) []
-PASS venstre klikk: salve 1-2-3 med 200 ms mellom (kuler etter frame: [1, 1, 2, 2, 3, 3]), lyd og røyk per kule, MIS_STONE/EXPLOSION_DLC [12, 49, 5, 3, 3, 3, 3, 0, 0, 2, 9, 3] 
+PASS venstre klikk: salve 1-2-3 med 200 ms mellom (kuler etter frame: [1, 1, 2, 2, 3, 3]), lyd og røyk per kule, MIS_STONE/EXPLOSION_DLC [12, 39, 5, 3, 3, 3, 3, 0, 0, 2, 9, 3] 
 PASS babord: munning for kanon 1, 2, 3 i rekkefølge, retning ut til venstre 5°, ortonormal [[2503.4, 2654.9, -139.5], [2501.7, 2735.5, -141.9], [2510.9, 2790.4, -138.8]]
 PASS fart: [0xddf6c8] = 900·2,54 under hver launch, tilbake til 7,0 etterpå [2286.0, 2286.0, 2286.0]
 PASS rekkevidde [m+0x1d4] = 20320 (8000·2,54), tyngde [bane+0x88] = 2489,2 (98·25,4) 20320 2489.20
@@ -243,12 +242,10 @@ PASS sprut: en effekt som er brent ut festes på nytt, de andre står
 PASS sprut: står i fart 28 (mellom 20 og 35) 
 PASS sprut: tas bort under 20 
 PASS sprut: kommer ikke tilbake før over 35 
-PASS kamera (30): ved roret settes cam.mode 1 og kameraet legges 250 bak midtpunktet i samme retning som spillets kamera, 110 over; svingen snus (+PI) (1, (1000.0, 1750.0, 160.0), 4.141592979431152)
-PASS kamera (30): skipet snur -> kameraet går rundt midtpunktet like mye og svingen følger (snu=0: motsatt fortegn av kursen) ((1119.8563232421875, 1780.6043701171875, 160.0), 3.6415929794311523, 0.5000000152453672)
-PASS kamera (30): går du fra roret, er cam.mode 0 igjen 
-PASS kamera (30): har spilleren selv slått på cam.mode, røres ingenting 
-PASS kamera (30): frikamera-sjekken svarer alltid nei (xor eax,eax ; ret), resten av funksjonen urørt 
-PASS kamera (30): kamerakoden ellers byte-lik originalen (0x4404b5, 0x4e3b50–0x4eb600, 0xd71700–0xd71a80) 
+PASS kamera (31): ved roret heves BoatZoomMax 100 -> 250, kameraets plass legges 250 fra målet i samme retning, omstarten bestilles (0xdd8318 = 0xdd82b8 = 1) ((1000.0, 1776.3931884765625, 161.80340576171875), 250.0, 1, 1)
+PASS kamera (31): bare én gang per gang ved roret (neste tick rører ingenting) 
+PASS kamera (31): går du fra roret, er BoatZoomMax 100 igjen 100.0
+PASS kamera (31): kamerakoden byte-lik originalen (0x4404b5, 0x4dce60, 0x4e3b50–0x4eb600); bare BoatZoomMax endres mens du står ved roret 
 PASS HUD ved roret (runde 22): helsekula urørt (heltens helse), hestestolpen = kanonvinkel 10 av 0-20 = 50 % [0, 300, 250, 77, 80, 0, 100, 0, 0, 0, 0, 250, 66, 40, 0, 50]
 PASS HUD: laveste vinkel gir 1 % (så stolpen tegnes), høyeste 100 % (1, 100)
 PASS HUD (25b): med kanonkuler viser element +0x2d8 magasinet: L[3] = 100 (per pakke), L[12] = 61 kuler; resten som før [0, 300, 250, 100, 80, 0, 100, 0, 0, 0, 0, 250, 61, 40, 0, 100]
@@ -290,6 +287,6 @@ PASS kuler (25): 1 kule igjen -> neste pakke tas (1, [('fjern', 202430560, 900, 
 PASS kuler (25): ingen pakker -> ingen salve (0), ingenting fjernes (0, [])
 PASS kuler (25): tomt inventar (liste 0) -> ingen salve, ingen krasj (0, [])
 PASS kuler (25): pekeren FKULE (FCODE+25) = c_kuler, og skudd kaller den (ff 15) 
-PASS bare de to krokene, ny kode, konstanter og strenger endret 33462 byte
-resultat: 282/282 PASS
-ut /tmp/r30b.exe c8f400ea99ac89fb638b65504d5be9a5f414f3d9bca9cda19361898d0551d027
+PASS bare de to krokene, ny kode, konstanter og strenger endret 32949 byte
+resultat: 279/279 PASS
+ut /tmp/r31.exe ab044f0cf7ced444228034b114be23bff3245aa7735360d62cda1c4f2603b1ca
