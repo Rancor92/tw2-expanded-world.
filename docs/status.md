@@ -150,3 +150,9 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - [fast] 9. felt: «KLASSE:antall;...», lagt i når posten lages. Logg kode 33.
 - F4: PL_5_SHIP_03_1 (Old ship «Chest 1», klon av MID_CHEST) på 3542, 4864, retning 132, med 1 Lead Shot (AR_QUIVER_36-AR_BULLETS_01).
 - Exe 9a7d9469…, 302/302. Angre: RCMusket_backup\kiste1_inst\angre_kiste1.bat.
+- kiste1 i spillet (Rancor 00.15): bare 1 mana potion i kista. Kode 33 viser at 0x8b6a70 ble kalt. ANTATT: tilfeldig innhold (MID_CHEST felt 26 = [1, 60, 30]) overskriver varen.
+
+## Tomme kister (30.12, tom1)
+- make_katalog.py: hver beholder (felt 0 & 0x410412) får også en tom variant <KLASSE>_E med felt 26 = tomt, som spillets DROPPED_EQUIPMENT_CHEST. Ny kategori 1 «Empty chests» (32 stk, navn «... (empty)»). Kategoriene er nå 59.
+- [fast] F4 byttet til F5 = PL_5_SHIP_03_1_E (tom) med 1 Lead Shot. Exe uendret (kiste1).
+- Angre: RCMusket_backup\tom1_inst\angre_tom1.bat.

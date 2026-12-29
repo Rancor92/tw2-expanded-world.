@@ -31,20 +31,21 @@ def engelsk(n):
     n = re.sub(r'\s+', ' ', n).strip().replace('|', '/')
     n = n[:1].upper() + n[1:]
     return n[:40] or 'Object'
-REKKE = ['Desert town houses rich', 'Desert town houses poor', 'Desert village houses', 'Swamp village houses', 'Swamp village houses 2', 'Oswaroth houses', 'Ashos houses',
+REKKE = ['Empty chests', 'Desert town houses rich', 'Desert town houses poor', 'Desert village houses', 'Swamp village houses', 'Swamp village houses 2', 'Oswaroth houses', 'Ashos houses',
          'New Ashos houses', 'Fishermans village', 'Pirate island addons', 'Ship and harbour', 'Old ship', 'Pirate camp', 'Pirate Ashos addons', 'Pirate desert addons',
          'Desert town walls', 'Oswaroth walls', 'Swamp walls', 'Farm ruins and walls', 'Desert addons', 'Swamp village addons', 'Oswaroth addons', 'Ashos addons', 'New Ashos addons',
          'Desert workshop', 'Swamp workshop', 'Desert tents', 'Desert camp', 'Bandit camp', 'Vidon camps', 'Tainted camp', 'Mine', 'Wells', 'Road signs', 'Desert temple', 'Mages guild',
          'Structures', 'Tainted castle', 'Castle blocks', 'Castle addons', 'Ruins', 'Oswaroth destroyed', 'Desert furniture', 'Swamp village furniture', 'Oswaroth furniture',
          'Ashos furniture', 'New Ashos furniture', 'Village furniture']
 v = velg.valg(); assert set(v) <= set(REKKE), set(v) - set(REKKE)
+TOM = 0x410412   # 30.12 (Rancor: «tom kiste vi kan fylle»): beholdere (felt 0 har typebitene 0x410412) får også en tom variant <KLASSE>_E med felt 26 (tilfeldig innhold) tomt, som spillets DROPPED_EQUIPMENT_CHEST
 mal = {o['name']: o for o in base['objs']}
 def hent(n, ny, over):
     p = base; o = copy.deepcopy(mal[n]); o['name'] = ny; nav = lambda x: None if x is None or x <= 0 else p['objs'][x]['name']
     o['vals'] = [over[i] if i in over else ('S', parfmt.pstr(p['pool'], x)) if t == 5 else ('R', nav(x)) if t == 4 else ('RA', [nav(y) for y in x]) if t == 11 and x is not None else x for i, (t, x) in enumerate(zip(o['types'], o['vals']))]
     o['reuse'] = 0; return o
 nul = copy.deepcopy(mal['--NULL--']); nul['name'] = '--NULL--extPlacement'
-objs = [nul]; brukt = {}; kat = collections.OrderedDict(); hoppet = collections.Counter()
+objs = [nul]; brukt = {}; kat = collections.OrderedDict(); hoppet = collections.Counter(); tomme = []
 for k in REKKE:
     for e in v.get(k, []):
         if e.get('klasse'):
@@ -59,7 +60,10 @@ for k in REKKE:
                 kl = 'PL_' + re.sub(r'[^A-Z0-9_]', '_', ntpath.splitext(ntpath.basename(key))[0])[:28]
                 while kl in finnes or kl in brukt.values(): kl += '_B'
                 brukt[key] = kl; objs.append(hent(mid, kl, {2: ('S', m)}))
+                if mal[mid]['vals'][0] & TOM == TOM:
+                    objs.append(hent(mid, kl + '_E', {2: ('S', m), 26: None})); tomme.append([kl + '_E', engelsk(re.sub(r' \d+$', '', e['navn'])) + ' (empty)'])
         kat.setdefault(k, []).append([kl, engelsk(re.sub(r' \d+$', '', e['navn']))])
+kat = collections.OrderedDict([('Empty chests', tomme)] + list(kat.items()))
 lok = {q['name']: i for i, q in enumerate(objs)}; hale = []; pool = bytearray(b'\0')
 def s_(x):
     if x is None: return -1
@@ -79,7 +83,8 @@ wd.pack([('Parameters\\ZZ_Placement.par', par)], OUT)
 for k, l in kat.items():   # like navn i en kategori nummereres 1, 2, 3 ...
     c = collections.Counter(n for _, n in l); i = collections.Counter()
     for x in l:
-        if c[x[1]] > 1: i[x[1]] += 1; x[1] = '%s %d' % (x[1], i[x[1]])
+        if c[x[1]] > 1:
+            i[x[1]] += 1; b_ = x[1][:-8] if x[1].endswith(' (empty)') else x[1]; x[1] = '%s %d' % (b_, i[x[1]]) + (' (empty)' if b_ != x[1] else '')
     kat[k] = ['%s|%s' % (a, b) for a, b in l]
 # kategorier: høyst 99 per kategori (exe-en), deles i 1/2 ...
 L = []; n = 0
