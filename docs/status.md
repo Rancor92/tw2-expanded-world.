@@ -134,3 +134,9 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - katalog1 i spillet (Rancor 23.22): «det funker», men krasj etter en stund med bytte mellom NPC-er (filloggen: CITIZEN_10 lastet om og om igjen).
 - npc1: objekter i ringen slippes bare etter ≥ 10 s (ellers blir de liggende); personer (enheter, vt+0xc & 0x112) lages høyst 1 gang/s og først etter 3 m. Exe a264d569…, 297/297. Angre: RCMusket_backup\npc1_inst\angre_npc1.bat.
 - Ønske (Rancor 23.24): butikkeiere skal kunne stå rolig, som i grunnspillet. Ikke kartlagt ennå.
+
+## Faste plasseringer (29.12, fast1)
+- skip.ini [fast]: «ID,KLASSE,x,y,z,retning,opphavx,opphavy». Lages én gang per lagring når helten er i sektoren med det opphavet (terrenget lastet), med 0x59b250; heltens egenskap PLF_<ID> hindrer dobbelt. Logg: fiendeskip.bin kode 32.
+- Første tre (Rancor 23.29): F1 Pier 2 (3517, 4900, 0), F2 Stand meet big (3698, 4779, 128), F3 Table2 (3712, 4698, 136), alle Map_5_A01 (opphav 0,0).
+- Ikke sjekket: at objekter laget slik følger lagringen. Gjør de ikke det, forsvinner de etter lagring og lasting (egenskapen sier «laget»).
+- Exe 1746c3a4…, 299/299. Angre: RCMusket_backup\fast1_inst\angre_fast1.bat.

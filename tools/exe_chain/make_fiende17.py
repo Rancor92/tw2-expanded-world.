@@ -2712,6 +2712,16 @@ check('kategorier: [kat1] Barrels (2) -> 6 gir PHX_BARREL_02 -> * hopper over to
 pmf({0x6f: 0x8000}); pmf({}); k5_ = sl11.laget[-1][1]
 check('kategorier: numpad / går bakover (Barrels -> People)', k5_ == b'SHOPKEEPER_01', str(k5_))
 pmf({0x60: 0x8000}); pmf({}); sl11.w(GMH, gmh0_); sl11.w(GPA, gpa0_)
+# faste plasseringer (29.12): [fast] lages én gang per lagring i sektoren med riktig opphav
+INI11.update({('fast', 'antall'): '2', ('fast', '1'): 'F1,PHX_BARREL_01,100,200,0,128,0,0', ('fast', '2'): 'F2,PHX_CRATE_01,50,50,0,0,5120,0'})
+sl11.w(GMH, nat11(4, lambda: sl11.mu.reg_write(UC_X86_REG_EAX, 0x77))); sl11.w(GPA, nat11(8, gpa11))
+o310b_ = struct.unpack('<2i', sl11.mu.mem_read(sek_ + 0x310, 8)); sl11.mu.mem_write(sek_ + 0x310, struct.pack('<2i', 0, 0))
+nF_ = len(sl11.laget); sl11.w(CDATA + CS['dpm'] + 4 * 45, 0); sl11.tast = {}; sl11.t += 50; kallv(L0); lF_ = sl11.laget[nF_:]
+check('fast (29.12): posten i sektoren med opphav 0,0 lages (PHX_BARREL_01 på 100, 200, z 0, retning 128); posten med annet opphav ikke; PLF_F1 settes',
+      len(lF_) == 1 and lF_[0][1] == b'PHX_BARREL_01' and lF_[0][2] == (100.0, 200.0, 0.0) and lF_[0][3][0] == 128 and sl11.lager.get(sl11.hero, {}).get(b'PLF_F1') == b'1', str((lF_, sl11.lager.get(sl11.hero))))
+sl11.w(CDATA + CS['dpm'] + 4 * 45, 0); kallv(L0)
+check('fast (29.12): har helten PLF_F1, lages den ikke igjen', len(sl11.laget) == nF_ + 1, str(sl11.laget[nF_:]))
+sl11.mu.mem_write(sek_ + 0x310, struct.pack('<2i', *o310b_)); sl11.w(GMH, gmh0_); sl11.w(GPA, gpa0_)
 sl11.tast = {}
 check('HUD: kroken 0x80ceeb hopper til hudstub', struct.unpack_from('<i', new, off(0x80ceeb) + 1)[0] + 0x80ceeb + 5 == CS['hudstub'] and new[off(0x80ceeb)] == 0xe9 and new[off(0x80ceeb) + 5] == 0x90)
 check('HUD: 0x80d0b4 (runde 18) er urørt', bytes(new[off(0x80d0b4):off(0x80d0b4) + 6]) == bytes(data[off(0x80d0b4):off(0x80d0b4) + 6]))

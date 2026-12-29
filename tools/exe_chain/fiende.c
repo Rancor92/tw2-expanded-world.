@@ -32,7 +32,7 @@ typedef struct { char *sek; int init; u32 tprev; u32 seed; char *own[NO]; int no
                  int f_init,f_sj,f_maks,f_pause,f_fjern,f_avst; char *fsek; u32 ft; char *sp[4]; struct { u32 m; int n; int r[16][6]; } fl;
                  char *sfx[NKS][4]; int idsp[4], spon[NKS]; u32 snext[NKS][4]; int sint, c_senk, c_senkpaa, c_ksperr, c_kro; u32 tkamp; int nsperr, nvend, ntale; struct { int m, laget, butikk, v0, v1, v2, nett, n, ntale, vare; u32 ra, t; int sp; u32 mal, akt, nnei; } vl;
                  float kz,kmax,kmin0,kbmax0; int kin,kopp,kned,kfart,kakt; u32 kt;
-                 int hinit,hpaa,hx,hy,hsk; int c_mmaks, c_kontr, nkontr; u32 tkontr; int aflykt, c_fjeget;   /* 29: mannskap – maks, mann per kontrakt, kontrakter brukt; siste forsøk */ int kinit, kpaa, kside, kpakke, kb, kpk, ktom, kskudd, khud, kny; int mkned, nmk; char *plsek; int plinit, plx, ply, plz, plpaa; int pm, pmned, pk, pn, pd, ph, pr, pnob, pnr, pvk, pvh, pvr; u32 prt, pvt; char *pv; float pvx, pvy; char *pob[8]; char *pgrav[8]; int pgi, pc, pnc, pvu; u32 pgt[8]; } Data;
+                 int hinit,hpaa,hx,hy,hsk; int c_mmaks, c_kontr, nkontr; u32 tkontr; int aflykt, c_fjeget;   /* 29: mannskap – maks, mann per kontrakt, kontrakter brukt; siste forsøk */ int kinit, kpaa, kside, kpakke, kb, kpk, ktom, kskudd, khud, kny; int mkned, nmk; char *plsek; int plinit, plx, ply, plz, plpaa; int pm, pmned, pk, pn, pd, ph, pr, pnob, pnr, pvk, pvh, pvr; u32 prt, pvt; char *pv; float pvx, pvy; char *pob[8]; char *pgrav[8]; int pgi, pc, pnc, pvu; u32 pgt[8]; char *pfsek; } Data;
 #define D ((Data*)DATA)
 #define KNAER 40.0f   /* 26: nærmeste kameraavstand ved roret */
 
@@ -718,9 +718,33 @@ T4 static void pmodus(void){ char *h=hero(),*s=h?P(h,0x24):0,kl[64],*o; float x,
     z=0; if(D->ph&&x>=1&&y>=1&&x<F(s,0x25c)-1&&y<F(s,0x260)-1) z=(float)((long double(TC*)(char*,int,int))TERRH)(s,(int)x,(int)y)+D->ph;
     o=((char*(TC*)(char*,const char*,float,float,float,int,int,int,int))LAG)(s,kl,x,y,z,D->pr,1,-1,1);
     if(o){ I(o,4)++; D->pv=o; D->pvu=(((int(TC*)(char*))I(P(o,0),0xc))(o)&0x112)==0x112; } }
+/* Faste plasseringer (Rancor 23.29: «kan du bake inn» Pier 2, Stand meet big, Table2): skip.ini [fast] antall, og per post
+   «ID,KLASSE,x,y,z,retning,opphavx,opphavy» (sektorens egne koordinater, retning i 1/256 omdreining, z 0 = bakken). Når helten kommer inn i en
+   sektor med det opphavet (og terrenget er lastet), lages hver post én gang per lagring med 0x59b250, som Shipwright; heltens egenskap
+   PLF_<ID> = 1 hindrer at den lages igjen (følger lagringen). RC_SHIP_VENDOR får butikk. */
+static const char PF0[] T4D="fast"; static const char PF1[] T4D="PLF_"; static const char PF2[] T4D="RC_SHIP_VENDOR"; static const char PF3[] T4D="1";
+T4 static int tallen(const char **p){ int v=0,neg=0; const char *q=*p; while(*q==' ') q++; if(*q=='-'){ neg=1; q++; } while(*q>='0'&&*q<='9') v=v*10+(*q++-'0'); while(*q&&*q!=',') q++; if(*q==',') q++; *p=q; return neg?-v:v; }
+T4 static void plfast(void){ char *h=hero(),*s=h?P(h,0x24):0,b[96],sek[8],n[4],id[24],kl[40],at[32],t[16],*o; const char *p; int g,gi,k,ant,i,x,y,z,r,ox,oy;
+    if(!s||s==D->pfsek||!P(s,0x90)) return;
+    D->pfsek=s; g=k32(PM2); gi=k32(PM8); if(!g||!gi) return;
+    ant=ini(gi,PF0,PM3,0); if(ant>99) ant=99;
+    for(k=1;k<=ant;k++){
+        tall(n,k); b[0]=0; ((int(SC*)(const char*,const char*,const char*,char*,int,const char*))g)(PF0,n,PM9,b,96,(const char*)S_INI); b[95]=0;
+        p=b; for(i=0;*p&&*p!=','&&i<15;i++) id[i]=*p++; id[i]=0; while(*p&&*p!=',') p++; if(*p==',') p++;
+        for(i=0;*p&&*p!=','&&i<39;i++) kl[i]=*p++; kl[i]=0; while(*p&&*p!=',') p++; if(*p==',') p++;
+        if(!id[0]||!kl[0]) continue;
+        x=tallen(&p); y=tallen(&p); z=tallen(&p); r=tallen(&p); ox=tallen(&p); oy=tallen(&p);
+        if(I(s,0x310)!=ox||I(s,0x314)!=oy) continue;
+        i=leggtil(at,0,PF1); leggtil(at,i,id);
+        if(hent(h,at,t)) continue;
+        o=((char*(TC*)(char*,const char*,float,float,float,int,int,int,int))LAG)(s,kl,(float)x,(float)y,(float)z,r&255,1,-1,1);
+        flogg(32,o?1:0,(float)x,(float)y,(float)k);
+        if(!o) continue;
+        { const char *a=kl,*c=PF2; while(*a&&*a==*c){ a++; c++; } if(!*a&&!*c) c_vend(o); }
+        sett(h,at,PF3); } }
 T3 void kul_init(void); static const char HV1[] T3D="RC_CANNONBALL";
 T3 void c_hudv(int *L){ char *h=hero(),*b=D->my.boat; float e,e0,e1; int p;
-    merk(); plasser(); pmodus();
+    merk(); plasser(); pmodus(); plfast();
     if(!h||!b||P(h,0x140)!=b||!D->hpaa) return;
     /* 22 (Rancor 23:33: «health bar viser ikke helsen til skipet fortsatt. Jeg tror vi stryker det»): helsekula viser alltid heltens helse igjen.
        Skaden på skipet ses på skadelagene (brann, røyk, hull). Hestestolpen = kanonvinkelen beholdes. */
