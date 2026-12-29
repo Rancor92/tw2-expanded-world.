@@ -258,3 +258,9 @@ UKJENT: argumentene a/b/c til 0x8af360 og n2 til 0x8b5bf0 (krever avgrenset disa
 - 29f: fjerningen er tatt bort. Ditt sunkne skip blir liggende på bunnen som før. `fjern_sunket` er ute av skip.ini.
 - Rancor 21:56: de flyktende stoppet etter en stund. ANTATT årsak: ditt skip slutter å tikke når det er parkert på bunnen, og c_ai ble drevet derfra. 29f driver `c_ai(D->my.boat)` med aflykt fra hvilken som helst båts tikk når du ikke står ved roret på ditt skip.
 - Emulator: 278/278 PASS. Angres med `angre_runde29f.bat`.
+
+## Runde 30–31 – strøket (29.12)
+
+- 30/30b: spillets frikamera (`cam.mode 1`) med sjekken 0x4dce60 satt til «nei», så styringen virket. Loggen viste at posisjon (0xdd83f0) og vinkel (0xdd82e0) ble satt, men bildet fulgte ikke.
+- 31: kameraets omstart (0xdd8318 og 0xdd82b8, måler 0xdd83dc mot 0xdd535c og kapper med `BoatZoomMax`), slik Tab gjorde i runde 26. Virket heller ikke.
+- Rancor 29.12: alle kamerabuilds strykes. Koden er tilbake på 29f.

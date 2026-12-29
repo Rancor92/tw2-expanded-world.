@@ -9,7 +9,7 @@ BEVIST = testet i spillet eller bevist i koden. ANTATT = ikke bekreftet.
 | Fil | Versjon |
 |---|---|
 | `TwoWorlds2_RCMusket_Skonnert.exe` | runde 29f (`tools/exe_chain/make_fiende17.py`, kilde `fiende.c`, 278/278 tester) |
-| `RCMusket\skip.ini` | runde 29 (`[mannskap] start/maks/kontrakt`, `[kanonkuler]`, `[handel]`, `[kamp]`, `[skiphelse]`, `[sprut]`, `[hud]`, `[fiendeskip]`; `[kamera]` brukes ikke) |
+| `RCMusket\skip.ini` | runde 29 (`[mannskap] start/maks/kontrakt`, `[kanonkuler]`, `[handel]`, `[kamp]`, `[skiphelse]`, `[sprut]`, `[hud]`, `[fiendeskip]`; ingen `[kamera]`) |
 | `WDFiles\Mods\ZZ_RCSkonnert_1.wd` | 16b (skip, lanterner, sprut, skadelag) |
 | `WDFiles\Mods\ZZ_RCVendor_1.wd` | vendor9 (`tools/vendor/make_vendor.py` + `prisjuster.py`): Shipwright, Cannonballs (x100), Crew Contract (x5), RC-ikoner, priser ca. 250/1000 |
 
@@ -35,7 +35,7 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - Skipet synker ved 0 i helse. Helten tas av roret også på åpent hav (29b, forbi kant-sperra). BEVIST. Mannskapet fjernes (22). BEVIST.
 - Ditt sunkne skip blir liggende på bunnen. Å fjerne det krasjer spillet (21b og 29e, 0x7abdca). Senere: skipsreparatør.
 - Du kan ikke gå fra roret i skipskamp (23), med tørt klikk. BEVIST.
-- Kameraet ved roret er spillets eget (TW2 + Pirat-DLC). Zoom ble prøvd i runde 26–27 og lagt til side (se «Senere»).
+- Kameraet ved roret er spillets eget (TW2 + Pirat-DLC). Alle kameraforsøk (runde 26–27 og 30–31) er strøket etter Rancors beslutning 29.12; kameraet røres ikke.
 - Tab (Pirat-DLC) setter skipet ut i vannet. «Hold S i 3 s» er fjernet (26).
 
 ### Fiendeskip
@@ -72,7 +72,6 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 ## Senere
 
 - **Skipsreparatør** (Rancor 28.12 22:06): en figur ved en dokk tar 5000 gull. Da flyttes det samme skipet (ikke et nytt) fra bunnen til dokken han står ved, med full helse, og det kan styres igjen.
-- **Zoom ved roret** (stoppet etter runde 26–27; se `rc-vendor-kartlegging.md`, «Runde 28»). Musehjul-kjeden til fots er funnet (0xdd8314 → 0xdd82e8 → fjær 0xdd85b8). Ved roret holder en ukjent grense glidet på 30.
 - Faste steder og props i uferdige områder, så nye quester (`.qtx`) og en fast handler i en havn med ekte dialog.
 - Raven's Cry: open world med fri seiling mellom øyene. Krasjfiksen for RC: `docs/rc-krasjfiks.md`.
 
@@ -89,3 +88,8 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 | `ZZ_RCSkonnert_6.wd` | `twx/recipes/crew.py` (`make` + `kanon`) | `mannskap/make_mannskap.py` + `make_kanon.py` |
 
 `tools/local_sources.py` sier hvor de nye kildene ligger i arbeidsområdet, og `tests/make_fake_games.py` legger dem i testspillmappene.
+
+## Opprydding 29.12
+
+- Runde 30, 30b og 31 (skipskamera: frikameraet `cam.mode 1`, så kameraets omstart med høy `BoatZoomMax`) virket ikke i spillet og er strøket (git revert). Exe-en bygges igjen byte-likt til 29f (eb152734…), og 29f er installert på nytt, med `skip.ini` uten `[kamera]`.
+- `rydd_opp_2912.bat` i spillmappa flytter gamle angre-filer, testfiler, uttrekkshjelpere (`hent_*`, `manifest_*`, `mannskap*_indeks.tsv`), `RCMusket_staging`, gamle logger i `RCMusket` og øy-testpakkene `ZZ_RCIsland_*` til `RCMusket_backup\opprydding_2912`. Ingenting slettes; `angre_rydd_2912.bat` i samme mappe legger alt tilbake.
