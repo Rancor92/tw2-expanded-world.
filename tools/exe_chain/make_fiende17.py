@@ -2730,7 +2730,7 @@ nF_ = len(sl11.laget); sl11.w(CDATA + CS['dpm'] + 4 * 45, 0); sl11.tast = {}; sl
 check('fast (29.12): posten i sektoren med opphav 0,0 lages (PHX_BARREL_01 på 100, 200, z 0, retning 128); posten med annet opphav ikke; PLF_F1 settes',
       len(lF_) == 2 and lF_[0][1] == b'PHX_BARREL_01' and lF_[0][2] == (100.0, 200.0, 0.0) and lF_[0][3][0] == 128 and sl11.lager.get(sl11.hero, {}).get(b'PLF_F1') == b'1', str((lF_, sl11.lager.get(sl11.hero))))
 sl11.w(CDATA + CS['dpm'] + 4 * 45, 0); kallv(L0)
-check('fast (kiste): CHEST_01 lages, og innholdet legges i med 0x8b6a70(kisten, klasse, antall, 0): 3 Lead Shot og 1 muskett', len(lF_) == 2 and lF_[1][1] == b'CHEST_01' and [(c, n, b) for _, c, n, b in kiste11] == [(b'AR_QUIVER_36-AR_BULLETS_01', 3, 0), (b'WP_BOW_01-WP_MUSKET_02', 1, 0)] and len(set(o for o, _, _, _ in kiste11)) == 1, str((lF_, kiste11)))
+check('fast (kiste): CHEST_01 lages, og innholdet legges i med 0x8b6a70(kisten, klasse, -1, antall): 3 Lead Shot og 1 muskett', len(lF_) == 2 and lF_[1][1] == b'CHEST_01' and [(c, n, b) for _, c, n, b in kiste11] == [(b'AR_QUIVER_36-AR_BULLETS_01', 0xffffffff, 3), (b'WP_BOW_01-WP_MUSKET_02', 0xffffffff, 1)] and len(set(o for o, _, _, _ in kiste11)) == 1, str((lF_, kiste11)))
 check('fast (29.12): har helten PLF_F1 og PLF_F3, lages de ikke igjen', len(sl11.laget) == nF_ + 2 and len(kiste11) == 2, str(sl11.laget[nF_:]))
 sl11.mu.mem_write(sek_ + 0x310, struct.pack('<2i', *o310b_)); sl11.w(GMH, gmh0_); sl11.w(GPA, gpa0_)
 sl11.tast = {}

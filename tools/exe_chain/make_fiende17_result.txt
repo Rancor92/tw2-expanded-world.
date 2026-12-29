@@ -270,7 +270,7 @@ PASS kategorier: numpad / går bakover (Barrels -> People) b'SHOPKEEPER_01'
 PASS plassering (lasting): ny helt (spill lastet) slår modusen av; den gamle forhåndsvisningen røres ikke, ingenting nytt lages (1, 0, 0, 0)
 PASS plassering (meny): HUD-en borte i 5 s med samme helt -> forhåndsvisningen fjernes og modusen slås av ('0xc1138f0', 0, [202455280])
 PASS fast (29.12): posten i sektoren med opphav 0,0 lages (PHX_BARREL_01 på 100, 200, z 0, retning 128); posten med annet opphav ikke; PLF_F1 settes ([(201370992, b'PHX_BARREL_01', (100.0, 200.0, 0.0), [128, 1, 4294967295, 1]), (201370992, b'CHEST_01', (300.0, 300.0, 0.0), [0, 1, 4294967295, 1])], {b'RC_SHIPWRIGHT_1': b'1', b'PLF_F1': b'1', b'PLF_F3': b'1'})
-PASS fast (kiste): CHEST_01 lages, og innholdet legges i med 0x8b6a70(kisten, klasse, antall, 0): 3 Lead Shot og 1 muskett ([(201370992, b'PHX_BARREL_01', (100.0, 200.0, 0.0), [128, 1, 4294967295, 1]), (201370992, b'CHEST_01', (300.0, 300.0, 0.0), [0, 1, 4294967295, 1])], [(202457616, b'AR_QUIVER_36-AR_BULLETS_01', 3, 0), (202457616, b'WP_BOW_01-WP_MUSKET_02', 1, 0)])
+PASS fast (kiste): CHEST_01 lages, og innholdet legges i med 0x8b6a70(kisten, klasse, -1, antall): 3 Lead Shot og 1 muskett ([(201370992, b'PHX_BARREL_01', (100.0, 200.0, 0.0), [128, 1, 4294967295, 1]), (201370992, b'CHEST_01', (300.0, 300.0, 0.0), [0, 1, 4294967295, 1])], [(202457616, b'AR_QUIVER_36-AR_BULLETS_01', 4294967295, 3), (202457616, b'WP_BOW_01-WP_MUSKET_02', 4294967295, 1)])
 PASS fast (29.12): har helten PLF_F1 og PLF_F3, lages de ikke igjen [(201370992, b'PHX_BARREL_01', (100.0, 200.0, 0.0), [128, 1, 4294967295, 1]), (201370992, b'CHEST_01', (300.0, 300.0, 0.0), [0, 1, 4294967295, 1])]
 PASS HUD: kroken 0x80ceeb hopper til hudstub 
 PASS HUD: 0x80d0b4 (runde 18) er urørt 
@@ -310,6 +310,6 @@ PASS kuler (25): 1 kule igjen -> neste pakke tas (1, [('fjern', 202430560, 900, 
 PASS kuler (25): ingen pakker -> ingen salve (0), ingenting fjernes (0, [])
 PASS kuler (25): tomt inventar (liste 0) -> ingen salve, ingen krasj (0, [])
 PASS kuler (25): pekeren FKULE (FCODE+25) = c_kuler, og skudd kaller den (ff 15) 
-PASS bare de to krokene, ny kode, konstanter og strenger endret 39191 byte
+PASS bare de to krokene, ny kode, konstanter og strenger endret 39192 byte
 resultat: 302/302 PASS
-ut /tmp/X.exe 9a7d94694a09bfc50a777e0ee3923b09b5bab929f4da9dbd490283be132f3ac9
+ut /tmp/X.exe 82699dfa10bb397e4a999bb45653b3d76fc62ba1c54c4d349ad5d4326b12ce7d

@@ -60,8 +60,8 @@ for k in REKKE:
                 kl = 'PL_' + re.sub(r'[^A-Z0-9_]', '_', ntpath.splitext(ntpath.basename(key))[0])[:28]
                 while kl in finnes or kl in brukt.values(): kl += '_B'
                 brukt[key] = kl; objs.append(hent(mid, kl, {2: ('S', m)}))
-                if mal[mid]['vals'][0] & TOM == TOM:
-                    objs.append(hent(mid, kl + '_E', {2: ('S', m), 26: None})); tomme.append([kl + '_E', engelsk(re.sub(r' \d+$', '', e['navn'])) + ' (empty)'])
+                if mal[mid]['vals'][0] & TOM == TOM:   # tom1 ga fortsatt tilfeldig innhold: felt 6/26/27/30 settes som i DROPPED_EQUIPMENT_CHEST
+                    objs.append(hent(mid, kl + '_E', {2: ('S', m), 6: ('R', None), 26: None, 27: 20, 30: 0})); tomme.append([kl + '_E', engelsk(re.sub(r' \d+$', '', e['navn'])) + ' (empty)'])
         kat.setdefault(k, []).append([kl, engelsk(re.sub(r' \d+$', '', e['navn']))])
 kat = collections.OrderedDict([('Empty chests', tomme)] + list(kat.items()))
 lok = {q['name']: i for i, q in enumerate(objs)}; hale = []; pool = bytearray(b'\0')

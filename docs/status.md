@@ -156,3 +156,7 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - make_katalog.py: hver beholder (felt 0 & 0x410412) får også en tom variant <KLASSE>_E med felt 26 = tomt, som spillets DROPPED_EQUIPMENT_CHEST. Ny kategori 1 «Empty chests» (32 stk, navn «... (empty)»). Kategoriene er nå 59.
 - [fast] F4 byttet til F5 = PL_5_SHIP_03_1_E (tom) med 1 Lead Shot. Exe uendret (kiste1).
 - Angre: RCMusket_backup\tom1_inst\angre_tom1.bat.
+- tom1 i spillet (Rancor 00.26): paint pigment og en sopp, ingen Lead Shot. Logg: F5 laget (kode 32) og 0x8b6a70 kalt (kode 33).
+- Årsak 1 (BEVIST statisk): feil argumentrekkefølge. 0x8b6a70(beholder, klasse, plass, antall): «%s %d %d» = klasse, plass, antall. 0x8b6a70 -> 0x6278b0(desc, plass, antall) -> 0x540f80(desc, plass, antall, 0, 0), antall i [esp+0xf4] må være > 0. Vi sendte antall 0 som 4. argument, så ingenting ble lagt i. Spillet selv kaller med plass -1 (0x64d7dd).
+- Årsak 2 (ANTATT): tilfeldig innhold styres av mer enn felt 26. Tomme kister får nå felt 6 = 0 (ikke MARKER_CHEST), 26 = tomt, 27 = 20, 30 = 0, som DROPPED_EQUIPMENT_CHEST.
+- tom2: exe 82699dfa…, 302/302; ZZ_Placement_1.wd ny; [fast] F5 -> F6. Angre: RCMusket_backup\tom2_inst\angre_tom2.bat.
