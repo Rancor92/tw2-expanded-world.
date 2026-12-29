@@ -113,3 +113,5 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - Logg: RCMusket\plassering.bin, post 'PLAS' (type 1 plassert / 2 angret, klasse, sektor, opphav, x, y, retning, høyde, avstand, heltens posisjon og retning, 96 byte av objektet).
 - Koden ligger i ny del .t4 på 0xf0d400–0xf0e000 (ledig hull i reloc-tabellen, som er ubrukt: katalog 5 har størrelse 0).
 - Exe a3225f2f…, 292/292 PASS. Angre: RCMusket_backup\plass2_inst\angre_plass2.bat.
+- plass2 i spillet (Rancor 22.16): klikk ok, men ingen forhåndsvisning synlig, og krasj etter flere RC_SHIP_VENDOR-forhåndsvisninger. Loggen viser at objektene ble laget 300 enheter (≈ 30 m, 1 enhet ≈ 10 cm) foran ham: for langt unna.
+- plass3: start 30 (3 m), steg 5 (avstand) og 2 (høyde), 10–1000. Fjernede objekter slippes først når plassen i en ring på 8 brukes igjen. Høyst 4 nye forhåndsvisninger per sekund. Exe 67c14d10…, 293/293. Angre: RCMusket_backup\plass3_inst\angre_plass3.bat.

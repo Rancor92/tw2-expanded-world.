@@ -2670,17 +2670,19 @@ def pmf(t_=None, dt=200):
 n_lag = len(sl11.laget); n_fj = len(sl11.fjernet)
 pmf({}); check('plassering: av som standard -> ingenting lages', len(sl11.laget) == n_lag and pm_(0) == 0)
 pmf({0x60: 0x8000}); pmf({}); l1_ = sl11.laget[n_lag:]
-check('plassering: numpad 0 slår på; forhåndsvisning PHX_BARREL_01 300 foran helten (retning +0x38/+0x3c), z 0 = bakken, retning 0', pm_(0) == 1 and len(l1_) >= 1 and l1_[-1][1] == b'PHX_BARREL_01' and abs(l1_[-1][2][0] - (hx_ + 300)) < 0.5 and abs(l1_[-1][2][1] - hy_) < 0.5 and l1_[-1][2][2] == 0 and l1_[-1][3] == [0, 1, 0xffffffff, 1], str(l1_))
+check('plassering: numpad 0 slår på; forhåndsvisning PHX_BARREL_01 30 (3 m) foran helten (retning +0x38/+0x3c), z 0 = bakken, retning 0', pm_(0) == 1 and len(l1_) >= 1 and l1_[-1][1] == b'PHX_BARREL_01' and abs(l1_[-1][2][0] - (hx_ + 30)) < 0.5 and abs(l1_[-1][2][1] - hy_) < 0.5 and l1_[-1][2][2] == 0 and l1_[-1][3] == [0, 1, 0xffffffff, 1], str(l1_))
 o1_ = l1_[-1]; n1_ = len(sl11.laget); pmf({}); check('plassering: uten endring lages den ikke på nytt', len(sl11.laget) == n1_)
 pmf({0x66: 0x8000}); pmf({}); l2_ = sl11.laget[-1]
 check('plassering: numpad 6 -> neste i katalogen (PHX_CRATE_01), den gamle forhåndsvisningen fjernes', l2_[1] == b'PHX_CRATE_01' and len(sl11.fjernet) == n_fj + 1, str((l2_, sl11.fjernet[n_fj:])))
 pmf({0x67: 0x8000}); pmf({0x68: 0x8000}); pmf({}); l3_ = sl11.laget[-1]
-check('plassering: numpad 7 dreier (+4 av 256), numpad 8 skyver 25 lenger unna', l3_[3][0] == 4 and abs(l3_[2][0] - (hx_ + 325)) < 0.5 and pm_(6) == 4 and pm_(4) == 325, str(l3_))
+check('plassering: numpad 7 dreier (+4 av 256), numpad 8 skyver 5 lenger unna', l3_[3][0] == 4 and abs(l3_[2][0] - (hx_ + 35)) < 0.5 and pm_(6) == 4 and pm_(4) == 35, str(l3_))
 pv_ = rdu(sl11.mu, CDATA + CS['dpm'] + 4 * 14); n5_ = len(sl11.fjernet); pmf({0x65: 0x8000}); pmf({})
 check('plassering: numpad 5 plasserer: objektet blir stående (ikke fjernet), angrelista får 1, ny forhåndsvisning lages', pm_(7) == 1 and pv_ not in sl11.fjernet[n5_:] and sl11.laget[-1][1] == b'PHX_CRATE_01' and len(sl11.laget) > n1_ + 2, str((pm_(7), hex(pv_))))
 pmf({0x6e: 0x8000}); pmf({})
 check('plassering: desimal angrer siste plassering (objektet fjernes), angrelista tom', pm_(7) == 0 and pv_ in sl11.fjernet, str((pm_(7), hex(pv_), sl11.fjernet[-3:])))
 pmf({0x60: 0x8000}); pv2_ = sl11.fjernet[-1]; nl_ = len(sl11.laget); pmf({}); pmf({})
+gr_ = [rdu(sl11.mu, CDATA + CS['dpm'] + 4 * (25 + i)) for i in range(8)]
+check('plassering (plass2-krasj): fjernede objekter slippes ikke med en gang, men holdes i ringen (minst 3 der nå)', sum(1 for g_ in gr_ if g_) >= 3 and all(rdu(sl11.mu, g_ + 4) >= 1 for g_ in gr_ if g_), str([hex(g_) for g_ in gr_]))
 check('plassering: numpad 0 igjen slår av, forhåndsvisningen fjernes, ingenting nytt lages', pm_(0) == 0 and len(sl11.laget) == nl_, str(pm_(0)))
 sl11.tast = {}
 check('HUD: kroken 0x80ceeb hopper til hudstub', struct.unpack_from('<i', new, off(0x80ceeb) + 1)[0] + 0x80ceeb + 5 == CS['hudstub'] and new[off(0x80ceeb)] == 0xe9 and new[off(0x80ceeb) + 5] == 0x90)

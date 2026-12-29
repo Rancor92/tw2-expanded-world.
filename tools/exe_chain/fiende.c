@@ -32,7 +32,7 @@ typedef struct { char *sek; int init; u32 tprev; u32 seed; char *own[NO]; int no
                  int f_init,f_sj,f_maks,f_pause,f_fjern,f_avst; char *fsek; u32 ft; char *sp[4]; struct { u32 m; int n; int r[16][6]; } fl;
                  char *sfx[NKS][4]; int idsp[4], spon[NKS]; u32 snext[NKS][4]; int sint, c_senk, c_senkpaa, c_ksperr, c_kro; u32 tkamp; int nsperr, nvend, ntale; struct { int m, laget, butikk, v0, v1, v2, nett, n, ntale, vare; u32 ra, t; int sp; u32 mal, akt, nnei; } vl;
                  float kz,kmax,kmin0,kbmax0; int kin,kopp,kned,kfart,kakt; u32 kt;
-                 int hinit,hpaa,hx,hy,hsk; int c_mmaks, c_kontr, nkontr; u32 tkontr; int aflykt, c_fjeget;   /* 29: mannskap – maks, mann per kontrakt, kontrakter brukt; siste forsøk */ int kinit, kpaa, kside, kpakke, kb, kpk, ktom, kskudd, khud, kny; int mkned, nmk; char *plsek; int plinit, plx, ply, plz, plpaa; int pm, pmned, pk, pn, pd, ph, pr, pnob, pnr, pvk, pvh, pvr; u32 prt, pvt; char *pv; float pvx, pvy; char *pob[8]; } Data;
+                 int hinit,hpaa,hx,hy,hsk; int c_mmaks, c_kontr, nkontr; u32 tkontr; int aflykt, c_fjeget;   /* 29: mannskap – maks, mann per kontrakt, kontrakter brukt; siste forsøk */ int kinit, kpaa, kside, kpakke, kb, kpk, ktom, kskudd, khud, kny; int mkned, nmk; char *plsek; int plinit, plx, ply, plz, plpaa; int pm, pmned, pk, pn, pd, ph, pr, pnob, pnr, pvk, pvh, pvr; u32 prt, pvt; char *pv; float pvx, pvy; char *pob[8]; char *pgrav[8]; int pgi; } Data;
 #define D ((Data*)DATA)
 #define KNAER 40.0f   /* 26: nærmeste kameraavstand ved roret */
 
@@ -654,7 +654,10 @@ T4 static void plaslogg(int type,char *o,const char *kl,float x,float y,float z)
     cf=k32(PM5); wr=k32(PM6); ch=k32(PM7); if(!cf||!wr||!ch) return;
     f=((int(SC*)(const char*,u32,u32,int,u32,u32,int))cf)(PM1,4,1,0,4,0x80,0); if(f==-1) return;
     ((int(SC*)(int,void*,u32,u32*,int))wr)(f,&r,sizeof(r),&n,0); ((int(SC*)(int))ch)(f); }
-T4 static void pvbort(void){ char *o=D->pv; D->pv=0; if(o){ fobj_bort(o); rel(o); } }
+/* plass2 krasjet (Rancor 22.16, etter mange forhåndsvisninger av RC_SHIP_VENDOR): objekter som fjernes slippes ikke med en gang, men ligger i en
+   ring på 8 og slippes først når plassen brukes igjen (sekunder senere), så spillet rekker å slutte å bruke dem (modell som lastes, markør, AI). */
+T4 static void grav(char *o){ int i=D->pgi++&7; fobj_bort(o); if(D->pgrav[i]) rel(D->pgrav[i]); D->pgrav[i]=o; }
+T4 static void pvbort(void){ char *o=D->pv; D->pv=0; if(o) grav(o); }
 /* tast: bit = tastens plass i D->pmned. 1 ved nytt trykk; rep=1 gir gjentakelse når den holdes (etter 350 ms, så hvert 70. ms) */
 T4 static int tast(int vk,int bit,int rep){ int ned=(((short(SC*)(int))G(GAKS))(vk)&0x8000)!=0,var=(D->pmned>>bit)&1; u32 T=now();
     if(ned) D->pmned|=1<<bit; else D->pmned&=~(1<<bit);
@@ -662,30 +665,30 @@ T4 static int tast(int vk,int bit,int rep){ int ned=(((short(SC*)(int))G(GAKS))(
     if(rep&&(int)(T-D->prt)>=0){ D->prt=T+70; return 1; } return 0; }
 T4 static void pmodus(void){ char *h=hero(),*s=h?P(h,0x24):0,kl[32],*o; float x,y,z,dx,dy;
     if(tast(0x60,0,0)){ D->pm=!D->pm;
-        if(D->pm){ int g=k32(PM8); D->pn=ini(g,PM0,PM3,NPMK); if(D->pn<1) D->pn=1; if(D->pn>99) D->pn=99; if(D->pk<1||D->pk>D->pn) D->pk=1; if(!D->pd) D->pd=300; pmlyd(PM10); }
+        if(D->pm){ int g=k32(PM8); D->pn=ini(g,PM0,PM3,NPMK); if(D->pn<1) D->pn=1; if(D->pn>99) D->pn=99; if(D->pk<1||D->pk>D->pn) D->pk=1; if(!D->pd) D->pd=30; pmlyd(PM10); }
         else { pvbort(); pmlyd(PM4); } }
     if(!D->pm) return;
     if(tast(0x66,1,0)) D->pk=D->pk%D->pn+1;
     if(tast(0x64,2,0)) D->pk=D->pk>1?D->pk-1:D->pn;
-    if(tast(0x68,3,1)&&D->pd<4000) D->pd+=25;
-    if(tast(0x62,4,1)&&D->pd>100) D->pd-=25;
+    if(tast(0x68,3,1)&&D->pd<1000) D->pd+=5;   /* 1 enhet ≈ 10 cm: 30 = 3 m, steg 0,5 m */
+    if(tast(0x62,4,1)&&D->pd>10) D->pd-=5;
     if(tast(0x67,5,1)) D->pr=(D->pr+4)&255;
     if(tast(0x61,6,1)) D->pr=(D->pr-4)&255;
-    if(tast(0x69,7,1)) D->ph+=10;
-    if(tast(0x63,8,1)) D->ph-=10;
-    if(tast(0x6e,9,0)&&D->pnob>0){ o=D->pob[--D->pnob]; D->pob[D->pnob]=0; katalog(D->pk,kl); plaslogg(2,o,kl,0,0,0); fobj_bort(o); rel(o); pmlyd(PM4); }
+    if(tast(0x69,7,1)) D->ph+=2;
+    if(tast(0x63,8,1)) D->ph-=2;
+    if(tast(0x6e,9,0)&&D->pnob>0){ o=D->pob[--D->pnob]; D->pob[D->pnob]=0; katalog(D->pk,kl); plaslogg(2,o,kl,0,0,0); grav(o); pmlyd(PM4); }
     if(!h||!s||!P(s,0x90)) return;
     x=F(h,0x58)+F(h,0x38)*D->pd; y=F(h,0x5c)+F(h,0x3c)*D->pd;
     if(tast(0x65,10,0)&&D->pv){ o=D->pv; D->pv=0; katalog(D->pk,kl);
         plaslogg(1,o,kl,D->pvx,D->pvy,0);   /* z: 0 = bakken (spillet), ellers terrenghøyde + hoy */
-        if(D->pnob==8){ fobj_bort(D->pob[0]); rel(D->pob[0]); { int i; for(i=0;i<7;i++) D->pob[i]=D->pob[i+1]; } D->pnob=7; }   /* bare de 8 siste kan angres; den eldste blir stående */
+        if(D->pnob==8){ rel(D->pob[0]); { int i; for(i=0;i<7;i++) D->pob[i]=D->pob[i+1]; } D->pnob=7; }   /* bare de 8 siste kan angres; den eldste blir stående */
         D->pob[D->pnob++]=o;
         if(kl[0]=='R'&&kl[1]=='C'&&kl[3]=='S'&&kl[8]=='V') c_vend(o);
         pmlyd(PM10); return; }
     if(D->pv&&!(I(D->pv,8)&1)) pvbort();
     dx=x-D->pvx; dy=y-D->pvy; if(dx<0) dx=-dx; if(dy<0) dy=-dy;
-    if(D->pv&&dx<20&&dy<20&&D->pvk==D->pk&&D->pvh==D->ph&&D->pvr==D->pr) return;
-    if(now()-D->pvt<120) return;
+    if(D->pv&&dx<3&&dy<3&&D->pvk==D->pk&&D->pvh==D->ph&&D->pvr==D->pr) return;
+    if(now()-D->pvt<250) return;   /* høyst 4 nye forhåndsvisninger i sekundet */
     pvbort(); D->pvt=now(); D->pvk=D->pk; D->pvh=D->ph; D->pvr=D->pr; D->pvx=x; D->pvy=y;
     katalog(D->pk,kl); if(!kl[0]) return;
     z=0; if(D->ph&&x>=1&&y>=1&&x<F(s,0x25c)-1&&y<F(s,0x260)-1) z=(float)((long double(TC*)(char*,int,int))TERRH)(s,(int)x,(int)y)+D->ph;

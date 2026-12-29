@@ -27,10 +27,10 @@ PASS heltens tilstandsmaskin: spillets egen kode foran 0x89bc80 (0x53a020) bruke
 PASS krok ved 0xb1cfd0: originalbyte 
 PASS C-koden passer 26976 byte
 PASS C-områdene er ledige (0xf15300-0xf1bd00), og fiendedataene (FD, 0x2f4 byte brukt) slutter før 
-PASS dataene får plass (0xf3c000-0xf3d000) 3988 byte
+PASS dataene får plass (0xf3c000-0xf3d000) 4024 byte
 PASS C-del 2 (.t2) passer og området var ledig 3325 byte
 PASS C-del 3 (.t3, HUD) passer og området var ledig 3110 byte
-PASS C-del 4 (.t4, plassering) passer og området var ledig 2699 byte
+PASS C-del 4 (.t4, plassering) passer og området var ledig 2731 byte
 PASS avstigningskallet 0x52e2c5 = call 0x52c7c0 
 PASS Create-kroken: originalbyte e8 (0x59b250) c2 1c 00 ved 0x8f6d54 
 PASS samtalekroken: originalbyte 8b8ef4030000 85c9 7416 ved 0x62ea84 
@@ -255,12 +255,13 @@ PASS merk (29.12): pil opp gir én post per trykk (holdt nede = én), til fots, 
 PASS plasser (29.12): i en sektor med opphav ulikt 0 lages ingen Shipwright, og ingenting krasjer 
 PASS plasser (29.12): har helten RC_SHIPWRIGHT_1, lages han ikke igjen 
 PASS plassering: av som standard -> ingenting lages 
-PASS plassering: numpad 0 slår på; forhåndsvisning PHX_BARREL_01 300 foran helten (retning +0x38/+0x3c), z 0 = bakken, retning 0 [(201370992, b'PHX_BARREL_01', (300.0, 0.0, 0.0), [0, 1, 4294967295, 1])]
+PASS plassering: numpad 0 slår på; forhåndsvisning PHX_BARREL_01 30 (3 m) foran helten (retning +0x38/+0x3c), z 0 = bakken, retning 0 [(201370992, b'PHX_BARREL_01', (30.0, 0.0, 0.0), [0, 1, 4294967295, 1])]
 PASS plassering: uten endring lages den ikke på nytt 
-PASS plassering: numpad 6 -> neste i katalogen (PHX_CRATE_01), den gamle forhåndsvisningen fjernes ((201370992, b'PHX_CRATE_01', (300.0, 0.0, 0.0), [0, 1, 4294967295, 1]), [202438992])
-PASS plassering: numpad 7 dreier (+4 av 256), numpad 8 skyver 25 lenger unna (201370992, b'PHX_CRATE_01', (325.0, 0.0, 0.0), [4, 1, 4294967295, 1])
-PASS plassering: numpad 5 plasserer: objektet blir stående (ikke fjernet), angrelista får 1, ny forhåndsvisning lages (1, '0xc110730')
-PASS plassering: desimal angrer siste plassering (objektet fjernes), angrelista tom (0, '0xc110730', [202440256, 202441440, 202442544])
+PASS plassering: numpad 6 -> neste i katalogen (PHX_CRATE_01), den gamle forhåndsvisningen fjernes ((201370992, b'PHX_CRATE_01', (30.0, 0.0, 0.0), [0, 1, 4294967295, 1]), [202438992])
+PASS plassering: numpad 7 dreier (+4 av 256), numpad 8 skyver 5 lenger unna (201370992, b'PHX_CRATE_01', (35.0, 0.0, 0.0), [4, 1, 4294967295, 1])
+PASS plassering: numpad 5 plasserer: objektet blir stående (ikke fjernet), angrelista får 1, ny forhåndsvisning lages (1, '0xc110780')
+PASS plassering: desimal angrer siste plassering (objektet fjernes), angrelista tom (0, '0xc110780', [202440256, 202441440, 202442624])
+PASS plassering (plass2-krasj): fjernede objekter slippes ikke med en gang, men holdes i ringen (minst 3 der nå) ['0xc10f950', '0xc10fe40', '0xc1102e0', '0xc110780', '0xc110c20', '0x0', '0x0', '0x0']
 PASS plassering: numpad 0 igjen slår av, forhåndsvisningen fjernes, ingenting nytt lages 0
 PASS HUD: kroken 0x80ceeb hopper til hudstub 
 PASS HUD: 0x80d0b4 (runde 18) er urørt 
@@ -300,6 +301,6 @@ PASS kuler (25): 1 kule igjen -> neste pakke tas (1, [('fjern', 202430560, 900, 
 PASS kuler (25): ingen pakker -> ingen salve (0), ingenting fjernes (0, [])
 PASS kuler (25): tomt inventar (liste 0) -> ingen salve, ingen krasj (0, [])
 PASS kuler (25): pekeren FKULE (FCODE+25) = c_kuler, og skudd kaller den (ff 15) 
-PASS bare de to krokene, ny kode, konstanter og strenger endret 36170 byte
-resultat: 292/292 PASS
-ut /tmp/X.exe a3225f2f9fc74b59e07a6913db4edd6b2e6a162b9af6c2ef78db378279c0297f
+PASS bare de to krokene, ny kode, konstanter og strenger endret 36197 byte
+resultat: 293/293 PASS
+ut /tmp/X.exe 67c14d10e64e6e3c630a655bd6ad1a2f255dda38923cfc03a524917eb0c6717d
