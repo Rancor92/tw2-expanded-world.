@@ -747,6 +747,13 @@ T4 static void plfast(void){ char *h=hero(),*s=h?P(h,0x24):0,b[96],sek[8],n[4],i
         flogg(32,o?1:0,(float)x,(float)y,(float)k);
         if(!o) continue;
         { const char *a=kl,*c=PF2; while(*a&&*a==*c){ a++; c++; } if(!*a&&!*c) c_vend(o); }
+        /* kiste (Rancor 00.01: «legg lead-shot i kista»): 9. felt «KLASSE:antall;KLASSE:antall». Lagt i med spillets egen kjerne bak
+           konsollkommandoen ec.AddObjectToContainer (0x7434c0 «%s %d %d» -> 0x8b6a70(beholder, klasse, antall, 0), stdcall; beholderen må ha
+           typebitene 0x410412, ellers gjør den ingenting). */
+        while(*p){ char it[40]; int j=0,nn; while(*p&&*p!=':'&&*p!=';'&&j<39) it[j++]=*p++; it[j]=0; nn=1;
+            if(*p==':'){ p++; nn=0; while(*p>='0'&&*p<='9') nn=nn*10+(*p++-'0'); }
+            while(*p&&*p!=';') p++; if(*p==';') p++;
+            if(it[0]&&nn>0){ ((void(SC*)(char*,const char*,int,int))0x8b6a70)(o,it,nn,0); flogg(33,nn,(float)k,0,0); } }
         sett(h,at,PF3); } }
 T3 void kul_init(void); static const char HV1[] T3D="RC_CANNONBALL";
 T3 void c_hudv(int *L){ char *h=hero(),*b=D->my.boat; float e,e0,e1; int p;

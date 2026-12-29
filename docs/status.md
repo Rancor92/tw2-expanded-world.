@@ -144,3 +144,9 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - fast1 lagring (Rancor 23.39): de tre var der etter lasting av autolagring. Men modusen var på da det ble lagret, og ved lasting ble det laget tilfeldige ting (plassering.bin uendret, så det var forhåndsvisninger, ikke plasseringer).
 - last1: ny helt (lasting) -> modusen av, gamle pekere glemmes uten å røres. HUD borte > 3 s med samme helt (meny) -> forhåndsvisningen fjernes og modusen av. Hindrer IKKE at en forhåndsvisning havner i en lagring som tas mens modusen er på. Exe 16c6f469…, 301/301. Angre: RCMusket_backup\last1_inst\angre_last1.bat.
 - Ønske: fjerne de tilfeldige tingene i lagringen. Krever et fjerneverktøy (sektorens objektliste ikke kartlagt; 0x59b250 -> 0x591bc0 -> sektor+0x360).
+
+## Kiste med innhold (30.12, kiste1)
+- Konsollkommandoen ec.AddObjectToContainer (registrert 0xc4d072, handler 0x7434c0, «%s %d %d») kaller 0x8b6a70(beholder, klasse, antall, 0), stdcall ret 0x10. Beholderen må ha typebitene 0x410412 (CHEST_01, MID_CHEST: felt 0 = 0x410412). Videre: beholder->0x6278b0 -> [beholder+0x178]->0x540f80.
+- [fast] 9. felt: «KLASSE:antall;...», lagt i når posten lages. Logg kode 33.
+- F4: PL_5_SHIP_03_1 (Old ship «Chest 1», klon av MID_CHEST) på 3542, 4864, retning 132, med 1 Lead Shot (AR_QUIVER_36-AR_BULLETS_01).
+- Exe 9a7d9469…, 302/302. Angre: RCMusket_backup\kiste1_inst\angre_kiste1.bat.
