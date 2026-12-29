@@ -656,7 +656,10 @@ T4 static void katalog2(int c,int k,const char *key,char *b){ char n[4],sek[8]; 
     else { int i=0; while(d[i]&&i<63){ b[i]=d[i]; i++; } b[i]=0; } b[63]=0; }
 /* katalogpost «KLASSE|Visningsnavn» (29.12, stor katalog): klassen er delen før |, teksten på skjermen viser delen etter */
 T4 static void katalog(int k,char *b){ int i; katalog2(D->pc,k,0,b); for(i=0;b[i];i++) if(b[i]=='|'){ b[i]=0; break; } }
-T4 static const char *visnavn(int k,char *b){ int i; katalog2(D->pc,k,0,b); for(i=0;b[i];i++) if(b[i]=='|') return b+i+1; return b; }
+T4 static const char *visnavn(int k,char *b){ int i,j; katalog2(D->pc,k,0,b); for(i=0;b[i];i++) if(b[i]=='|'){ for(j=i+1;b[j];j++) if(b[j]=='|'){ b[j]=0; break; } return b+i+1; } return b; }
+/* 30.12 (Rancor 00.48: «npc's og physic based objekts må være statiske inntil man har trykket 5»): 3. felt i posten er en statisk klasse
+   uten kollisjon (PV_n, MID_S_NOCLIP) som brukes som forhåndsvisning; den ekte klassen lages først på numpad 5. Uten 3. felt: klassen selv. */
+T4 static void pvklasse(int k,char *b){ int i,j,n=0; katalog2(D->pc,k,0,b); for(i=0;b[i];i++) if(b[i]=='|'&&++n==2){ for(j=0;b[i+1+j];j++) b[j]=b[i+1+j]; b[j]=0; return; } for(i=0;b[i];i++) if(b[i]=='|'){ b[i]=0; break; } }
 T4 static int leggtil(char *t,int i,const char *s){ while(*s&&i<126) t[i++]=*s++; t[i]=0; return i; }
 T4 static void vis(const char *forst,int full){ char t[128],nm[64],kl[64],n[4]; int i=0;
     i=leggtil(t,i,forst);
@@ -711,7 +714,13 @@ T4 static void pmodus(void){ char *h=hero(),*s=h?P(h,0x24):0,kl[64],*o; float x,
     if(tast(0x6e,9,0)&&D->pnob>0){ o=D->pob[--D->pnob]; D->pob[D->pnob]=0; katalog(D->pk,kl); plaslogg(2,o,kl,0,0,0); grav(o); pmlyd(PM4); vis(PM20,0); }
     if(!h||!s||!P(s,0x90)) return;
     x=F(h,0x58)+F(h,0x38)*D->pd; y=F(h,0x5c)+F(h,0x3c)*D->pd;
-    if(tast(0x65,10,0)&&D->pv){ o=D->pv; D->pv=0; katalog(D->pk,kl);
+    if(tast(0x65,10,0)&&D->pv){ char pk_[64]; o=D->pv; katalog(D->pk,kl); pvklasse(D->pk,pk_);
+        { const char *a=kl,*c=pk_; while(*a&&*a==*c){ a++; c++; } if(*a||*c){   /* forhåndsvisningen er en stedfortreder: lag den ekte nå */
+            char *e_; float z_=0; if(D->ph&&D->pvx>=1&&D->pvy>=1&&D->pvx<F(s,0x25c)-1&&D->pvy<F(s,0x260)-1) z_=(float)((long double(TC*)(char*,int,int))TERRH)(s,(int)D->pvx,(int)D->pvy)+D->ph;
+            e_=((char*(TC*)(char*,const char*,float,float,float,int,int,int,int))LAG)(s,kl,D->pvx,D->pvy,z_,D->pr,1,-1,1);
+            if(!e_) return;
+            I(e_,4)++; grav(o); o=e_; } }
+        D->pv=0;
         plaslogg(1,o,kl,D->pvx,D->pvy,0);   /* z: 0 = bakken (spillet), ellers terrenghøyde + hoy */
         if(D->pnob==8){ rel(D->pob[0]); { int i; for(i=0;i<7;i++) D->pob[i]=D->pob[i+1]; } D->pnob=7; }   /* bare de 8 siste kan angres; den eldste blir stående */
         D->pob[D->pnob++]=o;
@@ -722,7 +731,7 @@ T4 static void pmodus(void){ char *h=hero(),*s=h?P(h,0x24):0,kl[64],*o; float x,
     if(D->pv&&dx<(D->pvu?30:3)&&dy<(D->pvu?30:3)&&D->pvk==D->pc*100+D->pk&&D->pvh==D->ph&&D->pvr==D->pr) return;
     if(now()-D->pvt<(D->pvu?1000u:250u)) return;   /* høyst 4 nye forhåndsvisninger i sekundet */
     pvbort(); D->pvt=now(); D->pvk=D->pc*100+D->pk; D->pvh=D->ph; D->pvr=D->pr; D->pvx=x; D->pvy=y;
-    katalog(D->pk,kl); if(!kl[0]) return;
+    pvklasse(D->pk,kl); if(!kl[0]) return;
     z=0; if(D->ph&&x>=1&&y>=1&&x<F(s,0x25c)-1&&y<F(s,0x260)-1) z=(float)((long double(TC*)(char*,int,int))TERRH)(s,(int)x,(int)y)+D->ph;
     o=((char*(TC*)(char*,const char*,float,float,float,int,int,int,int))LAG)(s,kl,x,y,z,D->pr,1,-1,1);
     if(o){ I(o,4)++; D->pv=o; D->pvu=(((int(TC*)(char*))I(P(o,0),0xc))(o)&0x112)==0x112; } }

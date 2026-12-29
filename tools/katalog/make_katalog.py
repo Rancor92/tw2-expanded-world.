@@ -46,6 +46,28 @@ def hent(n, ny, over):
     o['reuse'] = 0; return o
 nul = copy.deepcopy(mal['--NULL--']); nul['name'] = '--NULL--extPlacement'
 objs = [nul]; brukt = {}; kat = collections.OrderedDict(); hoppet = collections.Counter(); tomme = []
+# 30.12 (Rancor 00.48: «npc's og physic based objekts må være statiske inntil man har trykket 5»): forhåndsvisningen bruker en statisk
+# klasse uten kollisjon (klon av MID_S_NOCLIP). Fysikk-props: samme modell. Personer: rustningsstativet fra borgen (Armour 1) som stedfortreder.
+# Posten blir «KLASSE|Navn|FORHÅNDSVISNING»; exe-en lager den ekte klassen først når du trykker 5.
+alle = {o['name'].upper(): (o, base) for o in base['objs']}; alle.update({o['name'].upper(): (o, dlc) for o in dlc['objs']})
+PERSON_MODELL = 'I4\\ADDONS_06\\4_ADDONS_06_1.vdf'; pvs = {}
+def forh(kl, mid=None, modell=None):
+    k = kl.upper(); o, p = alle.get(k, (None, None))
+    person = k == 'RC_SHIP_VENDOR' or (o is not None and o['nf'] == 53)
+    fys = (mid or '').upper().startswith('MID_PHX') or k.startswith('PHX_') or (o is not None and o['vals'][0] == 0x10412)
+    if not (person or fys): return None
+    m = PERSON_MODELL if person else (modell or (parfmt.pstr(p['pool'], o['vals'][2]) if o is not None and o['types'][2] == 5 and o['vals'][2] not in (None, -1) else None))
+    if not m: return None
+    m = m.split(':')[0].split('&')[0]
+    if not person and not m.lower().endswith('.vdf'): return None   # animerte modeller (.chv) kan ikke vises statisk
+    if '[' in m: m = re.sub(r'\[(\d+)-\d+\]', r'\1', m)
+    if m.upper() not in pvs:
+        n = 'PV_%d' % (len(pvs) + 1); pvs[m.upper()] = n; objs.append(hent('MID_S_NOCLIP', n, {2: ('S', m)}))
+    return pvs[m.upper()]
+EKSTRA = [('Barrels and crates', ['PHX_BARREL_01', 'PHX_BARREL_02', 'PHX_CRATE_01', 'PHX_CRATE_02', 'PHX_CRATE_03', 'PHX_BUCKET_01', 'PHX_BUCKET_02', 'PHX_BUCKET_03', 'PHX_PAIL_01']),
+          ('Tools and small things', ['PHX_LADDER_01', 'PHX_WHEEL_01', 'PHX_RAKE', 'PHX_PITCHFORK', 'PHX_BOOKS', 'PHX_CHAIN', 'PHX_HOOK', 'PHX_UG_LAMP', 'PHX_BOW_TARGET', 'PHX_COVER_01']),
+          ('Fences and obstacles', ['PHX_ROADBLOCK', 'PHX_6_FENCE_GATE', 'PHX_BAR_01', 'PHX_BAR_02', 'PHX_BAR_03', 'PHX_RAFT_01', 'PHX_RAFT_02']),
+          ('People and traders', ['RC_SHIP_VENDOR', 'SHOPKEEPER_01', 'SHOPKEEPER_02', 'SHOPKEEPER_03', 'SHOPKEEPER_04', 'CITIZEN_10_1', 'CITIZEN_F_10'])]
 for k in REKKE:
     for e in v.get(k, []):
         if e.get('klasse'):
@@ -61,9 +83,12 @@ for k in REKKE:
                 while kl in finnes or kl in brukt.values(): kl += '_B'
                 brukt[key] = kl; objs.append(hent(mid, kl, {2: ('S', m)}))
                 if mal[mid]['vals'][0] & TOM == TOM:   # tom2: felt 6 = 0 og 27 = 20 (som DROPPED_EQUIPMENT_CHEST) gjorde kisten til en «pose» som ikke kan åpnes; tom3 beholder 6 (MARKER_CHEST) og 27, tømmer 26 og setter 30 = 0
-                    objs.append(hent(mid, kl + '_E', {2: ('S', m), 26: None, 30: 0})); tomme.append([kl + '_E', engelsk(re.sub(r' \d+$', '', e['navn'])) + ' (empty)'])
-        kat.setdefault(k, []).append([kl, engelsk(re.sub(r' \d+$', '', e['navn']))])
+                    objs.append(hent(mid, kl + '_E', {2: ('S', m), 26: None, 30: 0})); tomme.append([kl + '_E', engelsk(re.sub(r' \d+$', '', e['navn'])) + ' (empty)', None])
+        kat.setdefault(k, []).append([kl, engelsk(re.sub(r' \d+$', '', e['navn'])), forh(kl, e.get('mid') and mid, e.get('modell'))])
 kat = collections.OrderedDict([('Empty chests', tomme)] + list(kat.items()))
+NAVN = {'RC_SHIP_VENDOR': 'Shipwright', 'CITIZEN_10_1': 'Citizen', 'CITIZEN_F_10': 'Citizen woman'}
+for k, l in EKSTRA:
+    kat[k] = [[c, NAVN.get(c, c.replace('PHX_', '').replace('_', ' ').capitalize()), forh(c)] for c in l]
 lok = {q['name']: i for i, q in enumerate(objs)}; hale = []; pool = bytearray(b'\0')
 def s_(x):
     if x is None: return -1
@@ -81,11 +106,11 @@ chk = parfmt.parse_full(par); assert parfmt.build(chk) == par
 print('klasser', len(objs) - 1, 'referanser utenfor', hale, 'hoppet', dict(hoppet))
 wd.pack([('Parameters\\ZZ_Placement.par', par)], OUT)
 for k, l in kat.items():   # like navn i en kategori nummereres 1, 2, 3 ...
-    c = collections.Counter(n for _, n in l); i = collections.Counter()
+    c = collections.Counter(x[1] for x in l); i = collections.Counter()
     for x in l:
         if c[x[1]] > 1:
             i[x[1]] += 1; b_ = x[1][:-8] if x[1].endswith(' (empty)') else x[1]; x[1] = '%s %d' % (b_, i[x[1]]) + (' (empty)' if b_ != x[1] else '')
-    kat[k] = ['%s|%s' % (a, b) for a, b in l]
+    kat[k] = ['%s|%s' % (a, b) + ('|' + c if c else '') for a, b, c in l]
 # kategorier: høyst 99 per kategori (exe-en), deles i 1/2 ...
 L = []; n = 0
 for k, l in kat.items():

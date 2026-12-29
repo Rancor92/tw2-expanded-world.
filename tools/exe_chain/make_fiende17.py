@@ -2711,6 +2711,9 @@ pmf({0x60: 0x8000}); pmf({}); k1_ = sl11.laget[-1][1]; pmf({0x66: 0x8000}); pmf(
 check('kategorier: [kat1] Barrels (2) -> 6 gir PHX_BARREL_02 -> * hopper over tom [kat2] til People (SHOPKEEPER_01) -> * tilbake til Barrels', (k1_, k2_, k3_, k4_) == (b'PHX_BARREL_01', b'PHX_BARREL_02', b'SHOPKEEPER_01', b'PHX_BARREL_01') and 'Placement: People 1/1: Shopkeeper' in tekst11 and 'Placement: Barrels 2/2: PHX_BARREL_02' in tekst11, str((k1_, k2_, k3_, k4_, tekst11)))
 pmf({0x6f: 0x8000}); pmf({}); k5_ = sl11.laget[-1][1]
 check('kategorier: numpad / går bakover (Barrels -> People)', k5_ == b'SHOPKEEPER_01', str(k5_))
+INI11[('kat3', '1')] = 'SHOPKEEPER_01|Shopkeeper|PV_9'; pmf({0x6a: 0x8000}); pmf({}); pmf({0x6f: 0x8000}); pmf({}); pvS_ = sl11.laget[-1]; pvO_ = rdu(sl11.mu, CDATA + CS['dpm'] + 4 * 14); nS_ = len(sl11.fjernet)
+pmf({0x65: 0x8000}); reS_ = sl11.laget[-1]
+check('stedfortreder (30.12): posten KLASSE|Navn|PV_9 viser PV_9 (statisk); numpad 5 lager SHOPKEEPER_01 på samme sted og fjerner stedfortrederen', pvS_[1] == b'PV_9' and reS_[1] == b'SHOPKEEPER_01' and reS_[2] == pvS_[2] and reS_[3] == pvS_[3] and pvO_ in sl11.fjernet[nS_:], str((pvS_, reS_, hex(pvO_), sl11.fjernet[nS_:])))
 pmf({0x60: 0x8000}); pmf({}); sl11.w(GMH, gmh0_); sl11.w(GPA, gpa0_)
 # lasting (fast1): ny helt -> modusen av, ingen gamle pekere røres
 sl11.w(CDATA + CS['dpm'] + 4 * 46, sl11.hero); pmf({0x60: 0x8000}); pmf({}); nL_ = len(sl11.laget); nLf_ = len(sl11.fjernet); on_ = rdu(sl11.mu, CDATA + CS['dpm'])

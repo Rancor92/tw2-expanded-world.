@@ -167,3 +167,9 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - Krasj: forhåndsvist RC_SHIP_VENDOR ble drept av en plassering (fysikk), gikk i vannet (filloggen: SWIMMING), krasj da det ble byttet til kategori Empty chests.
 - ec.RemoveObject (handler 0x73ea20) = 0x8ae730(obj): [obj+8] & 2, så obj->vt+0x90(0,0). Konsollkommandoene gjelder 0x4f16d0() = [0xddbf34] eller markørens mål [0xddbf90].
 - npc2: forhåndsvisninger fjernes med 0x8ae730; en forhåndsvisning som er borte av seg selv glemmes uten å røres. Exe 2d9b24a7…, 302/302. Angre: RCMusket_backup\npc2_inst\angre_npc2.bat.
+
+## Statiske stedfortredere i forhåndsvisningen (30.12, pv1)
+- Ønske (Rancor 00.48): personer og fysikk-props skal være statiske til man trykker 5.
+- make_katalog.py: for personer (nf 53 og RC_SHIP_VENDOR) og fysikk-props (PHX_*, MID_PHX*, felt 0 = 0x10412) lages en stedfortreder PV_n = klon av MID_S_NOCLIP (ingen kollisjon). Fysikk-props: samme modell (.vdf). Personer: borgens rustningsstativ (I4\ADDONS_06\4_ADDONS_06_1.vdf). Animerte modeller (.chv) får ingen stedfortreder. 74 PV-klasser, 87 poster.
+- Post «KLASSE|Navn|PV_n». Exe: forhåndsvisningen bruker PV_n; numpad 5 lager den ekte klassen på samme sted og med samme retning, og fjerner stedfortrederen. De fire gamle kategoriene lages nå også av generatoren.
+- Exe 1436289f…, 303/303. Angre: RCMusket_backup\pv1_inst\angre_pv1.bat.
