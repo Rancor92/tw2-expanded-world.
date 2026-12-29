@@ -27,8 +27,8 @@ PASS heltens tilstandsmaskin: spillets egen kode foran 0x89bc80 (0x53a020) bruke
 PASS krok ved 0xb1cfd0: originalbyte 
 PASS C-koden passer 26752 byte
 PASS C-områdene er ledige (0xf15300-0xf1bd00), og fiendedataene (FD, 0x2f4 byte brukt) slutter før 
-PASS dataene får plass (0xf3c000-0xf3d000) 3844 byte
-PASS C-del 2 (.t2) passer og området var ledig 2676 byte
+PASS dataene får plass (0xf3c000-0xf3d000) 3856 byte
+PASS C-del 2 (.t2) passer og området var ledig 3138 byte
 PASS C-del 3 (.t3, HUD) passer og området var ledig 3018 byte
 PASS avstigningskallet 0x52e2c5 = call 0x52c7c0 
 PASS Create-kroken: originalbyte e8 (0x59b250) c2 1c 00 ved 0x8f6d54 
@@ -45,7 +45,7 @@ PASS fiende-områdene er ledige (0xf14000-0xf15300)
 PASS terrengkoden passer 165 byte
 PASS 0xca46ec+0x28 = 0x7b0820 (deaktiver: grunn != 2 -> vt+0x90(1,0)), vt+0x20 = 0x7b9290 (oppdatering, ret uten argumenter) 
 PASS ingen overlapp med de nye områdene (deaktiver-stubb, beholde-kode, data) []
-PASS venstre klikk: salve 1-2-3 med 200 ms mellom (kuler etter frame: [1, 1, 2, 2, 3, 3]), lyd og røyk per kule, MIS_STONE/EXPLOSION_DLC [12, 39, 5, 3, 3, 3, 3, 0, 0, 2, 9, 3] 
+PASS venstre klikk: salve 1-2-3 med 200 ms mellom (kuler etter frame: [1, 1, 2, 2, 3, 3]), lyd og røyk per kule, MIS_STONE/EXPLOSION_DLC [12, 49, 5, 3, 3, 3, 3, 0, 0, 2, 9, 3] 
 PASS babord: munning for kanon 1, 2, 3 i rekkefølge, retning ut til venstre 5°, ortonormal [[2503.4, 2654.9, -139.5], [2501.7, 2735.5, -141.9], [2510.9, 2790.4, -138.8]]
 PASS fart: [0xddf6c8] = 900·2,54 under hver launch, tilbake til 7,0 etterpå [2286.0, 2286.0, 2286.0]
 PASS rekkevidde [m+0x1d4] = 20320 (8000·2,54), tyngde [bane+0x88] = 2489,2 (98·25,4) 20320 2489.20
@@ -243,8 +243,8 @@ PASS sprut: en effekt som er brent ut festes på nytt, de andre står
 PASS sprut: står i fart 28 (mellom 20 og 35) 
 PASS sprut: tas bort under 20 
 PASS sprut: kommer ikke tilbake før over 35 
-PASS kamera (30): ved roret settes cam.mode 1 og kameraet legges 250 bak midtpunktet i samme retning som spillets kamera, 110 over (1, (1000.0, 1750.0, 160.0), 1.0)
-PASS kamera (30): skipet snur -> kameraet går rundt midtpunktet like mye og svingen følger (snu=0: samme fortegn) ((1119.8563232421875, 1780.6043701171875, 160.0), 1.4999998807907104, 0.5000000152453672)
+PASS kamera (30): ved roret settes cam.mode 1 og kameraet legges 250 bak midtpunktet i samme retning som spillets kamera, 110 over; svingen snus (+PI) (1, (1000.0, 1750.0, 160.0), 4.141592979431152)
+PASS kamera (30): skipet snur -> kameraet går rundt midtpunktet like mye og svingen følger (snu=0: motsatt fortegn av kursen) ((1119.8563232421875, 1780.6043701171875, 160.0), 3.6415929794311523, 0.5000000152453672)
 PASS kamera (30): går du fra roret, er cam.mode 0 igjen 
 PASS kamera (30): har spilleren selv slått på cam.mode, røres ingenting 
 PASS kamera (30): frikamera-sjekken svarer alltid nei (xor eax,eax ; ret), resten av funksjonen urørt 
@@ -290,6 +290,6 @@ PASS kuler (25): 1 kule igjen -> neste pakke tas (1, [('fjern', 202430560, 900, 
 PASS kuler (25): ingen pakker -> ingen salve (0), ingenting fjernes (0, [])
 PASS kuler (25): tomt inventar (liste 0) -> ingen salve, ingen krasj (0, [])
 PASS kuler (25): pekeren FKULE (FCODE+25) = c_kuler, og skudd kaller den (ff 15) 
-PASS bare de to krokene, ny kode, konstanter og strenger endret 33055 byte
+PASS bare de to krokene, ny kode, konstanter og strenger endret 33462 byte
 resultat: 282/282 PASS
-ut /tmp/r30.exe 4d7f1d6232927c9e475e5f1aa6c4c94a99d453b5ef7bb197aa7963e0cb66cb0d
+ut /tmp/r30b.exe c8f400ea99ac89fb638b65504d5be9a5f414f3d9bca9cda19361898d0551d027
