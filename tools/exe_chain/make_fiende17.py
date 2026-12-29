@@ -1286,8 +1286,8 @@ def bygg_c():
         '-fno-tree-loop-distribute-patterns', '-mpreferred-stack-boundary=2', '-fno-strict-aliasing', '-fno-math-errno', '-fno-tree-vectorize', '-c', 'fiende.c', '-o', 'f.o')
     run('ld', '-m', 'elf_i386', '-T', 'l.ld', '-e', 'c_ai', 'f.o', '-o', 'f.elf'); run('objcopy', '-O', 'binary', '-R', '.t2', '-R', '.t3', 'f.elf', 'f.bin'); run('objcopy', '-O', 'binary', '-j', '.t3', 'f.elf', 'f3.bin'); run('objcopy', '-O', 'binary', '-j', '.t2', 'f.elf', 'f2.bin')
     sy = {l.split()[2]: int(l.split()[0], 16) for l in run('nm', 'f.elf').splitlines() if len(l.split()) == 3}
-    open(d_ + '/s.c', 'w').write(open(d_ + '/fiende.c').read() + '\nchar dstr_[sizeof(Data)]; char dtre_[__builtin_offsetof(Data,idtreff)]; char dmy_[__builtin_offsetof(Data,my)]; char dvs_[__builtin_offsetof(Data,vs)]; char dniv_[__builtin_offsetof(En,niva)]; char dfi_[__builtin_offsetof(Data,f_init)]; char dsp_[__builtin_offsetof(Data,sp)]; char dfl_[__builtin_offsetof(Data,fl)]; char dmid_[__builtin_offsetof(Data,mid)]; char dvl_[__builtin_offsetof(Data,vl)]; char dkb_[__builtin_offsetof(Data,kb)]; char dnm_[__builtin_offsetof(Data,nmann)]; char dnk_[__builtin_offsetof(Data,nkontr)]; char dzr_[__builtin_offsetof(Data,zref)]; char dmk_[__builtin_offsetof(Data,nmk)];'); run('gcc', '-m32', '-msse2', '-ffreestanding', '-fno-pic', '-w', '-c', 's.c', '-o', 's.o')
-    for z_ in ('dstr', 'dtre', 'dmy', 'dvs', 'dniv', 'dfi', 'dsp', 'dfl', 'dmid', 'dvl', 'dkb', 'dnm', 'dnk', 'dzr', 'dmk'): sy[z_] = [int(l.split()[1], 16) for l in run('nm', '-S', 's.o').splitlines() if l.endswith(' ' + z_ + '_')][0]
+    open(d_ + '/s.c', 'w').write(open(d_ + '/fiende.c').read() + '\nchar dstr_[sizeof(Data)]; char dtre_[__builtin_offsetof(Data,idtreff)]; char dmy_[__builtin_offsetof(Data,my)]; char dvs_[__builtin_offsetof(Data,vs)]; char dniv_[__builtin_offsetof(En,niva)]; char dfi_[__builtin_offsetof(Data,f_init)]; char dsp_[__builtin_offsetof(Data,sp)]; char dfl_[__builtin_offsetof(Data,fl)]; char dmid_[__builtin_offsetof(Data,mid)]; char dvl_[__builtin_offsetof(Data,vl)]; char dkb_[__builtin_offsetof(Data,kb)]; char dnm_[__builtin_offsetof(Data,nmann)]; char dnk_[__builtin_offsetof(Data,nkontr)]; char dzr_[__builtin_offsetof(Data,zref)]; char dmk_[__builtin_offsetof(Data,nmk)]; char dpl_[__builtin_offsetof(Data,plsek)];'); run('gcc', '-m32', '-msse2', '-ffreestanding', '-fno-pic', '-w', '-c', 's.c', '-o', 's.o')
+    for z_ in ('dstr', 'dtre', 'dmy', 'dvs', 'dniv', 'dfi', 'dsp', 'dfl', 'dmid', 'dvl', 'dkb', 'dnm', 'dnk', 'dzr', 'dmk', 'dpl'): sy[z_] = [int(l.split()[1], 16) for l in run('nm', '-S', 's.o').splitlines() if l.endswith(' ' + z_ + '_')][0]
     sy['_c2'] = open(d_ + '/f2.bin', 'rb').read(); sy['_c3'] = open(d_ + '/f3.bin', 'rb').read(); return open(d_ + '/f.bin', 'rb').read(), sy
 cbin, CS = bygg_c(); c2bin = CS.pop('_c2'); c3bin = CS.pop('_c3')
 CDATA_E = CDATA + 4 * (4 + NOWN_ + 1 + 8 + 10 + 1) + 64 + 64 + 3 * 48; E_STATE = 4 * 12
@@ -2654,6 +2654,12 @@ sl11.w(sl11.hero + 0x140, 0); L4 = kallv(L0); check('HUD: ingenting endres når 
 sl11.w(sl11.hero + 0x24, rdu(sl11.mu, sl11.S['p'] + 0x24)); nmk_ = lambda: rdu(sl11.mu, CDATA + CS['dmk'])
 sl11.tast = {0x26: 0x8000}; M1 = kallv(L0); m1_ = nmk_(); M2 = kallv(L0); m2_ = nmk_(); sl11.tast = {}; kallv(L0); sl11.tast = {0x26: 0x8000}; kallv(L0); m3_ = nmk_(); sl11.tast = {}
 check('merk (29.12): pil opp gir én post per trykk (holdt nede = én), til fots, og HUD-verdiene er urørt', (m1_, m2_, m3_) == (1, 1, 2) and M1 == L0 and M2 == L0, str((m1_, m2_, m3_)))
+sek_ = rdu(sl11.mu, sl11.S['p'] + 0x24); o310_ = struct.unpack('<2i', sl11.mu.mem_read(sek_ + 0x310, 8)); n_lag = len(sl11.laget)
+sl11.mu.mem_write(sek_ + 0x310, struct.pack('<2i', 5120, 0)); sl11.w(CDATA + CS['dpl'], 0); kallv(L0)
+check('plasser (29.12): i en sektor med opphav ulikt 0 lages ingen Shipwright, og ingenting krasjer', len(sl11.laget) == n_lag)
+sl11.mu.mem_write(sek_ + 0x310, struct.pack('<2i', *o310_)); sl11.lager.setdefault(sl11.hero, {})[b'RC_SHIPWRIGHT_1'] = b'1'; sl11.mu.mem_write(sek_ + 0x310, struct.pack('<2i', 0, 0)); sl11.w(CDATA + CS['dpl'], 0); kallv(L0)
+check('plasser (29.12): har helten RC_SHIPWRIGHT_1, lages han ikke igjen', len(sl11.laget) == n_lag)
+sl11.mu.mem_write(sek_ + 0x310, struct.pack('<2i', *o310_))
 check('HUD: kroken 0x80ceeb hopper til hudstub', struct.unpack_from('<i', new, off(0x80ceeb) + 1)[0] + 0x80ceeb + 5 == CS['hudstub'] and new[off(0x80ceeb)] == 0xe9 and new[off(0x80ceeb) + 5] == 0x90)
 check('HUD: 0x80d0b4 (runde 18) er urørt', bytes(new[off(0x80d0b4):off(0x80d0b4) + 6]) == bytes(data[off(0x80d0b4):off(0x80d0b4) + 6]))
 

@@ -25,11 +25,11 @@ PASS beholde-koden passer 136 byte
 PASS siste seksjon er .reloc, skrivbar, og bildet slutter på 0xf1c000 
 PASS heltens tilstandsmaskin: spillets egen kode foran 0x89bc80 (0x53a020) bruker +0x3f8 0x3f8
 PASS krok ved 0xb1cfd0: originalbyte 
-PASS C-koden passer 26944 byte
+PASS C-koden passer 26976 byte
 PASS C-områdene er ledige (0xf15300-0xf1bd00), og fiendedataene (FD, 0x2f4 byte brukt) slutter før 
-PASS dataene får plass (0xf3c000-0xf3d000) 3852 byte
-PASS C-del 2 (.t2) passer og området var ledig 2733 byte
-PASS C-del 3 (.t3, HUD) passer og området var ledig 3030 byte
+PASS dataene får plass (0xf3c000-0xf3d000) 3876 byte
+PASS C-del 2 (.t2) passer og området var ledig 3325 byte
+PASS C-del 3 (.t3, HUD) passer og området var ledig 3034 byte
 PASS avstigningskallet 0x52e2c5 = call 0x52c7c0 
 PASS Create-kroken: originalbyte e8 (0x59b250) c2 1c 00 ved 0x8f6d54 
 PASS samtalekroken: originalbyte 8b8ef4030000 85c9 7416 ved 0x62ea84 
@@ -251,6 +251,8 @@ PASS HUD (25b): med kanonkuler viser element +0x2d8 magasinet: L[3] = 100 (per p
 PASS HUD (25b): tomt magasin -> L[12] = 0 (kula tegnes ikke = tom) [0, 300, 250, 100, 80, 0, 100, 0, 0, 0, 0, 250, 0, 40, 0, 100]
 PASS HUD: ingenting endres når du ikke står ved roret 
 PASS merk (29.12): pil opp gir én post per trykk (holdt nede = én), til fots, og HUD-verdiene er urørt (1, 1, 2)
+PASS plasser (29.12): i en sektor med opphav ulikt 0 lages ingen Shipwright, og ingenting krasjer 
+PASS plasser (29.12): har helten RC_SHIPWRIGHT_1, lages han ikke igjen 
 PASS HUD: kroken 0x80ceeb hopper til hudstub 
 PASS HUD: 0x80d0b4 (runde 18) er urørt 
 PASS synk: ditt skip med full helse synker ikke 
@@ -287,6 +289,6 @@ PASS kuler (25): 1 kule igjen -> neste pakke tas (1, [('fjern', 202430560, 900, 
 PASS kuler (25): ingen pakker -> ingen salve (0), ingenting fjernes (0, [])
 PASS kuler (25): tomt inventar (liste 0) -> ingen salve, ingen krasj (0, [])
 PASS kuler (25): pekeren FKULE (FCODE+25) = c_kuler, og skudd kaller den (ff 15) 
-PASS bare de to krokene, ny kode, konstanter og strenger endret 33245 byte
-resultat: 279/279 PASS
-ut /tmp/rm.exe d21a25b84d2b8ce1914b96ef7aab9b59a73b414f5fa9f18fa2ae11512cbbb01a
+PASS bare de to krokene, ny kode, konstanter og strenger endret 33785 byte
+resultat: 281/281 PASS
+ut /tmp/rp.exe e8391cfa4722f56ca1d00cdad82e08337e67aef4c6470c48e996a68a75ab0e1f

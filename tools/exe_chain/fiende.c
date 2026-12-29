@@ -32,7 +32,7 @@ typedef struct { char *sek; int init; u32 tprev; u32 seed; char *own[NO]; int no
                  int f_init,f_sj,f_maks,f_pause,f_fjern,f_avst; char *fsek; u32 ft; char *sp[4]; struct { u32 m; int n; int r[16][6]; } fl;
                  char *sfx[NKS][4]; int idsp[4], spon[NKS]; u32 snext[NKS][4]; int sint, c_senk, c_senkpaa, c_ksperr, c_kro; u32 tkamp; int nsperr, nvend, ntale; struct { int m, laget, butikk, v0, v1, v2, nett, n, ntale, vare; u32 ra, t; int sp; } vl;
                  float kz,kmax,kmin0,kbmax0; int kin,kopp,kned,kfart,kakt; u32 kt;
-                 int hinit,hpaa,hx,hy,hsk; int c_mmaks, c_kontr, nkontr; u32 tkontr; int aflykt, c_fjeget;   /* 29: mannskap – maks, mann per kontrakt, kontrakter brukt; siste forsøk */ int kinit, kpaa, kside, kpakke, kb, kpk, ktom, kskudd, khud, kny; int mkned, nmk; } Data;
+                 int hinit,hpaa,hx,hy,hsk; int c_mmaks, c_kontr, nkontr; u32 tkontr; int aflykt, c_fjeget;   /* 29: mannskap – maks, mann per kontrakt, kontrakter brukt; siste forsøk */ int kinit, kpaa, kside, kpakke, kb, kpk, ktom, kskudd, khud, kny; int mkned, nmk; char *plsek; int plinit, plx, ply, plz, plpaa; } Data;
 #define D ((Data*)DATA)
 #define KNAER 40.0f   /* 26: nærmeste kameraavstand ved roret */
 
@@ -610,9 +610,27 @@ T2 static void merk(void){
     f=((int(SC*)(const char*,u32,u32,int,u32,u32,int))cf)(MK1,4,1,0,4,0x80,0); if(f==-1) return;   /* FILE_APPEND_DATA, OPEN_ALWAYS */
     ((int(SC*)(int,void*,u32,u32*,int))wr)(f,&r,sizeof(r),&n,0); ((int(SC*)(int))ch)(f);
     { int m=((int(SC*)(const char*))G(GMH))(MK3),p=m?gp(m,MK4):0; if(p) ((int(SC*)(const char*,int,int))p)(MK2,0,0x20001); } }
+/* Fast plassering, første forsøk (Rancor 29.12: «plassere han akkurat der»): Shipwright (RC_SHIP_VENDOR) settes én gang på stedet fra
+   skip.ini [shipwright] x, y, z (sektorens egne koordinater, fra merkeverktøyet; Map_5_A01 ANTATT ut fra filloggen). Sektoren kjennes igjen ved
+   opphav (+0x310/+0x314) = 0 og terrenghøyden på stedet innen 15 av z. Lages med sektorens egen metode 0x59b250 (som Create), får butikken
+   av c_vend, og heltens egenskap RC_SHIPWRIGHT_1 = 1 hindrer at han lages på nytt (følger lagringen). Logg i fiendeskip.bin: kode 30 = laget, 31 = feil sektor. */
+static const char PL0[]="RC_SHIPWRIGHT_1"; static const char PL1[]="shipwright"; void c_vend(char *o);
+T2 static void plasser(void){ char *h=hero(),*s=h?P(h,0x24):0,t[16],*o; float dx,dy,g;
+    if(!s||s==D->plsek||!P(s,0x90)) return;            /* 0x90 = terrenget (som sjo); uten det prøves det igjen neste frame */
+    D->plsek=s;
+    if(!D->plinit){ int m=((int(SC*)(const char*))G(GMH))((const char*)S_K32),kk=m?((int(SC*)(int,const char*))G(GPA))(m,(const char*)S_GPPI):0; D->plinit=1;
+        D->plpaa=ini(kk,PL1,"paa",1); D->plx=ini(kk,PL1,"x",3537); D->ply=ini(kk,PL1,"y",4861); D->plz=ini(kk,PL1,"z",-157); }
+    if(!D->plpaa||I(s,0x310)||I(s,0x314)||hent(h,PL0,t)) return;
+    if(D->plx<1||D->ply<1||D->plx>F(s,0x25c)-1||D->ply>F(s,0x260)-1) return;
+    g=(float)((long double(TC*)(char*,int,int))TERRH)(s,D->plx,D->ply);
+    dx=g-(float)D->plz; if(dx<0) dx=-dx; if(dx>15){ flogg(31,(int)g,(float)D->plx,(float)D->ply,(float)D->plz); return; }
+    o=((char*(TC*)(char*,const char*,float,float,float,int,int,int,int))LAG)(s,"RC_SHIP_VENDOR",(float)D->plx,(float)D->ply,(float)D->plz,0,1,-1,1);
+    flogg(30,o?1:0,(float)D->plx,(float)D->ply,g); (void)dy;
+    if(!o) return;
+    c_vend(o); sett(h,PL0,"1"); }
 T3 void kul_init(void); static const char HV1[] T3D="RC_CANNONBALL";
 T3 void c_hudv(int *L){ char *h=hero(),*b=D->my.boat; float e,e0,e1; int p;
-    merk();
+    merk(); plasser();
     if(!h||!b||P(h,0x140)!=b||!D->hpaa) return;
     /* 22 (Rancor 23:33: «health bar viser ikke helsen til skipet fortsatt. Jeg tror vi stryker det»): helsekula viser alltid heltens helse igjen.
        Skaden på skipet ses på skadelagene (brann, røyk, hull). Hestestolpen = kanonvinkelen beholdes. */
