@@ -2632,14 +2632,13 @@ sl10 = Slag((3000, 2500), (3700, 2500)); MODE, CPOS, CEN, YAW = 0xdd83a4, 0xdd83
 def kam10(): return rdu(sl10.mu, MODE), struct.unpack('<3f', sl10.mu.mem_read(CPOS, 12)), rdf(sl10.mu, YAW)
 sl10.mu.mem_write(CEN, struct.pack('<3f', 1000.0, 2000.0, 50.0)); sl10.mu.mem_write(CPOS, struct.pack('<3f', 1000.0, 1900.0, 80.0)); sl10.mu.mem_write(YAW, struct.pack('<f', 1.0))
 sl10.mu.mem_write(MODE, struct.pack('<I', 0))
-sl10.w(sl10.hero + 0x24, rdu(sl10.mu, sl10.S['p'] + 0x24)); sl10.mu.mem_write(sl10.hero + 0x58, struct.pack('<3f', 300.0, 400.0, 20.0))
 k0_ = math.atan2(*struct.unpack('<2f', sl10.mu.mem_read(sl10.S['p'] + 0x38, 8))[::-1])
 sl10.t += 32; sl10.tikk(sl10.S); m1, p1, y1 = kam10()
 a1_ = math.atan2(-100, 0)
-check('kamera (30): ved roret settes cam.mode 1 og kameraet legges 250 bak midtpunktet i samme retning som spillets kamera, 110 over; svingen snus (+PI)', m1 == 1 and np.allclose(p1, (1000 + 250 * math.cos(a1_), 2000 + 250 * math.sin(a1_), 160), atol=0.05) and abs(y1 - (1.0 + math.pi)) < 1e-4, str((m1, p1, y1)))
+check('kamera (30): ved roret settes cam.mode 1 og kameraet legges 250 bak midtpunktet i samme retning som spillets kamera, 110 over', m1 == 1 and np.allclose(p1, (1000 + 250 * math.cos(a1_), 2000 + 250 * math.sin(a1_), 160), atol=0.05) and abs(y1 - 1.0) < 1e-5, str((m1, p1, y1)))
 sl10.S['yaw'] += 0.5; sl10.sync(sl10.S); k1_ = math.atan2(*struct.unpack('<2f', sl10.mu.mem_read(sl10.S['p'] + 0x38, 8))[::-1]); dk_ = (k1_ - k0_ + math.pi) % (2 * math.pi) - math.pi
 sl10.t += 32; sl10.tikk(sl10.S); m2, p2, y2 = kam10(); a2_ = a1_ + dk_
-check('kamera (30): skipet snur -> kameraet går rundt midtpunktet like mye og svingen følger (snu=0: motsatt fortegn av kursen)', m2 == 1 and abs(dk_) > 0.3 and np.allclose(p2, (1000 + 250 * math.cos(a2_), 2000 + 250 * math.sin(a2_), 160), atol=0.05) and abs(y2 - (1.0 + math.pi - dk_)) < 1e-4, str((p2, y2, dk_)))
+check('kamera (30): skipet snur -> kameraet går rundt midtpunktet like mye og svingen følger (snu=0: samme fortegn)', m2 == 1 and abs(dk_) > 0.3 and np.allclose(p2, (1000 + 250 * math.cos(a2_), 2000 + 250 * math.sin(a2_), 160), atol=0.05) and abs(y2 - (1.0 + dk_)) < 1e-4, str((p2, y2, dk_)))
 sl10.w(sl10.hero + 0x140, 0); sl10.t += 32; sl10.tikk(sl10.S); m3, _, _ = kam10()
 check('kamera (30): går du fra roret, er cam.mode 0 igjen', m3 == 0)
 sl10.mu.mem_write(MODE, struct.pack('<I', 1)); sl10.w(sl10.hero + 0x140, sl10.S['p']); sl10.mu.mem_write(CPOS, struct.pack('<3f', 7.0, 8.0, 9.0)); sl10.t += 32; sl10.tikk(sl10.S); m4, p4, _ = kam10()

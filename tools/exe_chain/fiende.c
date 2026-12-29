@@ -31,7 +31,7 @@ typedef struct { char *sek; int init; u32 tprev; u32 seed; char *own[NO]; int no
                  int p_init,p_min,p_max,p_el; struct { u32 m; int n; int r[12][5]; } pl;
                  int f_init,f_sj,f_maks,f_pause,f_fjern,f_avst; char *fsek; u32 ft; char *sp[4]; struct { u32 m; int n; int r[16][6]; } fl;
                  char *sfx[NKS][4]; int idsp[4], spon[NKS]; u32 snext[NKS][4]; int sint, c_senk, c_senkpaa, c_ksperr, c_kro; u32 tkamp; int nsperr, nvend, ntale; struct { int m, laget, butikk, v0, v1, v2, nett, n, ntale, vare; u32 ra, t; int sp; } vl;
-                 float kz,kmax,kmin0,kbmax0; int kin,kopp,kned,kfart,kakt; u32 kt; float kt0[3];
+                 float kz,kmax,kmin0,kbmax0; int kin,kopp,kned,kfart,kakt; u32 kt;
                  int hinit,hpaa,hx,hy,hsk; int c_mmaks, c_kontr, nkontr; u32 tkontr; int aflykt, c_fjeget;   /* 29: mannskap – maks, mann per kontrakt, kontrakter brukt; siste forsøk */ int kinit, kpaa, kside, kpakke, kb, kpk, ktom, kskudd, khud, kny; } Data;
 #define D ((Data*)DATA)
 #define KNAER 40.0f   /* 26: nærmeste kameraavstand ved roret */
@@ -592,21 +592,16 @@ T3 static void sprut(char *b,int i){ char *a=P(b,0x178); float v_[4],*v,s; int k
    Ved roret på et RC-skip: ved start huskes skipets kurs, kameraets sving og kameraets retning fra midtpunktet (0xdd535c = det spillets
    kamera ser på, helten). Hver tick: kameraet = midtpunkt + (retning + kursendring) × avstand, + høyde; svingen følger kursendringen. */
 T2 static void kamera(int paa){
-    float *cp=(float*)0xdd83f0,*C=(float*)0xdd535c,k,a,hx,hy,hz; int *mode=(int*)0xdd83a4; char *h=hero(),*b=h?P(h,0x140):0,*s=h?P(h,0x24):0; u32 T=now();
+    float *cp=(float*)0xdd83f0,*C=(float*)0xdd535c,k,a; int *mode=(int*)0xdd83a4; char *h=hero(),*b=h?P(h,0x140):0;
     if(!D->kopp) return;
-    if(!paa||!b||!s){ if(D->kakt){ D->kakt=0; if(*mode==1) *mode=0; } return; }
-    k=fatan2(F(b,0x3c),F(b,0x38)); hx=F(h,0x58)+I(s,0x310); hy=F(h,0x5c)+I(s,0x314); hz=F(h,0x60);
+    if(!paa||!b){ if(D->kakt){ D->kakt=0; if(*mode==1) *mode=0; } return; }
+    k=fatan2(F(b,0x3c),F(b,0x38));
     if(!D->kakt){ if(*mode) return;                      /* noen bruker cam.mode selv */
-        D->kakt=1; D->kz=k; D->kmin0=GF(0xdd82e0); D->kbmax0=wrap(fatan2(cp[1]-C[1],cp[0]-C[0])-k);
-        D->kt0[0]=C[0]-hx; D->kt0[1]=C[1]-hy; D->kt0[2]=C[2]-hz; *mode=1; D->kt=T-5000; }
-    if(T-D->kt>2000){ D->kt=T;                            /* 30b: logg i fiendeskip.bin hvert 2. s (kode 20-23) */
-        flogg(20,*mode,GF(0xdd82e0)*1000,GF(0xdd82d0)*1000,(D->kmin0+PI-D->kin*wrap(k-D->kz))*1000);
-        flogg(21,(int)(k*1000),cp[0],cp[1],cp[2]); flogg(22,0,C[0],C[1],C[2]); flogg(23,0,hx,hy,hz); }
-    a=k+D->kbmax0; hx+=D->kt0[0]; hy+=D->kt0[1]; hz+=D->kt0[2];   /* midtpunktet = helten + forskyvningen ved start (spillets 0xdd535c oppdateres ikke i frikameraet) */
-    cp[0]=hx+fcos_(a)*D->kmax; cp[1]=hy+fsin_(a)*D->kmax; cp[2]=hz+(float)D->kfart;
-    GF(0xdd82e0)=D->kmin0+PI-D->kin*wrap(k-D->kz);        /* 30b: frikameraets sving ser motsatt vei av spillets kamera (+PI) og går motsatt vei av kursen */
+        D->kakt=1; D->kz=k; D->kmin0=GF(0xdd82e0); D->kbmax0=wrap(fatan2(cp[1]-C[1],cp[0]-C[0])-k); *mode=1; }
+    a=k+D->kbmax0;
+    cp[0]=C[0]+fcos_(a)*D->kmax; cp[1]=C[1]+fsin_(a)*D->kmax; cp[2]=C[2]+(float)D->kfart;
+    GF(0xdd82e0)=D->kmin0+D->kin*wrap(k-D->kz);
 }
-
 /* Runde 19 (Rancor 27.12: «bruke TW2s egne HUD-elementer: hestens stolpe viser kanonvinkelen, heltens helse viser skipets når man er i kontroll»).
    Runde 18 (RCs bredsidehjul tegnet selv) er tatt bort. Kroken 0x80ceeb i TW2s HUD-tegning (etter at verdiene er lest inn, før heltens helsekule)
    kaller c_hudv(L) med funksjonens lokale tall: L[1] = maks helse, L[2] = helse, L[11] = delgrense (den røde kula +0x2c8), L[6] = maks og L[15] = nå for hestestolpen (+0x2fc).
