@@ -652,13 +652,15 @@ T4 static void katalog2(int c,int k,const char *key,char *b){ char n[4],sek[8]; 
     if(c==1&&key==0&&k>=1&&k<=NPMK){ int j=1; d=PMK; while(j<k){ while(*d) d++; d++; j++; } }
     if(key==PM11&&c==1) d=PM12;
     tall(n,k); kat_sek(c,sek);
-    b[0]=0; if(g) ((int(SC*)(const char*,const char*,const char*,char*,int,const char*))g)(sek,key?key:n,d,b,32,(const char*)S_INI);
-    else { int i=0; while(d[i]&&i<31){ b[i]=d[i]; i++; } b[i]=0; } b[31]=0; }
-T4 static void katalog(int k,char *b){ katalog2(D->pc,k,0,b); }
+    b[0]=0; if(g) ((int(SC*)(const char*,const char*,const char*,char*,int,const char*))g)(sek,key?key:n,d,b,64,(const char*)S_INI);
+    else { int i=0; while(d[i]&&i<63){ b[i]=d[i]; i++; } b[i]=0; } b[63]=0; }
+/* katalogpost «KLASSE|Visningsnavn» (29.12, stor katalog): klassen er delen før |, teksten på skjermen viser delen etter */
+T4 static void katalog(int k,char *b){ int i; katalog2(D->pc,k,0,b); for(i=0;b[i];i++) if(b[i]=='|'){ b[i]=0; break; } }
+T4 static const char *visnavn(int k,char *b){ int i; katalog2(D->pc,k,0,b); for(i=0;b[i];i++) if(b[i]=='|') return b+i+1; return b; }
 T4 static int leggtil(char *t,int i,const char *s){ while(*s&&i<126) t[i++]=*s++; t[i]=0; return i; }
-T4 static void vis(const char *forst,int full){ char t[128],nm[32],kl[32],n[4]; int i=0;
+T4 static void vis(const char *forst,int full){ char t[128],nm[64],kl[64],n[4]; int i=0;
     i=leggtil(t,i,forst);
-    if(full){ katalog2(D->pc,0,PM11,nm); katalog(D->pk,kl); i=leggtil(t,i,nm); i=leggtil(t,i,PM13); tall(n,D->pk); i=leggtil(t,i,n); i=leggtil(t,i,PM14); tall(n,D->pn); i=leggtil(t,i,n); i=leggtil(t,i,PM15); i=leggtil(t,i,kl); }
+    if(full){ katalog2(D->pc,0,PM11,nm); i=leggtil(t,i,nm); i=leggtil(t,i,PM13); tall(n,D->pk); i=leggtil(t,i,n); i=leggtil(t,i,PM14); tall(n,D->pn); i=leggtil(t,i,n); i=leggtil(t,i,PM15); i=leggtil(t,i,visnavn(D->pk,kl)); }
     ((void(*)(const char*))0x47a170)(t); }
 T4 static void velgkat(int c,int dir){ int f; if(D->pnc<1) D->pnc=1;   /* hopper over tomme kategorier i retning dir */
     for(f=0;f<D->pnc;f++){ if(c<1) c=D->pnc; if(c>D->pnc) c=1; if(kat_ant(c)>0) break; c+=dir; }
@@ -680,7 +682,7 @@ T4 static int tast(int vk,int bit,int rep){ int ned=(((short(SC*)(int))G(GAKS))(
     if(ned) D->pmned|=1<<bit; else D->pmned&=~(1<<bit);
     if(!ned) return 0; if(!var){ D->prt=T+350; return 1; }
     if(rep&&(int)(T-D->prt)>=0){ D->prt=T+70; return 1; } return 0; }
-T4 static void pmodus(void){ char *h=hero(),*s=h?P(h,0x24):0,kl[32],*o; float x,y,z,dx,dy;
+T4 static void pmodus(void){ char *h=hero(),*s=h?P(h,0x24):0,kl[64],*o; float x,y,z,dx,dy;
     if(tast(0x60,0,0)){ D->pm=!D->pm;
         if(D->pm){ int g=k32(PM8); D->pnc=ini(g,PM0,PM16,1); if(D->pnc<1) D->pnc=1; if(D->pnc>99) D->pnc=99; if(D->pc<1||D->pc>D->pnc) D->pc=1; velgkat(D->pc,1); if(!D->pd) D->pd=30; pmlyd(PM10); vis(PM17,1); }
         else { pvbort(); pmlyd(PM4); vis(PM18,0); } }
@@ -703,7 +705,7 @@ T4 static void pmodus(void){ char *h=hero(),*s=h?P(h,0x24):0,kl[32],*o; float x,
         if(D->pnob==8){ rel(D->pob[0]); { int i; for(i=0;i<7;i++) D->pob[i]=D->pob[i+1]; } D->pnob=7; }   /* bare de 8 siste kan angres; den eldste blir stående */
         D->pob[D->pnob++]=o;
         if(kl[0]=='R'&&kl[1]=='C'&&kl[3]=='S'&&kl[8]=='V') c_vend(o);
-        pmlyd(PM10); { char t[64]; int i=leggtil(t,0,PM19); leggtil(t,i,kl); vis(t,0); } return; }
+        pmlyd(PM10); { char t[128],v[64]; int i=leggtil(t,0,PM19); leggtil(t,i,visnavn(D->pk,v)); vis(t,0); } return; }
     if(D->pv&&!(I(D->pv,8)&1)) pvbort();
     dx=x-D->pvx; dy=y-D->pvy; if(dx<0) dx=-dx; if(dy<0) dy=-dy;
     if(D->pv&&dx<3&&dy<3&&D->pvk==D->pc*100+D->pk&&D->pvh==D->ph&&D->pvr==D->pr) return;

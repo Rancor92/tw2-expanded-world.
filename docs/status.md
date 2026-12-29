@@ -123,3 +123,11 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - .t4 flyttet til 0xf0c400–0xf0e000 (0xf0c400–0xf0d3c2 er gamle reloc-poster; katalog 5 har størrelse 0, så lasteren leser dem ikke). 3719 byte.
 - Exe 925ce8bb…, 296/296. Angre: RCMusket_backup\kat1_inst\angre_kat1.bat.
 - Neste (Rancor 22.28): bygninger, brygger, butikker, gjerder. Løvverk er ikke viktig.
+
+## Stor plasseringskatalog (29.12, katalog1)
+- Kilde: utviklernes redigeringskatalog `Parameters\EditorDef*.txt` (Startup.wd; PotFF-versjonene der de finnes): grupper, MID-klasse per modell (`MID=...`), modellsti relativ til Models (område `[1-9]` utvides), visningsnavn. Lest av `tools/katalog/editordef.py`.
+- Utvalg (`tools/katalog/velg.py`): bygninger, brygger (PotFF «molo» = Pier), butikker/boder, gjerder/murer, telt, leirer, verksted, innbo. Ikke trær, stein, huler, fangehull, monstre, NPC-er.
+- `tools/katalog/make_katalog.py`: 1747 par-klasser PL_<modell> (kloner av MID-klassen, felt 2 = modellen) i `Parameters\ZZ_Placement.par` i `WDFiles\Mods\ZZ_Placement_1.wd`, og 54 kategorier (2219 poster, ≤ 90 per kategori) med engelske navn (polske navn oversatt). De fire gamle kategoriene er nr. 55–58.
+- Exe: katalogpost «KLASSE|Navn», skjermteksten viser navnet. Exe 9f5d937c…, 296/296.
+- Ikke sjekket: at alle modellene finnes i Graphics.wd (2 GB, for stor til å hentes), og at MID-kloner lages riktig med 0x59b250.
+- Angre: RCMusket_backup\katalog1_inst\angre_katalog1.bat.

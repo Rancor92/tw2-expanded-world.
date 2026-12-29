@@ -1,0 +1,92 @@
+"""Plasseringskatalog (Rancor 29.12: «bygninger, docks, shops, gjerder»): utviklernes redigeringskatalog (EditorDef*.txt) blir
+egne par-klasser PL_<modell> (kloner av MID-klassen katalogen oppgir, felt 2 = modellen) i Parameters\\ZZ_Placement.par,
+og kategorier med engelske visningsnavn til skip.ini [plassering]/[katN] («KLASSE|Navn»).
+usage: make_katalog.py <TwoWorlds.par> <PotFF.par> <ut.wd> <ut_katalog.ini>"""
+import sys, os, re, copy, collections, ntpath
+sys.path[:0] = [os.path.join(os.path.dirname(__file__), '..', '..')]
+from twx import wd, parfmt
+import velg
+PAR, PAR2, OUT, INI = sys.argv[1:5]; assert not os.path.exists(OUT)
+rd = lambda p: open(p, 'rb').read()
+base = parfmt.parse_full(rd(PAR)); dlc = parfmt.parse_full(rd(PAR2))
+finnes = {o['name'].upper() for o in base['objs']} | {o['name'].upper() for o in dlc['objs']}
+PL = {'barierki': 'Railings', 'barierka duza': 'Big railing', 'camp pomosty i schody': 'Walkways and stairs', 'dach i barierka': 'Roof and railing', 'wejscia': 'Entrance',
+      'woods': 'Wood', 'domek z wnetrzem': 'Small house with interior', 'nowe drzwi do podmiany': 'Door', 'drzwi phx': 'Door', 'drzwi': 'Door', 'piach2': 'Sand 2', 'piach': 'Sand',
+      'addon do maren': 'Addon', 'brama dla konia PHX': 'Horse gate', 'domek z kominkiem': 'House with chimney', 'dozownik': 'Dispenser', 'framuga': 'Door frame',
+      'kij go wie': 'Thing', 'kij': 'Stick', 'kociolek': 'Pot', 'kociol': 'Cauldron', 'komin': 'Chimney', 'kotary': 'Curtains', 'magazyn': 'Warehouse', 'molo': 'Pier',
+      'namiot gnoma': 'Gnome tent', 'nowy kominek': 'Fireplace', 'nowy namiot': 'Tent', 'posagi1': 'Statue', 'posagi2': 'Statue B', 'posagi3': 'Statue C', 'rzezby': 'Sculpture',
+      'skrzynia ze skarbem': 'Treasure chest', 'stol wiezienie': 'Prison table', 'Stol do gry': 'Game table', 'stol': 'Table', 'szyba': 'Window pane',
+      'wnetrza bez drzwi': 'Interior without door', 'worki': 'Sacks', 'zarna': 'Millstone', 'akademik +int': 'Dormitory', 'akademik drzwi': 'Dormitory door', 'belki': 'Beams',
+      'kawalek dachu ?': 'Roof piece', 'kupka spalonych desek ?': 'Burnt planks', 'rozwalone domy': 'Ruined house', 'taras1': 'Terrace B', 'taras2': 'Terrace C', 'taras': 'Terrace',
+      'wnetrze': 'Interior', 'cos co trzyma zagiel': 'Sail holder', 'drabina': 'Ladder', 'graty na stol': 'Table items', 'hamak PHS': 'Hammock', 'hustakwa': 'Swing',
+      'kabestan': 'Capstan', 'krzeslo': 'Chair', 'zniszczona tratwa': 'Broken raft', 'czesc sarkofagu': 'Sarcophagus part', 'gargulec': 'Gargoyle', 'woz+sarkofag': 'Wagon with sarcophagus',
+      'sarkofag': 'Sarcophagus', 'Spichlerz': 'Granary', 'balia': 'Tub', 'krosno': 'Loom', 'altanka': 'Gazebo', 'chodnik': 'Path', 'drzewka': 'Small trees', 'kolumna': 'Column',
+      'lampiony': 'Lanterns', 'porecze': 'Railings', 'stragany': 'Market stall', 'ul': 'Beehive', 'papuga': 'Parrot', 'pakunek': 'Package', 'baldachim': 'Canopy',
+      'fance2': 'Fence 2', 'demaged': 'Damaged', 'Ritch': 'Rich', 'Jevelery': 'Jewellery', 'megeguild int': 'Mages guild interior', 'megeguild': 'Mages guild', 'Crain': 'Crane',
+      'Smth to sit2': 'Seat 2', 'Smth to sit': 'Seat', 'smth to sit': 'Seat', 'Breed': 'Bakery', 'wc': 'Toilet', 'rubble2': 'Rubble 2', 'wall2': 'Wall 2', 'tents': 'Tent', 'wagons': 'Wagon'}
+def engelsk(n):
+    n = re.sub(r'\s*\(x\d+\)|\s+x\d+\b|\s*\d+[xX]\b', '', n); n = n.replace('_sw', '').replace('_SW', '')
+    for k in sorted(PL, key=len, reverse=True):
+        n = re.sub(r'(?i)(?<![A-Za-z])' + re.escape(k) + r'(?![A-Za-z])', PL[k], n)
+    n = re.sub(r'\s+', ' ', n).strip().replace('|', '/')
+    n = n[:1].upper() + n[1:]
+    return n[:40] or 'Object'
+REKKE = ['Desert town houses rich', 'Desert town houses poor', 'Desert village houses', 'Swamp village houses', 'Swamp village houses 2', 'Oswaroth houses', 'Ashos houses',
+         'New Ashos houses', 'Fishermans village', 'Pirate island addons', 'Ship and harbour', 'Old ship', 'Pirate camp', 'Pirate Ashos addons', 'Pirate desert addons',
+         'Desert town walls', 'Oswaroth walls', 'Swamp walls', 'Farm ruins and walls', 'Desert addons', 'Swamp village addons', 'Oswaroth addons', 'Ashos addons', 'New Ashos addons',
+         'Desert workshop', 'Swamp workshop', 'Desert tents', 'Desert camp', 'Bandit camp', 'Vidon camps', 'Tainted camp', 'Mine', 'Wells', 'Road signs', 'Desert temple', 'Mages guild',
+         'Structures', 'Tainted castle', 'Castle blocks', 'Castle addons', 'Ruins', 'Oswaroth destroyed', 'Desert furniture', 'Swamp village furniture', 'Oswaroth furniture',
+         'Ashos furniture', 'New Ashos furniture', 'Village furniture']
+v = velg.valg(); assert set(v) <= set(REKKE), set(v) - set(REKKE)
+mal = {o['name']: o for o in base['objs']}
+def hent(n, ny, over):
+    p = base; o = copy.deepcopy(mal[n]); o['name'] = ny; nav = lambda x: None if x is None or x <= 0 else p['objs'][x]['name']
+    o['vals'] = [over[i] if i in over else ('S', parfmt.pstr(p['pool'], x)) if t == 5 else ('R', nav(x)) if t == 4 else ('RA', [nav(y) for y in x]) if t == 11 and x is not None else x for i, (t, x) in enumerate(zip(o['types'], o['vals']))]
+    o['reuse'] = 0; return o
+nul = copy.deepcopy(mal['--NULL--']); nul['name'] = '--NULL--extPlacement'
+objs = [nul]; brukt = {}; kat = collections.OrderedDict(); hoppet = collections.Counter()
+for k in REKKE:
+    for e in v.get(k, []):
+        if e.get('klasse'):
+            kl = e['klasse'].upper()
+            if kl not in finnes: hoppet['ukjent klasse'] += 1; continue
+        else:
+            mid = {x.upper(): x for x in mal}.get(e['mid'].upper())
+            if mid is None: hoppet['ukjent MID ' + e['mid']] += 1; continue
+            m = e['modell'].replace('/', '\\'); key = m.upper()
+            if key in brukt: kl = brukt[key]
+            else:
+                kl = 'PL_' + re.sub(r'[^A-Z0-9_]', '_', ntpath.splitext(ntpath.basename(key))[0])[:28]
+                while kl in finnes or kl in brukt.values(): kl += '_B'
+                brukt[key] = kl; objs.append(hent(mid, kl, {2: ('S', m)}))
+        kat.setdefault(k, []).append([kl, engelsk(re.sub(r' \d+$', '', e['navn']))])
+lok = {q['name']: i for i, q in enumerate(objs)}; hale = []; pool = bytearray(b'\0')
+def s_(x):
+    if x is None: return -1
+    b = x.encode('latin1') + b'\0'; i = pool.find(b)
+    if i >= 0 and (i == 0 or pool[i - 1] == 0): return i
+    i = len(pool); pool.extend(b); return i
+def r_(n):
+    if n is None: return 0
+    if n in lok: return lok[n]
+    if n not in hale: hale.append(n)
+    return len(objs) + hale.index(n)
+for o in objs[1:]: o['vals'] = [(s_(x[1]) if x[0] == 'S' else r_(x[1]) if x[0] == 'R' else [r_(y) for y in x[1]]) if isinstance(x, tuple) else x for x in o['vals']]
+par = parfmt.build(dict(h=(0, 1), guid=b"PLACEMT\x08tw2mod1\x00", pool=bytes(pool), counts=(len(objs), len(objs), 0), objs=objs, tail=hale, tailz=0))
+chk = parfmt.parse_full(par); assert parfmt.build(chk) == par
+print('klasser', len(objs) - 1, 'referanser utenfor', hale, 'hoppet', dict(hoppet))
+wd.pack([('Parameters\\ZZ_Placement.par', par)], OUT)
+for k, l in kat.items():   # like navn i en kategori nummereres 1, 2, 3 ...
+    c = collections.Counter(n for _, n in l); i = collections.Counter()
+    for x in l:
+        if c[x[1]] > 1: i[x[1]] += 1; x[1] = '%s %d' % (x[1], i[x[1]])
+    kat[k] = ['%s|%s' % (a, b) for a, b in l]
+# kategorier: høyst 99 per kategori (exe-en), deles i 1/2 ...
+L = []; n = 0
+for k, l in kat.items():
+    deler = [l[i:i + 90] for i in range(0, len(l), 90)]
+    for j, d in enumerate(deler):
+        n += 1; nm = k if len(deler) == 1 else '%s %d' % (k, j + 1)
+        L += ['[kat%d]' % n, 'navn=' + nm, 'antall=%d' % len(d)] + ['%d=%s' % (i, x) for i, x in enumerate(d, 1)] + ['']
+open(INI, 'w', encoding='utf-8', newline='\r\n').write('\n'.join(L))
+print('kategorier', n, 'poster', sum(len(l) for l in kat.values()))

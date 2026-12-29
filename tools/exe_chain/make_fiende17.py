@@ -2692,7 +2692,7 @@ check('plassering: numpad 0 igjen slår av, forhåndsvisningen fjernes, ingentin
 check('plassering: tekst på skjermen via SetConsoleText (0x47a170): på, bytte, plassert, angret, av', tekst11[:1] == ['Placement: Props 1/12: PHX_BARREL_01'] and 'Placement: Props 2/12: PHX_CRATE_01' in tekst11 and 'Placed: PHX_CRATE_01' in tekst11 and 'Undone: ' in tekst11 and tekst11[-1] == 'Placement mode off', str(tekst11))
 # kategorier fra skip.ini (GetPrivateProfileIntA/StringA emuleres her)
 INI11 = {('plassering', 'kategorier'): '3', ('kat1', 'navn'): 'Barrels', ('kat1', 'antall'): '2', ('kat1', '1'): 'PHX_BARREL_01', ('kat1', '2'): 'PHX_BARREL_02',
-         ('kat2', 'navn'): 'Empty', ('kat2', 'antall'): '0', ('kat3', 'navn'): 'People', ('kat3', 'antall'): '1', ('kat3', '1'): 'SHOPKEEPER_01'}
+         ('kat2', 'navn'): 'Empty', ('kat2', 'antall'): '0', ('kat3', 'navn'): 'People', ('kat3', 'antall'): '1', ('kat3', '1'): 'SHOPKEEPER_01|Shopkeeper'}
 def gpi11():
     v_ = INI11.get((cstr(sl11.mu, _S11(0)).decode(), cstr(sl11.mu, _S11(1)).decode())); sl11.mu.reg_write(UC_X86_REG_EAX, int(v_) if v_ is not None else _S11(2))
 def gps11():
@@ -2704,7 +2704,7 @@ def gpa11():
 gmh0_, gpa0_ = rdu(sl11.mu, GMH), rdu(sl11.mu, GPA); sl11.w(GMH, nat11(4, lambda: sl11.mu.reg_write(UC_X86_REG_EAX, 0x77))); sl11.w(GPA, nat11(8, gpa11))
 tekst11.clear(); sl11.w(CDATA + CS['dpm'] + 4 * 2, 1); sl11.w(CDATA + CS['dpm'] + 4 * 34, 1)
 pmf({0x60: 0x8000}); pmf({}); k1_ = sl11.laget[-1][1]; pmf({0x66: 0x8000}); pmf({}); k2_ = sl11.laget[-1][1]; pmf({0x6a: 0x8000}); pmf({}); k3_ = sl11.laget[-1][1]; pmf({0x6a: 0x8000}); pmf({}); k4_ = sl11.laget[-1][1]
-check('kategorier: [kat1] Barrels (2) -> 6 gir PHX_BARREL_02 -> * hopper over tom [kat2] til People (SHOPKEEPER_01) -> * tilbake til Barrels', (k1_, k2_, k3_, k4_) == (b'PHX_BARREL_01', b'PHX_BARREL_02', b'SHOPKEEPER_01', b'PHX_BARREL_01') and 'Placement: People 1/1: SHOPKEEPER_01' in tekst11 and 'Placement: Barrels 2/2: PHX_BARREL_02' in tekst11, str((k1_, k2_, k3_, k4_, tekst11)))
+check('kategorier: [kat1] Barrels (2) -> 6 gir PHX_BARREL_02 -> * hopper over tom [kat2] til People (SHOPKEEPER_01) -> * tilbake til Barrels', (k1_, k2_, k3_, k4_) == (b'PHX_BARREL_01', b'PHX_BARREL_02', b'SHOPKEEPER_01', b'PHX_BARREL_01') and 'Placement: People 1/1: Shopkeeper' in tekst11 and 'Placement: Barrels 2/2: PHX_BARREL_02' in tekst11, str((k1_, k2_, k3_, k4_, tekst11)))
 pmf({0x6f: 0x8000}); pmf({}); k5_ = sl11.laget[-1][1]
 check('kategorier: numpad / går bakover (Barrels -> People)', k5_ == b'SHOPKEEPER_01', str(k5_))
 pmf({0x60: 0x8000}); pmf({}); sl11.w(GMH, gmh0_); sl11.w(GPA, gpa0_)
