@@ -678,7 +678,9 @@ T4 static void plaslogg(int type,char *o,const char *kl,float x,float y,float z)
 /* katalog1 krasjet (Rancor 23.22: «etter en stund bytta mellom ulike npc's»): et objekt i ringen slippes bare hvis det har ligget der i minst
    10 s; ellers blir det liggende (et par fjernede figurer i minnet). Personer (enheter, 0x112 som markørsjekken 0x657421) lages høyst én gang i
    sekundet og først når målet har flyttet seg 3 m. */
-T4 static void grav(char *o){ int i=D->pgi++&7; fobj_bort(o); if(D->pgrav[i]&&now()-D->pgt[i]>=10000) rel(D->pgrav[i]); D->pgrav[i]=o; D->pgt[i]=now(); }
+/* tom3 (Rancor 00.42: krasj da en forhåndsvist NPC som var drept/i vannet ble byttet bort): fjernes nå med spillets egen ec.RemoveObject-kjerne
+   0x8ae730 (stdcall: [o+8] & 2, så o->vt+0x90(0,0)), ikke vår egen sjekk på bit 1. */
+T4 static void grav(char *o){ int i=D->pgi++&7; ((void(SC*)(char*))0x8ae730)(o); if(D->pgrav[i]&&now()-D->pgt[i]>=10000) rel(D->pgrav[i]); D->pgrav[i]=o; D->pgt[i]=now(); }
 T4 static void pvbort(void){ char *o=D->pv; D->pv=0; if(o) grav(o); }
 /* tast: bit = tastens plass i D->pmned. 1 ved nytt trykk; rep=1 gir gjentakelse når den holdes (etter 350 ms, så hvert 70. ms) */
 T4 static int tast(int vk,int bit,int rep){ int ned=(((short(SC*)(int))G(GAKS))(vk)&0x8000)!=0,var=(D->pmned>>bit)&1; u32 T=now();
@@ -715,7 +717,7 @@ T4 static void pmodus(void){ char *h=hero(),*s=h?P(h,0x24):0,kl[64],*o; float x,
         D->pob[D->pnob++]=o;
         if(kl[0]=='R'&&kl[1]=='C'&&kl[3]=='S'&&kl[8]=='V') c_vend(o);
         pmlyd(PM10); { char t[128],v[64]; int i=leggtil(t,0,PM19); leggtil(t,i,visnavn(D->pk,v)); vis(t,0); } return; }
-    if(D->pv&&!(I(D->pv,8)&1)) pvbort();
+    if(D->pv&&!(I(D->pv,8)&1)){ D->pv=0; }   /* borte av seg selv (drept, fjernet av spillet): glemmes uten å røres */
     dx=x-D->pvx; dy=y-D->pvy; if(dx<0) dx=-dx; if(dy<0) dy=-dy;
     if(D->pv&&dx<(D->pvu?30:3)&&dy<(D->pvu?30:3)&&D->pvk==D->pc*100+D->pk&&D->pvh==D->ph&&D->pvr==D->pr) return;
     if(now()-D->pvt<(D->pvu?1000u:250u)) return;   /* høyst 4 nye forhåndsvisninger i sekundet */

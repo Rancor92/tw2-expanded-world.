@@ -163,3 +163,7 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - tom2 i spillet (Rancor 00.32, skjermbilde): kisten viser «Lead Shot» som navn og kan ikke åpnes. Lead Shot kom altså i (feil 1 løst), og ikke noe tilfeldig. Men felt 6 = 0 og/eller 27 = 20 gjorde den til en beholder av typen «sluppet gjenstand».
 - tom3 (klar, venter på at spillet lukkes, wd-en er låst): tomme kister beholder felt 6 (MARKER_CHEST) og 27 (0x20008), felt 26 tomt og 30 = 0. [fast] F6 -> F7. Angre: RCMusket_backup\tom3_inst\angre_tom3.bat.
 - tom3 installert 30.12 00.35.
+- tom3 i spillet (Rancor 00.42): kisten åpnes, og bare Lead Shot ligger i den. Tomme kister virker (felt 26 tomt, 30 = 0, resten som MID_CHEST).
+- Krasj: forhåndsvist RC_SHIP_VENDOR ble drept av en plassering (fysikk), gikk i vannet (filloggen: SWIMMING), krasj da det ble byttet til kategori Empty chests.
+- ec.RemoveObject (handler 0x73ea20) = 0x8ae730(obj): [obj+8] & 2, så obj->vt+0x90(0,0). Konsollkommandoene gjelder 0x4f16d0() = [0xddbf34] eller markørens mål [0xddbf90].
+- npc2: forhåndsvisninger fjernes med 0x8ae730; en forhåndsvisning som er borte av seg selv glemmes uten å røres. Exe 2d9b24a7…, 302/302. Angre: RCMusket_backup\npc2_inst\angre_npc2.bat.
