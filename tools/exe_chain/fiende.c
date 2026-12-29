@@ -32,7 +32,7 @@ typedef struct { char *sek; int init; u32 tprev; u32 seed; char *own[NO]; int no
                  int f_init,f_sj,f_maks,f_pause,f_fjern,f_avst; char *fsek; u32 ft; char *sp[4]; struct { u32 m; int n; int r[16][6]; } fl;
                  char *sfx[NKS][4]; int idsp[4], spon[NKS]; u32 snext[NKS][4]; int sint, c_senk, c_senkpaa, c_ksperr, c_kro; u32 tkamp; int nsperr, nvend, ntale; struct { int m, laget, butikk, v0, v1, v2, nett, n, ntale, vare; u32 ra, t; int sp; } vl;
                  float kz,kmax,kmin0,kbmax0; int kin,kopp,kned,kfart,kakt; u32 kt;
-                 int hinit,hpaa,hx,hy,hsk; int c_mmaks, c_kontr, nkontr; u32 tkontr; int aflykt, c_fjeget;   /* 29: mannskap – maks, mann per kontrakt, kontrakter brukt; siste forsøk */ int kinit, kpaa, kside, kpakke, kb, kpk, ktom, kskudd, khud, kny; } Data;
+                 int hinit,hpaa,hx,hy,hsk; int c_mmaks, c_kontr, nkontr; u32 tkontr; int aflykt, c_fjeget;   /* 29: mannskap – maks, mann per kontrakt, kontrakter brukt; siste forsøk */ int kinit, kpaa, kside, kpakke, kb, kpk, ktom, kskudd, khud, kny; int mkned, nmk; } Data;
 #define D ((Data*)DATA)
 #define KNAER 40.0f   /* 26: nærmeste kameraavstand ved roret */
 
@@ -594,8 +594,25 @@ T2 static void kamera(int paa){ (void)paa; }
    Runde 18 (RCs bredsidehjul tegnet selv) er tatt bort. Kroken 0x80ceeb i TW2s HUD-tegning (etter at verdiene er lest inn, før heltens helsekule)
    kaller c_hudv(L) med funksjonens lokale tall: L[1] = maks helse, L[2] = helse, L[11] = delgrense (den røde kula +0x2c8), L[6] = maks og L[15] = nå for hestestolpen (+0x2fc).
    Ved roret på ditt RC-skip byttes de: kula = skrogets helse (c_shp / my.hp), hestestolpen = kanonvinkelen (G_ELEV mellom KEMIN og KEMAX) i prosent. Bare det som tegnes endres. */
+/* Merkeverktøy (Rancor 29.12: «pil opp tasten. lag verktøyet»): pil opp (VK_UP 0x26) legger én post til RCMusket\\posisjon.bin:
+   'MERK', tid, heltens x/y/z og retning (matrisens rad +0x38/+0x3c) i sektorens egne koordinater, sektorpekeren, sektorens opphav (+0x310/+0x314),
+   størrelse (+0x25c/+0x260) og de første 0x600 byte av sektorobjektet (for å finne navnet). ready.wav spilles som kvittering. Leser bare. */
+typedef struct { u32 m,t; float x,y,z,fx,fy; char *s; int ox,oy; float sx,sy; int n,pad; int sek[0x180]; } Merk;
+static const char MK1[]="RCMusket\\posisjon.bin"; static const char MK2[]="RCMusket\\ready.wav"; static const char MK3[]="winmm.dll"; static const char MK4[]="PlaySoundA";
+T2 static void merk(void){
+    int ned=(((short(SC*)(int))G(GAKS))(0x26)&0x8000)!=0,ny=ned&&!D->mkned,k,f,cf,wr,ch,i; u32 n=0; char *h,*s; Merk r; int (SC*gp)(int,const char*);
+    D->mkned=ned; if(!ny||!(h=hero())||!(s=P(h,0x24))) return;
+    r.m=0x4b52454d; r.t=now(); r.x=F(h,0x58); r.y=F(h,0x5c); r.z=F(h,0x60); r.fx=F(h,0x38); r.fy=F(h,0x3c); r.s=s;
+    r.ox=I(s,0x310); r.oy=I(s,0x314); r.sx=F(s,0x25c); r.sy=F(s,0x260); r.n=++D->nmk; r.pad=0;
+    for(i=0;i<0x180;i++) r.sek[i]=((int*)s)[i];
+    k=((int(SC*)(const char*))G(GMH))((const char*)S_K32); if(!k) return; gp=(int(SC*)(int,const char*))G(GPA);
+    cf=gp(k,"CreateFileA"); wr=gp(k,"WriteFile"); ch=gp(k,"CloseHandle"); if(!cf||!wr||!ch) return;
+    f=((int(SC*)(const char*,u32,u32,int,u32,u32,int))cf)(MK1,4,1,0,4,0x80,0); if(f==-1) return;   /* FILE_APPEND_DATA, OPEN_ALWAYS */
+    ((int(SC*)(int,void*,u32,u32*,int))wr)(f,&r,sizeof(r),&n,0); ((int(SC*)(int))ch)(f);
+    { int m=((int(SC*)(const char*))G(GMH))(MK3),p=m?gp(m,MK4):0; if(p) ((int(SC*)(const char*,int,int))p)(MK2,0,0x20001); } }
 T3 void kul_init(void); static const char HV1[] T3D="RC_CANNONBALL";
 T3 void c_hudv(int *L){ char *h=hero(),*b=D->my.boat; float e,e0,e1; int p;
+    merk();
     if(!h||!b||P(h,0x140)!=b||!D->hpaa) return;
     /* 22 (Rancor 23:33: «health bar viser ikke helsen til skipet fortsatt. Jeg tror vi stryker det»): helsekula viser alltid heltens helse igjen.
        Skaden på skipet ses på skadelagene (brann, røyk, hull). Hestestolpen = kanonvinkelen beholdes. */
