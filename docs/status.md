@@ -162,3 +162,4 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - tom2: exe 82699dfa…, 302/302; ZZ_Placement_1.wd ny; [fast] F5 -> F6. Angre: RCMusket_backup\tom2_inst\angre_tom2.bat.
 - tom2 i spillet (Rancor 00.32, skjermbilde): kisten viser «Lead Shot» som navn og kan ikke åpnes. Lead Shot kom altså i (feil 1 løst), og ikke noe tilfeldig. Men felt 6 = 0 og/eller 27 = 20 gjorde den til en beholder av typen «sluppet gjenstand».
 - tom3 (klar, venter på at spillet lukkes, wd-en er låst): tomme kister beholder felt 6 (MARKER_CHEST) og 27 (0x20008), felt 26 tomt og 30 = 0. [fast] F6 -> F7. Angre: RCMusket_backup\tom3_inst\angre_tom3.bat.
+- tom3 installert 30.12 00.35.
