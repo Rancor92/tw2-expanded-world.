@@ -104,3 +104,4 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - Spillet legger valgt mål (den med interact-ikonet) i `[0xddbf90]` (0x4f788e, fra kandidatlista 0xd71d44 +8), handlingen i `[0xddbe90]`.
 - c_tale åpner nå bare når `[0xddbf90]` er handleren. vendor.bin har nye felt mal, akt, nnei (avviste trykk).
 - Exe 3e82cae2…, 283/283 PASS. Backup og angre: `RCMusket_backup\interact1_inst\angre_interact1.bat`.
+- Bekreftet i spillet av Rancor 29.12 kl. 21.50: butikken åpnes bare med interact-ikonet.
