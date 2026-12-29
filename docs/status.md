@@ -98,3 +98,9 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 
 - Exe-en heter `TwoWorlds2_ExpandedWorld.exe` fra nå av, både den installeren lager og den vi tester med. Den erstatter `TwoWorlds2_RCMusket.exe` og `TwoWorlds2_RCMusket_Skonnert.exe`. Installeren fjerner den gamle `TwoWorlds2_RCMusket.exe` ved oppdatering, fordi den står i en eldre `install.json`.
 - Nye testrunder legges inn som `TwoWorlds2_ExpandedWorld.exe`, med sikkerhetskopi i `RCMusket_backup\<runde>_inst`.
+
+## Shipwright: butikken bare med interact-ikonet (29.12, interact1)
+- Feil: space åpnet Shipwright-butikken hvor som helst nær ham. Markørsjekken (0x4f6b2f/0x4f6bff/0x4f6d26 -> 0x4f1230 -> 0x6572d0 -> c_tale) går gjennom alle enheter nær helten, ikke bare den med ikonet.
+- Spillet legger valgt mål (den med interact-ikonet) i `[0xddbf90]` (0x4f788e, fra kandidatlista 0xd71d44 +8), handlingen i `[0xddbe90]`.
+- c_tale åpner nå bare når `[0xddbf90]` er handleren. vendor.bin har nye felt mal, akt, nnei (avviste trykk).
+- Exe 3e82cae2…, 283/283 PASS. Backup og angre: `RCMusket_backup\interact1_inst\angre_interact1.bat`.

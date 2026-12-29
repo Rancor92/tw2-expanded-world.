@@ -27,9 +27,9 @@ PASS heltens tilstandsmaskin: spillets egen kode foran 0x89bc80 (0x53a020) bruke
 PASS krok ved 0xb1cfd0: originalbyte 
 PASS C-koden passer 26976 byte
 PASS C-områdene er ledige (0xf15300-0xf1bd00), og fiendedataene (FD, 0x2f4 byte brukt) slutter før 
-PASS dataene får plass (0xf3c000-0xf3d000) 3876 byte
+PASS dataene får plass (0xf3c000-0xf3d000) 3888 byte
 PASS C-del 2 (.t2) passer og området var ledig 3325 byte
-PASS C-del 3 (.t3, HUD) passer og området var ledig 3034 byte
+PASS C-del 3 (.t3, HUD) passer og området var ledig 3106 byte
 PASS avstigningskallet 0x52e2c5 = call 0x52c7c0 
 PASS Create-kroken: originalbyte e8 (0x59b250) c2 1c 00 ved 0x8f6d54 
 PASS samtalekroken: originalbyte 8b8ef4030000 85c9 7416 ved 0x62ea84 
@@ -110,7 +110,7 @@ PASS treffeffekten kommer på fiendeskipet (før: i feil sektor, 5120 unna) [497
 PASS munningen til dine skudd ligger ved skipet ditt i riktig sektor [5003, 5006, 4997]
 PASS senket: synker over 300 enheter og skyter ikke z -455
 PASS skadelag: festet til fiendeskipet, nivå 1 -> 3 i truffet sone, gammelt lag fjernes [('31', False), ('11', False), ('12', False), ('32', False), ('13', True), ('33', True)]
-PASS treff på babord/styrbord side gir soner på den siden kulene kom fra {'1', '3'}
+PASS treff på babord/styrbord side gir soner på den siden kulene kom fra {'3', '1'}
 PASS brann (4) og røyk etter hvert som HP faller, eksplosjon ved senking; brannen slukkes under vann og referansene slippes [('FX_RC_LANTERNE_LYS', True), ('FX_RC_LANTERNE_LYS', True), ('FX_RC_SKIP_BRANN1', False), ('FX_RC_SKIP_BRANN2', False), ('FX_RC_SKIP_ROYK', False), ('FX_RC_SKIP_BRANN1', False), ('FX_RC_SKIP_DOD', True), ('FX_RC_SKIP_BRANN2', False)]
 PASS referanser: hver fjernet effekt er sluppet én gang [2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 2, 1, 2, 1, 1, 2, 1, 1, 1]
 PASS treffeffekten på skipet er RCs treverk 
@@ -273,13 +273,15 @@ PASS vendor: Create RC_SHIP_VENDOR -> objektet returneres, stakken som ret 0x1c 
 PASS vendor (24i): butikktype 50 (50,1,1), RC_CANNONBALL x300 og RC_CREW x20 legges inn, pris/antall settes på nytt (shop->0x53f940(1)), butikken åpnes, samtaleenhet (0x8b26e0(unit, 0)) [('lag', 202438464, 50, 1, 1), ('vare', 202438464, 'RC_CANNONBALL', 0, 300), ('vare', 202438464, 'RC_CREW', 0, 20), ('pris', 202439488, 1), ('apne', 202438464, 1), ('samtale', 202438464, 0)]
 PASS vendor: Create av noe annet (RC_SKONNERT_01) gir ingen butikk og samme retur []
 PASS vendor: kroken 0x8f6d54 er jmp vendstub + 3 nop, 0x8f6d5c (xor eax,eax) urørt 
-PASS samtale (24f): space trykket mens handleren er i siktet -> handelsvinduet åpnes (0x85fa50([spiller+4], 0, handleren)), retur 1 via 0x62ea9a, stakk og esi urørt (154, 0, 201370992, 0, 202438464, [('dialog', 202441184, 0, 202438464)])
+PASS samtale (29.12): space trykket, men spillets valgte mål [0xddbf90] er en annen enhet (ingen interact-ikon på handleren) -> åpnes ikke, går videre som før (0, 138, 0, 0, 202438464, [])
+PASS samtale (29.12): space trykket uten noe valgt mål ([0xddbf90] = 0) -> åpnes ikke (0, 138, 0, 0, 202438464, [])
+PASS samtale (24f): space trykket mens handleren er i siktet -> handelsvinduet åpnes (0x85fa50([spiller+4], 0, handleren)), retur 1 via 0x62ea9a, stakk og esi urørt (154, 0, 0, 0, 202438464, [('dialog', 202441376, 0, 202438464)])
 PASS samtale (24f): space fortsatt holdt nede -> åpnes ikke på nytt, går videre som før (0, 138, 22136, 0, 202438464, [])
 PASS samtale (24f): uten space -> bare markørsjekken som før (0, 138, 22136, 0, 202438464, [])
 PASS samtale (24f): en annen enhet enn helten ser på handleren -> åpnes ikke (0, 138, 22136, 0, 202438464, [])
 PASS samtale (24f): nytt trykk innen 1 s -> åpnes ikke (0, 138, 22136, 0, 202438464, [])
-PASS samtale (24f): nytt trykk etter 1 s -> åpnes igjen (154, 0, 22136, 0, 202438464, [('dialog', 202441520, 0, 202438464)])
-vendorlogg (1145980246, 1, 1, 0, 0, 0, 0, 8, 2, 0, 6610605, 101692)
+PASS samtale (24f): nytt trykk etter 1 s -> åpnes igjen (154, 0, 22136, 0, 202438464, [('dialog', 202441712, 0, 202438464)])
+vendorlogg (1145980246, 1, 1, 0, 0, 0, 0, 12, 2, 0, 6610605, 101692)
 PASS vendor-logg: handleren laget, butikk finnes, åpnet 2 ganger 
 PASS samtale (24c): annen samtaleenhet -> som før (ecx = unit+0x3f4, videre ved 0x62ea8a), ingen dialog (0, 138, 4660, 0, 202440144, [])
 PASS kuler (25): uten RC_CANNONBALL-klassen (vendor-pakka mangler) -> salven går som før, ingenting fjernes (1, [])
@@ -289,6 +291,6 @@ PASS kuler (25): 1 kule igjen -> neste pakke tas (1, [('fjern', 202430560, 900, 
 PASS kuler (25): ingen pakker -> ingen salve (0), ingenting fjernes (0, [])
 PASS kuler (25): tomt inventar (liste 0) -> ingen salve, ingen krasj (0, [])
 PASS kuler (25): pekeren FKULE (FCODE+25) = c_kuler, og skudd kaller den (ff 15) 
-PASS bare de to krokene, ny kode, konstanter og strenger endret 33785 byte
-resultat: 281/281 PASS
-ut /tmp/rp.exe e8391cfa4722f56ca1d00cdad82e08337e67aef4c6470c48e996a68a75ab0e1f
+PASS bare de to krokene, ny kode, konstanter og strenger endret 33835 byte
+resultat: 283/283 PASS
+ut /tmp/X.exe 3e82cae264817e2567a6b509cfb007e288c27ffcb3930b02ea8c1aa6b8458fa8

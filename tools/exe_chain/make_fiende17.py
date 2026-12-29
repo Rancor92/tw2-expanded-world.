@@ -2732,7 +2732,12 @@ def tale16(q, u, ra=0x64dead, h=None):
     sp_ = STACK + 0x80000; q.mu.mem_write(sp_, struct.pack('<3I', 0x11, 0x22, ra)); q.mu.reg_write(UC_X86_REG_ESP, sp_); q.mu.reg_write(UC_X86_REG_ESI, u); q.mu.reg_write(UC_X86_REG_EDI, q.hero if h is None else h); q.mu.reg_write(UC_X86_REG_EAX, 0); q.mu.reg_write(UC_X86_REG_EBX, 0); n0 = len(q.butikk)
     q.mu.emu_start(TALEK, STOP, count=400000)
     return q.mu.reg_read(UC_X86_REG_EAX), q.mu.reg_read(UC_X86_REG_EBX), q.mu.reg_read(UC_X86_REG_ECX), q.mu.reg_read(UC_X86_REG_ESP) - sp_, q.mu.reg_read(UC_X86_REG_ESI), q.butikk[n0:], p4_
-sl16.tast[0x20] = 0x8000; r16 = tale16(sl16, o16, ra=0x65740a)
+sl16.w(0xddbf90, o16b); sl16.tast[0x20] = 0x8000; r16i = tale16(sl16, o16, ra=0x65740a)
+check('samtale (29.12): space trykket, men spillets valgte mål [0xddbf90] er en annen enhet (ingen interact-ikon på handleren) -> åpnes ikke, går videre som før', r16i[1] == 0x8a and r16i[5] == [], str(r16i[:6]))
+sl16.tast[0x20] = 0; tale16(sl16, o16, ra=0x65740a); sl16.w(0xddbf90, 0); sl16.tast[0x20] = 0x8000; r16j = tale16(sl16, o16, ra=0x65740a)
+check('samtale (29.12): space trykket uten noe valgt mål ([0xddbf90] = 0) -> åpnes ikke', r16j[1] == 0x8a and r16j[5] == [], str(r16j[:6]))
+sl16.tast[0x20] = 0; tale16(sl16, o16, ra=0x65740a)
+sl16.w(0xddbf90, o16); sl16.tast[0x20] = 0x8000; r16 = tale16(sl16, o16, ra=0x65740a)
 check('samtale (24f): space trykket mens handleren er i siktet -> handelsvinduet åpnes (0x85fa50([spiller+4], 0, handleren)), retur 1 via 0x62ea9a, stakk og esi urørt', r16[0] == 0x9a and r16[3] == 0 and r16[4] == o16 and r16[5] == [('dialog', r16[6], 0, o16)], str(r16[:6]))
 sl16.w(o16 + 0x3f4, 0x5678); r16h = tale16(sl16, o16, ra=0x65740a)
 check('samtale (24f): space fortsatt holdt nede -> åpnes ikke på nytt, går videre som før', r16h[1] == 0x8a and r16h[2] == 0x5678 and r16h[5] == [], str(r16h[:6]))

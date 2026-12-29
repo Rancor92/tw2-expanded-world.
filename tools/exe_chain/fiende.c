@@ -30,7 +30,7 @@ typedef struct { char *sek; int init; u32 tprev; u32 seed; char *own[NO]; int no
                  struct { char *b; u32 t; int id[6]; int lid[2]; char *lfx[2]; float lx[2][3], lq[2][3], lu[2][3]; u32 lt; int lok; } ks[NKS]; u32 ktp; int idlys;
                  int p_init,p_min,p_max,p_el; struct { u32 m; int n; int r[12][5]; } pl;
                  int f_init,f_sj,f_maks,f_pause,f_fjern,f_avst; char *fsek; u32 ft; char *sp[4]; struct { u32 m; int n; int r[16][6]; } fl;
-                 char *sfx[NKS][4]; int idsp[4], spon[NKS]; u32 snext[NKS][4]; int sint, c_senk, c_senkpaa, c_ksperr, c_kro; u32 tkamp; int nsperr, nvend, ntale; struct { int m, laget, butikk, v0, v1, v2, nett, n, ntale, vare; u32 ra, t; int sp; } vl;
+                 char *sfx[NKS][4]; int idsp[4], spon[NKS]; u32 snext[NKS][4]; int sint, c_senk, c_senkpaa, c_ksperr, c_kro; u32 tkamp; int nsperr, nvend, ntale; struct { int m, laget, butikk, v0, v1, v2, nett, n, ntale, vare; u32 ra, t; int sp; u32 mal, akt, nnei; } vl;
                  float kz,kmax,kmin0,kbmax0; int kin,kopp,kned,kfart,kakt; u32 kt;
                  int hinit,hpaa,hx,hy,hsk; int c_mmaks, c_kontr, nkontr; u32 tkontr; int aflykt, c_fjeget;   /* 29: mannskap – maks, mann per kontrakt, kontrakter brukt; siste forsøk */ int kinit, kpaa, kside, kpakke, kb, kpk, ktom, kskudd, khud, kny; int mkned, nmk; char *plsek; int plinit, plx, ply, plz, plpaa; } Data;
 #define D ((Data*)DATA)
@@ -724,6 +724,11 @@ T3 int c_tale(char *u,char *h,u32 ra){ int id,idx; char *pl;
        mens han er i siktet og innen rekkevidde. Vinduet åpnes når space går fra sluppet til trykket (én gang per trykk), helten er den som ser på ham, høyst hvert 1. s. */
     { int ned=(((short(SC*)(int))G(GAKS))(0x20)&0x8000)!=0, ny=ned&&!D->vl.sp; D->vl.sp=ned;
       if(!ny||h!=hero()||now()-D->vl.t<1000) return 0; }
+    /* 29.12 (Rancor: «shoppen kan åpnes med space selvom man ikke står fremfor han og ser interact ikonet ... må ha en bool som sier at interact shown, can open shop»):
+       markørsjekken (0x4f6b2f/0x4f6bff/0x4f6d26 -> 0x4f1230 -> 0x6572d0 -> hit) går gjennom alle enheter nær helten. Den valgte, den som har interact-ikonet,
+       legger spillet i [0xddbf90] (0x4f788e, fra kandidatlista 0xd71d44 +8) med handlingen i [0xddbe90]. Bare når den er denne handleren åpnes butikken. */
+    D->vl.mal=(u32)P((char*)0xddbf90,0); D->vl.akt=(u32)G(0xddbe90);
+    if((char*)D->vl.mal!=u){ D->vl.nnei++; stegfil(&D->vl,1,VLF,sizeof(D->vl)); return 0; }
     idx=G(0xd6d42c); if(idx<0||idx>=G(0xd6da34)) return 0;
     pl=P((char*)G(0xd6da30),4*idx); if(!pl||!P(pl,4)) return 0;
     D->vl.t=now(); D->vl.vare=I(P(u,0x198),8);
