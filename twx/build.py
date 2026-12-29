@@ -17,7 +17,7 @@ SHIP_WD = 'WDFiles\\Mods\\ZZ_RCSkonnert_1.wd'
 CREW_WD = 'WDFiles\\Mods\\ZZ_RCSkonnert_6.wd'
 SHIP_TEX_WDS = ('WDFiles\\Mods\\ZZ_RCSkonnert_2.wd', 'WDFiles\\Mods\\ZZ_RCSkonnert_3.wd')
 OWN_WDS = {WD_PATH, PIRAT_WD, VENDOR_WD, SKADE_WD, SHIP_WD, CREW_WD} | set(SHIP_TEX_WDS)   # archives the installer packs (values in the output are file lists)
-EXE_NAME = 'TwoWorlds2_RCMusket.exe'
+EXE_NAME = 'TwoWorlds2_ExpandedWorld.exe'   # 29.12: was TwoWorlds2_RCMusket.exe (an older install's copy is removed on update)
 
 # files copied unchanged from the games: archive path in the mod wd <- sources.json key
 VERBATIM = {

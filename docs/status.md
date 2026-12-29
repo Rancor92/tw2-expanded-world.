@@ -93,3 +93,8 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 
 - Runde 30, 30b og 31 (skipskamera: frikameraet `cam.mode 1`, så kameraets omstart med høy `BoatZoomMax`) virket ikke i spillet og er strøket (git revert). Exe-en bygges igjen byte-likt til 29f (eb152734…), og 29f er installert på nytt, med `skip.ini` uten `[kamera]`.
 - `rydd_opp_2912.bat` i spillmappa flytter gamle angre-filer, testfiler, uttrekkshjelpere (`hent_*`, `manifest_*`, `mannskap*_indeks.tsv`), `RCMusket_staging`, gamle logger i `RCMusket` og øy-testpakkene `ZZ_RCIsland_*` til `RCMusket_backup\opprydding_2912`. Ingenting slettes; `angre_rydd_2912.bat` i samme mappe legger alt tilbake.
+
+## Navn på exe-en (29.12)
+
+- Exe-en heter `TwoWorlds2_ExpandedWorld.exe` fra nå av, både den installeren lager og den vi tester med. Den erstatter `TwoWorlds2_RCMusket.exe` og `TwoWorlds2_RCMusket_Skonnert.exe`. Installeren fjerner den gamle `TwoWorlds2_RCMusket.exe` ved oppdatering, fordi den står i en eldre `install.json`.
+- Nye testrunder legges inn som `TwoWorlds2_ExpandedWorld.exe`, med sikkerhetskopi i `RCMusket_backup\<runde>_inst`.

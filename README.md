@@ -39,7 +39,7 @@ The installer warns you about other mods in `WDFiles` or `WDFiles\Mods`, because
   - particles
   - the sound bank
 - `data/exe_patch.bin` holds the mod's own code changes. They are applied to a copy of your
-  `TwoWorlds2_DX10.exe`, which is checked by hash, and the copy is saved as `TwoWorlds2_RCMusket.exe`.
+  `TwoWorlds2_DX10.exe`, which is checked by hash, and the copy is saved as `TwoWorlds2_ExpandedWorld.exe`.
 - The archive key is read from your own game exe.
 
 ## Building the installer
