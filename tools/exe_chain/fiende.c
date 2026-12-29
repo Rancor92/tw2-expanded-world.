@@ -32,7 +32,7 @@ typedef struct { char *sek; int init; u32 tprev; u32 seed; char *own[NO]; int no
                  int f_init,f_sj,f_maks,f_pause,f_fjern,f_avst; char *fsek; u32 ft; char *sp[4]; struct { u32 m; int n; int r[16][6]; } fl;
                  char *sfx[NKS][4]; int idsp[4], spon[NKS]; u32 snext[NKS][4]; int sint, c_senk, c_senkpaa, c_ksperr, c_kro; u32 tkamp; int nsperr, nvend, ntale; struct { int m, laget, butikk, v0, v1, v2, nett, n, ntale, vare; u32 ra, t; int sp; u32 mal, akt, nnei; } vl;
                  float kz,kmax,kmin0,kbmax0; int kin,kopp,kned,kfart,kakt; u32 kt;
-                 int hinit,hpaa,hx,hy,hsk; int c_mmaks, c_kontr, nkontr; u32 tkontr; int aflykt, c_fjeget;   /* 29: mannskap – maks, mann per kontrakt, kontrakter brukt; siste forsøk */ int kinit, kpaa, kside, kpakke, kb, kpk, ktom, kskudd, khud, kny; int mkned, nmk; char *plsek; int plinit, plx, ply, plz, plpaa; } Data;
+                 int hinit,hpaa,hx,hy,hsk; int c_mmaks, c_kontr, nkontr; u32 tkontr; int aflykt, c_fjeget;   /* 29: mannskap – maks, mann per kontrakt, kontrakter brukt; siste forsøk */ int kinit, kpaa, kside, kpakke, kb, kpk, ktom, kskudd, khud, kny; int mkned, nmk; char *plsek; int plinit, plx, ply, plz, plpaa; int pm, pmned, pk, pn, pd, ph, pr, pnob, pnr, pvk, pvh, pvr; u32 prt, pvt; char *pv; float pvx, pvy; char *pob[8]; } Data;
 #define D ((Data*)DATA)
 #define KNAER 40.0f   /* 26: nærmeste kameraavstand ved roret */
 
@@ -526,6 +526,8 @@ static void stoet(char *b,char *a,char *s,float *pv,u32 T,float dt){
 #define T3 __attribute__((section(".t3"),noinline))
 #define T3D __attribute__((section(".t3d")))
 #define T2 __attribute__((section(".t2"),noinline))
+#define T4 __attribute__((section(".t4"),noinline))
+#define T4D __attribute__((section(".t4d")))
 T2 static void fobj_bort(char *o){ if(I(o,8)&1) ((void(TC*)(char*,int,int))I(P(o,0),0x90))(o,0,0); }
 T2 static void flogg(int kode,int k,float x,float y,float z){ int i=D->fl.n++%16; D->fl.m=0x4b534e46; D->fl.r[i][0]=now(); D->fl.r[i][1]=kode; D->fl.r[i][2]=k; D->fl.r[i][3]=(int)x; D->fl.r[i][4]=(int)y; D->fl.r[i][5]=(int)z;
     stegfil(&D->fl,1,"RCMusket\\fiendeskip.bin",sizeof(D->fl)); }
@@ -628,9 +630,70 @@ T2 static void plasser(void){ char *h=hero(),*s=h?P(h,0x24):0,t[16],*o; float dx
     flogg(30,o?1:0,(float)D->plx,(float)D->ply,g); (void)dy;
     if(!o) return;
     c_vend(o); sett(h,PL0,"1"); }
+/* Plasseringsmodus (Rancor 29.12: «du legger inn prop, jeg sjekker at det stemmer in game ... velge en npc, trader, quest giver (kommer) eller props.
+   Jeg ser så en preview ... lokasjon og rotasjon. Jeg lukker spillet, du kan lese hva som er lagt inn»). Numpad (NumLock på):
+   0 = modus av/på, 4/6 = forrige/neste i katalogen, 8/2 = lenger unna/nærmere, 7/1 = drei, 9/3 = opp/ned, 5 = plasser, , (desimal) = angre siste.
+   Forhåndsvisningen er et ekte objekt laget med sektorens 0x59b250 foran helten (retning = matrisens rad +0x38/+0x3c). 0x59b250s 6. argument er
+   retningen i 1/256 omdreining (int * pi / 128, 0x59b414). z = 0 gir bakkehøyden (0x587f00); ellers terrenghøyde + høyde. Katalogen leses fra
+   skip.ini [plassering] antall, 1, 2, ... Hver plassering og angring legges til RCMusket\\plassering.bin ('PLAS'). RC_SHIP_VENDOR får butikk ved plassering. */
+typedef struct { u32 m,t; int type,n; char kl[32]; char *s; int ox,oy; float sx,sy,x,y,z; int rot,hoy,dist; char *o; float hx,hy,hz,fx,fy; int ob[24]; } Plas;
+static const char PM0[] T4D="plassering"; static const char PM1[] T4D="RCMusket\\plassering.bin"; static const char PM2[] T4D="GetPrivateProfileStringA"; static const char PM3[] T4D="antall"; static const char PM4[] T4D="RCMusket\\dry.wav"; static const char PM5[] T4D="CreateFileA"; static const char PM6[] T4D="WriteFile"; static const char PM7[] T4D="CloseHandle"; static const char PM8[] T4D="GetPrivateProfileIntA"; static const char PM9[] T4D=""; static const char PM10[] T4D="RCMusket\\ready.wav";
+static const char PMK[] T4D="PHX_BARREL_01\0PHX_CRATE_01\0PHX_CRATE_02\0PHX_LADDER_01\0PHX_WHEEL_01\0PHX_BUCKET_01\0PHX_ROADBLOCK\0PHX_RAFT_01\0PHX_BOOKS\0SHOPKEEPER_01\0CITIZEN_10_1\0RC_SHIP_VENDOR";
+#define NPMK 12
+T4 static int k32(const char *f){ int k=((int(SC*)(const char*))G(GMH))((const char*)S_K32); return k?((int(SC*)(int,const char*))G(GPA))(k,f):0; }
+T4 static void pmlyd(const char *w){ int m=((int(SC*)(const char*))G(GMH))(MK3),p=m?((int(SC*)(int,const char*))G(GPA))(m,MK4):0; if(p) ((int(SC*)(const char*,int,int))p)(w,0,0x20001); }
+T4 static void katalog(int k,char *b){ char n[4]; int g=k32(PM2); const char *d=PM9; if(k>=1&&k<=NPMK){ int j=1; d=PMK; while(j<k){ while(*d) d++; d++; j++; } }
+    n[0]=k>=10?'0'+k/10:'0'+k; n[1]=k>=10?'0'+k%10:0; n[2]=0; if(k>=100) n[0]=0;
+    b[0]=0; if(g) ((int(SC*)(const char*,const char*,const char*,char*,int,const char*))g)(PM0,n,d,b,32,(const char*)S_INI);
+    else { int i=0; while(d[i]&&i<31){ b[i]=d[i]; i++; } b[i]=0; } b[31]=0; }
+T4 static void plaslogg(int type,char *o,const char *kl,float x,float y,float z){ Plas r; char *h=hero(),*s=h?P(h,0x24):0; int f,cf,wr,ch,i; u32 n=0;
+    r.m=0x53414c50; r.t=now(); r.type=type; r.n=++D->pnr; for(i=0;i<32;i++) r.kl[i]=0; for(i=0;i<31&&kl[i];i++) r.kl[i]=kl[i];
+    r.s=s; r.ox=s?I(s,0x310):0; r.oy=s?I(s,0x314):0; r.sx=s?F(s,0x25c):0; r.sy=s?F(s,0x260):0; r.x=x; r.y=y; r.z=z; r.rot=D->pr; r.hoy=D->ph; r.dist=D->pd; r.o=o;
+    r.hx=h?F(h,0x58):0; r.hy=h?F(h,0x5c):0; r.hz=h?F(h,0x60):0; r.fx=h?F(h,0x38):0; r.fy=h?F(h,0x3c):0;
+    for(i=0;i<24;i++) r.ob[i]=o?((int*)o)[i]:0;
+    cf=k32(PM5); wr=k32(PM6); ch=k32(PM7); if(!cf||!wr||!ch) return;
+    f=((int(SC*)(const char*,u32,u32,int,u32,u32,int))cf)(PM1,4,1,0,4,0x80,0); if(f==-1) return;
+    ((int(SC*)(int,void*,u32,u32*,int))wr)(f,&r,sizeof(r),&n,0); ((int(SC*)(int))ch)(f); }
+T4 static void pvbort(void){ char *o=D->pv; D->pv=0; if(o){ fobj_bort(o); rel(o); } }
+/* tast: bit = tastens plass i D->pmned. 1 ved nytt trykk; rep=1 gir gjentakelse når den holdes (etter 350 ms, så hvert 70. ms) */
+T4 static int tast(int vk,int bit,int rep){ int ned=(((short(SC*)(int))G(GAKS))(vk)&0x8000)!=0,var=(D->pmned>>bit)&1; u32 T=now();
+    if(ned) D->pmned|=1<<bit; else D->pmned&=~(1<<bit);
+    if(!ned) return 0; if(!var){ D->prt=T+350; return 1; }
+    if(rep&&(int)(T-D->prt)>=0){ D->prt=T+70; return 1; } return 0; }
+T4 static void pmodus(void){ char *h=hero(),*s=h?P(h,0x24):0,kl[32],*o; float x,y,z,dx,dy;
+    if(tast(0x60,0,0)){ D->pm=!D->pm;
+        if(D->pm){ int g=k32(PM8); D->pn=ini(g,PM0,PM3,NPMK); if(D->pn<1) D->pn=1; if(D->pn>99) D->pn=99; if(D->pk<1||D->pk>D->pn) D->pk=1; if(!D->pd) D->pd=300; pmlyd(PM10); }
+        else { pvbort(); pmlyd(PM4); } }
+    if(!D->pm) return;
+    if(tast(0x66,1,0)) D->pk=D->pk%D->pn+1;
+    if(tast(0x64,2,0)) D->pk=D->pk>1?D->pk-1:D->pn;
+    if(tast(0x68,3,1)&&D->pd<4000) D->pd+=25;
+    if(tast(0x62,4,1)&&D->pd>100) D->pd-=25;
+    if(tast(0x67,5,1)) D->pr=(D->pr+4)&255;
+    if(tast(0x61,6,1)) D->pr=(D->pr-4)&255;
+    if(tast(0x69,7,1)) D->ph+=10;
+    if(tast(0x63,8,1)) D->ph-=10;
+    if(tast(0x6e,9,0)&&D->pnob>0){ o=D->pob[--D->pnob]; D->pob[D->pnob]=0; katalog(D->pk,kl); plaslogg(2,o,kl,0,0,0); fobj_bort(o); rel(o); pmlyd(PM4); }
+    if(!h||!s||!P(s,0x90)) return;
+    x=F(h,0x58)+F(h,0x38)*D->pd; y=F(h,0x5c)+F(h,0x3c)*D->pd;
+    if(tast(0x65,10,0)&&D->pv){ o=D->pv; D->pv=0; katalog(D->pk,kl);
+        plaslogg(1,o,kl,D->pvx,D->pvy,0);   /* z: 0 = bakken (spillet), ellers terrenghøyde + hoy */
+        if(D->pnob==8){ fobj_bort(D->pob[0]); rel(D->pob[0]); { int i; for(i=0;i<7;i++) D->pob[i]=D->pob[i+1]; } D->pnob=7; }   /* bare de 8 siste kan angres; den eldste blir stående */
+        D->pob[D->pnob++]=o;
+        if(kl[0]=='R'&&kl[1]=='C'&&kl[3]=='S'&&kl[8]=='V') c_vend(o);
+        pmlyd(PM10); return; }
+    if(D->pv&&!(I(D->pv,8)&1)) pvbort();
+    dx=x-D->pvx; dy=y-D->pvy; if(dx<0) dx=-dx; if(dy<0) dy=-dy;
+    if(D->pv&&dx<20&&dy<20&&D->pvk==D->pk&&D->pvh==D->ph&&D->pvr==D->pr) return;
+    if(now()-D->pvt<120) return;
+    pvbort(); D->pvt=now(); D->pvk=D->pk; D->pvh=D->ph; D->pvr=D->pr; D->pvx=x; D->pvy=y;
+    katalog(D->pk,kl); if(!kl[0]) return;
+    z=0; if(D->ph&&x>=1&&y>=1&&x<F(s,0x25c)-1&&y<F(s,0x260)-1) z=(float)((long double(TC*)(char*,int,int))TERRH)(s,(int)x,(int)y)+D->ph;
+    o=((char*(TC*)(char*,const char*,float,float,float,int,int,int,int))LAG)(s,kl,x,y,z,D->pr,1,-1,1);
+    if(o){ I(o,4)++; D->pv=o; } }
 T3 void kul_init(void); static const char HV1[] T3D="RC_CANNONBALL";
 T3 void c_hudv(int *L){ char *h=hero(),*b=D->my.boat; float e,e0,e1; int p;
-    merk(); plasser();
+    merk(); plasser(); pmodus();
     if(!h||!b||P(h,0x140)!=b||!D->hpaa) return;
     /* 22 (Rancor 23:33: «health bar viser ikke helsen til skipet fortsatt. Jeg tror vi stryker det»): helsekula viser alltid heltens helse igjen.
        Skaden på skipet ses på skadelagene (brann, røyk, hull). Hestestolpen = kanonvinkelen beholdes. */

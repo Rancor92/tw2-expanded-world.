@@ -105,3 +105,11 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - c_tale åpner nå bare når `[0xddbf90]` er handleren. vendor.bin har nye felt mal, akt, nnei (avviste trykk).
 - Exe 3e82cae2…, 283/283 PASS. Backup og angre: `RCMusket_backup\interact1_inst\angre_interact1.bat`.
 - Bekreftet i spillet av Rancor 29.12 kl. 21.50: butikken åpnes bare med interact-ikonet.
+
+## Plasseringsmodus, steg 1 (29.12, plass2)
+- Numpad (NumLock på): 0 av/på, 4/6 katalog, 8/2 avstand (25), 7/1 drei (4/256 = 5,6°), 9/3 høyde (10), 5 plasser, desimal angre (de 8 siste).
+- Forhåndsvisningen er et ekte objekt fra 0x59b250 foran helten. Funnet: 6. argument til 0x59b250 er retning i 1/256 omdreining (int · π/128, 0x59b414); z = 0 gir bakkehøyden (0x587f00); x/y utenfor sektoren går til nabosektoren (0x56e680).
+- Katalog i skip.ini [plassering] (par-klasser: PHX_-props, SHOPKEEPER, CITIZEN, RC_SHIP_VENDOR). Statiske TW2-modeller (hus, trær) og RC-props er ikke par-klasser; de trenger egne klasser (senere steg).
+- Logg: RCMusket\plassering.bin, post 'PLAS' (type 1 plassert / 2 angret, klasse, sektor, opphav, x, y, retning, høyde, avstand, heltens posisjon og retning, 96 byte av objektet).
+- Koden ligger i ny del .t4 på 0xf0d400–0xf0e000 (ledig hull i reloc-tabellen, som er ubrukt: katalog 5 har størrelse 0).
+- Exe a3225f2f…, 292/292 PASS. Angre: RCMusket_backup\plass2_inst\angre_plass2.bat.

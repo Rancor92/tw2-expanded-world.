@@ -1267,7 +1267,7 @@ pe_ = struct.unpack_from('<I', new, 0x3c)[0]; opt_ = pe_ + 24; ns_ = struct.unpa
 check('siste seksjon er .reloc, skrivbar, og bildet slutter på 0xf1c000', bytes(new[sh_:sh_ + 6]) == b'.reloc' and struct.unpack_from('<I', new, sh_ + 36)[0] & 0x80000000 and struct.unpack_from('<I', new, opt_ + 56)[0] + 0x400000 == HAV)
 HHDR = [sh_ + 8 + i_ for i_ in range(4)] + [opt_ + 56 + i_ for i_ in range(4)]
 struct.pack_into('<I', new, sh_ + 8, HAV + HAVN + 0x1000 - 0x400000 - struct.unpack_from('<I', new, sh_ + 12)[0]); struct.pack_into('<I', new, opt_ + 56, HAV + HAVN + 0x1000 - 0x400000)
-NOWN_ = 4; C2ADR, C2SLUTT = 0xf14240, 0xf15000; C3ADR, C3SLUTT = 0xf0e300, 0xf0f000; CADR = 0xf15300;   # runde 16: andre C-del (.t2) i det ledige hullet før FD
+NOWN_ = 4; C2ADR, C2SLUTT = 0xf14240, 0xf15000; C3ADR, C3SLUTT = 0xf0e300, 0xf0f000; C4ADR, C4SLUTT = 0xf0d400, 0xf0e000; CADR = 0xf15300;   # 29.12: C4 = plasseringsmodus (.t4) i ledig hull i den ubrukte reloc-tabellen (katalog 5 har størrelse 0);   # runde 16: andre C-del (.t2) i det ledige hullet før FD
 CDATA = 0xf3c000; CSLUTT = 0xf1bd00      # runde 15: C-koden starter på 0xf15300 (rett etter fiendedataene FD..FD+0x300) fordi lanternene ikke fikk plass; dataene ligger i egen plass etter havtabellen (bare minne)
 SEKKONV, SETHP = 0x56e400, 0x533c00
 HELT_SM = struct.unpack('<I', data[off(0x53a020) + 2:off(0x53a020) + 6])[0]     # leses ut av spillets egen instruksjon: mov ecx, [helt+X] foran tilstandsmaskinens oppdatering 0x89bc80
@@ -1280,16 +1280,16 @@ def bygg_c():
               EFFECT=EFFECT, ALLOC=ALLOC, CTOR=CTOR, LAUNCH=LAUNCH, LOOKUP=LOOKUP, TERRH=TERRH, AKTR=AKTR, AKTSET=AKTSET, G_TZ=G_TZ, G_ID=G_ID, G_FX=G_FX, G_FX3=G_FX3,
               G_EIER=G_EIER, G_OVR=G_OVR, G_RNG=G_RNG, G_GST=G_GST, G_SALVEMS=G_SALVEMS, OVRCELL=OVRCELL, SL_M=SL_M, SL_WZ=SL_WZ, SL_AGE=SL_AGE, TAB=TAB, F_BOX=F_BOX, MAT=MAT, G_COOLL=G_COOLL, G_COOLR=G_COOLR, HENTATTR=0x6222b0, SETTATTR=0x6234d0, STRFRI=0x401310, G_LADE=G_LADE, MODNY=0x4591d0, MODPLASS=0x453030, MODBILDE=0x451f30, MODFJERN=0x4521c0, KINST=KCODE, IBRP=KD + 8, HELT_SM=HELT_SM, SEKTM=0x468a10, SAMMESEK=0x4fd650)
     open(d_ + '/fiende_adr.h', 'w').write(''.join('#define %s %#x\n' % kv for kv in ns.items())); shutil.copy(here + '/fiende.c', d_)
-    open(d_ + '/l.ld', 'w').write('SECTIONS { . = %#x; .text : { *(EXCLUDE_FILE(nothing) .text .text.* ) *(.rodata*) *(.data*) *(.bss*) } .t2 %#x : { *(.t2) *(.t2d) } .t3 %#x : { *(.t3) *(.t3d) } /DISCARD/ : { *(.eh_frame*) *(.comment) *(.note*) } }' % (CADR, C2ADR, C3ADR))
+    open(d_ + '/l.ld', 'w').write('SECTIONS { . = %#x; .text : { *(EXCLUDE_FILE(nothing) .text .text.* ) *(.rodata*) *(.data*) *(.bss*) } .t2 %#x : { *(.t2) *(.t2d) } .t3 %#x : { *(.t3) *(.t3d) } .t4 %#x : { *(.t4) *(.t4d) } /DISCARD/ : { *(.eh_frame*) *(.comment) *(.note*) } }' % (CADR, C2ADR, C3ADR, C4ADR))
     run = lambda *c: (lambda r_: r_.stdout if r_.returncode == 0 else (_ for _ in ()).throw(SystemExit("KOMPILERING FEILET:\n" + r_.stderr[-3000:])))(subprocess.run(c, cwd=d_, capture_output=True, text=True))
     run('gcc', '-m32', '-march=pentium4', '-mfpmath=sse', '-msse2', '-Os', '-ffreestanding', '-fno-pic', '-fno-pie', '-fno-stack-protector', '-fcf-protection=none', '-fno-asynchronous-unwind-tables',
         '-fno-tree-loop-distribute-patterns', '-mpreferred-stack-boundary=2', '-fno-strict-aliasing', '-fno-math-errno', '-fno-tree-vectorize', '-c', 'fiende.c', '-o', 'f.o')
-    run('ld', '-m', 'elf_i386', '-T', 'l.ld', '-e', 'c_ai', 'f.o', '-o', 'f.elf'); run('objcopy', '-O', 'binary', '-R', '.t2', '-R', '.t3', 'f.elf', 'f.bin'); run('objcopy', '-O', 'binary', '-j', '.t3', 'f.elf', 'f3.bin'); run('objcopy', '-O', 'binary', '-j', '.t2', 'f.elf', 'f2.bin')
+    run('ld', '-m', 'elf_i386', '-T', 'l.ld', '-e', 'c_ai', 'f.o', '-o', 'f.elf'); run('objcopy', '-O', 'binary', '-R', '.t2', '-R', '.t3', '-R', '.t4', 'f.elf', 'f.bin'); run('objcopy', '-O', 'binary', '-j', '.t4', 'f.elf', 'f4.bin'); run('objcopy', '-O', 'binary', '-j', '.t3', 'f.elf', 'f3.bin'); run('objcopy', '-O', 'binary', '-j', '.t2', 'f.elf', 'f2.bin')
     sy = {l.split()[2]: int(l.split()[0], 16) for l in run('nm', 'f.elf').splitlines() if len(l.split()) == 3}
-    open(d_ + '/s.c', 'w').write(open(d_ + '/fiende.c').read() + '\nchar dstr_[sizeof(Data)]; char dtre_[__builtin_offsetof(Data,idtreff)]; char dmy_[__builtin_offsetof(Data,my)]; char dvs_[__builtin_offsetof(Data,vs)]; char dniv_[__builtin_offsetof(En,niva)]; char dfi_[__builtin_offsetof(Data,f_init)]; char dsp_[__builtin_offsetof(Data,sp)]; char dfl_[__builtin_offsetof(Data,fl)]; char dmid_[__builtin_offsetof(Data,mid)]; char dvl_[__builtin_offsetof(Data,vl)]; char dkb_[__builtin_offsetof(Data,kb)]; char dnm_[__builtin_offsetof(Data,nmann)]; char dnk_[__builtin_offsetof(Data,nkontr)]; char dzr_[__builtin_offsetof(Data,zref)]; char dmk_[__builtin_offsetof(Data,nmk)]; char dpl_[__builtin_offsetof(Data,plsek)];'); run('gcc', '-m32', '-msse2', '-ffreestanding', '-fno-pic', '-w', '-c', 's.c', '-o', 's.o')
-    for z_ in ('dstr', 'dtre', 'dmy', 'dvs', 'dniv', 'dfi', 'dsp', 'dfl', 'dmid', 'dvl', 'dkb', 'dnm', 'dnk', 'dzr', 'dmk', 'dpl'): sy[z_] = [int(l.split()[1], 16) for l in run('nm', '-S', 's.o').splitlines() if l.endswith(' ' + z_ + '_')][0]
-    sy['_c2'] = open(d_ + '/f2.bin', 'rb').read(); sy['_c3'] = open(d_ + '/f3.bin', 'rb').read(); return open(d_ + '/f.bin', 'rb').read(), sy
-cbin, CS = bygg_c(); c2bin = CS.pop('_c2'); c3bin = CS.pop('_c3')
+    open(d_ + '/s.c', 'w').write(open(d_ + '/fiende.c').read() + '\nchar dstr_[sizeof(Data)]; char dtre_[__builtin_offsetof(Data,idtreff)]; char dmy_[__builtin_offsetof(Data,my)]; char dvs_[__builtin_offsetof(Data,vs)]; char dniv_[__builtin_offsetof(En,niva)]; char dfi_[__builtin_offsetof(Data,f_init)]; char dsp_[__builtin_offsetof(Data,sp)]; char dfl_[__builtin_offsetof(Data,fl)]; char dmid_[__builtin_offsetof(Data,mid)]; char dvl_[__builtin_offsetof(Data,vl)]; char dkb_[__builtin_offsetof(Data,kb)]; char dnm_[__builtin_offsetof(Data,nmann)]; char dnk_[__builtin_offsetof(Data,nkontr)]; char dzr_[__builtin_offsetof(Data,zref)]; char dmk_[__builtin_offsetof(Data,nmk)]; char dpl_[__builtin_offsetof(Data,plsek)]; char dpm_[__builtin_offsetof(Data,pm)];'); run('gcc', '-m32', '-msse2', '-ffreestanding', '-fno-pic', '-w', '-c', 's.c', '-o', 's.o')
+    for z_ in ('dstr', 'dtre', 'dmy', 'dvs', 'dniv', 'dfi', 'dsp', 'dfl', 'dmid', 'dvl', 'dkb', 'dnm', 'dnk', 'dzr', 'dmk', 'dpl', 'dpm'): sy[z_] = [int(l.split()[1], 16) for l in run('nm', '-S', 's.o').splitlines() if l.endswith(' ' + z_ + '_')][0]
+    sy['_c2'] = open(d_ + '/f2.bin', 'rb').read(); sy['_c3'] = open(d_ + '/f3.bin', 'rb').read(); sy['_c4'] = open(d_ + '/f4.bin', 'rb').read(); return open(d_ + '/f.bin', 'rb').read(), sy
+cbin, CS = bygg_c(); c2bin = CS.pop('_c2'); c3bin = CS.pop('_c3'); c4bin = CS.pop('_c4')
 CDATA_E = CDATA + 4 * (4 + NOWN_ + 1 + 8 + 10 + 1) + 64 + 64 + 3 * 48; E_STATE = 4 * 12
 check('C-koden passer', len(cbin) < CSLUTT - CADR, '%d byte' % len(cbin))
 check('C-områdene er ledige (0xf15300-0xf1bd00), og fiendedataene (FD, 0x2f4 byte brukt) slutter før', not any(data[off(CADR):off(CSLUTT)]) and F_AKTR + 4 <= CADR and FD + 0x300 == CADR)
@@ -1299,6 +1299,8 @@ check('C-del 2 (.t2) passer og området var ledig', 0 < len(c2bin) < C2SLUTT - C
 new[off(C2ADR):off(C2ADR) + len(c2bin)] = c2bin
 check('C-del 3 (.t3, HUD) passer og området var ledig', 0 < len(c3bin) < C3SLUTT - C3ADR and not any(data[off(C3ADR):off(C3SLUTT)]), '%d byte' % len(c3bin))
 new[off(C3ADR):off(C3ADR) + len(c3bin)] = c3bin
+check('C-del 4 (.t4, plassering) passer og området var ledig', 0 < len(c4bin) < C4SLUTT - C4ADR and not any(data[off(C4ADR):off(C4SLUTT)]), '%d byte' % len(c4bin))
+new[off(C4ADR):off(C4ADR) + len(c4bin)] = c4bin
 # runde 23: spillerens avstigning (0x52e2c5: call 0x52c7c0) -> avstub
 AVSK = 0x52e2c5
 check('avstigningskallet 0x52e2c5 = call 0x52c7c0', data[off(AVSK)] == 0xe8 and struct.unpack_from('<i', data, off(AVSK) + 1)[0] + AVSK + 5 == 0x52c7c0)
@@ -2660,6 +2662,27 @@ check('plasser (29.12): i en sektor med opphav ulikt 0 lages ingen Shipwright, o
 sl11.mu.mem_write(sek_ + 0x310, struct.pack('<2i', *o310_)); sl11.lager.setdefault(sl11.hero, {})[b'RC_SHIPWRIGHT_1'] = b'1'; sl11.mu.mem_write(sek_ + 0x310, struct.pack('<2i', 0, 0)); sl11.w(CDATA + CS['dpl'], 0); kallv(L0)
 check('plasser (29.12): har helten RC_SHIPWRIGHT_1, lages han ikke igjen', len(sl11.laget) == n_lag)
 sl11.mu.mem_write(sek_ + 0x310, struct.pack('<2i', *o310_))
+# plasseringsmodus (29.12): numpad 0 av/på, 4/6 katalog, 8/2 avstand, 7/1 drei, 9/3 høyde, 5 plasser, desimal angre
+pm_ = lambda i: rdu(sl11.mu, CDATA + CS['dpm'] + 4 * i)   # pm, pmned, pk, pn, pd, ph, pr, pnob
+hx_, hy_ = rdf(sl11.mu, sl11.hero + 0x58), rdf(sl11.mu, sl11.hero + 0x5c); sl11.mu.mem_write(sl11.hero + 0x38, struct.pack('<2f', 1.0, 0.0))
+def pmf(t_=None, dt=200):
+    sl11.tast = dict(t_ or {}); sl11.t += dt; kallv(L0)
+n_lag = len(sl11.laget); n_fj = len(sl11.fjernet)
+pmf({}); check('plassering: av som standard -> ingenting lages', len(sl11.laget) == n_lag and pm_(0) == 0)
+pmf({0x60: 0x8000}); pmf({}); l1_ = sl11.laget[n_lag:]
+check('plassering: numpad 0 slår på; forhåndsvisning PHX_BARREL_01 300 foran helten (retning +0x38/+0x3c), z 0 = bakken, retning 0', pm_(0) == 1 and len(l1_) >= 1 and l1_[-1][1] == b'PHX_BARREL_01' and abs(l1_[-1][2][0] - (hx_ + 300)) < 0.5 and abs(l1_[-1][2][1] - hy_) < 0.5 and l1_[-1][2][2] == 0 and l1_[-1][3] == [0, 1, 0xffffffff, 1], str(l1_))
+o1_ = l1_[-1]; n1_ = len(sl11.laget); pmf({}); check('plassering: uten endring lages den ikke på nytt', len(sl11.laget) == n1_)
+pmf({0x66: 0x8000}); pmf({}); l2_ = sl11.laget[-1]
+check('plassering: numpad 6 -> neste i katalogen (PHX_CRATE_01), den gamle forhåndsvisningen fjernes', l2_[1] == b'PHX_CRATE_01' and len(sl11.fjernet) == n_fj + 1, str((l2_, sl11.fjernet[n_fj:])))
+pmf({0x67: 0x8000}); pmf({0x68: 0x8000}); pmf({}); l3_ = sl11.laget[-1]
+check('plassering: numpad 7 dreier (+4 av 256), numpad 8 skyver 25 lenger unna', l3_[3][0] == 4 and abs(l3_[2][0] - (hx_ + 325)) < 0.5 and pm_(6) == 4 and pm_(4) == 325, str(l3_))
+pv_ = rdu(sl11.mu, CDATA + CS['dpm'] + 4 * 14); n5_ = len(sl11.fjernet); pmf({0x65: 0x8000}); pmf({})
+check('plassering: numpad 5 plasserer: objektet blir stående (ikke fjernet), angrelista får 1, ny forhåndsvisning lages', pm_(7) == 1 and pv_ not in sl11.fjernet[n5_:] and sl11.laget[-1][1] == b'PHX_CRATE_01' and len(sl11.laget) > n1_ + 2, str((pm_(7), hex(pv_))))
+pmf({0x6e: 0x8000}); pmf({})
+check('plassering: desimal angrer siste plassering (objektet fjernes), angrelista tom', pm_(7) == 0 and pv_ in sl11.fjernet, str((pm_(7), hex(pv_), sl11.fjernet[-3:])))
+pmf({0x60: 0x8000}); pv2_ = sl11.fjernet[-1]; nl_ = len(sl11.laget); pmf({}); pmf({})
+check('plassering: numpad 0 igjen slår av, forhåndsvisningen fjernes, ingenting nytt lages', pm_(0) == 0 and len(sl11.laget) == nl_, str(pm_(0)))
+sl11.tast = {}
 check('HUD: kroken 0x80ceeb hopper til hudstub', struct.unpack_from('<i', new, off(0x80ceeb) + 1)[0] + 0x80ceeb + 5 == CS['hudstub'] and new[off(0x80ceeb)] == 0xe9 and new[off(0x80ceeb) + 5] == 0x90)
 check('HUD: 0x80d0b4 (runde 18) er urørt', bytes(new[off(0x80d0b4):off(0x80d0b4) + 6]) == bytes(data[off(0x80d0b4):off(0x80d0b4) + 6]))
 
@@ -2707,7 +2730,7 @@ check('ingen kamp: avstigning som før (0x52c7c0 med helten)', len(sl15.avstig) 
 check('avstigningskallet 0x52e2c5 går til avstub', struct.unpack_from('<i', new, off(0x52e2c5) + 1)[0] + 0x52e2c5 + 5 == CS['avstub'])
 diff = [i for i in range(len(orig)) if orig[i] != new[i]]
 allowed = set(HHDR) | set(range(off(0x525a88) + 1, off(0x525a88) + 5))
-for a, n in (*HSITES, (TSITE, 5), (VSITE, 5), (WSITE, 6), (CODE, len(code)), (ENDF, 6), (HCODE, len(hcode)), (VCODE, len(vcode)), (KCODE, len(kcode)), (KCODE + 0x100, len(kcode2)), (VTSTUB, len(vtcode)), (VTE, 4), (VT2, len(v2code)), (KEEPC, len(kccode)), (VTE2, 4), (K, 4 * len(KV)), (G_TZ, 0), (TCODE, len(tcode)), (K_VEGG, 4), (FCODE, len(fcode)), (FD, 0x300), (CADR, len(cbin)), (C2ADR, len(c2bin)), (C3ADR, len(c3bin)), (HUDK, 6), (LOSK, 5), (AVSK, 5), (VENDK, 8), (TALEK, 6), (G_LADE, 4), (TAB, 4 * len(TABV)), (TRH, 0), (S_TRLOG, 0), (V, 0), (SL_M, 0)): allowed |= set(range(off(a), off(a) + n))
+for a, n in (*HSITES, (TSITE, 5), (VSITE, 5), (WSITE, 6), (CODE, len(code)), (ENDF, 6), (HCODE, len(hcode)), (VCODE, len(vcode)), (KCODE, len(kcode)), (KCODE + 0x100, len(kcode2)), (VTSTUB, len(vtcode)), (VTE, 4), (VT2, len(v2code)), (KEEPC, len(kccode)), (VTE2, 4), (K, 4 * len(KV)), (G_TZ, 0), (TCODE, len(tcode)), (K_VEGG, 4), (FCODE, len(fcode)), (FD, 0x300), (CADR, len(cbin)), (C2ADR, len(c2bin)), (C3ADR, len(c3bin)), (C4ADR, len(c4bin)), (HUDK, 6), (LOSK, 5), (AVSK, 5), (VENDK, 8), (TALEK, 6), (G_LADE, 4), (TAB, 4 * len(TABV)), (TRH, 0), (S_TRLOG, 0), (V, 0), (SL_M, 0)): allowed |= set(range(off(a), off(a) + n))
 for a, b in STRS.items(): allowed |= set(range(off(a), off(a) + len(b)))
 # vendor steg 1: Create RC_SHIP_VENDOR gir butikk med kanonkuler og mannskap; andre objekter røres ikke
 def create16(q, navn):
