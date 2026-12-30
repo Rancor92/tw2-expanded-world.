@@ -161,6 +161,8 @@ for kn, liste in FIENDER:
                 over[18] = ('R', 'WP_SABER_%d' % next(t for t in (15, 25, 35, 45, 50) if L <= t or t == 50)); over[20] = ('R', None)
             objs.append(hent(mal_, '%s_L%02d' % (ny_, L), over))
         poster.append([ny_, navn_, forh(mal_), 'L'])
+    if kn == 'Enemies: Pirates':   # plass2 (Rancor 31.12 00.17): muskettpiratene (ZZ_RCPirat_1.wd) med; faste nivåer, fordi exe-en kjenner dem på klassenavnet
+        poster += [['RC_PIRAT_MUSKETT_01', 'Pirate (musket, level 8)', forh('BANDIT_BOW')], ['RC_PIRAT_MUSKETT_02', 'Pirate (musket, level 40)', forh('BANDIT_BOW')]]
     kat[kn] = poster
 for k, l in EKSTRA:
     kat[k] = [[c, NAVN.get(c, c.replace('PHX_', '').replace('TRAP_HOLD_', 'Hold trap ').replace('TRAP_BOMB_', 'Bomb trap ').replace('TRAP_', 'Trap ').replace('_', ' ').capitalize()), forh(c)] for c in l]

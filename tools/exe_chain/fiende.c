@@ -800,7 +800,7 @@ T5 static void syordre(char *u,int typ){ int i,fri=-1;
    runde som stedfortrederen fjernes (spillet fjerner kollisjonen først senere, så den ekte landet oppå). Ventende plassering i PV[]. */
 static char PVK[40] __attribute__((section(".t5w"))); static float PVF[4] __attribute__((section(".t5w"))); static int PVI[3] __attribute__((section(".t5w")));
 T5 static void plvent_sett(const char *kl,float x,float y,float z,int r){ int i; for(i=0;i<39&&kl[i];i++) PVK[i]=kl[i]; PVK[i]=0; PVF[0]=x; PVF[1]=y; PVF[2]=z; PVI[0]=r; PVI[1]=(int)now(); PVI[2]=1; }
-T5 static void plvent(char *s){ char *o; if(!PVI[2]||now()==(u32)PVI[1]) return; PVI[2]=0; if(!s) return;
+T5 static void plvent(char *s){ char *o; if(!PVI[2]||now()-(u32)PVI[1]<400u) return;   /* plass2: 0,4 s, så stedfortrederens kollisjon er borte (én runde var for kort for personer) */ PVI[2]=0; if(!s) return;
     o=((char*(TC*)(char*,const char*,float,float,float,int,int,int,int))LAG)(s,PVK,PVF[0],PVF[1],PVF[2],PVI[0],1,-1,1); if(!o) return;
     I(o,4)++; plaslogg(1,o,PVK,PVF[0],PVF[1],0);
     if(D->pnob==8){ int i; rel(D->pob[0]); for(i=0;i<7;i++) D->pob[i]=D->pob[i+1]; D->pnob=7; }
@@ -876,6 +876,7 @@ T4 static void pmodus(void){ char *h=hero(),*s=h?P(h,0x24):0,kl[64],*o; float x,
     if(D->pv&&!(I(D->pv,8)&1)){ D->pv=0; }   /* borte av seg selv (drept, fjernet av spillet): glemmes uten å røres */
     dx=x-D->pvx; dy=y-D->pvy; if(dx<0) dx=-dx; if(dy<0) dy=-dy;
     if(D->pv&&dx<(D->pvu?30:3)&&dy<(D->pvu?30:3)&&D->pvk==D->pc*100+D->pk&&D->pvh==D->ph&&D->pvr==D->pr) return;
+    if(PVI[2]) return;   /* plass2: ingen ny forhåndsvisning før den ekte er laget */
     if(now()-D->pvt<(D->pvu?1000u:250u)) return;   /* høyst 4 nye forhåndsvisninger i sekundet */
     if(D->pv){ pvbort(); D->pvt=now()-(D->pvu?1000u:250u); return; }   /* plass1 (Rancor 22.54): lag den nye først når den gamle er borte, ellers lander den oppå den gamles kollisjon */
     D->pvt=now(); D->pvk=D->pc*100+D->pk; D->pvh=D->ph; D->pvr=D->pr; D->pvx=x; D->pvy=y;

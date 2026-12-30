@@ -304,3 +304,9 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - SuspendUnit (0x8aea20 -> 0x512270) tømmer gangruten via hjerne vt+0x20(1) -> [[hjerne+0x78]+0x10] -> 0x8d64f0, men fjerner også enheten fra sektoren (0x58f3a0), så den brukes ikke direkte.
 - lenke3 kaller 0x8d64f0 på ruten hver runde for lenkede personer (med pekersjekker). exe sha 73ecea21…, 319/319 PASS.
 - Angre: RCMusket_backup\lenke3_inst\angre_lenke3.bat (gir lenke2).
+
+## plass4 (personer/fiender i lufta, muskettpirater i katalogen) — installert sammen med lenke3
+- Personer/fiender med stedfortreder landet oppå stedfortrederens kollisjon: den ekte ble laget én runde etter. Nå venter plvent 0,4 s, og ingen ny forhåndsvisning lages mens en ekte venter. Ny test: 0,2 s etter numpad 5 er ingenting laget.
+- Enemies: Pirates har nå RC_PIRAT_MUSKETT_01 (nivå 8) og _02 (nivå 40), faste nivåer fordi exe-en kjenner dem på klassenavnet. Bare skip.ini endret (wd-innholdet likt).
+- Navnene plass2/plass3 var brukt før (RCMusket_backup); denne runden heter plass4. En ekstra fil skip_for_plass2.ini havnet i gamle plass2_inst (harmløs).
+- exe sha d236b2a9…, 320/320 PASS. Angre: RCMusket_backup\plass4_inst\angre_plass4.bat (gir lenke2-exe og forrige skip.ini).
