@@ -185,3 +185,9 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - Numpad - i plasseringsmodus fjerner valgt objekt med spillets egne deler av ec.RemoveObject: 0x4f16d0() ([0xddbf34] eller markørens mål [0xddbf90]) og 0x8ae730(objekt). Aldri helten, ditt skip eller forhåndsvisningen. Logg i plassering.bin type 3 med posisjon.
 - Bare ting spillet lar deg sikte på (personer, kister, gjenstander, trolig fysikk-props). Statiske bygninger og murer kan ikke siktes på; det krever sektorens objektliste (ikke kartlagt).
 - Exe 29928d14…, 308/308. Angre: RCMusket_backup\fjern1_inst\angre_fjern1.bat.
+
+## Bakeverktøy (30.12, bake1)
+- ExpandedWorld_BakeIn.exe i spillmappa (tools/bake/bake_in.c, bygget med i686-w64-mingw32-gcc -static). Leser RCMusket\plassering.bin, tar bort angrede (type 2) og fjernede (type 3) plasseringer (samme objektpeker) og det som allerede står i [fast] (samme klasse innen 2 enheter), viser lista med visningsnavn og spør (Enter = alle, numre = hopp over, Q = avbryt). Legger til [fast]-linjer «B<ååmmddttmm><nr>,KLASSE,x,y,høyde,retning,opphavx,opphavy», kopierer skip.ini og flytter plassering.bin til RCMusket_backup\bakt\. Sletter ingenting.
+- Exe: [fast] z er nå høyde over bakken (0 = bakken; ellers terrenghøyde + z), som 9/3 i plasseringsmodusen. Exe d88c3382…, 308/308.
+- Testet på kopi av skip.ini og plassering.bin (14 poster: 2 angret/flyttet, 3 allerede i [fast], 9 foreslått).
+- Angre: RCMusket_backup\bake1_inst\angre_bake1.bat.

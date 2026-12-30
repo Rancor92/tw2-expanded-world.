@@ -765,7 +765,9 @@ T4 static void plfast(void){ char *h=hero(),*s=h?P(h,0x24):0,b[96],sek[8],n[4],i
         if(I(s,0x310)!=ox||I(s,0x314)!=oy) continue;
         i=leggtil(at,0,PF1); leggtil(at,i,id);
         if(hent(h,at,t)) continue;
-        o=((char*(TC*)(char*,const char*,float,float,float,int,int,int,int))LAG)(s,kl,(float)x,(float)y,(float)z,r&255,1,-1,1);
+        { float zz=0;   /* 30.12 (bakeverktøyet): z er høyde over bakken (0 = bakken, som plasseringsmodusens 9/3), ikke absolutt */
+          if(z&&x>=1&&y>=1&&x<F(s,0x25c)-1&&y<F(s,0x260)-1) zz=(float)((long double(TC*)(char*,int,int))TERRH)(s,x,y)+z;
+          o=((char*(TC*)(char*,const char*,float,float,float,int,int,int,int))LAG)(s,kl,(float)x,(float)y,zz,r&255,1,-1,1); }
         flogg(32,o?1:0,(float)x,(float)y,(float)k);
         if(!o) continue;
         c_vend(o);
