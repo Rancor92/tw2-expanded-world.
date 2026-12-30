@@ -64,9 +64,12 @@ def forh(kl, mid=None, modell=None):
     if m.upper() not in pvs:
         n = 'PV_%d' % (len(pvs) + 1); pvs[m.upper()] = n; objs.append(hent('MID_S_NOCLIP', n, {2: ('S', m)}))
     return pvs[m.upper()]
-EKSTRA = [('Barrels and crates', ['PHX_BARREL_01', 'PHX_BARREL_02', 'PHX_CRATE_01', 'PHX_CRATE_02', 'PHX_CRATE_03', 'PHX_BUCKET_01', 'PHX_BUCKET_02', 'PHX_BUCKET_03', 'PHX_PAIL_01']),
-          ('Tools and small things', ['PHX_LADDER_01', 'PHX_WHEEL_01', 'PHX_RAKE', 'PHX_PITCHFORK', 'PHX_BOOKS', 'PHX_CHAIN', 'PHX_HOOK', 'PHX_UG_LAMP', 'PHX_BOW_TARGET', 'PHX_COVER_01']),
-          ('Fences and obstacles', ['PHX_ROADBLOCK', 'PHX_6_FENCE_GATE', 'PHX_BAR_01', 'PHX_BAR_02', 'PHX_BAR_03', 'PHX_RAFT_01', 'PHX_RAFT_02']),
+# kat2 (Rancor 30.12 22.54: «egne kategorier for lights og physic objects, traps»): alle fysikk-props (PHX_, uten opplærings-, effekt-,
+# skred- og svømmevarianter) i én kategori; feller (TRAP_*, spillets egne) i én.
+FYS = sorted({o['name'] for o in base['objs'] + dlc['objs'] if o['name'].startswith('PHX_') and o['nf'] in (9, 26, 33, 36)
+              and not re.search(r'_TUT|_FX|AVALANCHE|SWIMITEMS|WATERPLANTS|_DLC$', o['name'])}, key=lambda n: (n.replace('PHX_', ''), n))
+FELLER = [n for n in ['TRAP_%02d' % i for i in range(1, 11)] + ['TRAP_HOLD_%02d' % i for i in range(1, 11)] + ['TRAP_BOMB_%02d' % i for i in range(1, 11)] + ['TRAP_SPELL'] if n in finnes]
+EKSTRA = [('Physics objects', FYS[:90]), ('Traps', FELLER),
           ('People and traders', ['RC_SHIP_VENDOR', 'RC_GUN_DEALER', 'SHOPKEEPER_01', 'SHOPKEEPER_02', 'SHOPKEEPER_03', 'SHOPKEEPER_04', 'SHOPKEEPER_05', 'SHOPKEEPER_06', 'SHOPKEEPER_07', 'CITIZEN_10_1', 'CITIZEN_F_10'])]
 # 30.12 (Rancor: «vanlige butikktypene ... og en ny type som er firearm dealer»): butikkeierne får spillets butikktyper (navn ut fra pristypene i
 # SP_-postene), og RC_GUN_DEALER (klon av NPC_TRADER_01 med RC-sjømannen) får ny butikktype 51 med skytevåpen (pristype 93) og kuler (94).
@@ -111,8 +114,32 @@ for k in REKKE:
 kat = collections.OrderedDict([('Empty chests', tomme)] + list(kat.items()))
 NAVN = {'RC_SHIP_VENDOR': 'Shipwright', 'RC_GUN_DEALER': 'Firearm dealer', 'CITIZEN_10_1': 'Citizen', 'CITIZEN_F_10': 'Citizen woman'}
 NAVN.update({k: 'Shopkeeper (%s)' % n for k, _, n in BUTIKK})
+# kat2: lys og ild = partikkelobjekter (.prt) som utviklerkatalogen legger under MID=MID_FIRE / MID_TORCH (bål, fakler, lamper); klon av MID-klassen
+# med felt 2 = partikkelen. Pluss fysikklampen fra gruvene.
+import editordef
+lys = []; mid_ = 'MID_S'
+for f in editordef.FILER:
+    pth = editordef.kilde(f)
+    if not os.path.exists(pth): continue
+    for lin in open(pth, encoding='latin1').read().splitlines():
+        t_ = lin.split('//')[0].strip(); m_ = re.match(r'MID\s*=\s*(\S+)', t_)
+        if m_: mid_ = m_.group(1).upper(); continue
+        if t_.startswith('group'): mid_ = 'MID_S'; continue
+        m_ = re.match(r'(\S+?\.prt)(\s+"([^"]*)")?\s*$', t_, re.I)
+        if m_ and mid_ in ('MID_FIRE', 'MID_TORCH'):
+            for v_ in editordef.utvid(m_.group(1)):
+                pr_ = v_.replace('/', '\\'); key = pr_.upper()
+                if key in brukt or re.search(r'TELE|GOD_RAYS|PENTAGRAM|SMOKE|FOG|DUST|DICE|TEST|FORTRESS|MAP_EFFECT|WALL2|ZJAWA|MOTHS', key) or re.search(r'(?i)test|forteca', m_.group(3) or ''): continue
+                kl = 'PL_' + re.sub(r'[^A-Z0-9_]', '_', ntpath.splitext(ntpath.basename(key))[0])[:28]
+                while kl in finnes or kl in brukt.values(): kl += '_B'
+                brukt[key] = kl; objs.append(hent(mid_, kl, {2: ('S', pr_)}))
+                nv_ = (m_.group(3) or ntpath.splitext(ntpath.basename(pr_))[0]).replace('_', ' ').strip(); nv_ = re.sub(r'(?i)^fire n(\d)', r'Small fire \1', nv_); nv_ = re.sub(r'(?i)^mm fire n(\d)', r'Small fire bowl \1', nv_)
+                nv_ = re.sub(r'([A-Za-z])(\d)', r'\1 \2', nv_).replace('Dun Lamp', 'Dungeon lamp').replace('blacksmith', 'Forge fire').replace('Blacksmith', 'Forge fire').replace('Fire mms', 'Fire bowl').replace('MM Fire', 'Fire bowl').replace('varn', '').title().strip()
+                lys.append([kl, nv_[:40], None])
+lys.append(['PHX_UG_LAMP', 'Mine lamp (physics)', forh('PHX_UG_LAMP')])
+kat['Lights and fire'] = lys[:90]
 for k, l in EKSTRA:
-    kat[k] = [[c, NAVN.get(c, c.replace('PHX_', '').replace('_', ' ').capitalize()), forh(c)] for c in l]
+    kat[k] = [[c, NAVN.get(c, c.replace('PHX_', '').replace('TRAP_HOLD_', 'Hold trap ').replace('TRAP_BOMB_', 'Bomb trap ').replace('TRAP_', 'Trap ').replace('_', ' ').capitalize()), forh(c)] for c in l]
 lok = {q['name']: i for i, q in enumerate(objs)}; hale = []; pool = bytearray(b'\0')
 def s_(x):
     if x is None: return -1

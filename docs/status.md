@@ -267,3 +267,10 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - Fiks: når forhåndsvisningen må byttes, fjernes den gamle og den nye lages runden etter (pvt bakdatert, så ingen ekstra ventetid).
   Stedfortreder -> ekte: stedfortrederen fjernes, den ekte lages runden etter (plvent i .t5, PVK/PVF/PVI i .t5w; nullstilles ved lasting).
 - Testmiljøet kjører to runder per tastetrykk. 318/318, sha 13c81bcf…. Installert. Angre: RCMusket_backup\work1_inst\angre_work1.bat (bake2-exe).
+
+## kat2 (30.12): kategorier for lys, fysikk og feller
+- make_katalog.py: «Lights and fire» (54: partikler under MID=MID_FIRE/MID_TORCH i EditorDef*, PL_-kloner med felt 2 = .prt, uten test/røyk/tåke/
+  teleport; + PHX_UG_LAMP), «Physics objects» (47: alle PHX_ uten _TUT/_FX/skred/svømme), «Traps» (31: TRAP_01-10, TRAP_HOLD_01-10,
+  TRAP_BOMB_01-10, TRAP_SPELL; spillets egne, type 0x90412 – uprøvd om de blir aktive feller). De tre gamle fysikk-kategoriene er slått sammen.
+- 59 kategorier, 2394 poster. Installert ZZ_Placement_1.wd + skip.ini (katalogseksjonene byttet, [fast]/[fjern]/[shipwright] beholdt);
+  backup og angre_kat2.bat i RCMusket_backup\kat2_inst.
