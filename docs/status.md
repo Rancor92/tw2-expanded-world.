@@ -203,3 +203,15 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - 0x4f16d0: [0xddbf34] brukes hvis flagg 4 og fiendesjekk (0x4f11c0); ellers [0xddbf90] hvis [0xddbf34] er 0 eller [0xddbf90] har flagg 4.
 - Test: 310/310 PASS, sha cb97ec5c…. Installert; backup og angre_fjern2.bat i RCMusket_backup\fjern2_inst.
 - Plan etter loggen: fjernemodus med markør (forhåndsvisningen som sikte), nærmeste objekt med navn på skjermen, Numpad - fjerner.
+
+## fjern3 (30.12): fjernemodus med sikte
+- fjern2-loggen: skipsbyggeren ble fjernet når interaksjonsikonet var oppe ([0xddbf90]); brygga (Pier 2) ga aldri mål. Rutenettet på sektor+0x1f0
+  (det ec.CountUnitsInArea bruker) har bare enheter (75 i sektoren, vt 0xc9106c/0xc9632c). [0xdd4ad4] = gjeldende sektor.
+- Hovedrutenettet (0x57cc10, via 0x6240c0 flytt / vt+0xc0 velger liste): bredde +0x1d0, høyde +0x1d4 (32x32), ruter +0x1d8 à 20 byte, 160 enheter.
+  Liste 0 statiske (vt 0xca4224 MID-props, vt+0xc0=0): start rute+8, neste obj+0x1c. Liste 1 løse (enheter, kister 0xc95b24, boder 0xc98484): start +4, neste +0x18.
+  Klassetabell: [0xd71100] + id*0x13 (0x425790); navn->id via hash 0xd71110 (0x4cb690).
+- Numpad - i plasseringsmodus = fjernemodus: forhåndsvisningen bort, siktepunktet (avstand 8/2) velger nærmeste objekt (flagg [o+8]&2) innen 6 m i 3x3 ruter;
+  tekst «Remove: object|person <id> (x.x m) | numpad - = remove, 5 = back». Numpad - igjen fjerner (0x8ae730; egne plasseringer via ringen), logg type 3.
+  Numpad 5 = tilbake. Aldri helten, skipet, forhåndsvisningen. Koden i .t5 (odump-diagnosen fjernet). Tilstand FJ[6] i .t5w.
+- Test 314/314 PASS, sha 8d2bb4a1…. Installert; backup og angre_fjern3.bat i RCMusket_backup\fjern3_inst.
+- Ukjent: om fjerning av objekter som er bakt inn i kartet blir lagret i save.

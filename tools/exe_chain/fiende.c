@@ -678,34 +678,6 @@ T4 static void plaslogg(int type,char *o,const char *kl,float x,float y,float z)
     cf=k32(PM5); wr=k32(PM6); ch=k32(PM7); if(!cf||!wr||!ch) return;
     f=((int(SC*)(const char*,u32,u32,int,u32,u32,int))cf)(PM1,4,1,0,4,0x80,0); if(f==-1) return;
     ((int(SC*)(int,void*,u32,u32*,int))wr)(f,&r,sizeof(r),&n,0); ((int(SC*)(int))ch)(f); }
-/* fjern2 (Rancor 30.12 16.12: fjerning av skipsbyggeren virket ikke, plassering.bin fikk ingen post): diagnose. Numpad - i plasseringsmodus
-   skriver RCMusket\objdump.bin: hode (helt, sektor, [0xddbf34], [0xddbf90], 0x4f16d0()), 0x400 byte av sektoren og rutenettet, og objektene i
-   spillets eget rutenett (det ec.CountUnitsInArea / 0x58aea0 går gjennom: bredde +0x1f0, ruter +0x1f8 à 20 byte, liste på +4, neste på
-   objekt+0xe8, rute 160 enheter): de 20 første og alle innen 40 m fra siktepunktet, høyst 400. Bare lesing, hver peker sjekkes med IsBadReadPtr. */
-static const char OD0[] T5D="RCMusket\\objdump.bin"; static const char OD1[] T5D="IsBadReadPtr";
-typedef struct { u32 m; int tag,cx,cy; char *o,*nx; int w[28]; } Odo;
-T5 static int okp(int ib,void *p,int n){ return p&&!((int(SC*)(void*,u32))ib)(p,n); }
-T5 static void odw(int f,int wr,void *b,int n){ u32 k=0; ((int(SC*)(int,void*,u32,u32*,int))wr)(f,b,n,&k,0); }
-T5 static void odrec(int f,int wr,int ib,int tag,int cx,int cy,char *o){ Odo r; int i; r.m=0x314f444f; r.tag=tag; r.cx=cx; r.cy=cy; r.o=o; r.nx=0;
-    for(i=0;i<28;i++) r.w[i]=0; if(okp(ib,o,0xf0)){ r.nx=P(o,0xe8); for(i=0;i<28;i++) r.w[i]=((int*)o)[i]; } odw(f,wr,&r,sizeof(r)); }
-T5 static void odraw(int f,int wr,int ib,int tag,char *p){ odrec(f,wr,ib,tag,0,0,p); if(okp(ib,p,0x400)) odw(f,wr,p,0x400); }
-T5 static int odgrid(int f,int wr,int ib,int tag,char *g,float ax,float ay,int left){ int W,X,Y,cx,cy,k,n=0; char *c,*o; float dx,dy;
-    if(!okp(ib,g,0x250)) return left; W=I(g,0x1f0); X=I(g,0x244); Y=I(g,0x248);
-    odrec(f,wr,ib,tag,X,Y,g); if(W<=0||W>2048||X<=0||X>2048||Y<=0||Y>2048||X*Y>262144) return left;
-    for(cy=0;cy<Y;cy++) for(cx=0;cx<X;cx++){ c=P(g,0x1f8)+(cy*W+cx)*20; if(!okp(ib,c,20)) continue;
-        for(o=P(c,4),k=0;o&&k<500&&okp(ib,o,0xf0);o=P(o,0xe8),k++){ n++; dx=F(o,0x58)-ax; dy=F(o,0x5c)-ay;
-            if(left>0&&(n<=20||dx*dx+dy*dy<400.0f*400.0f)){ odrec(f,wr,ib,tag+1,cx,cy,o); left--; } } }
-    odrec(f,wr,ib,tag+2,n,left,g); return left; }
-T5 static void odump(char *m){ char *h=hero(),*s=h?P(h,0x24):0,*wd,*l0=0,*g2=0; int cf=k32(PM5),wr=k32(PM6),ch=k32(PM7),ib=k32(OD1),f,left=400; float ax,ay; Odo r;
-    if(!cf||!wr||!ch||!ib||!s) return; f=((int(SC*)(const char*,u32,u32,int,u32,u32,int))cf)(OD0,4,1,0,4,0x80,0); if(f==-1) return;
-    ax=F(h,0x58)+F(h,0x38)*D->pd; ay=F(h,0x5c)+F(h,0x3c)*D->pd; wd=*(char**)0xdd4ad4;
-    if(okp(ib,wd,0x490)&&I(wd,0x48c)>0&&okp(ib,P(wd,0x488),4)){ l0=*(char**)P(wd,0x488); if(okp(ib,l0,0x74)) g2=P(l0,0x70); }
-    r.m=0x484f444f; r.tag=0; r.cx=0; r.cy=0; r.o=h; r.nx=s; { int i; for(i=0;i<28;i++) r.w[i]=0; }
-    r.w[0]=(int)P(s,0x70); r.w[1]=(int)wd; r.w[2]=(int)l0; r.w[3]=(int)g2; r.w[4]=G(0xddbf34); r.w[5]=G(0xddbf90); r.w[6]=(int)m; r.w[7]=D->pm;
-    r.w[8]=*(int*)&ax; r.w[9]=*(int*)&ay; r.w[10]=I(h,0x58); r.w[11]=I(h,0x5c); r.w[12]=I(h,0x60); r.w[13]=I(s,0x310); r.w[14]=I(s,0x314); r.w[15]=I(s,0x25c); r.w[16]=I(s,0x260); r.w[17]=(int)D->my.boat; r.w[18]=(int)D->pv; r.w[19]=now();
-    odw(f,wr,&r,sizeof(r)); odraw(f,wr,ib,1,s); odraw(f,wr,ib,2,P(s,0x70)); if(m) odraw(f,wr,ib,3,m); odraw(f,wr,ib,4,(char*)G(0xddbf34));
-    left=odgrid(f,wr,ib,10,P(s,0x70),ax,ay,left); if(g2&&g2!=P(s,0x70)) left=odgrid(f,wr,ib,20,g2,ax,ay,left);
-    ((int(SC*)(int))ch)(f); }
 /* plass2 krasjet (Rancor 22.16, etter mange forhåndsvisninger av RC_SHIP_VENDOR): objekter som fjernes slippes ikke med en gang, men ligger i en
    ring på 8 og slippes først når plassen brukes igjen (sekunder senere), så spillet rekker å slutte å bruke dem (modell som lastes, markør, AI). */
 /* katalog1 krasjet (Rancor 23.22: «etter en stund bytta mellom ulike npc's»): et objekt i ringen slippes bare hvis det har ligget der i minst
@@ -720,6 +692,47 @@ T4 static int tast(int vk,int bit,int rep){ int ned=(((short(SC*)(int))G(GAKS))(
     if(ned) D->pmned|=1<<bit; else D->pmned&=~(1<<bit);
     if(!ned) return 0; if(!var){ D->prt=T+350; return 1; }
     if(rep&&(int)(T-D->prt)>=0){ D->prt=T+70; return 1; } return 0; }
+/* fjern3 (Rancor 30.12 16.13: «se siktekors i placemode og fjerne ting med å sikte på de og trykke - på numpad»). Fjern2-loggen viste at
+   0x4f16d0/[0xddbf90] bare gir ting med interaksjonsikon, og at rutenettet på sektor+0x1f0 bare har enheter. Alle objekter ligger i sektorens
+   hovedrutenett (0x57cc10): bredde +0x1d0, høyde +0x1d4, ruter +0x1d8 à 20 byte, 160 enheter per rute. Liste 1 (løse: enheter, kister, boder;
+   vt+0xc0 = 1): start rute+4, neste objekt+0x18. Liste 0 (statiske: hus, brygger, props; vt+0xc0 = 0): start rute+8, neste objekt+0x1c.
+   Numpad - i plasseringsmodus slår på fjernemodus: forhåndsvisningen tas bort, og siktepunktet (samme sted som forhåndsvisningen, 8/2 = avstand)
+   velger nærmeste objekt innen 6 m; navnet (klasse-id) og avstanden vises. Numpad - igjen fjerner det (0x8ae730, som RemoveObject; våre egne
+   siste plasseringer via ringen). Numpad 5 går tilbake til plassering. Aldri helten, ditt skip eller forhåndsvisningen. Logg: type 3. */
+static const char FJ0[] T5D="Remove: "; static const char FJ1[] T5D="Remove: nothing within 6 m (aim with 8/2, 5 = back)"; static const char FJ2[] T5D=" m) | numpad - = remove, 5 = back";
+static const char FJ3[] T5D="object "; static const char FJ4[] T5D="person "; static const char FJ5[] T5D="Removed object "; static const char FJ6[] T5D="IsBadReadPtr";
+static int FJ[6] __attribute__((section(".t5w")))={0,0,-1,0,0,0};   /* på, mål, sist viste mål, sist viste avstand, IsBadReadPtr, «Removed» vises til */
+T5 static int fjok(char *p,int n){ if(!FJ[4]) FJ[4]=k32(FJ6); return p&&FJ[4]&&!((int(SC*)(void*,u32))FJ[4])(p,n); }
+T5 static int fjtall(char *b,int i,u32 v){ char t[12]; int n=0; do { t[n++]='0'+v%10; v/=10; } while(v&&n<11); while(n) b[i++]=t[--n]; b[i]=0; return i; }
+T5 static char *fjfinn(char *h,char *s,float ax,float ay,float *db,int *lst){ char *best=0,*o; int W,H,cx,cy,x,y,l,k; float d,dx,dy; *db=60.0f*60.0f;
+    if(!fjok(s,0x264)) return 0; W=I(s,0x1d0); H=I(s,0x1d4); if(W<=0||H<=0||W>256||H>256||!fjok(P(s,0x1d8),W*H*20)) return 0;
+    cx=(int)(ax/160.0f); cy=(int)(ay/160.0f);
+    for(y=cy-1;y<=cy+1;y++) for(x=cx-1;x<=cx+1;x++){ char *c; if(x<0||y<0||x>=W||y>=H) continue; c=P(s,0x1d8)+(y*W+x)*20;
+        for(l=0;l<2;l++) for(o=P(c,l?4:8),k=0;o&&k<2000&&fjok(o,0x64);o=P(o,l?0x18:0x1c),k++){
+            if(o==h||o==D->my.boat||o==D->pv||!(I(o,8)&2)) continue;
+            dx=F(o,0x58)-ax; dy=F(o,0x5c)-ay; d=dx*dx+dy*dy; if(d<*db){ *db=d; best=o; *lst=l; } } }
+    return best; }
+T5 static void fjvis(char *o,float db,int l,int alltid){ char t[128]; int i,dm=0; float r=db,g;
+    if(o){ int n; g=r>1?r/2:1; for(n=0;n<20;n++) g=(g+r/g)/2; dm=(int)(g+0.5f); }   /* avstand i enheter (1 enhet = 10 cm = 1 dm) */
+    if(!alltid&&o==(char*)FJ[2]&&(dm-FJ[3])*(dm-FJ[3])<4) return;
+    FJ[2]=(int)o; FJ[3]=dm; if(!o){ ((void(*)(const char*))0x47a170)(FJ1); return; }
+    i=leggtil(t,0,FJ0); i=leggtil(t,i,(l&&I(o,0)==0xc9106c)?FJ4:FJ3); i=fjtall(t,i,(u32)I(o,0xc));
+    t[i++]=' '; t[i++]='('; i=fjtall(t,i,(u32)(dm/10)); t[i++]='.'; t[i++]='0'+dm%10; t[i]=0; i=leggtil(t,i,FJ2);
+    ((void(*)(const char*))0x47a170)(t); }
+/* Kalles fra pmodus hver ramme når plasseringsmodus er på: tast = numpad - ble trykket nå. Returnerer 1 når fjernemodus er på (pmodus hopper da over
+   forhåndsvisningen). */
+T5 static int fjmodus(char *h,int tast){ char *s=h?P(h,0x24):0,*o; float ax,ay,db; int l=0,i,j;
+    if(!h||!s){ FJ[0]=0; return 0; }
+    if(FJ[0]&&(((short(SC*)(int))G(GAKS))(0x65)&0x8000)){ FJ[0]=0; FJ[1]=0; FJ[2]=-1; vis(PM17,1); return 0; }   /* numpad 5: tilbake til plassering */
+    if(!FJ[0]&&!tast) return 0;
+    if(!FJ[0]){ FJ[0]=1; FJ[1]=0; FJ[2]=-1; pvbort(); pmlyd(PM10); tast=0; }
+    ax=F(h,0x58)+F(h,0x38)*D->pd; ay=F(h,0x5c)+F(h,0x3c)*D->pd; o=fjfinn(h,s,ax,ay,&db,&l);
+    if(tast&&FJ[1]&&o==(char*)FJ[1]){ plaslogg(3,o,PM21,F(o,0x58),F(o,0x5c),F(o,0x60));
+        for(i=0;i<D->pnob;i++) if(D->pob[i]==o) break;
+        if(i<D->pnob){ for(j=i;j<D->pnob-1;j++) D->pob[j]=D->pob[j+1]; D->pob[--D->pnob]=0; grav(o); }
+        else ((void(SC*)(char*))0x8ae730)(o);
+        pmlyd(PM4); { char t[64]; int k=leggtil(t,0,FJ5); fjtall(t,k,(u32)I(o,0xc)); ((void(*)(const char*))0x47a170)(t); } FJ[1]=0; FJ[2]=-1; FJ[5]=(int)(now()+1500); return 1; }
+    FJ[1]=(int)o; if(tast||(int)(now()-(u32)FJ[5])>=0) fjvis(o,db,l,tast); return 1; }
 T4 static void pmodus(void){ char *h=hero(),*s=h?P(h,0x24):0,kl[64],*o; float x,y,z,dx,dy;
     /* fast1 (Rancor 23.39: modusen var på da han lagret, og ved lasting ble det plassert tilfeldige ting): ny helt = spill lastet. Modusen slås av,
        og alle pekere til objekter fra forrige verden glemmes uten å røres (de finnes ikke lenger). */
@@ -727,7 +740,7 @@ T4 static void pmodus(void){ char *h=hero(),*s=h?P(h,0x24):0,kl[64],*o; float x,
     /* Meny/pause (HUD-en ikke tegnet i over 3 s, samme helt): forhåndsvisningen fjernes og modusen slås av, så den ikke havner i neste lagring. */
     if(D->pm&&D->ptid&&now()-D->ptid>3000){ pvbort(); D->pm=0; }
     D->ptid=now();
-    if(tast(0x60,0,0)){ D->pm=!D->pm;
+    if(tast(0x60,0,0)){ D->pm=!D->pm; FJ[0]=0; FJ[1]=0;
         if(D->pm){ int g=k32(PM8); D->pnc=ini(g,PM0,PM16,1); if(D->pnc<1) D->pnc=1; if(D->pnc>99) D->pnc=99; if(D->pc<1||D->pc>D->pnc) D->pc=1; velgkat(D->pc,1); if(!D->pd) D->pd=30; pmlyd(PM10); vis(PM17,1); }
         else { pvbort(); pmlyd(PM4); vis(PM18,0); } }
     if(!D->pm) return;
@@ -742,18 +755,8 @@ T4 static void pmodus(void){ char *h=hero(),*s=h?P(h,0x24):0,kl[64],*o; float x,
     if(tast(0x69,7,1)) D->ph+=2;
     if(tast(0x63,8,1)) D->ph-=2;
     if(tast(0x6e,9,0)&&D->pnob>0){ o=D->pob[--D->pnob]; D->pob[D->pnob]=0; katalog(D->pk,kl); plaslogg(2,o,kl,0,0,0); grav(o); pmlyd(PM4); vis(PM20,0); }
-    /* Fjerneverktøy (Rancor 01.20: «lag fjerneverktøy»): numpad - fjerner det du sikter på, med spillets egne ec.RemoveObject-deler:
-       0x4f16d0() = valgt objekt ([0xddbf34] eller markørens mål [0xddbf90]) og 0x8ae730(objekt) (stdcall: [o+8] & 2, så o->vt+0x90(0,0)).
-       Aldri helten, ditt skip eller forhåndsvisningen. Ting spillet ikke lar deg sikte på (hus, murer) kan ikke fjernes slik. Logg: type 3. */
-    if(tast(0x6d,13,0)){ char *m=((char*(*)(void))0x4f16d0)(); int i,j;
-        plaslogg(4,m,PM21,0,0,0); odump(m);   /* fjern2: diagnose, alltid (type 4 = forsøk; bakeverktøyet bruker bare 1, 2 og 3) */
-        if(m&&m!=h&&m!=D->my.boat&&m!=D->pv){
-            plaslogg(3,m,PM21,F(m,0x58),F(m,0x5c),F(m,0x60));
-            for(i=0;i<D->pnob;i++) if(D->pob[i]==m) break;
-            if(i<D->pnob){ for(j=i;j<D->pnob-1;j++) D->pob[j]=D->pob[j+1]; D->pob[--D->pnob]=0; grav(m); }   /* en av våre siste plasseringer: vår referanse slippes senere (ringen) */
-            else ((void(SC*)(char*))0x8ae730)(m);
-            pmlyd(PM4); vis(PM22,0); }
-        else vis(PM23,0); }
+    /* Fjerneverktøy: fjern1 brukte 0x4f16d0 (bare ting med interaksjonsikon); fjern3 bruker sektorens hovedrutenett, se fjmodus i .t5. */
+    if(fjmodus(h,tast(0x6d,13,0))) return;   /* fjern3: fjernemodus (se .t5) */
     if(!h||!s||!P(s,0x90)) return;
     x=F(h,0x58)+F(h,0x38)*D->pd; y=F(h,0x5c)+F(h,0x3c)*D->pd;
     if(tast(0x65,10,0)&&D->pv){ char pk_[64]; o=D->pv; katalog(D->pk,kl); pvklasse(D->pk,pk_);

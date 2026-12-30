@@ -1280,7 +1280,7 @@ def bygg_c():
               EFFECT=EFFECT, ALLOC=ALLOC, CTOR=CTOR, LAUNCH=LAUNCH, LOOKUP=LOOKUP, TERRH=TERRH, AKTR=AKTR, AKTSET=AKTSET, G_TZ=G_TZ, G_ID=G_ID, G_FX=G_FX, G_FX3=G_FX3,
               G_EIER=G_EIER, G_OVR=G_OVR, G_RNG=G_RNG, G_GST=G_GST, G_SALVEMS=G_SALVEMS, OVRCELL=OVRCELL, SL_M=SL_M, SL_WZ=SL_WZ, SL_AGE=SL_AGE, TAB=TAB, F_BOX=F_BOX, MAT=MAT, G_COOLL=G_COOLL, G_COOLR=G_COOLR, HENTATTR=0x6222b0, SETTATTR=0x6234d0, STRFRI=0x401310, G_LADE=G_LADE, MODNY=0x4591d0, MODPLASS=0x453030, MODBILDE=0x451f30, MODFJERN=0x4521c0, KINST=KCODE, IBRP=KD + 8, HELT_SM=HELT_SM, SEKTM=0x468a10, SAMMESEK=0x4fd650)
     open(d_ + '/fiende_adr.h', 'w').write(''.join('#define %s %#x\n' % kv for kv in ns.items())); shutil.copy(here + '/fiende.c', d_)
-    open(d_ + '/l.ld', 'w').write('SECTIONS { . = %#x; .text : { *(EXCLUDE_FILE(nothing) .text .text.* ) *(.rodata*) *(.data*) *(.bss*) } .t2 %#x : { *(.t2) *(.t2d) } .t3 %#x : { *(.t3) *(.t3d) } .t4 %#x : { *(.t4) *(.t4d) } .t5 %#x : { *(.t5) *(.t5d) } /DISCARD/ : { *(.eh_frame*) *(.comment) *(.note*) } }' % (CADR, C2ADR, C3ADR, C4ADR, C5ADR))
+    open(d_ + '/l.ld', 'w').write('SECTIONS { . = %#x; .text : { *(EXCLUDE_FILE(nothing) .text .text.* ) *(.rodata*) *(.data*) *(.bss*) } .t2 %#x : { *(.t2) *(.t2d) } .t3 %#x : { *(.t3) *(.t3d) } .t4 %#x : { *(.t4) *(.t4d) } .t5 %#x : { *(.t5) *(.t5d) *(.t5w) } /DISCARD/ : { *(.eh_frame*) *(.comment) *(.note*) } }' % (CADR, C2ADR, C3ADR, C4ADR, C5ADR))
     run = lambda *c: (lambda r_: r_.stdout if r_.returncode == 0 else (_ for _ in ()).throw(SystemExit("KOMPILERING FEILET:\n" + r_.stderr[-3000:])))(subprocess.run(c, cwd=d_, capture_output=True, text=True))
     run('gcc', '-m32', '-march=pentium4', '-mfpmath=sse', '-msse2', '-Os', '-ffreestanding', '-fno-pic', '-fno-pie', '-fno-stack-protector', '-fcf-protection=none', '-fno-asynchronous-unwind-tables',
         '-fno-tree-loop-distribute-patterns', '-mpreferred-stack-boundary=2', '-fno-strict-aliasing', '-fno-math-errno', '-fno-tree-vectorize', '-c', 'fiende.c', '-o', 'f.o')
@@ -2687,40 +2687,40 @@ pmf({0x67: 0x8000}); pmf({0x68: 0x8000}); pmf({}); l3_ = sl11.laget[-1]
 check('plassering: numpad 7 dreier (+4 av 256), numpad 8 skyver 5 lenger unna', l3_[3][0] == 4 and abs(l3_[2][0] - (hx_ + 35)) < 0.5 and pm_(6) == 4 and pm_(4) == 35, str(l3_))
 pv_ = rdu(sl11.mu, CDATA + CS['dpm'] + 4 * 14); n5_ = len(sl11.fjernet); pmf({0x65: 0x8000}); pmf({})
 check('plassering: numpad 5 plasserer: objektet blir stående (ikke fjernet), angrelista får 1, ny forhåndsvisning lages', pm_(7) == 1 and pv_ not in sl11.fjernet[n5_:] and sl11.laget[-1][1] == b'PHX_CRATE_01' and len(sl11.laget) > n1_ + 2, str((pm_(7), hex(pv_))))
-# fjerneverktøy: numpad - fjerner valgt mål (0x4f16d0: [0xddbf34] eller [0xddbf90]); aldri helten eller forhåndsvisningen
-mal_ = sl11.laget[-1]; obj_ = sl11.h.alloc(0x400); sl11.w(obj_, sl11.mvt, 1, 0xf027); sl11.w(0xddbf34, 0); sl11.w(0xddbf90, obj_); nR_ = len(sl11.fjernet)
-pmf({0x6d: 0x8000}); pmf({}); r1_ = sl11.fjernet[nR_:]
-sl11.w(0xddbf90, sl11.hero); nR2_ = len(sl11.fjernet); pmf({0x6d: 0x8000}); pmf({}); r2_ = sl11.fjernet[nR2_:]; sl11.w(0xddbf90, 0)
-check('fjerneverktøy (30.12): numpad - fjerner objektet du sikter på ([0xddbf90]); sikter du på helten, fjernes ingenting', r1_ == [obj_] and r2_ == [] and 'Removed' in tekst11 and any(t_.startswith('Nothing to remove') for t_ in tekst11), str((r1_, r2_, tekst11[-3:])))
-# fjern2 (30.12): diagnose. Numpad - skriver RCMusket\objdump.bin med hode, sektor, rutenett (s+0x70) og objektene i rutenettet (liste +4, neste +0xe8)
-od_ = bytearray(); fil_ = []
-def cf2_():
-    fil_.append(cstr(sl11.mu, _S11(0))); sl11.mu.reg_write(UC_X86_REG_EAX, 0x66)
-def wf2_():
-    if _S11(0) == 0x66 and fil_ and fil_[-1] == b'RCMusket\\objdump.bin': od_.extend(sl11.mu.mem_read(_S11(1), _S11(2)))
-    sl11.mu.reg_write(UC_X86_REG_EAX, 1)
-def ib2_():
+# fjern3 (30.12): numpad - i plasseringsmodus = fjernemodus; nærmeste objekt innen 6 m fra siktepunktet i sektorens hovedrutenett
+# (bredde +0x1d0, høyde +0x1d4, ruter +0x1d8 à 20 byte; liste 0 statiske: start +8, neste +0x1c; liste 1 løse: start +4, neste +0x18)
+def ib3_():
     try: sl11.mu.mem_read(_S11(0), max(1, _S11(1))); sl11.mu.reg_write(UC_X86_REG_EAX, 0)
     except Exception: sl11.mu.reg_write(UC_X86_REG_EAX, 1)
-n2_ = {b'CreateFileA': nat11(28, cf2_), b'WriteFile': nat11(20, wf2_), b'CloseHandle': nat11(4, lambda: sl11.mu.reg_write(UC_X86_REG_EAX, 1)), b'IsBadReadPtr': nat11(8, ib2_)}
-gmh2_, gpa2_ = rdu(sl11.mu, GMH), rdu(sl11.mu, GPA)
-sl11.w(GMH, nat11(4, lambda: sl11.mu.reg_write(UC_X86_REG_EAX, 0x77))); sl11.w(GPA, nat11(8, lambda: sl11.mu.reg_write(UC_X86_REG_EAX, n2_.get(cstr(sl11.mu, _S11(1)), 0))))
-g70_ = rdu(sl11.mu, sek_ + 0x70); gr2_ = sl11.h.alloc(0x400); cel2_ = sl11.h.alloc(4 * 4 * 20)
-sl11.mu.mem_write(gr2_ + 0x1f0, struct.pack('<I', 4)); sl11.mu.mem_write(gr2_ + 0x1f8, struct.pack('<I', cel2_)); sl11.mu.mem_write(gr2_ + 0x244, struct.pack('<2I', 4, 4))
-oa_, ob_, oc_ = sl11.h.alloc(0x100), sl11.h.alloc(0x100), sl11.h.alloc(0x100)
-for o_, x_, y_, nx_ in ((oa_, hx_ + 30, hy_, ob_), (ob_, hx_ + 32, hy_ + 5, 0), (oc_, 600.0, 100.0, 0)):
-    sl11.mu.mem_write(o_ + 0xc, struct.pack('<I', 77)); sl11.mu.mem_write(o_ + 0x58, struct.pack('<2f', x_, y_)); sl11.mu.mem_write(o_ + 0xe8, struct.pack('<I', nx_))
-cxy_ = lambda x_, y_: cel2_ + (int(y_ // 160) * 4 + int(x_ // 160)) * 20 + 4
-sl11.mu.mem_write(cxy_(600, 100), struct.pack('<I', oc_)); sl11.mu.mem_write(cel2_ + (1 * 4 + 1) * 20 + 4, struct.pack('<I', oa_)); sl11.w(sek_ + 0x70, gr2_)
-sl11.w(0xddbf34, 0); sl11.w(0xddbf90, 0); pmf({0x6d: 0x8000}); pmf({})
-rec2_ = [od_[k_:k_ + 136] for k_ in range(0, len(od_), 4)]
-ps2_ = []; k_ = 0
-while k_ + 136 <= len(od_):
-    m_, tag_ = struct.unpack_from('<Ii', od_, k_); ps2_.append((m_, tag_, struct.unpack_from('<I', od_, k_ + 16)[0])); k_ += 136 + (0x400 if m_ == 0x314f444f and tag_ in (1, 2, 3, 4) and struct.unpack_from('<I', od_, k_ + 16)[0] else 0)
-obj2_ = [o_ for m_, t_, o_ in ps2_ if m_ == 0x314f444f and t_ == 11]
-check('fjern2 (30.12): numpad - skriver objdump.bin: hode, sektoren, rutenettet og alle 3 objektene i rutenettets lister (ingen mål: «Nothing to remove»), ingen krasj',
-      fil_ and fil_[-1] == b'RCMusket\\objdump.bin' and ps2_ and ps2_[0][:2] == (0x484f444f, 0) and sorted(obj2_) == sorted([oa_, ob_, oc_]) and any(t_ == 12 for _, t_, _ in ps2_) and tekst11[-1].startswith('Nothing to remove'), str((fil_[-1:], [(hex(m_), t_, hex(o_)) for m_, t_, o_ in ps2_])))
-sl11.w(sek_ + 0x70, g70_); sl11.w(GMH, gmh2_); sl11.w(GPA, gpa2_)
+n3_ = {b'IsBadReadPtr': nat11(8, ib3_)}; gmh3_, gpa3_ = rdu(sl11.mu, GMH), rdu(sl11.mu, GPA)
+sl11.w(GMH, nat11(4, lambda: sl11.mu.reg_write(UC_X86_REG_EAX, 0x77))); sl11.w(GPA, nat11(8, lambda: sl11.mu.reg_write(UC_X86_REG_EAX, n3_.get(cstr(sl11.mu, _S11(1)), 0))))
+g3b_ = bytes(sl11.mu.mem_read(sek_ + 0x1d0, 12)); cel3_ = sl11.h.alloc(32 * 32 * 20)
+sl11.mu.mem_write(sek_ + 0x1d0, struct.pack('<3I', 32, 32, cel3_))
+def obj3_(x_, y_, cid_, vt_=None):
+    vt_ = vt_ or sl11.mvt
+    o_ = sl11.h.alloc(0x100); sl11.mu.mem_write(o_, struct.pack('<I', vt_)); sl11.mu.mem_write(o_ + 8, struct.pack('<2I', 0x7027, cid_)); sl11.mu.mem_write(o_ + 0x58, struct.pack('<3f', x_, y_, 0)); return o_
+ax3_ = hx_ + rdu(sl11.mu, CDATA + CS['dpm'] + 4 * 4); ay3_ = hy_
+sA_ = obj3_(ax3_ + 12, ay3_, 18225); sB_ = obj3_(ax3_ + 40, ay3_ + 5, 6083); uC_ = obj3_(ax3_ + 20, ay3_, 2345, 0xc9106c); fD_ = obj3_(ax3_ + 300, ay3_, 999)
+sl11.mu.mem_write(sl11.hero + 8, struct.pack('<I', rdu(sl11.mu, sl11.hero + 8) | 2))
+cel_ = lambda x_, y_: cel3_ + (int(y_ // 160) * 32 + int(x_ // 160)) * 20
+sl11.mu.mem_write(sA_ + 0x1c, struct.pack('<I', sB_)); sl11.mu.mem_write(cel_(ax3_ + 12, ay3_) + 8, struct.pack('<I', sA_))   # statisk liste: A -> B
+sl11.mu.mem_write(uC_ + 0x18, struct.pack('<I', sl11.hero)); sl11.mu.mem_write(sl11.hero + 0x18, struct.pack('<I', 0)); sl11.mu.mem_write(cel_(ax3_ + 20, ay3_) + 4, struct.pack('<I', uC_))   # løs liste: C -> helten
+sl11.mu.mem_write(cel_(ax3_ + 300, ay3_) + 8, struct.pack('<I', fD_))
+pv3_ = rdu(sl11.mu, CDATA + CS['dpm'] + 4 * 14); nR_ = len(sl11.fjernet); nT_ = len(tekst11)
+pmf({0x6d: 0x8000}); pmf({}); t3_ = tekst11[nT_:]
+check('fjern3 (30.12): numpad - slår på fjernemodus: forhåndsvisningen tas bort, nærmeste objekt (statisk 18225, 1,2 m) vises med avstand; helten og objekter over 6 m velges ikke',
+      pv3_ and pv3_ in sl11.fjernet[nR_:] and rdu(sl11.mu, CDATA + CS['dpm'] + 4 * 14) == 0 and t3_ and t3_[-1].startswith('Remove: object 18225 (1.2 m)'), str((t3_, hex(pv3_), sl11.fjernet[nR_:])))
+nR_ = len(sl11.fjernet); pmf({0x6d: 0x8000}); pmf({}); r3_ = sl11.fjernet[nR_:]
+check('fjern3: numpad - igjen fjerner det viste objektet (0x8ae730) og sier «Removed object 18225»', r3_ == [sA_] and 'Removed object 18225' in tekst11, str((r3_, tekst11[-3:])))
+sl11.mu.mem_write(sA_ + 8, struct.pack('<I', 0x7025)); sl11.t += 2000; nT_ = len(tekst11); pmf({}); t3b_ = tekst11[nT_:]
+check('fjern3: borte fra verden (flagg 2 av) -> neste nærmeste vises: personen 2345 (0,8 m bak) eller objekt 6083', t3b_ and t3b_[-1].startswith('Remove: person 2345'), str(t3b_))
+sl11.mu.mem_write(sl11.hero + 0x58, struct.pack('<2f', ax3_ + 3000, ay3_)); sl11.t += 2000; nT_ = len(tekst11); pmf({}); t3c_ = tekst11[nT_:]
+check('fjern3: ingenting innen 6 m (utenfor rutenettet) -> «Remove: nothing within 6 m», ingen krasj', t3c_ and t3c_[-1].startswith('Remove: nothing'), str(t3c_))
+sl11.mu.mem_write(sl11.hero + 0x58, struct.pack('<2f', hx_, hy_)); nR_ = len(sl11.fjernet); pmf({0x6d: 0x8000}); pmf({})
+check('fjern3: numpad - uten vist mål (målet var «nothing» forrige ramme) fjerner ingenting med en gang', len(sl11.fjernet) == nR_, str(sl11.fjernet[nR_:]))
+nL_ = len(sl11.laget); pmf({0x65: 0x8000}); pmf({}); pmf({})
+check('fjern3: numpad 5 går tilbake til plassering: forhåndsvisningen lages igjen, ingenting plasseres', len(sl11.laget) > nL_ and pm_(7) == 1 and rdu(sl11.mu, CDATA + CS['dpm'] + 4 * 14) != 0 and any(t_.startswith('Placement: ') for t_ in tekst11[-3:]), str((sl11.laget[nL_:], pm_(7), tekst11[-3:])))
+sl11.mu.mem_write(sek_ + 0x1d0, g3b_); sl11.w(GMH, gmh3_); sl11.w(GPA, gpa3_)
 pmf({0x6e: 0x8000}); pmf({})
 check('plassering: desimal angrer siste plassering (objektet fjernes), angrelista tom', pm_(7) == 0 and pv_ in sl11.fjernet, str((pm_(7), hex(pv_), sl11.fjernet[-3:])))
 sl11.enhet = 1; pmf({0x66: 0x8000}); pmf({}); nE_ = len(sl11.laget); sl11.mu.mem_write(sl11.hero + 0x58, struct.pack('<f', hx_ + 10)); pmf({}, 300); nE2_ = len(sl11.laget); sl11.mu.mem_write(sl11.hero + 0x58, struct.pack('<f', hx_ + 40)); pmf({}, 300); nE3_ = len(sl11.laget); pmf({}, 800); nE4_ = len(sl11.laget)

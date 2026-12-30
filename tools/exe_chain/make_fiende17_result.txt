@@ -30,8 +30,8 @@ PASS C-områdene er ledige (0xf15300-0xf1bd00), og fiendedataene (FD, 0x2f4 byte
 PASS dataene får plass (0xf3c000-0xf3d000) 4080 byte
 PASS C-del 2 (.t2) passer og området var ledig 3325 byte
 PASS C-del 3 (.t3, HUD) passer og området var ledig 3090 byte
-PASS C-del 4 (.t4, plassering) passer: 0xf0c400-0xf0d3c2 er gamle reloc-poster (katalog 5 har størrelse 0, lasteren leser dem ikke), resten var ledig 6999 byte
-PASS C-del 5 (.t5, fjern2-diagnose) passer i den døde reloc-tabellen (0xe99000-0xf0d3c2, katalog 5 har størrelse 0) foran .t4 1657 byte
+PASS C-del 4 (.t4, plassering) passer: 0xf0c400-0xf0d3c2 er gamle reloc-poster (katalog 5 har størrelse 0, lasteren leser dem ikke), resten var ledig 6739 byte
+PASS C-del 5 (.t5, fjern2-diagnose) passer i den døde reloc-tabellen (0xe99000-0xf0d3c2, katalog 5 har størrelse 0) foran .t4 1720 byte
 PASS avstigningskallet 0x52e2c5 = call 0x52c7c0 
 PASS Create-kroken: originalbyte e8 (0x59b250) c2 1c 00 ved 0x8f6d54 
 PASS samtalekroken: originalbyte 8b8ef4030000 85c9 7416 ved 0x62ea84 
@@ -261,20 +261,24 @@ PASS plassering: uten endring lages den ikke på nytt
 PASS plassering: numpad 6 -> neste i katalogen (PHX_CRATE_01), den gamle forhåndsvisningen fjernes ((201370992, b'PHX_CRATE_01', (30.0, 0.0, 0.0), [0, 1, 4294967295, 1]), [202439024])
 PASS plassering: numpad 7 dreier (+4 av 256), numpad 8 skyver 5 lenger unna (201370992, b'PHX_CRATE_01', (35.0, 0.0, 0.0), [4, 1, 4294967295, 1])
 PASS plassering: numpad 5 plasserer: objektet blir stående (ikke fjernet), angrelista får 1, ny forhåndsvisning lages (1, '0xc1107a0')
-PASS fjerneverktøy (30.12): numpad - fjerner objektet du sikter på ([0xddbf90]); sikter du på helten, fjernes ingenting ([202444864], [], ['Placed: PHX_CRATE_01', 'Removed', 'Nothing to remove (aim at it so the interact icon shows)'])
-PASS fjern2 (30.12): numpad - skriver objdump.bin: hode, sektoren, rutenettet og alle 3 objektene i rutenettets lister (ingen mål: «Nothing to remove»), ingen krasj ([b'RCMusket\\objdump.bin'], [('0x484f444f', 0, '0xc10d860'), ('0x314f444f', 1, '0xc00ad70'), ('0x314f444f', 2, '0xc1115e0'), ('0x314f444f', 4, '0x0'), ('0x314f444f', 10, '0xc1115e0'), ('0x314f444f', 11, '0xc111d20'), ('0x314f444f', 11, '0xc111b20'), ('0x314f444f', 11, '0xc111c20'), ('0x314f444f', 12, '0xc1115e0')])
-PASS plassering: desimal angrer siste plassering (objektet fjernes), angrelista tom (0, '0xc1107a0', [202441472, 202444864, 202442656])
-PASS plassering (katalog1-krasj): en person flyttes ikke for 1 m, og lages høyst én gang i sekundet etter 3 m (6, 6, 6, 7)
-PASS plassering (plass2-krasj): fjernede objekter slippes ikke med en gang, men holdes i ringen (minst 3 der nå) ['0xc10f970', '0xc10fe60', '0xc110300', '0xc1107a0', '0xc110c40', '0xc111fb0', '0xc1124f0', '0x0']
+PASS fjern3 (30.12): numpad - slår på fjernemodus: forhåndsvisningen tas bort, nærmeste objekt (statisk 18225, 1,2 m) vises med avstand; helten og objekter over 6 m velges ikke (['Remove: object 18225 (1.2 m) | numpad - = remove, 5 = back'], '0xc110c40', [202443840])
+PASS fjern3: numpad - igjen fjerner det viste objektet (0x8ae730) og sier «Removed object 18225» ([202465392], ['Placed: PHX_CRATE_01', 'Remove: object 18225 (1.2 m) | numpad - = remove, 5 = back', 'Removed object 18225'])
+PASS fjern3: borte fra verden (flagg 2 av) -> neste nærmeste vises: personen 2345 (0,8 m bak) eller objekt 6083 ['Remove: person 2345 (2.0 m) | numpad - = remove, 5 = back']
+PASS fjern3: ingenting innen 6 m (utenfor rutenettet) -> «Remove: nothing within 6 m», ingen krasj ['Remove: nothing within 6 m (aim with 8/2, 5 = back)']
+PASS fjern3: numpad - uten vist mål (målet var «nothing» forrige ramme) fjerner ingenting med en gang []
+PASS fjern3: numpad 5 går tilbake til plassering: forhåndsvisningen lages igjen, ingenting plasseres ([(201370992, b'PHX_CRATE_01', (35.0, 0.0, 0.0), [4, 1, 4294967295, 1])], 1, ['Remove: nothing within 6 m (aim with 8/2, 5 = back)', 'Remove: person 2345 (2.0 m) | numpad - = remove, 5 = back', 'Placement: Props 2/12: PHX_CRATE_01'])
+PASS plassering: desimal angrer siste plassering (objektet fjernes), angrelista tom (0, '0xc1107a0', [202443840, 202465392, 202442656])
+PASS plassering (katalog1-krasj): en person flyttes ikke for 1 m, og lages høyst én gang i sekundet etter 3 m (7, 7, 7, 8)
+PASS plassering (plass2-krasj): fjernede objekter slippes ikke med en gang, men holdes i ringen (minst 3 der nå) ['0xc10f970', '0xc10fe60', '0xc110300', '0xc110c40', '0xc1107a0', '0xc116740', '0xc116cd0', '0xc117210']
 PASS plassering: numpad 0 igjen slår av, forhåndsvisningen fjernes, ingenting nytt lages 0
-PASS plassering: tekst på skjermen via SetConsoleText (0x47a170): på, bytte, plassert, angret, av ['Placement: Props 1/12: PHX_BARREL_01', 'Placement: Props 2/12: PHX_CRATE_01', 'Placed: PHX_CRATE_01', 'Removed', 'Nothing to remove (aim at it so the interact icon shows)', 'Nothing to remove (aim at it so the interact icon shows)', 'Undone: ', 'Placement: Props 3/12: PHX_CRATE_02', 'Placement mode off']
+PASS plassering: tekst på skjermen via SetConsoleText (0x47a170): på, bytte, plassert, angret, av ['Placement: Props 1/12: PHX_BARREL_01', 'Placement: Props 2/12: PHX_CRATE_01', 'Placed: PHX_CRATE_01', 'Remove: object 18225 (1.2 m) | numpad - = remove, 5 = back', 'Removed object 18225', 'Remove: person 2345 (2.0 m) | numpad - = remove, 5 = back', 'Remove: nothing within 6 m (aim with 8/2, 5 = back)', 'Remove: person 2345 (2.0 m) | numpad - = remove, 5 = back', 'Placement: Props 2/12: PHX_CRATE_01', 'Undone: ', 'Placement: Props 3/12: PHX_CRATE_02', 'Placement mode off']
 PASS kategorier: [kat1] Barrels (2) -> 6 gir PHX_BARREL_02 -> * hopper over tom [kat2] til People (SHOPKEEPER_01) -> * tilbake til Barrels (b'PHX_BARREL_01', b'PHX_BARREL_02', b'SHOPKEEPER_01', b'PHX_BARREL_01', ['Placement: Barrels 1/2: PHX_BARREL_01', 'Placement: Barrels 2/2: PHX_BARREL_02', 'Placement: People 1/1: Shopkeeper', 'Placement: Barrels 1/2: PHX_BARREL_01'])
 PASS kategorier: numpad / går bakover (Barrels -> People) b'SHOPKEEPER_01'
-PASS stedfortreder (30.12): posten KLASSE|Navn|PV_9 viser PV_9 (statisk); numpad 5 lager SHOPKEEPER_01 på samme sted og fjerner stedfortrederen ((201370992, b'PV_9', (35.0, 0.0, 0.0), [4, 1, 4294967295, 1]), (201370992, b'SHOPKEEPER_01', (35.0, 0.0, 0.0), [4, 1, 4294967295, 1]), '0xc114680', [202458752])
+PASS stedfortreder (30.12): posten KLASSE|Navn|PV_9 viser PV_9 (statisk); numpad 5 lager SHOPKEEPER_01 på samme sted og fjerner stedfortrederen ((201370992, b'PV_9', (35.0, 0.0, 0.0), [4, 1, 4294967295, 1]), (201370992, b'SHOPKEEPER_01', (35.0, 0.0, 0.0), [4, 1, 4294967295, 1]), '0xc1193a0', [202478496])
 PASS plassering (lasting): ny helt (spill lastet) slår modusen av; den gamle forhåndsvisningen røres ikke, ingenting nytt lages (1, 0, 0, 0)
-PASS plassering (meny): HUD-en borte i 5 s med samme helt -> forhåndsvisningen fjernes og modusen slås av ('0xc115500', 0, [202462464])
+PASS plassering (meny): HUD-en borte i 5 s med samme helt -> forhåndsvisningen fjernes og modusen slås av ('0xc11a220', 0, [202482208])
 PASS fast (29.12): posten i sektoren med opphav 0,0 lages (PHX_BARREL_01 på 100, 200, z 0, retning 128); posten med annet opphav ikke; PLF_F1 settes ([(201370992, b'PHX_BARREL_01', (100.0, 200.0, 0.0), [128, 1, 4294967295, 1]), (201370992, b'CHEST_01', (300.0, 300.0, 0.0), [0, 1, 4294967295, 1])], {b'RC_SHIPWRIGHT_1': b'1', b'PLF_F1': b'1', b'PLF_F3': b'1'})
-PASS fast (kiste): CHEST_01 lages, og innholdet legges i med 0x8b6a70(kisten, klasse, -1, antall): 3 Lead Shot og 1 muskett ([(201370992, b'PHX_BARREL_01', (100.0, 200.0, 0.0), [128, 1, 4294967295, 1]), (201370992, b'CHEST_01', (300.0, 300.0, 0.0), [0, 1, 4294967295, 1])], [(202464800, b'AR_QUIVER_36-AR_BULLETS_01', 4294967295, 3), (202464800, b'WP_BOW_01-WP_MUSKET_02', 4294967295, 1)])
+PASS fast (kiste): CHEST_01 lages, og innholdet legges i med 0x8b6a70(kisten, klasse, -1, antall): 3 Lead Shot og 1 muskett ([(201370992, b'PHX_BARREL_01', (100.0, 200.0, 0.0), [128, 1, 4294967295, 1]), (201370992, b'CHEST_01', (300.0, 300.0, 0.0), [0, 1, 4294967295, 1])], [(202484544, b'AR_QUIVER_36-AR_BULLETS_01', 4294967295, 3), (202484544, b'WP_BOW_01-WP_MUSKET_02', 4294967295, 1)])
 PASS fast (29.12): har helten PLF_F1 og PLF_F3, lages de ikke igjen [(201370992, b'PHX_BARREL_01', (100.0, 200.0, 0.0), [128, 1, 4294967295, 1]), (201370992, b'CHEST_01', (300.0, 300.0, 0.0), [0, 1, 4294967295, 1])]
 PASS HUD: kroken 0x80ceeb hopper til hudstub 
 PASS HUD: 0x80d0b4 (runde 18) er urørt 
@@ -318,6 +322,6 @@ PASS kuler (25): 1 kule igjen -> neste pakke tas (1, [('fjern', 202430560, 900, 
 PASS kuler (25): ingen pakker -> ingen salve (0), ingenting fjernes (0, [])
 PASS kuler (25): tomt inventar (liste 0) -> ingen salve, ingen krasj (0, [])
 PASS kuler (25): pekeren FKULE (FCODE+25) = c_kuler, og skudd kaller den (ff 15) 
-PASS bare de to krokene, ny kode, konstanter og strenger endret 42148 byte
-resultat: 310/310 PASS
-ut /tmp/X.exe cb97ec5c97747a028f20de846228fb38799982b79f51ceedaf806c4e04e69186
+PASS bare de to krokene, ny kode, konstanter og strenger endret 41981 byte
+resultat: 314/314 PASS
+ut /tmp/X.exe 8d2bb4a1a20250fe380ebf09a8d925f30a31a37c61c660a66fc421b6d1f00968
