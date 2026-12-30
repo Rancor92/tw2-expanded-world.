@@ -298,3 +298,9 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - lenke1 krasjet ved Numpad 7: vt+0xb4 (0x6240c0) er `ret 4` og tar en peker til ny 4x4-matrise (kopieres til +0x28..+0x67). Den ble kalt uten argument -> ødelagt stakk.
 - Nå lagres hele matrisen (posisjon + retning) ved lenking, og den sendes med. Feltene skrives ikke direkte lenger (funksjonen trenger gammel posisjon for rutenettet).
 - exe sha 88faaa19…, 319/319 PASS. Angre: RCMusket_backup\lenke2_inst\angre_lenke2.bat
+
+## lenke3 (gangrute tømmes)
+- lenke2 testet: personen ble holdt på plass, men gåanimasjonen fortsatte.
+- SuspendUnit (0x8aea20 -> 0x512270) tømmer gangruten via hjerne vt+0x20(1) -> [[hjerne+0x78]+0x10] -> 0x8d64f0, men fjerner også enheten fra sektoren (0x58f3a0), så den brukes ikke direkte.
+- lenke3 kaller 0x8d64f0 på ruten hver runde for lenkede personer (med pekersjekker). exe sha 73ecea21…, 319/319 PASS.
+- Angre: RCMusket_backup\lenke3_inst\angre_lenke3.bat (gir lenke2).

@@ -788,6 +788,8 @@ static char *LNK[8] __attribute__((section(".t5w"))); static float LNP[8][16] __
 static const char SY0[] __attribute__((section(".t5d")))="Leashed here (numpad 7 again = release)"; static const char SY1[] __attribute__((section(".t5d")))="Released"; static const char SY2[] __attribute__((section(".t5d")))="All released";
 T5 static void lenke(void){ int i; char *u; for(i=0;i<8;i++) if((u=LNK[i])){
         if(!fjok(u,0x100)||I(u,0)!=0xc9106c||!(I(u,8)&2)){ LNK[i]=0; continue; }
+        { char *b_=P(u,0x3f4),*m_,*r_;   /* lenke3: tøm gangruten hver runde, som SuspendUnit gjør (0x512270 -> hjerne vt+0x20(1) -> [[hjerne+0x78]+0x10] -> 0x8d64f0) */
+          if(b_&&fjok(b_,0x80)&&I(b_,0)==0xc99eec&&(m_=P(b_,0x78))&&fjok(m_,0x14)&&(r_=P(m_,0x10))&&fjok(r_,8)&&P(r_,4)) ((void(TC*)(char*))0x8d64f0)(r_); }
         if(F(u,0x58)!=LNP[i][12]||F(u,0x5c)!=LNP[i][13]) ((void(TC*)(char*,float*))I(P(u,0),0xb4))(u,LNP[i]); } }   /* vt+0xb4 = 0x6240c0 (ret 4): ny 4x4-matrise, kopieres til +0x28 */
 T5 static void syordre(char *u,int typ){ int i,fri=-1;
     if(typ==0){ for(i=0;i<8;i++) LNK[i]=0; ((void(*)(const char*))0x47a170)(SY2); pmlyd(PM10); return; }

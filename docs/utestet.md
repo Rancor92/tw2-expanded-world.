@@ -12,4 +12,4 @@ Sist oppdatert 30.12 23.28. Alt under er installert, men ikke prøvd i spillet.
 | bake2 | Bakeverktøyets [fjern] i nytt spill / eldre save (de 10 fjernede tingene + F2 ut av [fast]) | Nytt spill eller gammel save, gå til stranda |
 | work1 | Dumpen ved fjerning og Numpad 7/9/1-eksperimentet ligger fortsatt i exe-en (ufarlig) | – |
 | fjern3 | Navn i fjernemodus virker ikke (viser «object <id>») – kjent feil, ikke rettet | – |
-- lenke2: Numpad 7 i fjernemodus lenker en person til stedet (statisk vendor-eksperiment). lenke1 krasjet, rettet i lenke2.
+- lenke3: Numpad 7 i fjernemodus lenker en person (lenke2 testet: holdes på plass, men gikk på stedet). lenke3 tømmer gangruten hver runde.
