@@ -247,3 +247,12 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - Diagnose: i fjernemodus skriver Numpad / RCMusket\workdump.bin (objekter innen 8 m: 0x400 byte + navn; nærmeste enhet 0x1400 byte + 0x200 byte av
   hvert objekt den peker på). Test 318/318, sha 0a7eee4c…. Backup og angre_work1.bat i RCMusket_backup\work1_inst. Numpad / byttet til Numpad + (/ bytter kategori); i tillegg dumpes en person automatisk rett før den fjernes. Installert, sha 2e991876….
 - 22.26: Rancor: fjernemodus viser aldri navn (bare «object id»). Dumpen tar nå alt som fjernes + navnetabellens hode, 12 noder og nøkler (tag 5/6/7). sha 1e4088ad…
+
+## stay1 (30.12): ordre-eksperiment for stående NPC-er
+- workdump: fast handler (id 2246, 2687,2542) og vandrende Shipwright (20157). Ingen arbeidspunkt-objekt i rutenettet. RTTI virker
+  (vtabell-4 -> COL -> TypeDescriptor): enhet CUnit 0xc9106c, hjerne [enhet+0x3f4] = AI::MobBrain 0xc99eec. NpcBrain-oppførsler finnes:
+  NpcStayBehaviour (vt 0xcb4564), WanderBehaviour, PrivateWorkBehaviour, WalkOnGraphBehaviour, NodeWalkerSuspend.
+- Kartets ordre til enheter: 0x58d650 -> ordre (type 0 gå til 0x28 byte, 1 følg, 2 posisjon/retning via 0x56ccd0, 3 {3,3,verdi}) ->
+  0x8fb800(hjerne, ordre) (thiscall, legger i [hjerne+0x1c0]). Allokator 0xa59e50(størrelse, 0x264, 0xc7e7b0).
+- Eksperiment i fjernemodus mot vist person: Numpad 7 = type 2 (her, modus 3), Numpad 9 = type 3, Numpad 1 = type 0 (gå hit). 318/318, sha e394c06b….
+  Installert. Angre: RCMusket_backup\work1_inst\angre_work1.bat (gir bake2-exe).
