@@ -215,3 +215,15 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
   Numpad 5 = tilbake. Aldri helten, skipet, forhåndsvisningen. Koden i .t5 (odump-diagnosen fjernet). Tilstand FJ[6] i .t5w.
 - Test 314/314 PASS, sha 8d2bb4a1…. Installert; backup og angre_fjern3.bat i RCMusket_backup\fjern3_inst.
 - Ukjent: om fjerning av objekter som er bakt inn i kartet blir lagret i save.
+
+## bake2 (30.12): fjerninger bakes inn
+- Rancor: fjerning blir husket av lagringen (også for ting fra kartet). Bakeverktøyet skal ta med fjerninger.
+- Exe: klassenavn fra id via navnetabellen 0xd71110 (bøtter +4, antall +8; node neste +0, navn char* +8, id +0xc) vises i fjernemodus og logges i
+  type 3-posten (før: «(removed)»). Ny [fjern] i skip.ini: «ID,KLASSE|#id,x,y,opphavx,opphavy»; plfjern (i .t5) kalles fra plfast ved ny sektor,
+  fjerner objektet med den klassen innen 3 enheter (hovedrutenettet), heltens PLR_<ID> = 1. Logg 35.
+- BakeIn (bake2): type 3 kjennes igjen på posisjon (3 enheter, samme opphav) + klasse (navn, ellers id ob[3]): avlyser plassering i lista og/eller
+  tar posten ut av [fast]; ellers ny [fjern]-post. Lista viser «Legges til», «Tas ut av [fast]», «Fjernes fra kartet»; numre kan hoppes over.
+  Prøvd på kopi av ekte filer: 9 nye (hopp over 1,2,3,6 = gamle Shipwright-tester + manakista), F2 ut av [fast], 10 ting fra kartet (#id).
+  Andre kjøring dobler ingenting.
+- NB: #id-poster avhenger av klasse-id-ene; endres par-filene (nye klasser foran), kan id-ene flytte seg. Nye fjerninger logges med navn.
+- Test 317/317 PASS, sha edadbe7e…. Installert exe + BakeIn; backup og angre_bake2.bat i RCMusket_backup\bake2_inst.

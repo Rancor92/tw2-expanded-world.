@@ -2711,13 +2711,37 @@ pmf({0x6d: 0x8000}); pmf({}); t3_ = tekst11[nT_:]
 check('fjern3 (30.12): numpad - slår på fjernemodus: forhåndsvisningen tas bort, nærmeste objekt (statisk 18225, 1,2 m) vises med avstand; helten og objekter over 6 m velges ikke',
       pv3_ and pv3_ in sl11.fjernet[nR_:] and rdu(sl11.mu, CDATA + CS['dpm'] + 4 * 14) == 0 and t3_ and t3_[-1].startswith('Remove: object 18225 (1.2 m)'), str((t3_, hex(pv3_), sl11.fjernet[nR_:])))
 nR_ = len(sl11.fjernet); pmf({0x6d: 0x8000}); pmf({}); r3_ = sl11.fjernet[nR_:]
-check('fjern3: numpad - igjen fjerner det viste objektet (0x8ae730) og sier «Removed object 18225»', r3_ == [sA_] and 'Removed object 18225' in tekst11, str((r3_, tekst11[-3:])))
+check('fjern3: numpad - igjen fjerner det viste objektet (0x8ae730) og sier «Removed: object 18225»', r3_ == [sA_] and 'Removed: object 18225' in tekst11, str((r3_, tekst11[-3:])))
 sl11.mu.mem_write(sA_ + 8, struct.pack('<I', 0x7025)); sl11.t += 2000; nT_ = len(tekst11); pmf({}); t3b_ = tekst11[nT_:]
 check('fjern3: borte fra verden (flagg 2 av) -> neste nærmeste vises: personen 2345 (0,8 m bak) eller objekt 6083', t3b_ and t3b_[-1].startswith('Remove: person 2345'), str(t3b_))
 sl11.mu.mem_write(sl11.hero + 0x58, struct.pack('<2f', ax3_ + 3000, ay3_)); sl11.t += 2000; nT_ = len(tekst11); pmf({}); t3c_ = tekst11[nT_:]
 check('fjern3: ingenting innen 6 m (utenfor rutenettet) -> «Remove: nothing within 6 m», ingen krasj', t3c_ and t3c_[-1].startswith('Remove: nothing'), str(t3c_))
 sl11.mu.mem_write(sl11.hero + 0x58, struct.pack('<2f', hx_, hy_)); nR_ = len(sl11.fjernet); pmf({0x6d: 0x8000}); pmf({})
 check('fjern3: numpad - uten vist mål (målet var «nothing» forrige ramme) fjerner ingenting med en gang', len(sl11.fjernet) == nR_, str(sl11.fjernet[nR_:]))
+# bake2: klassenavn fra spillets navnetabell (0xd71110) på skjermen og i fjerningen
+hb_ = bytes(sl11.mu.mem_read(0xd71110, 12)); nm6_ = sl11.h.alloc(32, b'5_STAND_01\0'); nd6_ = sl11.h.alloc(16); bk6_ = sl11.h.alloc(16)
+sl11.mu.mem_write(nd6_, struct.pack('<4I', 0, 0, nm6_, 6083)); sl11.mu.mem_write(bk6_, struct.pack('<2I', 0, nd6_)); sl11.mu.mem_write(0xd71110 + 4, struct.pack('<2I', bk6_, 2))
+sl11.mu.mem_write(uC_ + 8, struct.pack('<I', 0x7025)); sl11.t += 2000; nT_ = len(tekst11); pmf({}); t6_ = tekst11[nT_:]
+nR_ = len(sl11.fjernet); pmf({0x6d: 0x8000}); pmf({}); r6_ = sl11.fjernet[nR_:]
+check('bake2: navnet slås opp i spillets navnetabell: «Remove: 5_STAND_01 (4.0 m)», og fjerningen sier «Removed: 5_STAND_01»', t6_ and t6_[-1].startswith('Remove: 5_STAND_01 (4.0 m)') and r6_ == [sB_] and 'Removed: 5_STAND_01' in tekst11, str((t6_, r6_, tekst11[-2:])))
+sl11.mu.mem_write(0xd71110, hb_)
+# bake2: [fjern] i skip.ini fjerner objekter når helten kommer inn i sektoren, én gang (PLR_<ID>)
+o3_ = struct.unpack('<2i', sl11.mu.mem_read(sek_ + 0x310, 8)); sl11.ids['PL_TEST_FJ'] = 5555
+fa_ = obj3_(500.0, 600.0, 4444); fb_ = obj3_(800.0, 900.0, 5555); fdk_ = obj3_(510.0, 600.0, 4444)
+sl11.mu.mem_write(fa_ + 0x1c, struct.pack('<I', fdk_)); sl11.mu.mem_write(cel_(500, 600) + 8, struct.pack('<I', fa_)); sl11.mu.mem_write(cel_(800, 900) + 4, struct.pack('<I', fb_))
+INIF = {('fjern', 'antall'): '3', ('fjern', '1'): 'R1,#4444,500,600,%d,%d' % o3_, ('fjern', '2'): 'R2,PL_TEST_FJ,801,900,%d,%d' % o3_, ('fjern', '3'): 'R3,#7777,100,100,%d,%d' % o3_}
+def gpiF_():
+    v_ = INIF.get((cstr(sl11.mu, _S11(0)).decode(), cstr(sl11.mu, _S11(1)).decode())); sl11.mu.reg_write(UC_X86_REG_EAX, int(v_) if v_ is not None else _S11(2))
+def gpsF_():
+    v_ = INIF.get((cstr(sl11.mu, _S11(0)).decode(), cstr(sl11.mu, _S11(1)).decode())); v_ = (v_.encode() if v_ is not None else cstr(sl11.mu, _S11(2)))[:_S11(4) - 1]
+    sl11.mu.mem_write(_S11(3), v_ + b'\0'); sl11.mu.reg_write(UC_X86_REG_EAX, len(v_))
+n3_[b'GetPrivateProfileIntA'] = nat11(16, gpiF_); n3_[b'GetPrivateProfileStringA'] = nat11(24, gpsF_)
+nR_ = len(sl11.fjernet); sl11.w(CDATA + CS['dpm'] + 4 * 45, 0); pmf({}); rF_ = sl11.fjernet[nR_:]; lgF_ = dict(sl11.lager.get(sl11.hero, {}))
+check('bake2 [fjern]: #4444 ved 500,600 og PL_TEST_FJ (5555) innen 3 enheter fra 801,900 fjernes (0x8ae730); samme klasse 1 m unna ikke; PLR_R1 og PLR_R2 settes, R3 (finnes ikke) ikke',
+      sorted(rF_) == sorted([fa_, fb_]) and fdk_ not in rF_ and lgF_.get(b'PLR_R1') == b'1' and lgF_.get(b'PLR_R2') == b'1' and b'PLR_R3' not in lgF_, str((rF_, [hex(fa_), hex(fb_), hex(fdk_)], {k: v for k, v in lgF_.items() if k.startswith(b'PLR')})))
+nR_ = len(sl11.fjernet); sl11.w(CDATA + CS['dpm'] + 4 * 45, 0); pmf({})
+check('bake2 [fjern]: neste gang i sektoren fjernes ingenting igjen (PLR_ satt)', len(sl11.fjernet) == nR_, str(sl11.fjernet[nR_:]))
+INIF.clear(); n3_.pop(b'GetPrivateProfileIntA'); n3_.pop(b'GetPrivateProfileStringA')
 nL_ = len(sl11.laget); pmf({0x65: 0x8000}); pmf({}); pmf({})
 check('fjern3: numpad 5 går tilbake til plassering: forhåndsvisningen lages igjen, ingenting plasseres', len(sl11.laget) > nL_ and pm_(7) == 1 and rdu(sl11.mu, CDATA + CS['dpm'] + 4 * 14) != 0 and any(t_.startswith('Placement: ') for t_ in tekst11[-3:]), str((sl11.laget[nL_:], pm_(7), tekst11[-3:])))
 sl11.mu.mem_write(sek_ + 0x1d0, g3b_); sl11.w(GMH, gmh3_); sl11.w(GPA, gpa3_)

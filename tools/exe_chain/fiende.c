@@ -700,8 +700,8 @@ T4 static int tast(int vk,int bit,int rep){ int ned=(((short(SC*)(int))G(GAKS))(
    velger nærmeste objekt innen 6 m; navnet (klasse-id) og avstanden vises. Numpad - igjen fjerner det (0x8ae730, som RemoveObject; våre egne
    siste plasseringer via ringen). Numpad 5 går tilbake til plassering. Aldri helten, ditt skip eller forhåndsvisningen. Logg: type 3. */
 static const char FJ0[] T5D="Remove: "; static const char FJ1[] T5D="Remove: nothing within 6 m (aim with 8/2, 5 = back)"; static const char FJ2[] T5D=" m) | numpad - = remove, 5 = back";
-static const char FJ3[] T5D="object "; static const char FJ4[] T5D="person "; static const char FJ5[] T5D="Removed object "; static const char FJ6[] T5D="IsBadReadPtr";
-static int FJ[6] __attribute__((section(".t5w")))={0,0,-1,0,0,0};   /* på, mål, sist viste mål, sist viste avstand, IsBadReadPtr, «Removed» vises til */
+static const char FJ3[] T5D="object "; static const char FJ4[] T5D="person "; static const char FJ5[] T5D="Removed: "; static const char FJ6[] T5D="IsBadReadPtr";
+static int FJ[7] __attribute__((section(".t5w")))={0,0,-1,0,0,0,-1}; static char FJN[40] __attribute__((section(".t5w")));   /* på, mål, sist viste mål, sist viste avstand, IsBadReadPtr, «Removed» vises til */
 T5 static int fjok(char *p,int n){ if(!FJ[4]) FJ[4]=k32(FJ6); return p&&FJ[4]&&!((int(SC*)(void*,u32))FJ[4])(p,n); }
 T5 static int fjtall(char *b,int i,u32 v){ char t[12]; int n=0; do { t[n++]='0'+v%10; v/=10; } while(v&&n<11); while(n) b[i++]=t[--n]; b[i]=0; return i; }
 T5 static char *fjfinn(char *h,char *s,float ax,float ay,float *db,int *lst){ char *best=0,*o; int W,H,cx,cy,x,y,l,k; float d,dx,dy; *db=60.0f*60.0f;
@@ -712,11 +712,43 @@ T5 static char *fjfinn(char *h,char *s,float ax,float ay,float *db,int *lst){ ch
             if(o==h||o==D->my.boat||o==D->pv||!(I(o,8)&2)) continue;
             dx=F(o,0x58)-ax; dy=F(o,0x5c)-ay; d=dx*dx+dy*dy; if(d<*db){ *db=d; best=o; *lst=l; } } }
     return best; }
+/* bake2: klassenavn fra id via spillets navnetabell (hash på 0xd71110, 0x5ca3e0: bøtter +4, antall +8; node: neste +0, navn (char*) +8, id +0xc).
+   Bare bokstaver, tall, _ og - godtas; ellers tomt navn (da vises og logges id-en). Siste oppslag huskes (FJ[6]). */
+T5 static const char *fjnavn(int id){ char *m=(char*)0xd71110,*b=P(m,4),*nd,*q; int n=I(m,8),i,k,j;
+    if(id==FJ[6]&&FJN[0]) return FJN; FJ[6]=-1; FJN[0]=0;
+    if(id<=0||n<=0||n>4000000||!fjok(b,n*4)) return FJN;
+    for(i=0;i<n;i++) for(nd=P(b,i*4),k=0;nd&&k<64;nd=P(nd,0),k++) if(I(nd,0xc)==id){ q=P(nd,8); if(!fjok(q,1)) return FJN;
+        for(j=0;j<39&&q[j];j++){ char c=q[j]; if(!((c>='A'&&c<='Z')||(c>='a'&&c<='z')||(c>='0'&&c<='9')||c=='_'||c=='-')){ FJN[0]=0; return FJN; } FJN[j]=c; } FJN[j]=0; FJ[6]=id; return FJN; }
+    return FJN; }
+/* bake2: skip.ini [fjern] antall, og per post «ID,KLASSE,x,y,opphavx,opphavy» (KLASSE kan være #id). Når helten kommer inn i sektoren med det
+   opphavet, fjernes objektet av den klassen som står innen 3 enheter fra x,y (hovedrutenettet), én gang: heltens egenskap PLR_<ID> = 1 (følger
+   lagringen; spillet husker selv at det er borte). Finnes det ikke (allerede borte), prøves det igjen neste gang uten skade. Logg 35. */
+static const char RF0[] T5D="fjern"; static const char RF1[] T5D="PLR_"; static const char RF2[] T5D="1";
+T4 static int tallen(const char **p);
+T5 static void plfjern(char *h,char *s){ int g=k32(PM2),gi=k32(PM8),ant,k,i,x,y,ox,oy,cid,W,H,cx,cy,l,n; char b[96],nn[4],id[24],kl[40],at[32],t[16],*o,*best,*c; const char *p;
+    if(!g||!gi||!fjok(s,0x264)) return; ant=ini(gi,RF0,PM3,0); if(ant>99) ant=99;
+    W=I(s,0x1d0); H=I(s,0x1d4); if(W<=0||H<=0||W>256||H>256||!fjok(P(s,0x1d8),W*H*20)) return;
+    for(k=1;k<=ant;k++){
+        tall(nn,k); b[0]=0; ((int(SC*)(const char*,const char*,const char*,char*,int,const char*))g)(RF0,nn,PM9,b,96,(const char*)S_INI); b[95]=0;
+        p=b; for(i=0;*p&&*p!=','&&i<15;i++) id[i]=*p++; id[i]=0; while(*p&&*p!=',') p++; if(*p==',') p++;
+        for(i=0;*p&&*p!=','&&i<39;i++) kl[i]=*p++; kl[i]=0; while(*p&&*p!=',') p++; if(*p==',') p++;
+        if(!id[0]||!kl[0]) continue;
+        x=tallen(&p); y=tallen(&p); ox=tallen(&p); oy=tallen(&p);
+        if(I(s,0x310)!=ox||I(s,0x314)!=oy) continue;
+        i=leggtil(at,0,RF1); leggtil(at,i,id); if(hent(h,at,t)) continue;
+        if(kl[0]=='#'){ const char *q=kl+1; cid=tallen(&q); } else cid=((int(*)(const char*))LOOKUP)(kl);
+        if(cid<=0) continue;
+        best=0; cx=x/160; cy=y/160;
+        for(n=0;n<9&&!best;n++){ int xx=cx+n%3-1,yy=cy+n/3-1; if(xx<0||yy<0||xx>=W||yy>=H) continue; c=P(s,0x1d8)+(yy*W+xx)*20;
+            for(l=0;l<2&&!best;l++){ int kk=0; for(o=P(c,l?4:8);o&&kk<2000&&fjok(o,0x64);o=P(o,l?0x18:0x1c),kk++){ float dx=F(o,0x58)-x,dy=F(o,0x5c)-y;
+                if(o!=h&&o!=D->my.boat&&(I(o,8)&2)&&I(o,0xc)==cid&&dx*dx+dy*dy<=9.0f){ best=o; break; } } } }
+        flogg(35,best?1:0,(float)x,(float)y,(float)k);
+        if(best){ ((void(SC*)(char*))0x8ae730)(best); sett(h,at,RF2); } } }
 T5 static void fjvis(char *o,float db,int l,int alltid){ char t[128]; int i,dm=0; float r=db,g;
     if(o){ int n; g=r>1?r/2:1; for(n=0;n<20;n++) g=(g+r/g)/2; dm=(int)(g+0.5f); }   /* avstand i enheter (1 enhet = 10 cm = 1 dm) */
     if(!alltid&&o==(char*)FJ[2]&&(dm-FJ[3])*(dm-FJ[3])<4) return;
     FJ[2]=(int)o; FJ[3]=dm; if(!o){ ((void(*)(const char*))0x47a170)(FJ1); return; }
-    i=leggtil(t,0,FJ0); i=leggtil(t,i,(l&&I(o,0)==0xc9106c)?FJ4:FJ3); i=fjtall(t,i,(u32)I(o,0xc));
+    i=leggtil(t,0,FJ0); { const char *nm=fjnavn(I(o,0xc)); if(nm[0]) i=leggtil(t,i,nm); else { i=leggtil(t,i,(l&&I(o,0)==0xc9106c)?FJ4:FJ3); i=fjtall(t,i,(u32)I(o,0xc)); } }
     t[i++]=' '; t[i++]='('; i=fjtall(t,i,(u32)(dm/10)); t[i++]='.'; t[i++]='0'+dm%10; t[i]=0; i=leggtil(t,i,FJ2);
     ((void(*)(const char*))0x47a170)(t); }
 /* Kalles fra pmodus hver ramme når plasseringsmodus er på: tast = numpad - ble trykket nå. Returnerer 1 når fjernemodus er på (pmodus hopper da over
@@ -727,11 +759,11 @@ T5 static int fjmodus(char *h,int tast){ char *s=h?P(h,0x24):0,*o; float ax,ay,d
     if(!FJ[0]&&!tast) return 0;
     if(!FJ[0]){ FJ[0]=1; FJ[1]=0; FJ[2]=-1; pvbort(); pmlyd(PM10); tast=0; }
     ax=F(h,0x58)+F(h,0x38)*D->pd; ay=F(h,0x5c)+F(h,0x3c)*D->pd; o=fjfinn(h,s,ax,ay,&db,&l);
-    if(tast&&FJ[1]&&o==(char*)FJ[1]){ plaslogg(3,o,PM21,F(o,0x58),F(o,0x5c),F(o,0x60));
+    if(tast&&FJ[1]&&o==(char*)FJ[1]){ const char *nm=fjnavn(I(o,0xc)); plaslogg(3,o,nm[0]?nm:PM21,F(o,0x58),F(o,0x5c),F(o,0x60));
         for(i=0;i<D->pnob;i++) if(D->pob[i]==o) break;
         if(i<D->pnob){ for(j=i;j<D->pnob-1;j++) D->pob[j]=D->pob[j+1]; D->pob[--D->pnob]=0; grav(o); }
         else ((void(SC*)(char*))0x8ae730)(o);
-        pmlyd(PM4); { char t[64]; int k=leggtil(t,0,FJ5); fjtall(t,k,(u32)I(o,0xc)); ((void(*)(const char*))0x47a170)(t); } FJ[1]=0; FJ[2]=-1; FJ[5]=(int)(now()+1500); return 1; }
+        pmlyd(PM4); { char t[80]; int k=leggtil(t,0,FJ5); if(nm[0]) leggtil(t,k,nm); else { k=leggtil(t,k,FJ3); fjtall(t,k,(u32)I(o,0xc)); } ((void(*)(const char*))0x47a170)(t); } FJ[1]=0; FJ[2]=-1; FJ[5]=(int)(now()+1500); return 1; }
     FJ[1]=(int)o; if(tast||(int)(now()-(u32)FJ[5])>=0) fjvis(o,db,l,tast); return 1; }
 T4 static void pmodus(void){ char *h=hero(),*s=h?P(h,0x24):0,kl[64],*o; float x,y,z,dx,dy;
     /* fast1 (Rancor 23.39: modusen var på da han lagret, og ved lasting ble det plassert tilfeldige ting): ny helt = spill lastet. Modusen slås av,
@@ -788,7 +820,7 @@ static const char PF0[] T4D="fast"; static const char PF1[] T4D="PLF_"; static c
 T4 static int tallen(const char **p){ int v=0,neg=0; const char *q=*p; while(*q==' ') q++; if(*q=='-'){ neg=1; q++; } while(*q>='0'&&*q<='9') v=v*10+(*q++-'0'); while(*q&&*q!=',') q++; if(*q==',') q++; *p=q; return neg?-v:v; }
 T4 static void plfast(void){ char *h=hero(),*s=h?P(h,0x24):0,b[96],sek[8],n[4],id[24],kl[40],at[32],t[16],*o; const char *p; int g,gi,k,ant,i,x,y,z,r,ox,oy;
     if(!s||s==D->pfsek||!P(s,0x90)) return;
-    D->pfsek=s; g=k32(PM2); gi=k32(PM8); if(!g||!gi) return;
+    D->pfsek=s; plfjern(h,s); g=k32(PM2); gi=k32(PM8); if(!g||!gi) return;
     ant=ini(gi,PF0,PM3,0); if(ant>99) ant=99;
     for(k=1;k<=ant;k++){
         tall(n,k); b[0]=0; ((int(SC*)(const char*,const char*,const char*,char*,int,const char*))g)(PF0,n,PM9,b,96,(const char*)S_INI); b[95]=0;
