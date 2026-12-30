@@ -2669,7 +2669,8 @@ sl11.mu.mem_write(sek_ + 0x310, struct.pack('<2i', *o310_))
 pm_ = lambda i: rdu(sl11.mu, CDATA + CS['dpm'] + 4 * i)   # pm, pmned, pk, pn, pd, ph, pr, pnob
 hx_, hy_ = rdf(sl11.mu, sl11.hero + 0x58), rdf(sl11.mu, sl11.hero + 0x5c); sl11.mu.mem_write(sl11.hero + 0x38, struct.pack('<2f', 1.0, 0.0))
 def pmf(t_=None, dt=200):
-    sl11.tast = dict(t_ or {}); sl11.t += dt; kallv(L0)
+    # plass1: to runder per kall (spillet har mange runder i sekundet); ny forhåndsvisning og ekte ting etter stedfortreder kommer runden etter
+    sl11.tast = dict(t_ or {}); sl11.t += dt // 2; kallv(L0); sl11.t += dt - dt // 2; kallv(L0)
 n_lag = len(sl11.laget); n_fj = len(sl11.fjernet)
 tekst11 = []
 def nat11(n, cb):
@@ -2772,15 +2773,15 @@ pmf({0x60: 0x8000}); pmf({}); k1_ = sl11.laget[-1][1]; pmf({0x66: 0x8000}); pmf(
 check('kategorier: [kat1] Barrels (2) -> 6 gir PHX_BARREL_02 -> * hopper over tom [kat2] til People (SHOPKEEPER_01) -> * tilbake til Barrels', (k1_, k2_, k3_, k4_) == (b'PHX_BARREL_01', b'PHX_BARREL_02', b'SHOPKEEPER_01', b'PHX_BARREL_01') and 'Placement: People 1/1: Shopkeeper' in tekst11 and 'Placement: Barrels 2/2: PHX_BARREL_02' in tekst11, str((k1_, k2_, k3_, k4_, tekst11)))
 pmf({0x6f: 0x8000}); pmf({}); k5_ = sl11.laget[-1][1]
 check('kategorier: numpad / går bakover (Barrels -> People)', k5_ == b'SHOPKEEPER_01', str(k5_))
-INI11[('kat3', '1')] = 'SHOPKEEPER_01|Shopkeeper|PV_9'; pmf({0x6a: 0x8000}); pmf({}); pmf({0x6f: 0x8000}); pmf({}); pvS_ = sl11.laget[-1]; pvO_ = rdu(sl11.mu, CDATA + CS['dpm'] + 4 * 14); nS_ = len(sl11.fjernet)
-pmf({0x65: 0x8000}); reS_ = sl11.laget[-1]
+INI11[('kat3', '1')] = 'SHOPKEEPER_01|Shopkeeper|PV_9'; pmf({0x6a: 0x8000}); pmf({}); pmf({0x6f: 0x8000}); pmf({}); pvS_ = sl11.laget[-1]; pvO_ = rdu(sl11.mu, CDATA + CS['dpm'] + 4 * 14); nS_ = len(sl11.fjernet); nSl_ = len(sl11.laget)
+pmf({0x65: 0x8000}); reS_ = next((l_ for l_ in sl11.laget[nSl_:] if l_[1] == b'SHOPKEEPER_01'), (0, b'', 0, 0))   # plass1: den ekte lages runden etter, så kommer ny forhåndsvisning
 check('stedfortreder (30.12): posten KLASSE|Navn|PV_9 viser PV_9 (statisk); numpad 5 lager SHOPKEEPER_01 på samme sted og fjerner stedfortrederen', pvS_[1] == b'PV_9' and reS_[1] == b'SHOPKEEPER_01' and reS_[2] == pvS_[2] and reS_[3] == pvS_[3] and pvO_ in sl11.fjernet[nS_:], str((pvS_, reS_, hex(pvO_), sl11.fjernet[nS_:])))
 pmf({0x60: 0x8000}); pmf({}); sl11.w(GMH, gmh0_); sl11.w(GPA, gpa0_)
 # lasting (fast1): ny helt -> modusen av, ingen gamle pekere røres
 sl11.w(CDATA + CS['dpm'] + 4 * 46, sl11.hero); pmf({0x60: 0x8000}); pmf({}); nL_ = len(sl11.laget); nLf_ = len(sl11.fjernet); on_ = rdu(sl11.mu, CDATA + CS['dpm'])
 sl11.w(CDATA + CS['dpm'] + 4 * 46, sl11.hero + 4); pmf({}); pmf({})
 check('plassering (lasting): ny helt (spill lastet) slår modusen av; den gamle forhåndsvisningen røres ikke, ingenting nytt lages', on_ == 1 and pm_(0) == 0 and len(sl11.laget) == nL_ and len(sl11.fjernet) == nLf_ and rdu(sl11.mu, CDATA + CS['dpm'] + 4 * 14) == 0, str((on_, pm_(0), len(sl11.laget) - nL_, len(sl11.fjernet) - nLf_)))
-pmf({0x60: 0x8000}); pmf({}); pvP_ = rdu(sl11.mu, CDATA + CS['dpm'] + 4 * 14); nPf_ = len(sl11.fjernet); pmf({}, 5000)
+pmf({0x60: 0x8000}); pmf({}); pvP_ = rdu(sl11.mu, CDATA + CS['dpm'] + 4 * 14); nPf_ = len(sl11.fjernet); pmf({}, 8000)   # plass1: to runder à 4 s
 check('plassering (meny): HUD-en borte i 5 s med samme helt -> forhåndsvisningen fjernes og modusen slås av', pvP_ and pm_(0) == 0 and pvP_ in sl11.fjernet[nPf_:], str((hex(pvP_), pm_(0), sl11.fjernet[nPf_:])))
 # faste plasseringer (29.12): [fast] lages én gang per lagring i sektoren med riktig opphav
 INI11.update({('fast', 'antall'): '3', ('fast', '1'): 'F1,PHX_BARREL_01,100,200,0,128,0,0', ('fast', '2'): 'F2,PHX_CRATE_01,50,50,0,0,5120,0', ('fast', '3'): 'F3,CHEST_01,300,300,0,0,0,0,AR_QUIVER_36-AR_BULLETS_01:3;WP_BOW_01-WP_MUSKET_02'})

@@ -792,6 +792,16 @@ T5 static void syordre(char *u,int typ){ char *b; int i; char t[96];
     if(typ==3||typ==0) *(int*)(b+0xb0)=1;
     if(typ==0){ *(int*)(b+0x88)=0; *(int*)(b+0x94)=0; *(float*)(b+0x98)=F(u,0x58); *(float*)(b+0x9c)=F(u,0x5c); *(float*)(b+0xa0)=F(u,0x60); }
     ((void(*)(const char*))0x47a170)(t); pmlyd(PM10); }
+/* plass1 (Rancor 22.54 «man kan feilplassere ting da blir plassert oppå forhåndsvismeshen»): stedfortreder -> ekte lages ikke i samme
+   runde som stedfortrederen fjernes (spillet fjerner kollisjonen først senere, så den ekte landet oppå). Ventende plassering i PV[]. */
+static char PVK[40] __attribute__((section(".t5w"))); static float PVF[4] __attribute__((section(".t5w"))); static int PVI[3] __attribute__((section(".t5w")));
+T5 static void plvent_sett(const char *kl,float x,float y,float z,int r){ int i; for(i=0;i<39&&kl[i];i++) PVK[i]=kl[i]; PVK[i]=0; PVF[0]=x; PVF[1]=y; PVF[2]=z; PVI[0]=r; PVI[1]=(int)now(); PVI[2]=1; }
+T5 static void plvent(char *s){ char *o; if(!PVI[2]||now()==(u32)PVI[1]) return; PVI[2]=0; if(!s) return;
+    o=((char*(TC*)(char*,const char*,float,float,float,int,int,int,int))LAG)(s,PVK,PVF[0],PVF[1],PVF[2],PVI[0],1,-1,1); if(!o) return;
+    I(o,4)++; plaslogg(1,o,PVK,PVF[0],PVF[1],0);
+    if(D->pnob==8){ int i; rel(D->pob[0]); for(i=0;i<7;i++) D->pob[i]=D->pob[i+1]; D->pnob=7; }
+    D->pob[D->pnob++]=o; c_vend(o);
+    pmlyd(PM10); { char t[128],v[64]; int i=leggtil(t,0,PM19); leggtil(t,i,visnavn(D->pk,v)); vis(t,0); } }
 /* Kalles fra pmodus hver ramme når plasseringsmodus er på: tast = numpad - ble trykket nå. Returnerer 1 når fjernemodus er på (pmodus hopper da over
    forhåndsvisningen). */
 T5 static int fjmodus(char *h,int tast){ char *s=h?P(h,0x24):0,*o; float ax,ay,db; int l=0,i,j;
@@ -815,10 +825,11 @@ T5 static int fjmodus(char *h,int tast){ char *s=h?P(h,0x24):0,*o; float ax,ay,d
 T4 static void pmodus(void){ char *h=hero(),*s=h?P(h,0x24):0,kl[64],*o; float x,y,z,dx,dy;
     /* fast1 (Rancor 23.39: modusen var på da han lagret, og ved lasting ble det plassert tilfeldige ting): ny helt = spill lastet. Modusen slås av,
        og alle pekere til objekter fra forrige verden glemmes uten å røres (de finnes ikke lenger). */
-    if(h&&h!=D->phelt){ int i; if(D->phelt){ D->pm=0; D->pv=0; D->pnob=0; for(i=0;i<8;i++){ D->pob[i]=0; D->pgrav[i]=0; } } D->phelt=h; }
+    if(h&&h!=D->phelt){ int i; if(D->phelt){ D->pm=0; D->pv=0; D->pnob=0; PVI[2]=0; for(i=0;i<8;i++){ D->pob[i]=0; D->pgrav[i]=0; } } D->phelt=h; }
     /* Meny/pause (HUD-en ikke tegnet i over 3 s, samme helt): forhåndsvisningen fjernes og modusen slås av, så den ikke havner i neste lagring. */
     if(D->pm&&D->ptid&&now()-D->ptid>3000){ pvbort(); D->pm=0; }
     D->ptid=now();
+    plvent(D->pm?s:0);   /* plass1: ventende ekte ting etter stedfortreder */
     if(tast(0x60,0,0)){ D->pm=!D->pm; FJ[0]=0; FJ[1]=0;
         if(D->pm){ int g=k32(PM8); D->pnc=ini(g,PM0,PM16,1); if(D->pnc<1) D->pnc=1; if(D->pnc>99) D->pnc=99; if(D->pc<1||D->pc>D->pnc) D->pc=1; velgkat(D->pc,1); if(!D->pd) D->pd=30; pmlyd(PM10); vis(PM17,1); }
         else { pvbort(); pmlyd(PM4); vis(PM18,0); } }
@@ -840,10 +851,8 @@ T4 static void pmodus(void){ char *h=hero(),*s=h?P(h,0x24):0,kl[64],*o; float x,
     x=F(h,0x58)+F(h,0x38)*D->pd; y=F(h,0x5c)+F(h,0x3c)*D->pd;
     if(tast(0x65,10,0)&&D->pv){ char pk_[64]; o=D->pv; katalog(D->pk,kl); pvklasse(D->pk,pk_);
         { const char *a=kl,*c=pk_; while(*a&&*a==*c){ a++; c++; } if(*a||*c){   /* forhåndsvisningen er en stedfortreder: lag den ekte nå */
-            char *e_; float z_=0; if(D->ph&&D->pvx>=1&&D->pvy>=1&&D->pvx<F(s,0x25c)-1&&D->pvy<F(s,0x260)-1) z_=(float)((long double(TC*)(char*,int,int))TERRH)(s,(int)D->pvx,(int)D->pvy)+D->ph;
-            e_=((char*(TC*)(char*,const char*,float,float,float,int,int,int,int))LAG)(s,kl,D->pvx,D->pvy,z_,D->pr,1,-1,1);
-            if(!e_) return;
-            I(e_,4)++; grav(o); o=e_; } }
+            float z_=0; if(D->ph&&D->pvx>=1&&D->pvy>=1&&D->pvx<F(s,0x25c)-1&&D->pvy<F(s,0x260)-1) z_=(float)((long double(TC*)(char*,int,int))TERRH)(s,(int)D->pvx,(int)D->pvy)+D->ph;
+            grav(o); D->pv=0; D->pvt=now()-250u; plvent_sett(kl,D->pvx,D->pvy,z_,D->pr); return; } }   /* plass1: den ekte lages neste runde, når stedfortrederen er borte */
         D->pv=0;
         plaslogg(1,o,kl,D->pvx,D->pvy,0);   /* z: 0 = bakken (spillet), ellers terrenghøyde + hoy */
         if(D->pnob==8){ rel(D->pob[0]); { int i; for(i=0;i<7;i++) D->pob[i]=D->pob[i+1]; } D->pnob=7; }   /* bare de 8 siste kan angres; den eldste blir stående */
@@ -854,7 +863,8 @@ T4 static void pmodus(void){ char *h=hero(),*s=h?P(h,0x24):0,kl[64],*o; float x,
     dx=x-D->pvx; dy=y-D->pvy; if(dx<0) dx=-dx; if(dy<0) dy=-dy;
     if(D->pv&&dx<(D->pvu?30:3)&&dy<(D->pvu?30:3)&&D->pvk==D->pc*100+D->pk&&D->pvh==D->ph&&D->pvr==D->pr) return;
     if(now()-D->pvt<(D->pvu?1000u:250u)) return;   /* høyst 4 nye forhåndsvisninger i sekundet */
-    pvbort(); D->pvt=now(); D->pvk=D->pc*100+D->pk; D->pvh=D->ph; D->pvr=D->pr; D->pvx=x; D->pvy=y;
+    if(D->pv){ pvbort(); D->pvt=now()-(D->pvu?1000u:250u); return; }   /* plass1 (Rancor 22.54): lag den nye først når den gamle er borte, ellers lander den oppå den gamles kollisjon */
+    D->pvt=now(); D->pvk=D->pc*100+D->pk; D->pvh=D->ph; D->pvr=D->pr; D->pvx=x; D->pvy=y;
     pvklasse(D->pk,kl); if(!kl[0]) return;
     z=0; if(D->ph&&x>=1&&y>=1&&x<F(s,0x25c)-1&&y<F(s,0x260)-1) z=(float)((long double(TC*)(char*,int,int))TERRH)(s,(int)x,(int)y)+D->ph;
     o=((char*(TC*)(char*,const char*,float,float,float,int,int,int,int))LAG)(s,kl,x,y,z,D->pr,1,-1,1);

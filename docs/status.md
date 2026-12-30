@@ -260,3 +260,10 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
   Hjerne-forskjell fast/vandrende: +0x3c 0/100, +0xb0 1/0, +0x88 0/2, +0x94 0/1. Eksperiment: Numpad 7 = +0x3c=0, Numpad 9 = +0xb0=1,
   Numpad 1 = begge + stopp. Tekst viser verdiene før. 318/318, sha 2dbf3be2…. Installert.
 - 22.52: stay2 virket ikke. Rancor: satt på vent. Oppsummering i docs/statiske_npc.md.
+
+## plass1 (30.12): ting havnet oppå forhåndsvisningen
+- Årsak: ny forhåndsvisning (og ekte ting etter stedfortreder) ble laget i samme runde som den gamle ble fjernet (0x8ae730); kollisjonen til den
+  gamle var der fortsatt, så den nye landet oppå (z 0 = bakken inkl. objekter).
+- Fiks: når forhåndsvisningen må byttes, fjernes den gamle og den nye lages runden etter (pvt bakdatert, så ingen ekstra ventetid).
+  Stedfortreder -> ekte: stedfortrederen fjernes, den ekte lages runden etter (plvent i .t5, PVK/PVF/PVI i .t5w; nullstilles ved lasting).
+- Testmiljøet kjører to runder per tastetrykk. 318/318, sha 13c81bcf…. Installert. Angre: RCMusket_backup\work1_inst\angre_work1.bat (bake2-exe).
