@@ -238,3 +238,11 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - 30.12 20.57: Rancor angret sett1 (angre_sett1.bat kjørt, bekreftet: exe = bake2, skip.ini = før sett1). Resultatet var uakseptabelt: ting stablet
   oppå hverandre. Lærdom: ingen blind masseplassering uten målte modellstørrelser; set-dressing gjøres av Rancor i plasseringsmodus, eller én og én ting
   med kalibrering. fjzref (@X;Y;tillegg) beholdes i koden, men er ikke installert.
+
+## work1 (30.12): statiske handlere – diagnose
+- ec.SetIsScriptCommandTarget 1 (flagg 0x8000000 i [enhet+8], 0x517920) og ec.SuspendUnit (0x8aea20 -> 0x512270) holdt ikke NPC-en på plass (Rancor testet).
+- Spillets måte: arbeidssystemet (Parameters\work_config.xml, 22 grupper, 150 arbeid). Handlere står ved usynlige arbeidspunkter
+  («Selling», MESH NODE_SELL.vdf, WORK_TIME 3-21, RADIUS 3, SHOP_TYPE). Parser 0x55d5c0 (arbeid+0x20 = node-modellnavn). Ingen par-klasse for noder;
+  kampanjekartene (.lnd) er ikke lesbare her. AttachCustomWork (0x7411e0 -> 0x524760) gjelder verktøy i hendene, ikke plassering.
+- Diagnose: i fjernemodus skriver Numpad / RCMusket\workdump.bin (objekter innen 8 m: 0x400 byte + navn; nærmeste enhet 0x1400 byte + 0x200 byte av
+  hvert objekt den peker på). Test 318/318, sha 0a7eee4c…. Backup og angre_work1.bat i RCMusket_backup\work1_inst. Exe ikke byttet ennå (spillet var åpent).

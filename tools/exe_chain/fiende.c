@@ -759,6 +759,25 @@ T5 static void fjvis(char *o,float db,int l,int alltid){ char t[128]; int i,dm=0
     i=leggtil(t,0,FJ0); { const char *nm=fjnavn(I(o,0xc)); if(nm[0]) i=leggtil(t,i,nm); else { i=leggtil(t,i,(l&&I(o,0)==0xc9106c)?FJ4:FJ3); i=fjtall(t,i,(u32)I(o,0xc)); } }
     t[i++]=' '; t[i++]='('; i=fjtall(t,i,(u32)(dm/10)); t[i++]='.'; t[i++]='0'+dm%10; t[i]=0; i=leggtil(t,i,FJ2);
     ((void(*)(const char*))0x47a170)(t); }
+/* work1 (Rancor 30.12 «finn en måte å plassere statiske vendors på»): diagnose. Handlerne i grunnspillet står ved usynlige arbeidspunkter
+   (work_config.xml, «Selling», NODE_SELL.vdf). I fjernemodus skriver Numpad / RCMusket\workdump.bin: alle objekter innen 8 m fra siktepunktet
+   i hovedrutenettet (0x400 byte hver + navn), og for nærmeste enhet 0x1400 byte + 0x200 byte av hvert objekt den peker på (vtabell i .rdata).
+   Bare lesing. */
+static const char WD0[] __attribute__((section(".t5d")))="RCMusket\\workdump.bin";
+typedef struct { u32 m; int tag,l,n; char *o,*vt; int id; char nm[40]; } Wdr;
+T5 static void wdw(int f,int wr,const void *b,int n){ u32 k=0; ((int(SC*)(int,const void*,u32,u32*,int))wr)(f,b,n,&k,0); }
+T5 static void wdrec(int f,int wr,int tag,int l,char *o,int n){ Wdr r; int i; const char *nm; r.m=0x31524457; r.tag=tag; r.l=l; r.n=n; r.o=o; r.vt=0; r.id=0; for(i=0;i<40;i++) r.nm[i]=0;
+    if(fjok(o,n)){ r.vt=P(o,0); r.id=I(o,0xc); if(tag<3){ nm=fjnavn(r.id); for(i=0;i<39&&nm[i];i++) r.nm[i]=nm[i]; } wdw(f,wr,&r,sizeof r); wdw(f,wr,o,n); } else { r.n=0; wdw(f,wr,&r,sizeof r); } }
+T5 static void wdump(char *h,char *s,float ax,float ay){ int cf=k32(PM5),wr=k32(PM6),ch=k32(PM7),f,W,H,x,y,l,k,cx,cy,i,cnt=0; char *c,*o,*u=0; float bu=1e9f,dx,dy,d;
+    if(!cf||!wr||!ch||!fjok(s,0x264)) return; W=I(s,0x1d0); H=I(s,0x1d4); if(W<=0||H<=0||W>256||H>256||!fjok(P(s,0x1d8),W*H*20)) return;
+    f=((int(SC*)(const char*,u32,u32,int,u32,u32,int))cf)(WD0,4,1,0,4,0x80,0); if(f==-1) return;
+    { float hd[4]; hd[0]=ax; hd[1]=ay; hd[2]=F(h,0x58); hd[3]=F(h,0x5c); wdrec(f,wr,0,0,h,0x100); wdw(f,wr,hd,16); }
+    cx=(int)(ax/160.0f); cy=(int)(ay/160.0f);
+    for(y=cy-1;y<=cy+1;y++) for(x=cx-1;x<=cx+1;x++){ if(x<0||y<0||x>=W||y>=H) continue; c=P(s,0x1d8)+(y*W+x)*20;
+        for(l=0;l<2;l++) for(o=P(c,l?4:8),k=0;o&&k<2000&&fjok(o,0x64);o=P(o,l?0x18:0x1c),k++){ dx=F(o,0x58)-ax; dy=F(o,0x5c)-ay; d=dx*dx+dy*dy;
+            if(d<80.0f*80.0f&&cnt<120){ wdrec(f,wr,1,l,o,0x400); cnt++; if(o!=h&&I(o,0)==0xc9106c&&d<bu){ bu=d; u=o; } } } }
+    if(u){ wdrec(f,wr,2,0,u,0x1400); for(i=0;i<0x1400;i+=4){ char *q=P(u,i); if(q&&fjok(q,0x200)&&P(q,0)>=(char*)0xc70000&&P(q,0)<(char*)0xd00000) wdrec(f,wr,3,i,q,0x200); } }
+    ((int(SC*)(int))ch)(f); pmlyd(PM4); }
 /* Kalles fra pmodus hver ramme når plasseringsmodus er på: tast = numpad - ble trykket nå. Returnerer 1 når fjernemodus er på (pmodus hopper da over
    forhåndsvisningen). */
 T5 static int fjmodus(char *h,int tast){ char *s=h?P(h,0x24):0,*o; float ax,ay,db; int l=0,i,j;
@@ -766,7 +785,9 @@ T5 static int fjmodus(char *h,int tast){ char *s=h?P(h,0x24):0,*o; float ax,ay,d
     if(FJ[0]&&(((short(SC*)(int))G(GAKS))(0x65)&0x8000)){ FJ[0]=0; FJ[1]=0; FJ[2]=-1; vis(PM17,1); return 0; }   /* numpad 5: tilbake til plassering */
     if(!FJ[0]&&!tast) return 0;
     if(!FJ[0]){ FJ[0]=1; FJ[1]=0; FJ[2]=-1; pvbort(); pmlyd(PM10); tast=0; }
-    ax=F(h,0x58)+F(h,0x38)*D->pd; ay=F(h,0x5c)+F(h,0x3c)*D->pd; o=fjfinn(h,s,ax,ay,&db,&l);
+    ax=F(h,0x58)+F(h,0x38)*D->pd; ay=F(h,0x5c)+F(h,0x3c)*D->pd;
+    { static int wk __attribute__((section(".t5w"))); int ned=(((short(SC*)(int))G(GAKS))(0x6f)&0x8000)!=0; if(ned&&!wk) wdump(h,s,ax,ay); wk=ned; }   /* work1: Numpad / */
+    o=fjfinn(h,s,ax,ay,&db,&l);
     if(tast&&FJ[1]&&o==(char*)FJ[1]){ const char *nm=fjnavn(I(o,0xc)); plaslogg(3,o,nm[0]?nm:PM21,F(o,0x58),F(o,0x5c),F(o,0x60));
         for(i=0;i<D->pnob;i++) if(D->pob[i]==o) break;
         if(i<D->pnob){ for(j=i;j<D->pnob-1;j++) D->pob[j]=D->pob[j+1]; D->pob[--D->pnob]=0; grav(o); }
