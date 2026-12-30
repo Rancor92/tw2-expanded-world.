@@ -321,3 +321,8 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - Udødelig: spillets Immortal-kommando (0x744260) kaller [0xdd4b6c]->0x62d200(1/0); tilstand [[h+0x10a0]] (2 = på). Slås på med modusen og av igjen når modusen slås av, bare hvis vi slo den på. Ikke testbar i emulatoren.
 - Fart: hero.move.fastrunspeed (0xd7f360, 1,0) og fastswimspeed (0xd7f364, 1,3) ganges med x1,0/1,5/2/3/4/6 (Home opp, End ned). Gjelder bare når helten sprinter (0x635154). Tilbake når modusen slås av. Ny test PASS.
 - exe sha a77ce9fd…, 321/321 PASS. Angre: RCMusket_backup\gud1_inst\angre_gud1.bat (gir plass4-exe).
+
+## laste1 (lasteskjermbilde, test) — installert
+- Spillets bilder ligger i Graphics.wd (2 GB, kan ikke hentes). Eneste funne navn: Textures\Interface\Bkg\BkgSlideShow<0..49>.<bmp|tga|jpg|dds> (0x4a1d40; numre som mangler hoppes over; vises via CSlideShowDialog 0x15 når interface.ShowSlideShow=1, 0x4a68b0). Usikkert om det er lasteskjermen.
+- ZZ_EWLoading_1.wd (ny fil i Mods) har alle 50 numre med Rancors bilde, 1280x720 DXT1 med headeren til BkgMainMenu.dds. Bygges av tools/loading/make_laste.py.
+- Angre: RCMusket_backup\laste1_inst\angre_laste1.bat (flytter wd-en ut).

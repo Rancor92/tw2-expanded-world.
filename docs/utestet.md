@@ -16,3 +16,4 @@ Sist oppdatert 30.12 23.28. Alt under er installert, men ikke prøvd i spillet.
 - plass4: personer og fiender skal ikke lenger lande oppå forhåndsvisningen; muskettpiratene i Enemies: Pirates.
 - musk1: Pirate (musket) i Enemies: Pirates med nivåvalg 9/3, som archer.
 - gud1: udødelig i plasseringsmodus; Home/End = sprintfart.
+- laste1: nytt lasteskjermbilde (usikkert om BkgSlideShow er lasteskjermen).
