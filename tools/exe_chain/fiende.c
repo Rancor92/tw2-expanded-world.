@@ -784,16 +784,16 @@ T5 static void wdump(char *h,char *s,float ax,float ay){ int cf=k32(PM5),wr=k32(
    til hjemmepunktet sitt hver runde: posisjonen (+0x58/+0x5c/+0x60, matrisens 4. rad) skrives, og spillets egen oppdatering vt+0xb4
    (0x6240c0, flytter objektet i sektorens rutenett) kalles. I fjernemodus mot vist person: Numpad 7 = lenk/slipp, Numpad 1 = slipp alle.
    Høyst 8; glemmes ved lasting, og når personen er borte fra verden. */
-static char *LNK[8] __attribute__((section(".t5w"))); static float LNP[8][3] __attribute__((section(".t5w")));
+static char *LNK[8] __attribute__((section(".t5w"))); static float LNP[8][16] __attribute__((section(".t5w")));
 static const char SY0[] __attribute__((section(".t5d")))="Leashed here (numpad 7 again = release)"; static const char SY1[] __attribute__((section(".t5d")))="Released"; static const char SY2[] __attribute__((section(".t5d")))="All released";
 T5 static void lenke(void){ int i; char *u; for(i=0;i<8;i++) if((u=LNK[i])){
         if(!fjok(u,0x100)||I(u,0)!=0xc9106c||!(I(u,8)&2)){ LNK[i]=0; continue; }
-        if(F(u,0x58)!=LNP[i][0]||F(u,0x5c)!=LNP[i][1]){ *(float*)(u+0x58)=LNP[i][0]; *(float*)(u+0x5c)=LNP[i][1]; *(float*)(u+0x60)=LNP[i][2]; ((void(TC*)(char*))I(P(u,0),0xb4))(u); } } }
+        if(F(u,0x58)!=LNP[i][12]||F(u,0x5c)!=LNP[i][13]) ((void(TC*)(char*,float*))I(P(u,0),0xb4))(u,LNP[i]); } }   /* vt+0xb4 = 0x6240c0 (ret 4): ny 4x4-matrise, kopieres til +0x28 */
 T5 static void syordre(char *u,int typ){ int i,fri=-1;
     if(typ==0){ for(i=0;i<8;i++) LNK[i]=0; ((void(*)(const char*))0x47a170)(SY2); pmlyd(PM10); return; }
     if(typ!=2||!u||I(u,0)!=0xc9106c||!fjok(u,0x100)) return;
     for(i=0;i<8;i++){ if(LNK[i]==u){ LNK[i]=0; ((void(*)(const char*))0x47a170)(SY1); pmlyd(PM10); return; } if(!LNK[i]&&fri<0) fri=i; }
-    if(fri<0) fri=0; LNK[fri]=u; LNP[fri][0]=F(u,0x58); LNP[fri][1]=F(u,0x5c); LNP[fri][2]=F(u,0x60); ((void(*)(const char*))0x47a170)(SY0); pmlyd(PM10); }
+    if(fri<0) fri=0; LNK[fri]=u; { int q_; for(q_=0;q_<16;q_++) LNP[fri][q_]=F(u,0x28+4*q_); } ((void(*)(const char*))0x47a170)(SY0); pmlyd(PM10); }
 /* plass1 (Rancor 22.54 «man kan feilplassere ting da blir plassert oppå forhåndsvismeshen»): stedfortreder -> ekte lages ikke i samme
    runde som stedfortrederen fjernes (spillet fjerner kollisjonen først senere, så den ekte landet oppå). Ventende plassering i PV[]. */
 static char PVK[40] __attribute__((section(".t5w"))); static float PVF[4] __attribute__((section(".t5w"))); static int PVI[3] __attribute__((section(".t5w")));

@@ -293,3 +293,8 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - En lenket person settes tilbake til hjemmepunktet hver runde: posisjon +0x58/+0x5c/+0x60, så spillets egen vt+0xb4 (0x6240c0) som oppdaterer rutenettet.
 - Maks 8, glemmes ved lasting. Ikke lagret i save ennå (bare eksperiment).
 - exe sha 5320233a…, 319/319 PASS. Angre: RCMusket_backup\lenke1_inst\angre_lenke1.bat
+
+## lenke2 (retting av lenke1-krasj)
+- lenke1 krasjet ved Numpad 7: vt+0xb4 (0x6240c0) er `ret 4` og tar en peker til ny 4x4-matrise (kopieres til +0x28..+0x67). Den ble kalt uten argument -> ødelagt stakk.
+- Nå lagres hele matrisen (posisjon + retning) ved lenking, og den sendes med. Feltene skrives ikke direkte lenger (funksjonen trenger gammel posisjon for rutenettet).
+- exe sha 88faaa19…, 319/319 PASS. Angre: RCMusket_backup\lenke2_inst\angre_lenke2.bat
