@@ -310,3 +310,9 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - Enemies: Pirates har nå RC_PIRAT_MUSKETT_01 (nivå 8) og _02 (nivå 40), faste nivåer fordi exe-en kjenner dem på klassenavnet. Bare skip.ini endret (wd-innholdet likt).
 - Navnene plass2/plass3 var brukt før (RCMusket_backup); denne runden heter plass4. En ekstra fil skip_for_plass2.ini havnet i gamle plass2_inst (harmløs).
 - exe sha d236b2a9…, 320/320 PASS. Angre: RCMusket_backup\plass4_inst\angre_plass4.bat (gir lenke2-exe og forrige skip.ini).
+
+## musk1 (muskettpirat med nivå, som archer) — klar, venter på at spillet lukkes
+- Rancor 00.32: «poenget med han var at han skulle ha samme logikk som archer». Katalogen lager EN_PIRATE_MUSKET_L01–L60 fra BANDIT_05_V med muskettfeltene fra tools/pirat/make_pirat.py (18 WP_RC_PIRATMUSKETT, 21 AR_QUIVER_36-AR_BULLETS_01, 45 HUMAN_RC_MUSKET.act, modell MANN_[1-6]) og nivåformelen (25/26/27/28) som archer. Vanlig nivåskade; exe-ens prosentregel gjelder fortsatt bare RC_PIRAT_MUSKETT_01/02.
+- De to faste muskettpostene fra plass4 er tatt ut av Enemies: Pirates (Create-klassene finnes fortsatt).
+- Risiko: katalogen viser til WP_RC_PIRATMUSKETT og HUMAN_RC_MUSKET.act i ZZ_RCPirat_1.wd, som kommer etter ZZ_Placement_1.wd alfabetisk. Ukjent om spillet løser slike navn etter at alle mods er lest.
+- Angre: RCMusket_backup\musk1_inst\angre_musk1.bat

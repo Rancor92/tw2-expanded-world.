@@ -143,7 +143,8 @@ kat['Lights and fire'] = lys[:90]
 # posten «EN_X|Navn|PV|L» sier til exe-en at Numpad 9/3 velger nivå og at klassen er EN_X_Lnn. Pirater = spillets banditter med RC-sjømannen.
 NIVAA = [1, 3, 5, 8, 10, 13, 15, 18, 20, 25, 30, 35, 40, 45, 50, 55, 60]
 FIENDER = [('Enemies: Pirates', [('EN_PIRATE', 'BANDIT_01_V', 'Pirate', 'MOD\\RC\\MANN_[1-6].chv'), ('EN_PIRATE_SABER', 'BANDIT_01_V', 'Pirate (saber)', 'MOD\\RC\\MANN_[1-6].chv'),
-                                 ('EN_PIRATE_ARCHER', 'BANDIT_BOW', 'Pirate archer', 'MOD\\RC\\MANN_[1-6].chv')]),
+                                 ('EN_PIRATE_ARCHER', 'BANDIT_BOW', 'Pirate archer', 'MOD\\RC\\MANN_[1-6].chv'),
+                                 ('EN_PIRATE_MUSKET', 'BANDIT_05_V', 'Pirate (musket)', 'MOD\\RC\\MANN_[1-6].chv')]),
            ('Enemies: Necris', [('EN_NECRIS', 'SKELETON_02_01_V', 'Necris', None), ('EN_NECRIS_ARCHER', 'SKELETON_ARCHER_01_A', 'Necris archer', None),
                                 ('EN_NECRIS_GRAND', 'SKELETON_04_01_A', 'Grand Necris', None), ('EN_NECRIS_DARK', 'SKELETON_06_A', 'Dark Necris', None),
                                 ('EN_NECRIS_ARMOURED', 'SKELETON_02E', 'Armoured Necris', None)]),
@@ -159,10 +160,10 @@ for kn, liste in FIENDER:
             if modell_: over[2] = ('S', modell_)
             if ny_ == 'EN_PIRATE_SABER':   # sabel1 (Rancor 23.20 «pirat med sabel»): felt 18 = våpen (høyre hånd), 20 = skjold; sabel etter nivå, uten skjold
                 over[18] = ('R', 'WP_SABER_%d' % next(t for t in (15, 25, 35, 45, 50) if L <= t or t == 50)); over[20] = ('R', None)
+            if ny_ == 'EN_PIRATE_MUSKET':   # musk1 (Rancor 31.12 00.32 «samme logikk som archer»): som RC_PIRAT_MUSKETT_01 (tools/pirat/make_pirat.py), men nivå etter formelen
+                over.update({18: ('R', 'WP_RC_PIRATMUSKETT'), 21: ('R', 'AR_QUIVER_36-AR_BULLETS_01'), 45: ('S', 'HUMAN_RC_MUSKET.act'), 1: ('R', None)})
             objs.append(hent(mal_, '%s_L%02d' % (ny_, L), over))
         poster.append([ny_, navn_, forh(mal_), 'L'])
-    if kn == 'Enemies: Pirates':   # plass2 (Rancor 31.12 00.17): muskettpiratene (ZZ_RCPirat_1.wd) med; faste nivåer, fordi exe-en kjenner dem på klassenavnet
-        poster += [['RC_PIRAT_MUSKETT_01', 'Pirate (musket, level 8)', forh('BANDIT_BOW')], ['RC_PIRAT_MUSKETT_02', 'Pirate (musket, level 40)', forh('BANDIT_BOW')]]
     kat[kn] = poster
 for k, l in EKSTRA:
     kat[k] = [[c, NAVN.get(c, c.replace('PHX_', '').replace('TRAP_HOLD_', 'Hold trap ').replace('TRAP_BOMB_', 'Bomb trap ').replace('TRAP_', 'Trap ').replace('_', ' ').capitalize()), forh(c)] for c in l]
