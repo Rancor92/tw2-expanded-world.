@@ -161,28 +161,39 @@ for kn, liste in FIENDER:
             if ny_ == 'EN_PIRATE_SABER':   # sabel1 (Rancor 23.20 «pirat med sabel»): felt 18 = våpen (høyre hånd), 20 = skjold; sabel etter nivå, uten skjold
                 over[18] = ('R', 'WP_SABER_%d' % next(t for t in (15, 25, 35, 45, 50) if L <= t or t == 50)); over[20] = ('R', None)
             if ny_ == 'EN_PIRATE_MUSKET':   # musk1 (Rancor 31.12 00.32 «samme logikk som archer»): som RC_PIRAT_MUSKETT_01 (tools/pirat/make_pirat.py), men nivå etter formelen
-                over.update({18: ('R', 'WP_RC_PIRATMUSKETT'), 21: ('R', 'AR_QUIVER_36-AR_BULLETS_01'), 45: ('S', 'HUMAN_RC_MUSKET.act'), 1: ('R', None)})
+                over.update({18: ('R', 'WP_RC_PIRATMUSKETT'), 21: ('R', 'AR_QUIVER_36-AR_BULLETS_01'), 45: ('S', 'HUMAN_RC_MUSKET.act'), 1: ('R', None), 23: 25})   # musk2: part 25 som de andre katalogpiratene (20 = bandittene, som angrep ham)
             objs.append(hent(mal_, '%s_L%02d' % (ny_, L), over))
         poster.append([ny_, navn_, forh(mal_), 'L'])
     kat[kn] = poster
 for k, l in EKSTRA:
     kat[k] = [[c, NAVN.get(c, c.replace('PHX_', '').replace('TRAP_HOLD_', 'Hold trap ').replace('TRAP_BOMB_', 'Bomb trap ').replace('TRAP_', 'Trap ').replace('_', ' ').capitalize()), forh(c)] for c in l]
-lok = {q['name']: i for i, q in enumerate(objs)}; hale = []; pool = bytearray(b'\0')
-def s_(x):
-    if x is None: return -1
-    b = x.encode('latin1') + b'\0'; i = pool.find(b)
-    if i >= 0 and (i == 0 or pool[i - 1] == 0): return i
-    i = len(pool); pool.extend(b); return i
-def r_(n):
-    if n is None: return 0
-    if n in lok: return lok[n]
-    if n not in hale: hale.append(n)
-    return len(objs) + hale.index(n)
-for o in objs[1:]: o['vals'] = [(s_(x[1]) if x[0] == 'S' else r_(x[1]) if x[0] == 'R' else [r_(y) for y in x[1]]) if isinstance(x, tuple) else x for x in o['vals']]
-par = parfmt.build(dict(h=(0, 1), guid=b"PLACEMT\x08tw2mod1\x00", pool=bytes(pool), counts=(len(objs), len(objs), 0), objs=objs, tail=hale, tailz=0))
-chk = parfmt.parse_full(par); assert parfmt.build(chk) == par
+def bygg_par(objs, guid):
+    lok = {q['name']: i for i, q in enumerate(objs)}; hale = []; pool = bytearray(b'\0')
+    def s_(x):
+        if x is None: return -1
+        b = x.encode('latin1') + b'\0'; i = pool.find(b)
+        if i >= 0 and (i == 0 or pool[i - 1] == 0): return i
+        i = len(pool); pool.extend(b); return i
+    def r_(n):
+        if n is None: return 0
+        if n in lok: return lok[n]
+        if n not in hale: hale.append(n)
+        return len(objs) + hale.index(n)
+    for o in objs[1:]: o['vals'] = [(s_(x[1]) if x[0] == 'S' else r_(x[1]) if x[0] == 'R' else [r_(y) for y in x[1]]) if isinstance(x, tuple) else x for x in o['vals']]
+    par = parfmt.build(dict(h=(0, 1), guid=guid, pool=bytes(pool), counts=(len(objs), len(objs), 0), objs=objs, tail=hale, tailz=0))
+    chk = parfmt.parse_full(par); assert parfmt.build(chk) == par
+    return par, hale
+# musk2 (Rancor 31.12 00.51: «pirat med muskett hadde ikke noe våpen»): muskettpiratene viser til klasser i ZZ_RCMusket.wd og ZZ_RCPirat_1.wd, som lastes
+# etter ZZ_Placement_1.wd; da ble våpenet borte. De legges derfor i ZZ_RCPirat_2.wd ved siden av OUT, som lastes etter begge.
+mobj = [o for o in objs if o['name'].startswith('EN_PIRATE_MUSKET_')]; objs = [o for o in objs if not o['name'].startswith('EN_PIRATE_MUSKET_')]
+par, hale = bygg_par(objs, b"PLACEMT\x08tw2mod1\x00")
 print('klasser', len(objs) - 1, 'referanser utenfor', hale, 'hoppet', dict(hoppet))
 wd.pack([('Parameters\\ZZ_Placement.par', par)], OUT)
+mnul = copy.deepcopy(nul); mnul['name'] = '--NULL--extPlacementMusket'
+mpar, mhale = bygg_par([mnul] + mobj, b"PLMUSKT\x08tw2mod1\x00")
+MOUT = os.path.join(os.path.dirname(os.path.abspath(OUT)), 'ZZ_RCPirat_2.wd')
+print('muskett', len(mobj), 'referanser utenfor', mhale, '->', MOUT)
+wd.pack([('Parameters\\ZZ_PlacementMusket.par', mpar)], MOUT)
 for k, l in kat.items():   # like navn i en kategori nummereres 1, 2, 3 ...
     c = collections.Counter(x[1] for x in l); i = collections.Counter()
     for x in l:

@@ -326,3 +326,9 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - Spillets bilder ligger i Graphics.wd (2 GB, kan ikke hentes). Eneste funne navn: Textures\Interface\Bkg\BkgSlideShow<0..49>.<bmp|tga|jpg|dds> (0x4a1d40; numre som mangler hoppes over; vises via CSlideShowDialog 0x15 når interface.ShowSlideShow=1, 0x4a68b0). Usikkert om det er lasteskjermen.
 - ZZ_EWLoading_1.wd (ny fil i Mods) har alle 50 numre med Rancors bilde, 1280x720 DXT1 med headeren til BkgMainMenu.dds. Bygges av tools/loading/make_laste.py.
 - Angre: RCMusket_backup\laste1_inst\angre_laste1.bat (flytter wd-en ut).
+
+## musk2 (muskettpirat: våpen og fiendskap) — installert
+- musk1 testet: muskettpiraten hadde ikke våpen, og de andre piratene angrep ham. Laste1 testet: lasteskjermen er ikke BkgSlideShow.
+- Årsak 1: katalogen (ZZ_Placement_1.wd) viste til WP_RC_PIRATMUSKETT / AR_QUIVER_36-AR_BULLETS_01, som ligger i filer som lastes etter den. EN_PIRATE_MUSKET_L* ligger nå i ZZ_RCPirat_2.wd (egen par, guid PLMUSKT), som kommer etter ZZ_RCMusket.wd og ZZ_RCPirat_1.wd.
+- Årsak 2: felt 23 (part) var 20 (bandittene) mens katalogpiratene har 25. Satt til 25.
+- skip.ini uendret. Angre: RCMusket_backup\musk2_inst\angre_musk2.bat
