@@ -2796,6 +2796,14 @@ check('fast (29.12): posten i sektoren med opphav 0,0 lages (PHX_BARREL_01 på 1
 sl11.w(CDATA + CS['dpm'] + 4 * 45, 0); kallv(L0)
 check('fast (kiste): CHEST_01 lages, og innholdet legges i med 0x8b6a70(kisten, klasse, -1, antall): 3 Lead Shot og 1 muskett', len(lF_) == 2 and lF_[1][1] == b'CHEST_01' and [(c, n, b) for _, c, n, b in kiste11] == [(b'AR_QUIVER_36-AR_BULLETS_01', 0xffffffff, 3), (b'WP_BOW_01-WP_MUSKET_02', 0xffffffff, 1)] and len(set(o for o, _, _, _ in kiste11)) == 1, str((lF_, kiste11)))
 check('fast (29.12): har helten PLF_F1 og PLF_F3, lages de ikke igjen', len(sl11.laget) == nF_ + 2 and len(kiste11) == 2, str(sl11.laget[nF_:]))
+# sett1 (30.12): z = «@X;Y;tillegg» = terrenghøyden i X,Y + tillegg (absolutt), så bryggedeler i vannet står på samme høyde som brygga
+INI11.update({('fast', 'antall'): '6', ('fast', '4'): 'F4,PL_TEST_A,400,400,@100;200;0,64,0,0', ('fast', '5'): 'F5,PL_TEST_B,410,400,@100;200;20,0,0,0', ('fast', '6'): 'F6,PL_TEST_C,420,400,@99999;5;0,0,0,0'})
+nF_ = len(sl11.laget); sl11.w(CDATA + CS['dpm'] + 4 * 45, 0); sl11.t += 50; kallv(L0); lZ_ = sl11.laget[nF_:]
+th_ = struct.unpack('<f', struct.pack('<f', terr_(100, 200)))[0] if 'terr_' in globals() else None
+check('sett1: «@100;200;0» gir terrenghøyden i 100,200 (ikke 0), «@100;200;20» 20 høyere, ugyldig punkt = bakken (z 0); retning og opphav leses som før',
+      len(lZ_) == 3 and [l_[1] for l_ in lZ_] == [b'PL_TEST_A', b'PL_TEST_B', b'PL_TEST_C'] and lZ_[0][2][2] != 0 and abs(lZ_[1][2][2] - lZ_[0][2][2] - 20) < 1e-3 and lZ_[2][2][2] == 0 and lZ_[0][3][0] == 64 and lZ_[0][2][:2] == (400.0, 400.0), str(lZ_))
+for k_ in ('4', '5', '6'): INI11.pop(('fast', k_))
+INI11[('fast', 'antall')] = '3'
 sl11.mu.mem_write(sek_ + 0x310, struct.pack('<2i', *o310b_)); sl11.w(GMH, gmh0_); sl11.w(GPA, gpa0_)
 sl11.tast = {}
 check('HUD: kroken 0x80ceeb hopper til hudstub', struct.unpack_from('<i', new, off(0x80ceeb) + 1)[0] + 0x80ceeb + 5 == CS['hudstub'] and new[off(0x80ceeb)] == 0xe9 and new[off(0x80ceeb) + 5] == 0x90)

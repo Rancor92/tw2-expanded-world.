@@ -227,3 +227,11 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
   Andre kjøring dobler ingenting.
 - NB: #id-poster avhenger av klasse-id-ene; endres par-filene (nye klasser foran), kan id-ene flytte seg. Nye fjerninger logges med navn.
 - Test 317/317 PASS, sha edadbe7e…. Installert exe + BakeIn; backup og angre_bake2.bat i RCMusket_backup\bake2_inst.
+
+## sett1 (30.12): piratbrygge («Smuglervika») ved Pier 2
+- Pil opp ytterst på Pier 2: 3518,4932, z -157,1 (dekket), retning +y. Pier 2 (DLC_6_HOUSE_05_2, retning 0) går langs +y, midtpunkt 4900, ca. 7 m lang.
+- Exe: [fast] z kan være «@X;Y;tillegg» = terrenghøyden i X,Y + tillegg (absolutt), fjzref i .t5. Bryggedeler i vannet: @3517;4900;0 (samme som F1).
+- skip.ini [fast] D01-D28: 3 bryggedeler (4962, 5024, T-ende 5070 retning 64), PHX-tønner/kasser sluppet på dekket (@...;35),
+  båt, kasser, piratbål, spillbord, skjelett, fyrlykt (3610,4760), 2 boder (5_STAND_01) med RC_GUN_DEALER og SHOPKEEPER_01, telt, vogn, utstyr, palisade.
+  Førsteutkast: posisjoner ut fra kjente punkter på stranda; finjusteres etter skjermbilder.
+- Test 318/318 PASS, sha 5ce40e77…. Installert exe + skip.ini; backup og angre_sett1.bat i RCMusket_backup\sett1_inst.

@@ -725,6 +725,14 @@ T5 static const char *fjnavn(int id){ char *m=(char*)0xd71110,*b=P(m,4),*nd,*q; 
    lagringen; spillet husker selv at det er borte). Finnes det ikke (allerede borte), prøves det igjen neste gang uten skade. Logg 35. */
 static const char RF0[] T5D="fjern"; static const char RF1[] T5D="PLR_"; static const char RF2[] T5D="1";
 T4 static int tallen(const char **p);
+/* sett1 (Rancor 30.12 «set-dresse stedet som en dock»): [fast]-feltet z kan være «@X;Y;tillegg» = terrenghøyden i X,Y + tillegg, absolutt.
+   Da står brygge-deler ute i vannet på samme høyde som Pier 2 (laget på bakken i 3517,4900), ikke på havbunnen. Ugyldig punkt = bakken. */
+T5 static int fjzref(const char **p,char *s,float *zz){ const char *q=*p; int v[3]={0,0,0},n=0,neg;
+    if(*q!='@') return 0; q++;
+    while(n<3){ neg=0; if(*q=='-'){ neg=1; q++; } else if(*q=='+') q++; while(*q>='0'&&*q<='9') v[n]=v[n]*10+(*q++-'0'); if(neg) v[n]=-v[n]; n++; if(*q==';') q++; else break; }
+    while(*q&&*q!=',') q++; if(*q==',') q++; *p=q; *zz=0;
+    if(v[0]>=1&&v[1]>=1&&v[0]<F(s,0x25c)-1&&v[1]<F(s,0x260)-1){ *zz=(float)((long double(TC*)(char*,int,int))TERRH)(s,v[0],v[1])+v[2]; if(*zz==0) *zz=0.01f; }
+    return 1; }
 T5 static void plfjern(char *h,char *s){ int g=k32(PM2),gi=k32(PM8),ant,k,i,x,y,ox,oy,cid,W,H,cx,cy,l,n; char b[96],nn[4],id[24],kl[40],at[32],t[16],*o,*best,*c; const char *p;
     if(!g||!gi||!fjok(s,0x264)) return; ant=ini(gi,RF0,PM3,0); if(ant>99) ant=99;
     W=I(s,0x1d0); H=I(s,0x1d4); if(W<=0||H<=0||W>256||H>256||!fjok(P(s,0x1d8),W*H*20)) return;
@@ -818,7 +826,7 @@ T4 static void pmodus(void){ char *h=hero(),*s=h?P(h,0x24):0,kl[64],*o; float x,
    PLF_<ID> = 1 hindrer at den lages igjen (følger lagringen). RC_SHIP_VENDOR får butikk. */
 static const char PF0[] T4D="fast"; static const char PF1[] T4D="PLF_"; static const char PF2[] T4D="RC_SHIP_VENDOR"; static const char PF3[] T4D="1";
 T4 static int tallen(const char **p){ int v=0,neg=0; const char *q=*p; while(*q==' ') q++; if(*q=='-'){ neg=1; q++; } while(*q>='0'&&*q<='9') v=v*10+(*q++-'0'); while(*q&&*q!=',') q++; if(*q==',') q++; *p=q; return neg?-v:v; }
-T4 static void plfast(void){ char *h=hero(),*s=h?P(h,0x24):0,b[96],sek[8],n[4],id[24],kl[40],at[32],t[16],*o; const char *p; int g,gi,k,ant,i,x,y,z,r,ox,oy;
+T4 static void plfast(void){ char *h=hero(),*s=h?P(h,0x24):0,b[96],sek[8],n[4],id[24],kl[40],at[32],t[16],*o; const char *p; int g,gi,k,ant,i,x,y,z,r,ox,oy,za; float zab;
     if(!s||s==D->pfsek||!P(s,0x90)) return;
     D->pfsek=s; plfjern(h,s); g=k32(PM2); gi=k32(PM8); if(!g||!gi) return;
     ant=ini(gi,PF0,PM3,0); if(ant>99) ant=99;
@@ -827,12 +835,12 @@ T4 static void plfast(void){ char *h=hero(),*s=h?P(h,0x24):0,b[96],sek[8],n[4],i
         p=b; for(i=0;*p&&*p!=','&&i<15;i++) id[i]=*p++; id[i]=0; while(*p&&*p!=',') p++; if(*p==',') p++;
         for(i=0;*p&&*p!=','&&i<39;i++) kl[i]=*p++; kl[i]=0; while(*p&&*p!=',') p++; if(*p==',') p++;
         if(!id[0]||!kl[0]) continue;
-        x=tallen(&p); y=tallen(&p); z=tallen(&p); r=tallen(&p); ox=tallen(&p); oy=tallen(&p);
+        x=tallen(&p); y=tallen(&p); za=fjzref(&p,s,&zab); z=za?0:tallen(&p); r=tallen(&p); ox=tallen(&p); oy=tallen(&p);
         if(I(s,0x310)!=ox||I(s,0x314)!=oy) continue;
         i=leggtil(at,0,PF1); leggtil(at,i,id);
         if(hent(h,at,t)) continue;
         { float zz=0;   /* 30.12 (bakeverktøyet): z er høyde over bakken (0 = bakken, som plasseringsmodusens 9/3), ikke absolutt */
-          if(z&&x>=1&&y>=1&&x<F(s,0x25c)-1&&y<F(s,0x260)-1) zz=(float)((long double(TC*)(char*,int,int))TERRH)(s,x,y)+z;
+          if(za) zz=zab; else if(z&&x>=1&&y>=1&&x<F(s,0x25c)-1&&y<F(s,0x260)-1) zz=(float)((long double(TC*)(char*,int,int))TERRH)(s,x,y)+z;
           o=((char*(TC*)(char*,const char*,float,float,float,int,int,int,int))LAG)(s,kl,(float)x,(float)y,zz,r&255,1,-1,1); }
         flogg(32,o?1:0,(float)x,(float)y,(float)k);
         if(!o) continue;
