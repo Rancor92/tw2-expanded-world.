@@ -661,7 +661,7 @@ T4 static void katalog(int k,char *b){ int i; katalog2(D->pc,k,0,b); for(i=0;b[i
 T4 static const char *visnavn(int k,char *b){ int i,j; katalog2(D->pc,k,0,b); for(i=0;b[i];i++) if(b[i]=='|'){ for(j=i+1;b[j];j++) if(b[j]=='|'){ b[j]=0; break; } return b+i+1; } return b; }
 /* 30.12 (Rancor 00.48: «npc's og physic based objekts må være statiske inntil man har trykket 5»): 3. felt i posten er en statisk klasse
    uten kollisjon (PV_n, MID_S_NOCLIP) som brukes som forhåndsvisning; den ekte klassen lages først på numpad 5. Uten 3. felt: klassen selv. */
-T4 static void pvklasse(int k,char *b){ int i,j,n=0; katalog2(D->pc,k,0,b); for(i=0;b[i];i++) if(b[i]=='|'&&++n==2){ for(j=0;b[i+1+j];j++) b[j]=b[i+1+j]; b[j]=0; return; } for(i=0;b[i];i++) if(b[i]=='|'){ b[i]=0; break; } }
+T4 static void pvklasse(int k,char *b){ int i,j,n=0; katalog2(D->pc,k,0,b); for(i=0;b[i];i++) if(b[i]=='|'&&++n==2){ for(j=0;b[i+1+j]&&b[i+1+j]!='|';j++) b[j]=b[i+1+j]; b[j]=0; return; } for(i=0;b[i];i++) if(b[i]=='|'){ b[i]=0; break; } }
 T4 static int leggtil(char *t,int i,const char *s){ while(*s&&i<126) t[i++]=*s++; t[i]=0; return i; }
 T4 static void vis(const char *forst,int full){ char t[128],nm[64],kl[64],n[4]; int i=0;
     i=leggtil(t,i,forst);
@@ -802,6 +802,15 @@ T5 static void plvent(char *s){ char *o; if(!PVI[2]||now()==(u32)PVI[1]) return;
     if(D->pnob==8){ int i; rel(D->pob[0]); for(i=0;i<7;i++) D->pob[i]=D->pob[i+1]; D->pnob=7; }
     D->pob[D->pnob++]=o; c_vend(o);
     pmlyd(PM10); { char t[128],v[64]; int i=leggtil(t,0,PM19); leggtil(t,i,visnavn(D->pk,v)); vis(t,0); } }
+/* fiender1 (Rancor 30.12 22.54: «kunne plassere fiender ... må enkelt kunne justere level»): katalogposten «EN_X|Navn|PV|L» er en fiende;
+   klassen som lages er EN_X_Lnn (make_katalog.py lager nivåene under). Numpad 9/3 velger nivå (i stedet for høyde) når en fiende er valgt. */
+static const unsigned char ENN[17] __attribute__((section(".t5d")))={1,3,5,8,10,13,15,18,20,25,30,35,40,45,50,55,60};
+static int ENI[1] __attribute__((section(".t5w")))={4};   /* nivå 10 */
+static const char EN0[] __attribute__((section(".t5d")))=": level "; static const char EN1[] __attribute__((section(".t5d")))="  (numpad 9/3 = level, 5 = place)";
+T5 static int fiende(int k){ char b[64]; int i,n=0; katalog2(D->pc,k,0,b); for(i=0;b[i];i++) if(b[i]=='|'&&++n==3) return b[i+1]=='L'; return 0; }
+T5 static void fiendeklasse(char *kl){ int i=0,L=ENN[ENI[0]]; while(kl[i]&&i<56) i++; kl[i++]='_'; kl[i++]='L'; kl[i++]='0'+L/10; kl[i++]='0'+L%10; kl[i]=0; }
+T5 static void fiendenivaa(int d){ char t[128],v[64]; int i; ENI[0]+=d; if(ENI[0]<0) ENI[0]=0; if(ENI[0]>16) ENI[0]=16;
+    i=leggtil(t,0,visnavn(D->pk,v)); i=leggtil(t,i,EN0); i=fjtall(t,i,ENN[ENI[0]]); leggtil(t,i,EN1); ((void(*)(const char*))0x47a170)(t); pmlyd(PM4); }
 /* Kalles fra pmodus hver ramme når plasseringsmodus er på: tast = numpad - ble trykket nå. Returnerer 1 når fjernemodus er på (pmodus hopper da over
    forhåndsvisningen). */
 T5 static int fjmodus(char *h,int tast){ char *s=h?P(h,0x24):0,*o; float ax,ay,db; int l=0,i,j;
@@ -842,14 +851,14 @@ T4 static void pmodus(void){ char *h=hero(),*s=h?P(h,0x24):0,kl[64],*o; float x,
     if(tast(0x62,4,1)&&D->pd>10) D->pd-=5;
     if(tast(0x67,5,1)) D->pr=(D->pr+4)&255;
     if(tast(0x61,6,1)) D->pr=(D->pr-4)&255;
-    if(tast(0x69,7,1)) D->ph+=2;
-    if(tast(0x63,8,1)) D->ph-=2;
+    if(tast(0x69,7,1)){ if(fiende(D->pk)) fiendenivaa(1); else D->ph+=2; }   /* fiender1: 9/3 = nivå for fiender */
+    if(tast(0x63,8,1)){ if(fiende(D->pk)) fiendenivaa(-1); else D->ph-=2; }
     if(tast(0x6e,9,0)&&D->pnob>0){ o=D->pob[--D->pnob]; D->pob[D->pnob]=0; katalog(D->pk,kl); plaslogg(2,o,kl,0,0,0); grav(o); pmlyd(PM4); vis(PM20,0); }
     /* Fjerneverktøy: fjern1 brukte 0x4f16d0 (bare ting med interaksjonsikon); fjern3 bruker sektorens hovedrutenett, se fjmodus i .t5. */
     if(fjmodus(h,tast(0x6d,13,0))) return;   /* fjern3: fjernemodus (se .t5) */
     if(!h||!s||!P(s,0x90)) return;
     x=F(h,0x58)+F(h,0x38)*D->pd; y=F(h,0x5c)+F(h,0x3c)*D->pd;
-    if(tast(0x65,10,0)&&D->pv){ char pk_[64]; o=D->pv; katalog(D->pk,kl); pvklasse(D->pk,pk_);
+    if(tast(0x65,10,0)&&D->pv){ char pk_[64]; o=D->pv; katalog(D->pk,kl); if(fiende(D->pk)) fiendeklasse(kl); pvklasse(D->pk,pk_);
         { const char *a=kl,*c=pk_; while(*a&&*a==*c){ a++; c++; } if(*a||*c){   /* forhåndsvisningen er en stedfortreder: lag den ekte nå */
             float z_=0; if(D->ph&&D->pvx>=1&&D->pvy>=1&&D->pvx<F(s,0x25c)-1&&D->pvy<F(s,0x260)-1) z_=(float)((long double(TC*)(char*,int,int))TERRH)(s,(int)D->pvx,(int)D->pvy)+D->ph;
             grav(o); D->pv=0; D->pvt=now()-250u; plvent_sett(kl,D->pvx,D->pvy,z_,D->pr); return; } }   /* plass1: den ekte lages neste runde, når stedfortrederen er borte */

@@ -2776,6 +2776,12 @@ check('kategorier: numpad / går bakover (Barrels -> People)', k5_ == b'SHOPKEEP
 INI11[('kat3', '1')] = 'SHOPKEEPER_01|Shopkeeper|PV_9'; pmf({0x6a: 0x8000}); pmf({}); pmf({0x6f: 0x8000}); pmf({}); pvS_ = sl11.laget[-1]; pvO_ = rdu(sl11.mu, CDATA + CS['dpm'] + 4 * 14); nS_ = len(sl11.fjernet); nSl_ = len(sl11.laget)
 pmf({0x65: 0x8000}); reS_ = next((l_ for l_ in sl11.laget[nSl_:] if l_[1] == b'SHOPKEEPER_01'), (0, b'', 0, 0))   # plass1: den ekte lages runden etter, så kommer ny forhåndsvisning
 check('stedfortreder (30.12): posten KLASSE|Navn|PV_9 viser PV_9 (statisk); numpad 5 lager SHOPKEEPER_01 på samme sted og fjerner stedfortrederen', pvS_[1] == b'PV_9' and reS_[1] == b'SHOPKEEPER_01' and reS_[2] == pvS_[2] and reS_[3] == pvS_[3] and pvO_ in sl11.fjernet[nS_:], str((pvS_, reS_, hex(pvO_), sl11.fjernet[nS_:])))
+# fiender1 (30.12): posten «KLASSE|Navn|PV|L» er en fiende; numpad 9/3 velger nivå (ikke høyde), numpad 5 lager KLASSE_Lnn
+INI11[('kat3', '1')] = 'EN_TEST|Enemy|PV_9|L'; pmf({0x6a: 0x8000}); pmf({}); pmf({0x6f: 0x8000}); pmf({}); ph0_ = pm_(5); nT_ = len(tekst11)
+pmf({0x69: 0x8000}); pmf({}); tF_ = tekst11[nT_:]; nFl_ = len(sl11.laget); pmf({0x65: 0x8000}); pmf({}); lF2_ = [l_[1] for l_ in sl11.laget[nFl_:]]
+check('fiender1: numpad 9 på en fiende øker nivået (10 -> 13) i stedet for høyden og viser «Enemy: level 13»; numpad 5 lager EN_TEST_L13 (forhåndsvisning PV_9)',
+      pm_(5) == ph0_ and tF_ and tF_[-1].startswith('Enemy: level 13') and b'EN_TEST_L13' in lF2_, str((pm_(5), ph0_, tF_, lF2_)))
+INI11[('kat3', '1')] = 'SHOPKEEPER_01|Shopkeeper|PV_9'
 pmf({0x60: 0x8000}); pmf({}); sl11.w(GMH, gmh0_); sl11.w(GPA, gpa0_)
 # lasting (fast1): ny helt -> modusen av, ingen gamle pekere røres
 sl11.w(CDATA + CS['dpm'] + 4 * 46, sl11.hero); pmf({0x60: 0x8000}); pmf({}); nL_ = len(sl11.laget); nLf_ = len(sl11.fjernet); on_ = rdu(sl11.mu, CDATA + CS['dpm'])

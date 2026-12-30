@@ -138,6 +138,27 @@ for f in editordef.FILER:
                 lys.append([kl, nv_[:40], None])
 lys.append(['PHX_UG_LAMP', 'Mine lamp (physics)', forh('PHX_UG_LAMP')])
 kat['Lights and fire'] = lys[:90]
+# fiender1 (Rancor 30.12 22.54: «plassere fiender ... pirater, necris og scapulari ... justere level»): nivået ligger i felt 25 (nivå), 26 (HP),
+# 27 og 28, som i spillets egne klasser følger 26 = 15·L² + 140, 27 = 26 // 30, 28 = 270 + 30·L. Hver fiende får varianter <EN_X>_L01 … _L60;
+# posten «EN_X|Navn|PV|L» sier til exe-en at Numpad 9/3 velger nivå og at klassen er EN_X_Lnn. Pirater = spillets banditter med RC-sjømannen.
+NIVAA = [1, 3, 5, 8, 10, 13, 15, 18, 20, 25, 30, 35, 40, 45, 50, 55, 60]
+FIENDER = [('Enemies: Pirates', [('EN_PIRATE', 'BANDIT_01_V', 'Pirate', 'MOD\\RC\\MANN_[1-6].chv'), ('EN_PIRATE_ARCHER', 'BANDIT_BOW', 'Pirate archer', 'MOD\\RC\\MANN_[1-6].chv')]),
+           ('Enemies: Necris', [('EN_NECRIS', 'SKELETON_02_01_V', 'Necris', None), ('EN_NECRIS_ARCHER', 'SKELETON_ARCHER_01_A', 'Necris archer', None),
+                                ('EN_NECRIS_GRAND', 'SKELETON_04_01_A', 'Grand Necris', None), ('EN_NECRIS_DARK', 'SKELETON_06_A', 'Dark Necris', None),
+                                ('EN_NECRIS_ARMOURED', 'SKELETON_02E', 'Armoured Necris', None)]),
+           ('Enemies: Scapulari', [('EN_SCAPULARI_1', 'SEAGUY_05', 'Scapulari', None), ('EN_SCAPULARI_2', 'SEAGUY_02', 'Scapulari 2', None),
+                                   ('EN_SCAPULARI_3', 'SEAGUY_03', 'Scapulari 3', None), ('EN_SCAPULARI_4', 'SEAGUY_04', 'Scapulari 4', None),
+                                   ('EN_SCAPULARI_SHAMAN', 'SEAGUY_SH_02', 'Scapulari shaman', None)])]
+for kn, liste in FIENDER:
+    poster = []
+    for ny_, mal_, navn_, modell_ in liste:
+        assert mal_ in mal, mal_
+        for L in NIVAA:
+            hp = 15 * L * L + 140; over = {25: L, 26: hp, 27: hp // 30, 28: 270 + 30 * L}
+            if modell_: over[2] = ('S', modell_)
+            objs.append(hent(mal_, '%s_L%02d' % (ny_, L), over))
+        poster.append([ny_, navn_, forh(mal_), 'L'])
+    kat[kn] = poster
 for k, l in EKSTRA:
     kat[k] = [[c, NAVN.get(c, c.replace('PHX_', '').replace('TRAP_HOLD_', 'Hold trap ').replace('TRAP_BOMB_', 'Bomb trap ').replace('TRAP_', 'Trap ').replace('_', ' ').capitalize()), forh(c)] for c in l]
 lok = {q['name']: i for i, q in enumerate(objs)}; hale = []; pool = bytearray(b'\0')
@@ -159,9 +180,9 @@ wd.pack([('Parameters\\ZZ_Placement.par', par)], OUT)
 for k, l in kat.items():   # like navn i en kategori nummereres 1, 2, 3 ...
     c = collections.Counter(x[1] for x in l); i = collections.Counter()
     for x in l:
-        if c[x[1]] > 1:
+        if c[x[1]] > 1 and len(x) < 4:
             i[x[1]] += 1; b_ = x[1][:-8] if x[1].endswith(' (empty)') else x[1]; x[1] = '%s %d' % (b_, i[x[1]]) + (' (empty)' if b_ != x[1] else '')
-    kat[k] = ['%s|%s' % (a, b) + ('|' + c if c else '') for a, b, c in l]
+    kat[k] = ['|'.join([x[0], x[1]] + ([x[2] or x[0]] + list(x[3:]) if len(x) > 3 else ([x[2]] if x[2] else []))) for x in l]   # fiender1: 4. felt L (nivå)
 # kategorier: høyst 99 per kategori (exe-en), deles i 1/2 ...
 L = []; n = 0
 for k, l in kat.items():

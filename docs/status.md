@@ -274,3 +274,13 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
   TRAP_BOMB_01-10, TRAP_SPELL; spillets egne, type 0x90412 – uprøvd om de blir aktive feller). De tre gamle fysikk-kategoriene er slått sammen.
 - 59 kategorier, 2394 poster. Installert ZZ_Placement_1.wd + skip.ini (katalogseksjonene byttet, [fast]/[fjern]/[shipwright] beholdt);
   backup og angre_kat2.bat i RCMusket_backup\kat2_inst.
+
+## fiender1 (30.12): fiender i plasseringsmodus med nivå
+- Navn fra språkfilene (lan: [len][nøkkel][len][utf16]): Necris = SKELETON_*, Scapulari = SEAGUY_*; ingen piratfiender i spillet.
+- Nivå i felt 25; 26 = 15·L²+140 (HP), 27 = 26//30, 28 = 270+30·L (stemmer for spillets egne nivåer). make_katalog.py: 12 fiender × 17 nivåer
+  (1,3,5,8,10,13,15,18,20,25,30,35,40,45,50,55,60) = EN_X_Lnn. Pirater = BANDIT_01_V / BANDIT_BOW med MOD\RC\MANN_[1-6].chv. Kategorier
+  «Enemies: Pirates/Necris/Scapulari»; post «EN_X|Navn|PV|L».
+- Exe: pvklasse stopper ved 4. felt; fiende(k) leser L; Numpad 9/3 = nivå (ENI i .t5w, start 10) med tekst «Navn: level N»; Numpad 5 lager EN_X_Lnn.
+  Test 319/319, sha f26e2b3f….
+- FEIL i kat2 rettet: sammenslåingen hadde fjernet [plassering] (kategorier=) fra skip.ini. Nå beholdes seksjonen, kategorier=62.
+- Installert exe + ZZ_Placement_1.wd + skip.ini; backup og angre_fiender1.bat i RCMusket_backup\fiender1_inst.
