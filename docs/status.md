@@ -235,3 +235,6 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
   båt, kasser, piratbål, spillbord, skjelett, fyrlykt (3610,4760), 2 boder (5_STAND_01) med RC_GUN_DEALER og SHOPKEEPER_01, telt, vogn, utstyr, palisade.
   Førsteutkast: posisjoner ut fra kjente punkter på stranda; finjusteres etter skjermbilder.
 - Test 318/318 PASS, sha 5ce40e77…. Installert exe + skip.ini; backup og angre_sett1.bat i RCMusket_backup\sett1_inst.
+- 30.12 20.57: Rancor angret sett1 (angre_sett1.bat kjørt, bekreftet: exe = bake2, skip.ini = før sett1). Resultatet var uakseptabelt: ting stablet
+  oppå hverandre. Lærdom: ingen blind masseplassering uten målte modellstørrelser; set-dressing gjøres av Rancor i plasseringsmodus, eller én og én ting
+  med kalibrering. fjzref (@X;Y;tillegg) beholdes i koden, men er ikke installert.
