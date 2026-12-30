@@ -3,7 +3,7 @@ egne par-klasser PL_<modell> (kloner av MID-klassen katalogen oppgir, felt 2 = m
 og kategorier med engelske visningsnavn til skip.ini [plassering]/[katN] («KLASSE|Navn»).
 usage: make_katalog.py <TwoWorlds.par> <PotFF.par> <ut.wd> <ut_katalog.ini>"""
 import sys, os, re, copy, collections, ntpath
-sys.path[:0] = [os.path.join(os.path.dirname(__file__), '..', '..')]
+sys.path[:0] = [os.path.join(os.path.dirname(__file__), '..', '..'), '/home/claude']
 from twx import wd, parfmt
 import velg
 PAR, PAR2, OUT, INI = sys.argv[1:5]; assert not os.path.exists(OUT)
@@ -161,7 +161,7 @@ for kn, liste in FIENDER:
             if ny_ == 'EN_PIRATE_SABER':   # sabel1 (Rancor 23.20 «pirat med sabel»): felt 18 = våpen (høyre hånd), 20 = skjold; sabel etter nivå, uten skjold
                 over[18] = ('R', 'WP_SABER_%d' % next(t for t in (15, 25, 35, 45, 50) if L <= t or t == 50)); over[20] = ('R', None)
             if ny_ == 'EN_PIRATE_MUSKET':   # musk1 (Rancor 31.12 00.32 «samme logikk som archer»): som RC_PIRAT_MUSKETT_01 (tools/pirat/make_pirat.py), men nivå etter formelen
-                over.update({18: ('R', 'WP_RC_PIRATMUSKETT'), 21: ('R', 'AR_QUIVER_36-AR_BULLETS_01'), 45: ('S', 'HUMAN_RC_MUSKET.act'), 1: ('R', None), 23: 25})   # musk2: part 25 som de andre katalogpiratene (20 = bandittene, som angrep ham)
+                over.update({18: ('R', 'WP_EN_PIRATMUSKETT'), 21: ('R', 'AR_QUIVER_36-AR_BULLETS_01'), 45: ('S', 'HUMAN_RC_MUSKET.act'), 1: ('R', None), 23: 25})   # musk2: part 25 som de andre katalogpiratene (20 = bandittene, som angrep ham)
             objs.append(hent(mal_, '%s_L%02d' % (ny_, L), over))
         poster.append([ny_, navn_, forh(mal_), 'L'])
     kat[kn] = poster
@@ -189,11 +189,26 @@ mobj = [o for o in objs if o['name'].startswith('EN_PIRATE_MUSKET_')]; objs = [o
 par, hale = bygg_par(objs, b"PLACEMT\x08tw2mod1\x00")
 print('klasser', len(objs) - 1, 'referanser utenfor', hale, 'hoppet', dict(hoppet))
 wd.pack([('Parameters\\ZZ_Placement.par', par)], OUT)
+# musk3 (Rancor 31.12 00.56: «han oppfører seg som en villager og har ikke våpen»): filelog.txt viste at spillet ikke leser par-filene alfabetisk;
+# ZZ_PlacementMusket.par kom før ZZ_RCPirat.par, så WP_RC_PIRATMUSKETT fantes ikke ennå. Musketten kopieres derfor inn i samme par som WP_EN_PIRATMUSKETT
+# (fra den installerte ZZ_RCPirat_1.wd, kilder/). Den viser bare til SNDSET_WP_MUSKET (ZZ_RCMusket.par, lest først) og spillets egne klasser.
+import lanfmt
+kp = wd.Archive(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'kilder', 'ZZ_RCPirat_1_installert.wd'))
+rcp = parfmt.parse_full(kp.read('Parameters\\ZZ_RCPirat.par'))
+def hent_fra(p, n, ny):
+    o = copy.deepcopy([x for x in p['objs'] if x['name'] == n][0]); o['name'] = ny; no_ = len(p['objs'])
+    nav = lambda x: None if x is None or x <= 0 else p['objs'][x]['name'] if x < no_ else p['tail'][x - no_]
+    o['vals'] = [('S', parfmt.pstr(p['pool'], x)) if t == 5 else ('R', nav(x)) if t == 4 else ('RA', [nav(y) for y in x]) if t == 11 and x is not None else x for t, x in zip(o['types'], o['vals'])]
+    o['reuse'] = 0; return o
+mvaapen = hent_fra(rcp, 'WP_RC_PIRATMUSKETT', 'WP_EN_PIRATMUSKETT')
 mnul = copy.deepcopy(nul); mnul['name'] = '--NULL--extPlacementMusket'
-mpar, mhale = bygg_par([mnul] + mobj, b"PLMUSKT\x08tw2mod1\x00")
+mpar, mhale = bygg_par([mnul, mvaapen] + mobj, b"PLMUSKT\x08tw2mod1\x00")
+assert 'WP_RC_PIRATMUSKETT' not in mhale, mhale
+lver, _, lhal = lanfmt.parse(kp.read('Language\\GAME_DATA_RCPIRAT.lan'))
+mlan = lanfmt.build(lver, [('WP_EN_PIRATMUSKETT', 'Pirate Musket')] + [(o['name'], 'Pirate Musketeer') for o in mobj], lhal)
 MOUT = os.path.join(os.path.dirname(os.path.abspath(OUT)), 'ZZ_RCPirat_2.wd')
 print('muskett', len(mobj), 'referanser utenfor', mhale, '->', MOUT)
-wd.pack([('Parameters\\ZZ_PlacementMusket.par', mpar)], MOUT)
+wd.pack([('Parameters\\ZZ_PlacementMusket.par', mpar), ('Language\\GAME_DATA_EWPIRAT.lan', mlan)], MOUT)
 for k, l in kat.items():   # like navn i en kategori nummereres 1, 2, 3 ...
     c = collections.Counter(x[1] for x in l); i = collections.Counter()
     for x in l:

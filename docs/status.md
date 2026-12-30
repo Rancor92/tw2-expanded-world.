@@ -332,3 +332,9 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - Årsak 1: katalogen (ZZ_Placement_1.wd) viste til WP_RC_PIRATMUSKETT / AR_QUIVER_36-AR_BULLETS_01, som ligger i filer som lastes etter den. EN_PIRATE_MUSKET_L* ligger nå i ZZ_RCPirat_2.wd (egen par, guid PLMUSKT), som kommer etter ZZ_RCMusket.wd og ZZ_RCPirat_1.wd.
 - Årsak 2: felt 23 (part) var 20 (bandittene) mens katalogpiratene har 25. Satt til 25.
 - skip.ini uendret. Angre: RCMusket_backup\musk2_inst\angre_musk2.bat
+
+## musk3 (muskettpiratens våpen) — installert
+- musk2 testet: fortsatt uten våpen, oppfører seg som en landsbyboer. filelog.txt viser at par-filene ikke leses alfabetisk: ZZ_RCMusket.par først, så ZZ_PlacementMusket.par, ... ZZ_Placement.par, ... ZZ_RCPirat.par. WP_RC_PIRATMUSKETT fantes derfor ikke da muskettpiratene ble lest.
+- Lærdom: en par kan bare vise til klasser i par-filer som leses før den (sjekk rekkefølgen i RCMusket\filelog.txt).
+- Musketten er kopiert inn i ZZ_PlacementMusket.par som WP_EN_PIRATMUSKETT (fra installert ZZ_RCPirat_1.wd, tools/katalog/kilder/). Den viser til SNDSET_WP_MUSKET (ZZ_RCMusket.par) og spillets egne klasser. Navn i Language\GAME_DATA_EWPIRAT.lan.
+- Bare ZZ_RCPirat_2.wd endret. Angre: RCMusket_backup\musk3_inst\angre_musk3.bat
