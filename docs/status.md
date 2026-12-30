@@ -287,3 +287,9 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - sabel1 (23.20, Rancor «fiendetype, pirat med sabel»): EN_PIRATE_SABER = BANDIT_01_V med RC-sjømannen, felt 18 (høyre hånd) = WP_SABER_15/25/35/45/50
   etter nivå (≤15/≤25/≤35/≤45/resten), felt 20 (skjold) = ingen. Bare katalog + skip.ini (exe uendret); merge beholder nå [plassering].
   Backup og angre_sabel1.bat i RCMusket_backup\sabel1_inst.
+
+## lenke1 (eksperiment, statiske vendors)
+- Erstatter stay2 (hjernepirking, virket ikke). I fjernemodus mot en person: Numpad 7 = lenk/slipp, Numpad 1 = slipp alle.
+- En lenket person settes tilbake til hjemmepunktet hver runde: posisjon +0x58/+0x5c/+0x60, så spillets egen vt+0xb4 (0x6240c0) som oppdaterer rutenettet.
+- Maks 8, glemmes ved lasting. Ikke lagret i save ennå (bare eksperiment).
+- exe sha 5320233a…, 319/319 PASS. Angre: RCMusket_backup\lenke1_inst\angre_lenke1.bat

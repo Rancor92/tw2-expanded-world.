@@ -30,8 +30,8 @@ PASS C-områdene er ledige (0xf15300-0xf1bd00), og fiendedataene (FD, 0x2f4 byte
 PASS dataene får plass (0xf3c000-0xf3d000) 4080 byte
 PASS C-del 2 (.t2) passer og området var ledig 3325 byte
 PASS C-del 3 (.t3, HUD) passer og området var ledig 3090 byte
-PASS C-del 4 (.t4, plassering) passer: 0xf0c400-0xf0d3c2 er gamle reloc-poster (katalog 5 har størrelse 0, lasteren leser dem ikke), resten var ledig 6963 byte
-PASS C-del 5 (.t5, fjern2-diagnose) passer i den døde reloc-tabellen (0xe99000-0xf0d3c2, katalog 5 har størrelse 0) foran .t4 6532 byte
+PASS C-del 4 (.t4, plassering) passer: 0xf0c400-0xf0d3c2 er gamle reloc-poster (katalog 5 har størrelse 0, lasteren leser dem ikke), resten var ledig 7027 byte
+PASS C-del 5 (.t5, fjern2-diagnose) passer i den døde reloc-tabellen (0xe99000-0xf0d3c2, katalog 5 har størrelse 0) foran .t4 6724 byte
 PASS avstigningskallet 0x52e2c5 = call 0x52c7c0 
 PASS Create-kroken: originalbyte e8 (0x59b250) c2 1c 00 ved 0x8f6d54 
 PASS samtalekroken: originalbyte 8b8ef4030000 85c9 7416 ved 0x62ea84 
@@ -327,6 +327,6 @@ PASS kuler (25): 1 kule igjen -> neste pakke tas (1, [('fjern', 202430560, 900, 
 PASS kuler (25): ingen pakker -> ingen salve (0), ingenting fjernes (0, [])
 PASS kuler (25): tomt inventar (liste 0) -> ingen salve, ingen krasj (0, [])
 PASS kuler (25): pekeren FKULE (FCODE+25) = c_kuler, og skudd kaller den (ff 15) 
-PASS bare de to krokene, ny kode, konstanter og strenger endret 46944 byte
+PASS bare de to krokene, ny kode, konstanter og strenger endret 47209 byte
 resultat: 319/319 PASS
-ut /tmp/X.exe f26e2b3f7c1f50bdd20b5b89a05e757af3de1e8bab97a636460d51be7a592996
+ut /tmp/X.exe 5320233a977326e59030e1763a1c437b8ff3e26bf2294091a97a16227645b9ad

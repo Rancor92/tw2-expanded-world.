@@ -1,0 +1,15 @@
+# Utestet i spillet (oppdateres hver runde; Rancor spør om «utestet liste»)
+
+Sist oppdatert 30.12 23.28. Alt under er installert, men ikke prøvd i spillet.
+
+| Runde | Hva | Hvordan teste |
+|---|---|---|
+| plass1 | Ting havner ikke lenger oppå forhåndsvisningen (ny forhåndsvisning / ekte ting lages runden etter at den gamle er fjernet) | Plasser flere ting på samme sted, også person og tønne |
+| kat2 | Kategoriene «Lights and fire» (54), «Physics objects» (47), «Traps» (31) | Bla med Numpad * og /, sett ut bål/fakkel/lampe (lyser?), gå over en felle (utløses?) |
+| fiender1 | «Enemies: Pirates/Necris/Scapulari», Numpad 9/3 = nivå 1–60 for fiender, Numpad 5 lager valgt nivå | Sett ut fiender på ulike nivå; fiendtlige? riktig nivå? piratene ser riktige ut? |
+| fiender1 | [plassering] kategorier= gjenopprettet i skip.ini (var fjernet av kat2) | Plasseringsmodus virker og kategoriene kan blas |
+| sabel1 | «Pirate (saber)»: sabel etter nivå, uten skjold | Holder sabel, angriper |
+| bake2 | Bakeverktøyets [fjern] i nytt spill / eldre save (de 10 fjernede tingene + F2 ut av [fast]) | Nytt spill eller gammel save, gå til stranda |
+| work1 | Dumpen ved fjerning og Numpad 7/9/1-eksperimentet ligger fortsatt i exe-en (ufarlig) | – |
+| fjern3 | Navn i fjernemodus virker ikke (viser «object <id>») – kjent feil, ikke rettet | – |
+- lenke1: Numpad 7 i fjernemodus lenker en person til stedet (statisk vendor-eksperiment). Erstatter stay2.

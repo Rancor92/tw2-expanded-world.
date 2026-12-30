@@ -780,18 +780,20 @@ T5 static void wdump(char *h,char *s,float ax,float ay){ int cf=k32(PM5),wr=k32(
     { char *m=(char*)0xd71110,*b=P(m,4),*nd; int n=I(m,8),j,t=0; wdrec(f,wr,5,0,m,0x20);   /* navnetabellen: hode + noen noder og nøkler */
       if(n>0&&n<4000000&&fjok(b,n*4)) for(j=0;j<n&&t<12;j++) if((nd=P(b,j*4))){ wdrec(f,wr,6,j,nd,0x20); if(fjok(P(nd,8),4)) wdrec(f,wr,7,j,P(nd,8),0x40); t++; } }
     ((int(SC*)(int))ch)(f); pmlyd(PM4); }
-/* stay2 (Rancor 22.45: «this person takes no orders står det uansett»): hjernen (AI::MobBrain [enhet+0x3f4]) har ikke flagg 8 i +0x64,
-   så kartets ordre (0x8fb800) gjelder ikke disse. Dump av fast handler mot vandrende Shipwright: +0x3c 0 mot 100 (rusleradius?), +0xb0 1 mot 0,
-   +0x88 0 mot 2 og +0x94 0 mot 1 (gående, mål i +0x98..+0xa0). Eksperiment i fjernemodus mot vist person: Numpad 7 = +0x3c = 0;
-   Numpad 9 = +0xb0 = 1; Numpad 1 = begge + stopp (+0x88 = 0, +0x94 = 0, mål = der han står). Teksten viser verdiene før endringen. */
-static const char SY0[] __attribute__((section(".t5d")))="Brain was r="; static const char SY1[] __attribute__((section(".t5d")))=" b0="; static const char SY2[] __attribute__((section(".t5d")))=" st="; static const char SY3[] __attribute__((section(".t5d")))=" -> changed";
-T5 static void syordre(char *u,int typ){ char *b; int i; char t[96];
-    if(!u||I(u,0)!=0xc9106c||!fjok(u,0x400)) return; b=P(u,0x3f4); if(!fjok(b,0x200)) return;
-    i=leggtil(t,0,SY0); i=fjtall(t,i,(u32)I(b,0x3c)); i=leggtil(t,i,SY1); i=fjtall(t,i,(u32)I(b,0xb0)); i=leggtil(t,i,SY2); i=fjtall(t,i,(u32)I(b,0x88)); leggtil(t,i,SY3);
-    if(typ==2||typ==0) *(int*)(b+0x3c)=0;
-    if(typ==3||typ==0) *(int*)(b+0xb0)=1;
-    if(typ==0){ *(int*)(b+0x88)=0; *(int*)(b+0x94)=0; *(float*)(b+0x98)=F(u,0x58); *(float*)(b+0x9c)=F(u,0x5c); *(float*)(b+0xa0)=F(u,0x60); }
-    ((void(*)(const char*))0x47a170)(t); pmlyd(PM10); }
+/* lenke1 (Rancor 23.26: «kan vi sette walk speed til 0? eller som i unreal, attach actor?»): eksperiment. En lenket person settes tilbake
+   til hjemmepunktet sitt hver runde: posisjonen (+0x58/+0x5c/+0x60, matrisens 4. rad) skrives, og spillets egen oppdatering vt+0xb4
+   (0x6240c0, flytter objektet i sektorens rutenett) kalles. I fjernemodus mot vist person: Numpad 7 = lenk/slipp, Numpad 1 = slipp alle.
+   Høyst 8; glemmes ved lasting, og når personen er borte fra verden. */
+static char *LNK[8] __attribute__((section(".t5w"))); static float LNP[8][3] __attribute__((section(".t5w")));
+static const char SY0[] __attribute__((section(".t5d")))="Leashed here (numpad 7 again = release)"; static const char SY1[] __attribute__((section(".t5d")))="Released"; static const char SY2[] __attribute__((section(".t5d")))="All released";
+T5 static void lenke(void){ int i; char *u; for(i=0;i<8;i++) if((u=LNK[i])){
+        if(!fjok(u,0x100)||I(u,0)!=0xc9106c||!(I(u,8)&2)){ LNK[i]=0; continue; }
+        if(F(u,0x58)!=LNP[i][0]||F(u,0x5c)!=LNP[i][1]){ *(float*)(u+0x58)=LNP[i][0]; *(float*)(u+0x5c)=LNP[i][1]; *(float*)(u+0x60)=LNP[i][2]; ((void(TC*)(char*))I(P(u,0),0xb4))(u); } } }
+T5 static void syordre(char *u,int typ){ int i,fri=-1;
+    if(typ==0){ for(i=0;i<8;i++) LNK[i]=0; ((void(*)(const char*))0x47a170)(SY2); pmlyd(PM10); return; }
+    if(typ!=2||!u||I(u,0)!=0xc9106c||!fjok(u,0x100)) return;
+    for(i=0;i<8;i++){ if(LNK[i]==u){ LNK[i]=0; ((void(*)(const char*))0x47a170)(SY1); pmlyd(PM10); return; } if(!LNK[i]&&fri<0) fri=i; }
+    if(fri<0) fri=0; LNK[fri]=u; LNP[fri][0]=F(u,0x58); LNP[fri][1]=F(u,0x5c); LNP[fri][2]=F(u,0x60); ((void(*)(const char*))0x47a170)(SY0); pmlyd(PM10); }
 /* plass1 (Rancor 22.54 «man kan feilplassere ting da blir plassert oppå forhåndsvismeshen»): stedfortreder -> ekte lages ikke i samme
    runde som stedfortrederen fjernes (spillet fjerner kollisjonen først senere, så den ekte landet oppå). Ventende plassering i PV[]. */
 static char PVK[40] __attribute__((section(".t5w"))); static float PVF[4] __attribute__((section(".t5w"))); static int PVI[3] __attribute__((section(".t5w")));
@@ -834,11 +836,12 @@ T5 static int fjmodus(char *h,int tast){ char *s=h?P(h,0x24):0,*o; float ax,ay,d
 T4 static void pmodus(void){ char *h=hero(),*s=h?P(h,0x24):0,kl[64],*o; float x,y,z,dx,dy;
     /* fast1 (Rancor 23.39: modusen var på da han lagret, og ved lasting ble det plassert tilfeldige ting): ny helt = spill lastet. Modusen slås av,
        og alle pekere til objekter fra forrige verden glemmes uten å røres (de finnes ikke lenger). */
-    if(h&&h!=D->phelt){ int i; if(D->phelt){ D->pm=0; D->pv=0; D->pnob=0; PVI[2]=0; for(i=0;i<8;i++){ D->pob[i]=0; D->pgrav[i]=0; } } D->phelt=h; }
+    if(h&&h!=D->phelt){ int i; if(D->phelt){ D->pm=0; D->pv=0; D->pnob=0; PVI[2]=0; { int q_; for(q_=0;q_<8;q_++) LNK[q_]=0; } for(i=0;i<8;i++){ D->pob[i]=0; D->pgrav[i]=0; } } D->phelt=h; }
     /* Meny/pause (HUD-en ikke tegnet i over 3 s, samme helt): forhåndsvisningen fjernes og modusen slås av, så den ikke havner i neste lagring. */
     if(D->pm&&D->ptid&&now()-D->ptid>3000){ pvbort(); D->pm=0; }
     D->ptid=now();
     plvent(D->pm?s:0);   /* plass1: ventende ekte ting etter stedfortreder */
+    lenke();   /* lenke1: lenkede personer tilbake til hjemmepunktet, også når modusen er av */
     if(tast(0x60,0,0)){ D->pm=!D->pm; FJ[0]=0; FJ[1]=0;
         if(D->pm){ int g=k32(PM8); D->pnc=ini(g,PM0,PM16,1); if(D->pnc<1) D->pnc=1; if(D->pnc>99) D->pnc=99; if(D->pc<1||D->pc>D->pnc) D->pc=1; velgkat(D->pc,1); if(!D->pd) D->pd=30; pmlyd(PM10); vis(PM17,1); }
         else { pvbort(); pmlyd(PM4); vis(PM18,0); } }
