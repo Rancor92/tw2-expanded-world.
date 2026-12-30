@@ -2783,7 +2783,13 @@ pmf({0x69: 0x8000}); pmf({}); tF_ = tekst11[nT_:]; nFl_ = len(sl11.laget); pmf({
 check('fiender1: numpad 9 på en fiende øker nivået (10 -> 13) i stedet for høyden og viser «Enemy: level 13»; numpad 5 lager EN_TEST_L13 (forhåndsvisning PV_9)',
       pm_(5) == ph0_ and tF_ and tF_[-1].startswith('Enemy: level 13') and b'EN_TEST_L13' in lF2_, str((pm_(5), ph0_, tF_, lF2_)))
 INI11[('kat3', '1')] = 'SHOPKEEPER_01|Shopkeeper|PV_9'
-pmf({0x60: 0x8000}); pmf({}); sl11.w(GMH, gmh0_); sl11.w(GPA, gpa0_)
+# gud1 (31.12): Home/End i modusen ganger sprintfarten (0xd7f360 / 0xd7f364); tilbake når modusen slås av
+rf_ = lambda a_: struct.unpack('<f', struct.pack('<I', rdu(sl11.mu, a_)))[0]; f0_ = (rf_(0xd7f360), rf_(0xd7f364)); nT_ = len(tekst11)
+pmf({0x24: 0x8000}); pmf({}); pmf({0x24: 0x8000}); pmf({}); f1_ = (rf_(0xd7f360), rf_(0xd7f364)); tG_ = tekst11[nT_:]
+pmf({0x23: 0x8000}); pmf({}); f2_ = rf_(0xd7f360)
+pmf({0x60: 0x8000}); pmf({}); f3_ = (rf_(0xd7f360), rf_(0xd7f364))
+check('gud1: Home to ganger gir sprintfart x2,0 (svømming også), End gir x1,5, og modus av gir spillets verdier tilbake', abs(f1_[0] - 2 * f0_[0]) < 1e-4 and abs(f1_[1] - 2 * f0_[1]) < 1e-4 and abs(f2_ - 1.5 * f0_[0]) < 1e-4 and f3_ == f0_ and tG_ and tG_[-1].startswith('Sprint speed x2,0'), str((f0_, f1_, f2_, f3_, tG_)))
+pmf({0x60: 0x8000}); pmf({}); pmf({0x60: 0x8000}); pmf({}); sl11.w(GMH, gmh0_); sl11.w(GPA, gpa0_)
 # lasting (fast1): ny helt -> modusen av, ingen gamle pekere røres
 sl11.w(CDATA + CS['dpm'] + 4 * 46, sl11.hero); pmf({0x60: 0x8000}); pmf({}); nL_ = len(sl11.laget); nLf_ = len(sl11.fjernet); on_ = rdu(sl11.mu, CDATA + CS['dpm'])
 sl11.w(CDATA + CS['dpm'] + 4 * 46, sl11.hero + 4); pmf({}); pmf({})

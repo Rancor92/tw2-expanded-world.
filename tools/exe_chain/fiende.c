@@ -780,6 +780,24 @@ T5 static void wdump(char *h,char *s,float ax,float ay){ int cf=k32(PM5),wr=k32(
     { char *m=(char*)0xd71110,*b=P(m,4),*nd; int n=I(m,8),j,t=0; wdrec(f,wr,5,0,m,0x20);   /* navnetabellen: hode + noen noder og nøkler */
       if(n>0&&n<4000000&&fjok(b,n*4)) for(j=0;j<n&&t<12;j++) if((nd=P(b,j*4))){ wdrec(f,wr,6,j,nd,0x20); if(fjok(P(nd,8),4)) wdrec(f,wr,7,j,P(nd,8),0x40); t++; } }
     ((int(SC*)(int))ch)(f); pmlyd(PM4); }
+/* gud1 (Rancor 31.12 00.39: «når placement mode er på, kan god mode skru seg på da? samt sette move speed opp og ned med noen ubrukte keys»).
+   Gud: spillets egen konsollkommando Immortal (0x744260) kaller [0xdd4b6c]->0x62d200(på/av) (thiscall, ret 4); tilstanden ligger i [[h+0x10a0]] (2 = udødelig).
+   Slås på når modusen slås på, og av igjen når modusen slås av, men bare hvis det var vi som slo den på.
+   Fart: spillets innstilling hero.move.fastrunspeed (0xd7f360, 1,0) og fastswimspeed (0xd7f364, 1,3), som ganger farten når helten sprinter (0x635154).
+   Home = raskere, End = saktere, bare i modusen; tilbake til spillets verdier når modusen slås av. */
+static int GU[4] __attribute__((section(".t5w")));   /* 0 vi slo på gud, 1 farttrinn, 2 lagret? */ static float GUF[2] __attribute__((section(".t5w")));
+static const unsigned char GUT[6] __attribute__((section(".t5d")))={10,15,20,30,40,60};   /* x0,1 */
+static const char GU0[] __attribute__((section(".t5d")))="Sprint speed x"; static const char GU1[] __attribute__((section(".t5d")))="  (Home/End)";
+T5 static void gudfart(void){ float m=GUT[GU[1]]/10.0f; if(!GU[2]){ GUF[0]=*(float*)0xd7f360; GUF[1]=*(float*)0xd7f364; GU[2]=1; }
+    *(float*)0xd7f360=GUF[0]*m; *(float*)0xd7f364=GUF[1]*m; }
+T5 static void gud(void){ char *c=*(char**)0xdd4b6c,*t; int pa=D->pm!=0;
+    if(c&&fjok(c,0x10a4)&&(t=P(c,0x10a0))&&fjok(t,4)){
+        if(pa&&!GU[0]&&I(t,0)!=2){ ((void(TC*)(char*,int))0x62d200)(c,1); if(I(t,0)==2) GU[0]=1; }
+        else if(!pa&&GU[0]){ GU[0]=0; if(I(t,0)==2) ((void(TC*)(char*,int))0x62d200)(c,0); } }
+    else if(!pa) GU[0]=0;
+    if(!pa){ if(GU[2]){ *(float*)0xd7f360=GUF[0]; *(float*)0xd7f364=GUF[1]; GU[2]=0; } GU[1]=0; return; }
+    { int d=tast(0x24,14,0)?1:tast(0x23,15,0)?-1:0; if(d){ char b[64]; int i,v; GU[1]+=d; if(GU[1]<0) GU[1]=0; if(GU[1]>5) GU[1]=5; gudfart(); v=GUT[GU[1]];
+        i=leggtil(b,0,GU0); i=fjtall(b,i,v/10); b[i++]=','; b[i++]='0'+v%10; b[i]=0; leggtil(b,i,GU1); ((void(*)(const char*))0x47a170)(b); pmlyd(PM4); } } }
 /* lenke1 (Rancor 23.26: «kan vi sette walk speed til 0? eller som i unreal, attach actor?»): eksperiment. En lenket person settes tilbake
    til hjemmepunktet sitt hver runde: posisjonen (+0x58/+0x5c/+0x60, matrisens 4. rad) skrives, og spillets egen oppdatering vt+0xb4
    (0x6240c0, flytter objektet i sektorens rutenett) kalles. I fjernemodus mot vist person: Numpad 7 = lenk/slipp, Numpad 1 = slipp alle.
@@ -838,12 +856,13 @@ T5 static int fjmodus(char *h,int tast){ char *s=h?P(h,0x24):0,*o; float ax,ay,d
 T4 static void pmodus(void){ char *h=hero(),*s=h?P(h,0x24):0,kl[64],*o; float x,y,z,dx,dy;
     /* fast1 (Rancor 23.39: modusen var på da han lagret, og ved lasting ble det plassert tilfeldige ting): ny helt = spill lastet. Modusen slås av,
        og alle pekere til objekter fra forrige verden glemmes uten å røres (de finnes ikke lenger). */
-    if(h&&h!=D->phelt){ int i; if(D->phelt){ D->pm=0; D->pv=0; D->pnob=0; PVI[2]=0; { int q_; for(q_=0;q_<8;q_++) LNK[q_]=0; } for(i=0;i<8;i++){ D->pob[i]=0; D->pgrav[i]=0; } } D->phelt=h; }
+    if(h&&h!=D->phelt){ int i; if(D->phelt){ D->pm=0; D->pv=0; D->pnob=0; PVI[2]=0; { int q_; for(q_=0;q_<8;q_++) LNK[q_]=0; } GU[0]=0; for(i=0;i<8;i++){ D->pob[i]=0; D->pgrav[i]=0; } } D->phelt=h; }
     /* Meny/pause (HUD-en ikke tegnet i over 3 s, samme helt): forhåndsvisningen fjernes og modusen slås av, så den ikke havner i neste lagring. */
     if(D->pm&&D->ptid&&now()-D->ptid>3000){ pvbort(); D->pm=0; }
     D->ptid=now();
     plvent(D->pm?s:0);   /* plass1: ventende ekte ting etter stedfortreder */
     lenke();   /* lenke1: lenkede personer tilbake til hjemmepunktet, også når modusen er av */
+    gud();   /* gud1: udødelig og sprintfart mens modusen er på */
     if(tast(0x60,0,0)){ D->pm=!D->pm; FJ[0]=0; FJ[1]=0;
         if(D->pm){ int g=k32(PM8); D->pnc=ini(g,PM0,PM16,1); if(D->pnc<1) D->pnc=1; if(D->pnc>99) D->pnc=99; if(D->pc<1||D->pc>D->pnc) D->pc=1; velgkat(D->pc,1); if(!D->pd) D->pd=30; pmlyd(PM10); vis(PM17,1); }
         else { pvbort(); pmlyd(PM4); vis(PM18,0); } }

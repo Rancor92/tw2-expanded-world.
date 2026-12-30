@@ -30,8 +30,8 @@ PASS C-områdene er ledige (0xf15300-0xf1bd00), og fiendedataene (FD, 0x2f4 byte
 PASS dataene får plass (0xf3c000-0xf3d000) 4080 byte
 PASS C-del 2 (.t2) passer og området var ledig 3325 byte
 PASS C-del 3 (.t3, HUD) passer og området var ledig 3090 byte
-PASS C-del 4 (.t4, plassering) passer: 0xf0c400-0xf0d3c2 er gamle reloc-poster (katalog 5 har størrelse 0, lasteren leser dem ikke), resten var ledig 7027 byte
-PASS C-del 5 (.t5, fjern2-diagnose) passer i den døde reloc-tabellen (0xe99000-0xf0d3c2, katalog 5 har størrelse 0) foran .t4 7236 byte
+PASS C-del 4 (.t4, plassering) passer: 0xf0c400-0xf0d3c2 er gamle reloc-poster (katalog 5 har størrelse 0, lasteren leser dem ikke), resten var ledig 7059 byte
+PASS C-del 5 (.t5, fjern2-diagnose) passer i den døde reloc-tabellen (0xe99000-0xf0d3c2, katalog 5 har størrelse 0) foran .t4 7876 byte
 PASS avstigningskallet 0x52e2c5 = call 0x52c7c0 
 PASS Create-kroken: originalbyte e8 (0x59b250) c2 1c 00 ved 0x8f6d54 
 PASS samtalekroken: originalbyte 8b8ef4030000 85c9 7416 ved 0x62ea84 
@@ -280,10 +280,11 @@ PASS kategorier: numpad / går bakover (Barrels -> People) b'SHOPKEEPER_01'
 PASS plass2: 0,2 s etter numpad 5 er verken den ekte eller en ny forhåndsvisning laget (stedfortrederens kollisjon får 0,4 s) []
 PASS stedfortreder (30.12): posten KLASSE|Navn|PV_9 viser PV_9 (statisk); numpad 5 lager SHOPKEEPER_01 på samme sted og fjerner stedfortrederen ((201370992, b'PV_9', (35.0, 0.0, 0.0), [4, 1, 4294967295, 1]), (201370992, b'SHOPKEEPER_01', (35.0, 0.0, 0.0), [4, 1, 4294967295, 1]), '0xc11a8e0', [202483936])
 PASS fiender1: numpad 9 på en fiende øker nivået (10 -> 13) i stedet for høyden og viser «Enemy: level 13»; numpad 5 lager EN_TEST_L13 (forhåndsvisning PV_9) (0, 0, ['Enemy: level 13  (numpad 9/3 = level, 5 = place)'], [b'EN_TEST_L13', b'PV_9'])
+PASS gud1: Home to ganger gir sprintfart x2,0 (svømming også), End gir x1,5, og modus av gir spillets verdier tilbake ((1.0, 1.2999999523162842), (2.0, 2.5999999046325684), 1.5, (1.0, 1.2999999523162842), ['Sprint speed x1,5  (Home/End)', 'Sprint speed x2,0  (Home/End)'])
 PASS plassering (lasting): ny helt (spill lastet) slår modusen av; den gamle forhåndsvisningen røres ikke, ingenting nytt lages (1, 0, 0, 0)
-PASS plassering (meny): HUD-en borte i 5 s med samme helt -> forhåndsvisningen fjernes og modusen slås av ('0xc11d330', 0, [202494768])
+PASS plassering (meny): HUD-en borte i 5 s med samme helt -> forhåndsvisningen fjernes og modusen slås av ('0xc11dd70', 0, [202497392])
 PASS fast (29.12): posten i sektoren med opphav 0,0 lages (PHX_BARREL_01 på 100, 200, z 0, retning 128); posten med annet opphav ikke; PLF_F1 settes ([(201370992, b'PHX_BARREL_01', (100.0, 200.0, 0.0), [128, 1, 4294967295, 1]), (201370992, b'CHEST_01', (300.0, 300.0, 0.0), [0, 1, 4294967295, 1])], {b'RC_SHIPWRIGHT_1': b'1', b'PLR_R1': b'1', b'PLR_R2': b'1', b'PLF_F1': b'1', b'PLF_F3': b'1'})
-PASS fast (kiste): CHEST_01 lages, og innholdet legges i med 0x8b6a70(kisten, klasse, -1, antall): 3 Lead Shot og 1 muskett ([(201370992, b'PHX_BARREL_01', (100.0, 200.0, 0.0), [128, 1, 4294967295, 1]), (201370992, b'CHEST_01', (300.0, 300.0, 0.0), [0, 1, 4294967295, 1])], [(202497344, b'AR_QUIVER_36-AR_BULLETS_01', 4294967295, 3), (202497344, b'WP_BOW_01-WP_MUSKET_02', 4294967295, 1)])
+PASS fast (kiste): CHEST_01 lages, og innholdet legges i med 0x8b6a70(kisten, klasse, -1, antall): 3 Lead Shot og 1 muskett ([(201370992, b'PHX_BARREL_01', (100.0, 200.0, 0.0), [128, 1, 4294967295, 1]), (201370992, b'CHEST_01', (300.0, 300.0, 0.0), [0, 1, 4294967295, 1])], [(202499968, b'AR_QUIVER_36-AR_BULLETS_01', 4294967295, 3), (202499968, b'WP_BOW_01-WP_MUSKET_02', 4294967295, 1)])
 PASS fast (29.12): har helten PLF_F1 og PLF_F3, lages de ikke igjen [(201370992, b'PHX_BARREL_01', (100.0, 200.0, 0.0), [128, 1, 4294967295, 1]), (201370992, b'CHEST_01', (300.0, 300.0, 0.0), [0, 1, 4294967295, 1])]
 PASS sett1: «@100;200;0» gir terrenghøyden i 100,200 (ikke 0), «@100;200;20» 20 høyere, ugyldig punkt = bakken (z 0); retning og opphav leses som før [(201370992, b'PL_TEST_A', (400.0, 400.0, -560.0), [64, 1, 4294967295, 1]), (201370992, b'PL_TEST_B', (410.0, 400.0, -540.0), [0, 1, 4294967295, 1]), (201370992, b'PL_TEST_C', (420.0, 400.0, 0.0), [0, 1, 4294967295, 1])]
 PASS HUD: kroken 0x80ceeb hopper til hudstub 
@@ -328,6 +329,6 @@ PASS kuler (25): 1 kule igjen -> neste pakke tas (1, [('fjern', 202430560, 900, 
 PASS kuler (25): ingen pakker -> ingen salve (0), ingenting fjernes (0, [])
 PASS kuler (25): tomt inventar (liste 0) -> ingen salve, ingen krasj (0, [])
 PASS kuler (25): pekeren FKULE (FCODE+25) = c_kuler, og skudd kaller den (ff 15) 
-PASS bare de to krokene, ny kode, konstanter og strenger endret 47701 byte
-resultat: 320/320 PASS
-ut /tmp/X.exe d236b2a9a53dcb222db31928e5de02cef352caadb098fbc163f1552f9c987606
+PASS bare de to krokene, ny kode, konstanter og strenger endret 48369 byte
+resultat: 321/321 PASS
+ut /tmp/X.exe a77ce9fda1c84bab2cc7b3a5a19315de06aee57bbfe1cb57021d5f82b68603c5

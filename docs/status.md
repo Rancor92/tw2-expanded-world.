@@ -316,3 +316,8 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - De to faste muskettpostene fra plass4 er tatt ut av Enemies: Pirates (Create-klassene finnes fortsatt).
 - Risiko: katalogen viser til WP_RC_PIRATMUSKETT og HUMAN_RC_MUSKET.act i ZZ_RCPirat_1.wd, som kommer etter ZZ_Placement_1.wd alfabetisk. Ukjent om spillet løser slike navn etter at alle mods er lest.
 - Angre: RCMusket_backup\musk1_inst\angre_musk1.bat
+
+## gud1 (udødelig og sprintfart i plasseringsmodus) — installert
+- Udødelig: spillets Immortal-kommando (0x744260) kaller [0xdd4b6c]->0x62d200(1/0); tilstand [[h+0x10a0]] (2 = på). Slås på med modusen og av igjen når modusen slås av, bare hvis vi slo den på. Ikke testbar i emulatoren.
+- Fart: hero.move.fastrunspeed (0xd7f360, 1,0) og fastswimspeed (0xd7f364, 1,3) ganges med x1,0/1,5/2/3/4/6 (Home opp, End ned). Gjelder bare når helten sprinter (0x635154). Tilbake når modusen slås av. Ny test PASS.
+- exe sha a77ce9fd…, 321/321 PASS. Angre: RCMusket_backup\gud1_inst\angre_gud1.bat (gir plass4-exe).
