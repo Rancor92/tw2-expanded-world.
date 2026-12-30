@@ -256,3 +256,6 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
   0x8fb800(hjerne, ordre) (thiscall, legger i [hjerne+0x1c0]). Allokator 0xa59e50(størrelse, 0x264, 0xc7e7b0).
 - Eksperiment i fjernemodus mot vist person: Numpad 7 = type 2 (her, modus 3), Numpad 9 = type 3, Numpad 1 = type 0 (gå hit). 318/318, sha e394c06b….
   Installert. Angre: RCMusket_backup\work1_inst\angre_work1.bat (gir bake2-exe).
+- stay2 (22.50): «takes no orders» for alle: MobBrain +0x64 = 0x620004 (ingen 8) også hos den faste handleren -> ordre er ikke forklaringen.
+  Hjerne-forskjell fast/vandrende: +0x3c 0/100, +0xb0 1/0, +0x88 0/2, +0x94 0/1. Eksperiment: Numpad 7 = +0x3c=0, Numpad 9 = +0xb0=1,
+  Numpad 1 = begge + stopp. Tekst viser verdiene før. 318/318, sha 2dbf3be2…. Installert.

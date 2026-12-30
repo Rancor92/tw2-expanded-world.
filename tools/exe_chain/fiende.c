@@ -780,21 +780,18 @@ T5 static void wdump(char *h,char *s,float ax,float ay){ int cf=k32(PM5),wr=k32(
     { char *m=(char*)0xd71110,*b=P(m,4),*nd; int n=I(m,8),j,t=0; wdrec(f,wr,5,0,m,0x20);   /* navnetabellen: hode + noen noder og nøkler */
       if(n>0&&n<4000000&&fjok(b,n*4)) for(j=0;j<n&&t<12;j++) if((nd=P(b,j*4))){ wdrec(f,wr,6,j,nd,0x20); if(fjok(P(nd,8),4)) wdrec(f,wr,7,j,P(nd,8),0x40); t++; } }
     ((int(SC*)(int))ch)(f); pmlyd(PM4); }
-/* stay1 (Rancor 30.12 «statiske vendors»): eksperiment. Spillet gir enheter ordre fra kartet med 0x58d650: hjernen [enhet+0x3f4] (krever
-   [hjerne+0x64] & 8), ordren lages med spillets allokator 0xa59e50(størrelse, 0x264, fil) og legges i køen med 0x8fb800 (thiscall, hjernen, ordre).
-   Ordretyper: 0 = gå til (0x28 byte: type, modus, x, y, z, 0, -1, -1, -1, flyt), 2 = posisjon/retning (0x24: 2, modus, 4 flyt, -1, -1, -1),
-   3 = {3, 3, verdi}. I fjernemodus, mot den viste personen: Numpad 7 = type 2 (her, modus 3), Numpad 9 = type 3 (verdi 0), Numpad 1 = type 0 (gå hit). */
-static const char SY0[] __attribute__((section(".t5d")))="Sent order "; static const char SY1[] __attribute__((section(".t5d")))=" to this person"; static const char SY2[] __attribute__((section(".t5d")))="This person takes no orders";
-T5 static void syordre(char *u,int typ){ char *b,*c; int i; char t[64];
-    if(!u||I(u,0)!=0xc9106c||!fjok(u,0x400)) return; b=P(u,0x3f4);
-    if(!fjok(b,0x200)||!(I(b,0x64)&8)){ ((void(*)(const char*))0x47a170)(SY2); return; }
-    c=((char*(*)(int,int,const char*))0xa59e50)(0x28,0x264,(const char*)0xc7e7b0); if(!c) return;
-    for(i=0;i<0x28;i+=4) *(int*)(c+i)=0;
-    if(typ==3){ *(int*)c=3; *(int*)(c+4)=3; *(int*)(c+8)=0; }
-    else { *(int*)c=typ; *(int*)(c+4)=typ==2?3:0; *(float*)(c+8)=F(u,0x58); *(float*)(c+0xc)=F(u,0x5c); *(float*)(c+0x10)=F(u,0x60);
-        *(int*)(c+0x18)=-1; *(int*)(c+0x1c)=-1; *(int*)(c+0x20)=-1; }
-    ((void(TC*)(char*,char*))0x8fb800)(b,c);
-    i=leggtil(t,0,SY0); t[i++]='0'+typ; t[i]=0; leggtil(t,i,SY1); ((void(*)(const char*))0x47a170)(t); pmlyd(PM10); }
+/* stay2 (Rancor 22.45: «this person takes no orders står det uansett»): hjernen (AI::MobBrain [enhet+0x3f4]) har ikke flagg 8 i +0x64,
+   så kartets ordre (0x8fb800) gjelder ikke disse. Dump av fast handler mot vandrende Shipwright: +0x3c 0 mot 100 (rusleradius?), +0xb0 1 mot 0,
+   +0x88 0 mot 2 og +0x94 0 mot 1 (gående, mål i +0x98..+0xa0). Eksperiment i fjernemodus mot vist person: Numpad 7 = +0x3c = 0;
+   Numpad 9 = +0xb0 = 1; Numpad 1 = begge + stopp (+0x88 = 0, +0x94 = 0, mål = der han står). Teksten viser verdiene før endringen. */
+static const char SY0[] __attribute__((section(".t5d")))="Brain was r="; static const char SY1[] __attribute__((section(".t5d")))=" b0="; static const char SY2[] __attribute__((section(".t5d")))=" st="; static const char SY3[] __attribute__((section(".t5d")))=" -> changed";
+T5 static void syordre(char *u,int typ){ char *b; int i; char t[96];
+    if(!u||I(u,0)!=0xc9106c||!fjok(u,0x400)) return; b=P(u,0x3f4); if(!fjok(b,0x200)) return;
+    i=leggtil(t,0,SY0); i=fjtall(t,i,(u32)I(b,0x3c)); i=leggtil(t,i,SY1); i=fjtall(t,i,(u32)I(b,0xb0)); i=leggtil(t,i,SY2); i=fjtall(t,i,(u32)I(b,0x88)); leggtil(t,i,SY3);
+    if(typ==2||typ==0) *(int*)(b+0x3c)=0;
+    if(typ==3||typ==0) *(int*)(b+0xb0)=1;
+    if(typ==0){ *(int*)(b+0x88)=0; *(int*)(b+0x94)=0; *(float*)(b+0x98)=F(u,0x58); *(float*)(b+0x9c)=F(u,0x5c); *(float*)(b+0xa0)=F(u,0x60); }
+    ((void(*)(const char*))0x47a170)(t); pmlyd(PM10); }
 /* Kalles fra pmodus hver ramme når plasseringsmodus er på: tast = numpad - ble trykket nå. Returnerer 1 når fjernemodus er på (pmodus hopper da over
    forhåndsvisningen). */
 T5 static int fjmodus(char *h,int tast){ char *s=h?P(h,0x24):0,*o; float ax,ay,db; int l=0,i,j;
