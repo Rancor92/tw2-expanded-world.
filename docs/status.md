@@ -259,3 +259,4 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - stay2 (22.50): «takes no orders» for alle: MobBrain +0x64 = 0x620004 (ingen 8) også hos den faste handleren -> ordre er ikke forklaringen.
   Hjerne-forskjell fast/vandrende: +0x3c 0/100, +0xb0 1/0, +0x88 0/2, +0x94 0/1. Eksperiment: Numpad 7 = +0x3c=0, Numpad 9 = +0xb0=1,
   Numpad 1 = begge + stopp. Tekst viser verdiene før. 318/318, sha 2dbf3be2…. Installert.
+- 22.52: stay2 virket ikke. Rancor: satt på vent. Oppsummering i docs/statiske_npc.md.
