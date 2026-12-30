@@ -137,6 +137,11 @@ def make(base_par, potff_par):
         duel.append(w)
     objs+= shoprows
     objs+= duel+[sCrit]+critfx+[sShot,sShotP,sLoad,sSet,sSetF,fxA,fxB,mis,misB,amm,ammB,wpn]+extra+[misD,sSetD]   # pistol early: if a later object fails to load, it still exists
+    # 30.12 (Rancor: «firearm dealer»): egne pristyper (felt 6) så skytevåpen og kuler kan selges i butikktype 51 (SP_RC_GUN_* i ZZ_Placement_1.wd):
+    # 93 = skytevåpen, 94 = kuler. Ingen av spillets butikktyper har 93/94, så de dukker ikke opp hos andre handlere.
+    for o in objs:
+        if o['name'].startswith(('WP_BOW_01-WP_MUSKET_','WP_BOW_01-WP_PISTOL_','WP_DAGGER_36-WP_FLINTLOCK_','WP_SABER_50-WP_DUELPISTOL_')): o['vals'][6]=93
+        elif o['name'].startswith('AR_QUIVER_36-AR_BULLETS_'): o['vals'][6]=94
     local={o['name']:i for i,o in enumerate(objs)}
     # collect external names and string pool
     tail=[]; pool=bytearray(b'\0')

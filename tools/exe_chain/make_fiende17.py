@@ -2040,6 +2040,7 @@ class Slag:
             n_ = ecx(); s.laget.append((n_, cstr(mu, S(0)), fl(mu.reg_read(UC_X86_REG_ESP) + 8, 3), [S(i) for i in (4, 5, 6, 7)]))
             o = h.alloc(0x400); w(o, s.mvt, 1, 0xf027); w(o + 0x24, n_)
             if cstr(mu, S(0)) == b'RC_SHIP_VENDOR': w(o + 0xc, ids.setdefault('RC_SHIP_VENDOR', 100 + len(ids)))
+            elif getattr(s, 'klasseid', 0): n__ = cstr(mu, S(0)).decode('latin1'); w(o + 0xc, ids.setdefault(n__, 100 + len(ids)))
             ret(o)
         f_ = native(0x20, lag); mu.mem_write(0x59b250, b'\xe9' + struct.pack('<i', f_ - (0x59b250 + 5)))
         s.avstig = []
@@ -2831,6 +2832,29 @@ vl16 = sl16.mu.mem_read(CDATA + CS['dvl'], 48); print('vendorlogg', struct.unpac
 check('vendor-logg: handleren laget, butikk finnes, åpnet 2 ganger', struct.unpack('<10i2I', vl16)[1] >= 1 and struct.unpack('<10i2I', vl16)[2] == 1 and struct.unpack('<10i2I', vl16)[8] == 2)
 sl16.w(o16b + 0x3f4, 0x1234); r16b = tale16(sl16, o16b)
 check('samtale (24c): annen samtaleenhet -> som før (ecx = unit+0x3f4, videre ved 0x62ea8a), ingen dialog', r16b[1] == 0x8a and r16b[2] == 0x1234 and r16b[3] == 0 and r16b[5] == [], str(r16b[:6]))
+# 30.12: handlere fra skip.ini [butikker]/[butikkN] (vend2) og samtale for dem
+INI16 = {('butikker', 'antall'): '2', ('butikk1', 'klasse'): 'SHOPKEEPER_01', ('butikk1', 'type'): '11', ('butikk1', 'antall'): '2', ('butikk1', '1'): 'WP_SWORD_5', ('butikk1', '2'): 'AR_QUIVER_36:5',
+         ('butikk2', 'klasse'): 'RC_GUN_DEALER', ('butikk2', 'type'): '51', ('butikk2', 'antall'): '1', ('butikk2', '1'): 'WP_BOW_01-WP_MUSKET_01:2'}
+_S16 = lambda i: rdu(sl16.mu, sl16.mu.reg_read(UC_X86_REG_ESP) + 4 + 4 * i)
+def nat16(n, cb):
+    a_ = sl16.h.alloc(16, b'\x90' + (b'\xc2' + struct.pack('<H', n) if n else b'\xc3')); sl16.mu.hook_add(4, lambda *_: cb(), None, a_, a_); return a_
+def gpi16():
+    v_ = INI16.get((cstr(sl16.mu, _S16(0)).decode(), cstr(sl16.mu, _S16(1)).decode())); sl16.mu.reg_write(UC_X86_REG_EAX, int(v_) if v_ is not None else _S16(2))
+def gps16():
+    v_ = INI16.get((cstr(sl16.mu, _S16(0)).decode(), cstr(sl16.mu, _S16(1)).decode())); v_ = (v_.encode() if v_ is not None else cstr(sl16.mu, _S16(2)))[:_S16(4) - 1]
+    sl16.mu.mem_write(_S16(3), v_ + b'\0'); sl16.mu.reg_write(UC_X86_REG_EAX, len(v_))
+g16a, g16b = nat16(16, gpi16), nat16(24, gps16)
+gmh16, gpa16 = rdu(sl16.mu, GMH), rdu(sl16.mu, GPA)
+sl16.w(GMH, nat16(4, lambda: sl16.mu.reg_write(UC_X86_REG_EAX, 0x77))); sl16.w(GPA, nat16(8, lambda: sl16.mu.reg_write(UC_X86_REG_EAX, {b'GetPrivateProfileIntA': g16a, b'GetPrivateProfileStringA': g16b}.get(cstr(sl16.mu, _S16(1)), 0))))
+sl16.klasseid = 1
+oS, dS, bS = create16(sl16, b'SHOPKEEPER_01'); oG, dG, bG = create16(sl16, b'RC_GUN_DEALER'); oC, dC, bC = create16(sl16, b'CITIZEN_10_1')
+check('butikk (30.12): SHOPKEEPER_01 fra [butikk1] får butikktype 11, varene WP_SWORD_5 x1 og AR_QUIVER_36 x5, pris på nytt, åpnes, samtaleenhet', bS == [('lag', oS, 11, 1, 1), ('vare', oS, 'WP_SWORD_5', 0, 1), ('vare', oS, 'AR_QUIVER_36', 0, 5), ('pris', rdu(sl16.mu, oS + 0x198), 1), ('apne', oS, 1), ('samtale', oS, 0)], str(bS))
+check('butikk (30.12): RC_GUN_DEALER fra [butikk2] får butikktype 51 og 2 musketter; CITIZEN_10_1 (ikke i lista) får ingen butikk', bG[:2] == [('lag', oG, 51, 1, 1), ('vare', oG, 'WP_BOW_01-WP_MUSKET_01', 0, 2)] and len(bG) == 5 and bC == [], str((bG, bC)))
+sl16.t += 1500; sl16.w(0xddbf90, oS); sl16.tast[0x20] = 0; tale16(sl16, oS, ra=0x65740a); sl16.tast[0x20] = 0x8000; rS = tale16(sl16, oS, ra=0x65740a)
+check('samtale (30.12): space mot SHOPKEEPER_01 (butikk, uten eget samtaleobjekt) åpner handelsvinduet', rS[0] == 0x9a and rS[5] == [('dialog', rS[6], 0, oS)], str(rS[:6]))
+sl16.t += 1500; sl16.w(oS + 0x3f4, 0x4444); sl16.tast[0x20] = 0; tale16(sl16, oS, ra=0x65740a); sl16.tast[0x20] = 0x8000; rQ = tale16(sl16, oS, ra=0x65740a)
+check('samtale (30.12): har enheten spillets eget samtaleobjekt (+0x3f4), går den videre som før', rQ[1] == 0x8a and rQ[2] == 0x4444 and rQ[5] == [], str(rQ[:6]))
+sl16.tast[0x20] = 0; sl16.w(GMH, gmh16); sl16.w(GPA, gpa16); sl16.klasseid = 0
 # 25: kanonkuler brukes (3 per bredside, pakke = 100)
 def fjern25(q):
     if getattr(q, 'fj25', 0): return

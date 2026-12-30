@@ -53,7 +53,7 @@ alle = {o['name'].upper(): (o, base) for o in base['objs']}; alle.update({o['nam
 PERSON_MODELL = 'I4\\ADDONS_06\\4_ADDONS_06_1.vdf'; pvs = {}
 def forh(kl, mid=None, modell=None):
     k = kl.upper(); o, p = alle.get(k, (None, None))
-    person = k == 'RC_SHIP_VENDOR' or (o is not None and o['nf'] == 53)
+    person = k in ('RC_SHIP_VENDOR', 'RC_GUN_DEALER') or (o is not None and o['nf'] == 53)
     fys = (mid or '').upper().startswith('MID_PHX') or k.startswith('PHX_') or (o is not None and o['vals'][0] == 0x10412)
     if not (person or fys): return None
     m = PERSON_MODELL if person else (modell or (parfmt.pstr(p['pool'], o['vals'][2]) if o is not None and o['types'][2] == 5 and o['vals'][2] not in (None, -1) else None))
@@ -67,7 +67,30 @@ def forh(kl, mid=None, modell=None):
 EKSTRA = [('Barrels and crates', ['PHX_BARREL_01', 'PHX_BARREL_02', 'PHX_CRATE_01', 'PHX_CRATE_02', 'PHX_CRATE_03', 'PHX_BUCKET_01', 'PHX_BUCKET_02', 'PHX_BUCKET_03', 'PHX_PAIL_01']),
           ('Tools and small things', ['PHX_LADDER_01', 'PHX_WHEEL_01', 'PHX_RAKE', 'PHX_PITCHFORK', 'PHX_BOOKS', 'PHX_CHAIN', 'PHX_HOOK', 'PHX_UG_LAMP', 'PHX_BOW_TARGET', 'PHX_COVER_01']),
           ('Fences and obstacles', ['PHX_ROADBLOCK', 'PHX_6_FENCE_GATE', 'PHX_BAR_01', 'PHX_BAR_02', 'PHX_BAR_03', 'PHX_RAFT_01', 'PHX_RAFT_02']),
-          ('People and traders', ['RC_SHIP_VENDOR', 'SHOPKEEPER_01', 'SHOPKEEPER_02', 'SHOPKEEPER_03', 'SHOPKEEPER_04', 'CITIZEN_10_1', 'CITIZEN_F_10'])]
+          ('People and traders', ['RC_SHIP_VENDOR', 'RC_GUN_DEALER', 'SHOPKEEPER_01', 'SHOPKEEPER_02', 'SHOPKEEPER_03', 'SHOPKEEPER_04', 'SHOPKEEPER_05', 'SHOPKEEPER_06', 'SHOPKEEPER_07', 'CITIZEN_10_1', 'CITIZEN_F_10'])]
+# 30.12 (Rancor: «vanlige butikktypene ... og en ny type som er firearm dealer»): butikkeierne får spillets butikktyper (navn ut fra pristypene i
+# SP_-postene), og RC_GUN_DEALER (klon av NPC_TRADER_01 med RC-sjømannen) får ny butikktype 51 med skytevåpen (pristype 93) og kuler (94).
+BUTIKK = [('SHOPKEEPER_01', 11, 'General trader'), ('SHOPKEEPER_02', 0, 'Blacksmith'), ('SHOPKEEPER_03', 9, 'Bowyer'), ('SHOPKEEPER_04', 6, 'Mage shop'),
+          ('SHOPKEEPER_05', 12, 'Thief'), ('SHOPKEEPER_06', 14, 'Tailor'), ('SHOPKEEPER_07', 19, 'Music shop')]
+GUNS = ['WP_BOW_01-WP_MUSKET_01:2', 'WP_BOW_01-WP_MUSKET_02:2', 'WP_BOW_01-WP_MUSKET_03:1', 'WP_BOW_01-WP_MUSKET_04:1', 'WP_DAGGER_36-WP_FLINTLOCK_01:2',
+        'WP_DAGGER_36-WP_FLINTLOCK_02:1', 'WP_SABER_50-WP_DUELPISTOL_01:1', 'WP_SABER_50-WP_DUELPISTOL_03:1', 'WP_SABER_50-WP_DUELPISTOL_04:1',
+        'WP_SABER_50-WP_DUELPISTOL_05:1', 'AR_QUIVER_36-AR_BULLETS_01:20']
+objs.append(hent('NPC_TRADER_01', 'RC_GUN_DEALER', {1: ('R', 'RC_GUN_DEALER'), 2: ('S', 'MOD\\RC\\MANN_[1-6].chv')}))
+for _n, _pt, _lo, _hi in (('SP_RC_GUN_01', 0, 0, 0), ('SP_RC_GUN_02', 93, 1, 3), ('SP_RC_GUN_03', 94, 10, 20)):
+    objs.append(hent('SP_101', _n, {1: 51, 2: _pt, 3: 100, 4: 15 if _pt else 10, 5: _lo, 6: _hi}))
+sptyper = collections.defaultdict(set)
+for o in base['objs'] + dlc['objs']:
+    if o['name'].startswith('SP_') and o['nf'] == 7 and o['vals'][2]: sptyper[o['vals'][1]].add(o['vals'][2])
+varer_pt = collections.defaultdict(list)
+for o in base['objs']:
+    f = {77: 6, 51: 6, 50: 6, 52: 27}.get(o['nf'])
+    if f is None or re.search(r'NPC|TUT|TEST|QUEST|QITEM|PLACEHOLDER|GOBLIN|ZOMBIE|SKELETON', o['name']): continue
+    varer_pt[o['vals'][f]].append(o['name'])
+def varer(typ):
+    ut = []
+    for pt in sorted(sptyper[typ]):
+        for n in sorted(varer_pt.get(pt, []), key=lambda x: (len(x), x))[:2]: ut.append('%s:%d' % (n, 3 if pt in (24, 61) else 1))
+    return ut[:60]
 for k in REKKE:
     for e in v.get(k, []):
         if e.get('klasse'):
@@ -86,7 +109,8 @@ for k in REKKE:
                     objs.append(hent(mid, kl + '_E', {2: ('S', m), 26: None, 30: 0})); tomme.append([kl + '_E', engelsk(re.sub(r' \d+$', '', e['navn'])) + ' (empty)', None])
         kat.setdefault(k, []).append([kl, engelsk(re.sub(r' \d+$', '', e['navn'])), forh(kl, e.get('mid') and mid, e.get('modell'))])
 kat = collections.OrderedDict([('Empty chests', tomme)] + list(kat.items()))
-NAVN = {'RC_SHIP_VENDOR': 'Shipwright', 'CITIZEN_10_1': 'Citizen', 'CITIZEN_F_10': 'Citizen woman'}
+NAVN = {'RC_SHIP_VENDOR': 'Shipwright', 'RC_GUN_DEALER': 'Firearm dealer', 'CITIZEN_10_1': 'Citizen', 'CITIZEN_F_10': 'Citizen woman'}
+NAVN.update({k: 'Shopkeeper (%s)' % n for k, _, n in BUTIKK})
 for k, l in EKSTRA:
     kat[k] = [[c, NAVN.get(c, c.replace('PHX_', '').replace('_', ' ').capitalize()), forh(c)] for c in l]
 lok = {q['name']: i for i, q in enumerate(objs)}; hale = []; pool = bytearray(b'\0')
@@ -118,5 +142,10 @@ for k, l in kat.items():
     for j, d in enumerate(deler):
         n += 1; nm = k if len(deler) == 1 else '%s %d' % (k, j + 1)
         L += ['[kat%d]' % n, 'navn=' + nm, 'antall=%d' % len(d)] + ['%d=%s' % (i, x) for i, x in enumerate(d, 1)] + ['']
+B = [('RC_GUN_DEALER', 51, GUNS)] + [(k, t, varer(t)) for k, t, _ in BUTIKK]
+L += ['[butikker]', '; Handlere (30.12): klasse, butikktype (spillets; 51 = våpenhandler) og varer KLASSE:antall. Lages av make_katalog.py.', 'antall=%d' % len(B), '']
+for j, (k, t, vl) in enumerate(B, 1):
+    L += ['[butikk%d]' % j, 'klasse=' + k, 'type=%d' % t, 'antall=%d' % len(vl)] + ['%d=%s' % (i, x) for i, x in enumerate(vl, 1)] + ['']
+    print('butikk', k, t, len(vl))
 open(INI, 'w', encoding='utf-8', newline='\r\n').write('\n'.join(L))
 print('kategorier', n, 'poster', sum(len(l) for l in kat.values()))

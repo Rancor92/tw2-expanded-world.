@@ -724,7 +724,7 @@ T4 static void pmodus(void){ char *h=hero(),*s=h?P(h,0x24):0,kl[64],*o; float x,
         plaslogg(1,o,kl,D->pvx,D->pvy,0);   /* z: 0 = bakken (spillet), ellers terrenghøyde + hoy */
         if(D->pnob==8){ rel(D->pob[0]); { int i; for(i=0;i<7;i++) D->pob[i]=D->pob[i+1]; } D->pnob=7; }   /* bare de 8 siste kan angres; den eldste blir stående */
         D->pob[D->pnob++]=o;
-        if(kl[0]=='R'&&kl[1]=='C'&&kl[3]=='S'&&kl[8]=='V') c_vend(o);
+        c_vend(o);
         pmlyd(PM10); { char t[128],v[64]; int i=leggtil(t,0,PM19); leggtil(t,i,visnavn(D->pk,v)); vis(t,0); } return; }
     if(D->pv&&!(I(D->pv,8)&1)){ D->pv=0; }   /* borte av seg selv (drept, fjernet av spillet): glemmes uten å røres */
     dx=x-D->pvx; dy=y-D->pvy; if(dx<0) dx=-dx; if(dy<0) dy=-dy;
@@ -757,7 +757,7 @@ T4 static void plfast(void){ char *h=hero(),*s=h?P(h,0x24):0,b[96],sek[8],n[4],i
         o=((char*(TC*)(char*,const char*,float,float,float,int,int,int,int))LAG)(s,kl,(float)x,(float)y,(float)z,r&255,1,-1,1);
         flogg(32,o?1:0,(float)x,(float)y,(float)k);
         if(!o) continue;
-        { const char *a=kl,*c=PF2; while(*a&&*a==*c){ a++; c++; } if(!*a&&!*c) c_vend(o); }
+        c_vend(o);
         /* kiste (Rancor 00.01: «legg lead-shot i kista»): 9. felt «KLASSE:antall;KLASSE:antall». Lagt i med spillets egen kjerne bak
            konsollkommandoen ec.AddObjectToContainer (0x7434c0 «%s %d %d» -> 0x8b6a70(beholder, klasse, plass, antall), stdcall; beholderen må ha
            typebitene 0x410412, ellers gjør den ingenting). */
@@ -766,6 +766,29 @@ T4 static void plfast(void){ char *h=hero(),*s=h?P(h,0x24):0,b[96],sek[8],n[4],i
             while(*p&&*p!=';') p++; if(*p==';') p++;
             if(it[0]&&nn>0){ ((void(SC*)(char*,const char*,int,int))0x8b6a70)(o,it,-1,nn);   /* tom1 (Rancor 00.26: ingen Lead Shot): 3. argument er plassen (-1 = hvor som helst, som 0x64d7dd), 4. er antallet (0x540f80 [esp+0xf4]) */ flogg(33,nn,(float)k,0,0); } }
         sett(h,at,PF3); } }
+/* Handlere fra skip.ini (30.12, Rancor: «vanlige butikktypene ... og en ny type som er firearm dealer»): [butikker] antall, og [butikkN] med
+   klasse, type (spillets butikktype; 51 = våpenhandler, SP_RC_GUN_* i ZZ_Placement_1.wd), antall og varer «KLASSE:antall». Som c_vend:
+   0x8af360(unit, type, 1, 1) (ec.CreateUnitShop), 0x8b5bf0(unit, vare, 0, antall) (ec.AddObjectToShop), 0x53f940(butikk, 1) (pris og antall
+   etter pristypen), 0x8af530(unit, 1) (ec.EnableShop) og 0x8b26e0(unit, 0) (samtaleenhet). Kalles for alt som lages (Create, plassering, [fast]). */
+static const char BU0[] T4D="butikker"; static const char BU1[] T4D="klasse"; static const char BU2[] T4D="type"; static const char BU3[] T4D="butikk";
+T4 void vend2(char *o){ int g=k32(PM2),gi=k32(PM8),ant,k,i,j,nn,typ,id; char sek[12],kl[48],n[4],b[64];
+    if(!o||!g||!gi||P(o,0x198)) return;
+    ant=ini(gi,BU0,PM3,0); if(ant>40) ant=40;
+    for(k=1;k<=ant;k++){
+        i=leggtil(sek,0,BU3); tall(sek+i,k);
+        ((int(SC*)(const char*,const char*,const char*,char*,int,const char*))g)(sek,BU1,PM9,kl,48,(const char*)S_INI); kl[47]=0;
+        if(!kl[0]) continue; id=((int(*)(const char*))LOOKUP)(kl); if(id<=0||I(o,0xc)!=id) continue;
+        typ=ini(gi,sek,BU2,0); nn=ini(gi,sek,PM3,0); if(nn>99) nn=99;
+        ((void(SC*)(char*,int,int,int))0x8af360)(o,typ,1,1);
+        if(!P(o,0x198)) return;
+        for(i=1;i<=nn;i++){ int c=1; tall(n,i); ((int(SC*)(const char*,const char*,const char*,char*,int,const char*))g)(sek,n,PM9,b,64,(const char*)S_INI); b[63]=0;
+            for(j=0;b[j]&&b[j]!=':';j++); if(b[j]==':'){ const char *q=b+j+1; b[j]=0; c=0; while(*q>='0'&&*q<='9') c=c*10+(*q++-'0'); }
+            if(b[0]&&c>0) ((void(SC*)(char*,const char*,int,int))0x8b5bf0)(o,b,0,c); }
+        ((void(__attribute__((thiscall))*)(char*,int))0x53f940)(P(o,0x198),1);
+        ((void(SC*)(char*,int))0x8af530)(o,1);
+        ((void(SC*)(char*,int))0x8b26e0)(o,0);
+        flogg(34,typ,(float)k,(float)nn,0);
+        return; } }
 T3 void kul_init(void); static const char HV1[] T3D="RC_CANNONBALL";
 T3 void c_hudv(int *L){ char *h=hero(),*b=D->my.boat; float e,e0,e1; int p;
     merk(); plasser(); pmodus(); plfast();
@@ -822,11 +845,13 @@ __asm__(".section .t3,\"ax\",@progbits\n.globl avstub\navstub:\n push %ecx\n cal
    Er objektet en RC_SHIP_VENDOR uten butikk (unit+0x198 == 0), får den en: 0x8af360(unit,1,1,1) (som ec.CreateUnitShop med standardtallene),
    0x8b5bf0(unit, navn, 0, antall) for hver vare (som ec.AddObjectToShop), og 0x8af530(unit,1) (som ec.EnableShop 1).
    Antall fra skip.ini [handel] kanonkuler (300) og mannskap (20). */
+void vend2(char *o);
 static const char VN0[] T3D="RC_SHIP_VENDOR"; static const char VN1[] T3D="RC_CANNONBALL"; static const char VN2[] T3D="RC_CREW";
 static const char VS0[] T3D="handel"; static const char VLF[] T3D="RCMusket\\vendor.bin"; static const char VBT[] T3D="butikktype"; static const char VS1[] T3D="kanonkuler"; static const char VS2[] T3D="mannskap";
 T3 void c_vend(char *o){ int id,h,kk;
     if(!o) return;
-    id=((int(*)(const char*))LOOKUP)(VN0); if(id<=0||I(o,0xc)!=id||P(o,0x198)) return;
+    id=((int(*)(const char*))LOOKUP)(VN0); if(id<=0||I(o,0xc)!=id){ vend2(o); return; }
+    if(P(o,0x198)) return;
     h=((int(SC*)(const char*))G(GMH))((const char*)S_K32); kk=h?((int(SC*)(int,const char*))G(GPA))(h,(const char*)S_GPPI):0;
     /* 24g (Rancor 01:18: «samme class, ulike item tables»): butikktype 50 = SP_RC_SHIP_* i ZZ_RCVendor_1.wd (kanonkuler pristype 91, mannskap 92).
        Varene fylles av spillet selv ut fra varetabellen (0x5419b0 -> 0x53f940); ingen AddObjectToShop lenger. */
@@ -854,7 +879,12 @@ __asm__(".section .t3,\"ax\",@progbits\n.globl vendstub\nvendstub:\n call 0x59b2
    -> 0x428640(idx)+0x24 ->vt+0x260(unit,1,1,0)), og samtalen regnes som utført (retur 1). Ellers som før. */
 T3 int c_tale(char *u,char *h,u32 ra){ int id,idx; char *pl;
     if(!u) return 0;
-    id=((int(*)(const char*))LOOKUP)(VN0); if(id<=0||I(u,0xc)!=id||!P(u,0x198)) return 0;
+    /* 30.12 (Rancor: «plassert noen shopkeepers, får ikke interacted»): alle handlere vi har gitt butikk (unit+0x198) og som ikke har spillets eget
+       samtaleobjekt (unit+0x3f4, quest-systemets NPC-er), åpnes på samme måte som Shipwright. Det valgte målet sjekkes først, så space-trykket
+       ikke brukes opp av en annen handler i nærheten (markørsjekken kalles for alle enheter nær helten). */
+    if(!P(u,0x198)) return 0;
+    id=((int(*)(const char*))LOOKUP)(VN0); if((id<=0||I(u,0xc)!=id)&&P(u,0x3f4)) return 0;
+    if(P((char*)0xddbf90,0)!=u) return 0;
     D->vl.ra=ra; D->vl.n++;
     /* 24d (Rancor 00:40: «trade vinduet popper opp umiddelbart, umulig å lukke»): 0x62e980 kalles også for markøren hver gang (0x657405).
        Bare spillerens trykk (retur til 0x64dead eller 0x64df91, nettversjonen) med helten som den som snakker åpner vinduet, høyst én gang per 2 s. */
@@ -866,7 +896,6 @@ T3 int c_tale(char *u,char *h,u32 ra){ int id,idx; char *pl;
        markørsjekken (0x4f6b2f/0x4f6bff/0x4f6d26 -> 0x4f1230 -> 0x6572d0 -> hit) går gjennom alle enheter nær helten. Den valgte, den som har interact-ikonet,
        legger spillet i [0xddbf90] (0x4f788e, fra kandidatlista 0xd71d44 +8) med handlingen i [0xddbe90]. Bare når den er denne handleren åpnes butikken. */
     D->vl.mal=(u32)P((char*)0xddbf90,0); D->vl.akt=(u32)G(0xddbe90);
-    if((char*)D->vl.mal!=u){ D->vl.nnei++; stegfil(&D->vl,1,VLF,sizeof(D->vl)); return 0; }
     idx=G(0xd6d42c); if(idx<0||idx>=G(0xd6da34)) return 0;
     pl=P((char*)G(0xd6da30),4*idx); if(!pl||!P(pl,4)) return 0;
     D->vl.t=now(); D->vl.vare=I(P(u,0x198),8);

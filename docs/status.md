@@ -173,3 +173,10 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - make_katalog.py: for personer (nf 53 og RC_SHIP_VENDOR) og fysikk-props (PHX_*, MID_PHX*, felt 0 = 0x10412) lages en stedfortreder PV_n = klon av MID_S_NOCLIP (ingen kollisjon). Fysikk-props: samme modell (.vdf). Personer: borgens rustningsstativ (I4\ADDONS_06\4_ADDONS_06_1.vdf). Animerte modeller (.chv) får ingen stedfortreder. 74 PV-klasser, 87 poster.
 - Post «KLASSE|Navn|PV_n». Exe: forhåndsvisningen bruker PV_n; numpad 5 lager den ekte klassen på samme sted og med samme retning, og fjerner stedfortrederen. De fire gamle kategoriene lages nå også av generatoren.
 - Exe 1436289f…, 303/303. Angre: RCMusket_backup\pv1_inst\angre_pv1.bat.
+
+## Handlere: spillets butikktyper og våpenhandler (30.12, gun1)
+- Problem (Rancor 01.00): plasserte butikkeiere kan ikke samhandles med (ingen butikk, ingen samtale).
+- Exe: vend2(o) leser skip.ini [butikker]/[butikkN] (klasse, type, antall, varer KLASSE:antall) og setter opp butikk som c_vend (0x8af360, 0x8b5bf0, 0x53f940, 0x8af530, 0x8b26e0). Kalles for alt som lages (Create, plassering, [fast]). c_tale åpner for alle enheter med butikk (+0x198) uten spillets eget samtaleobjekt (+0x3f4); valgt mål sjekkes før space-trykket.
+- Butikktyper (navn ut fra pristypene i SP_-postene; ANTATT ut fra innholdet): 0 Blacksmith, 6 Mage shop, 9 Bowyer, 11 General trader, 12 Thief, 14 Tailor, 19 Music shop. SHOPKEEPER_01–07 får disse. Varer: de to første klassene per pristype (felt 6 for nf 77/51/50, felt 27 for nf 52). Alkymist (type 4) mangler: pristypene 33–36/43/54 er ikke kartlagt.
+- Våpenhandler: RC_GUN_DEALER (klon av NPC_TRADER_01, RC-sjømannen), butikktype 51 = SP_RC_GUN_01–03 (pristype 0, 93, 94) i ZZ_Placement_1.wd. Skytevåpen har nå pristype 93 og kuler 94 (felt 6) i ZZ_RCMusket.par (twx/recipes/par.py og installert wd). Varer: 4 musketter, 2 flintlåser, 4 duellpistoler, Lead Shot x20.
+- Exe 4d15b987…, 307/307. Angre: RCMusket_backup\gun1_inst\angre_gun1.bat.
