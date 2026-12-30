@@ -777,6 +777,8 @@ T5 static void wdump(char *h,char *s,float ax,float ay){ int cf=k32(PM5),wr=k32(
         for(l=0;l<2;l++) for(o=P(c,l?4:8),k=0;o&&k<2000&&fjok(o,0x64);o=P(o,l?0x18:0x1c),k++){ dx=F(o,0x58)-ax; dy=F(o,0x5c)-ay; d=dx*dx+dy*dy;
             if(d<80.0f*80.0f&&cnt<120){ wdrec(f,wr,1,l,o,0x400); cnt++; if(o!=h&&I(o,0)==0xc9106c&&d<bu){ bu=d; u=o; } } } }
     if(u){ wdrec(f,wr,2,0,u,0x1400); for(i=0;i<0x1400;i+=4){ char *q=P(u,i); if(q&&fjok(q,0x200)&&P(q,0)>=(char*)0xc70000&&P(q,0)<(char*)0xd00000) wdrec(f,wr,3,i,q,0x200); } }
+    { char *m=(char*)0xd71110,*b=P(m,4),*nd; int n=I(m,8),j,t=0; wdrec(f,wr,5,0,m,0x20);   /* navnetabellen: hode + noen noder og nøkler */
+      if(n>0&&n<4000000&&fjok(b,n*4)) for(j=0;j<n&&t<12;j++) if((nd=P(b,j*4))){ wdrec(f,wr,6,j,nd,0x20); if(fjok(P(nd,8),4)) wdrec(f,wr,7,j,P(nd,8),0x40); t++; } }
     ((int(SC*)(int))ch)(f); pmlyd(PM4); }
 /* Kalles fra pmodus hver ramme når plasseringsmodus er på: tast = numpad - ble trykket nå. Returnerer 1 når fjernemodus er på (pmodus hopper da over
    forhåndsvisningen). */
@@ -789,7 +791,7 @@ T5 static int fjmodus(char *h,int tast){ char *s=h?P(h,0x24):0,*o; float ax,ay,d
     { static int wk __attribute__((section(".t5w"))); int ned=(((short(SC*)(int))G(GAKS))(0x6b)&0x8000)!=0; if(ned&&!wk) wdump(h,s,ax,ay); wk=ned; }   /* work1: Numpad + (/ bytter kategori) */
     o=fjfinn(h,s,ax,ay,&db,&l);
     if(tast&&FJ[1]&&o==(char*)FJ[1]){ const char *nm;
-        if(I(o,0)==0xc9106c) wdump(h,s,F(o,0x58),F(o,0x5c));   /* work1: en person som fjernes, dumpes først (Rancor 22.17) */
+        wdump(h,s,F(o,0x58),F(o,0x5c));   /* work1: det som fjernes, dumpes først (Rancor 22.17/22.23) */
         nm=fjnavn(I(o,0xc)); plaslogg(3,o,nm[0]?nm:PM21,F(o,0x58),F(o,0x5c),F(o,0x60));
         for(i=0;i<D->pnob;i++) if(D->pob[i]==o) break;
         if(i<D->pnob){ for(j=i;j<D->pnob-1;j++) D->pob[j]=D->pob[j+1]; D->pob[--D->pnob]=0; grav(o); }
