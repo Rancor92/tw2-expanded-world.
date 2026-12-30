@@ -180,3 +180,8 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - Butikktyper (navn ut fra pristypene i SP_-postene; ANTATT ut fra innholdet): 0 Blacksmith, 6 Mage shop, 9 Bowyer, 11 General trader, 12 Thief, 14 Tailor, 19 Music shop. SHOPKEEPER_01–07 får disse. Varer: de to første klassene per pristype (felt 6 for nf 77/51/50, felt 27 for nf 52). Alkymist (type 4) mangler: pristypene 33–36/43/54 er ikke kartlagt.
 - Våpenhandler: RC_GUN_DEALER (klon av NPC_TRADER_01, RC-sjømannen), butikktype 51 = SP_RC_GUN_01–03 (pristype 0, 93, 94) i ZZ_Placement_1.wd. Skytevåpen har nå pristype 93 og kuler 94 (felt 6) i ZZ_RCMusket.par (twx/recipes/par.py og installert wd). Varer: 4 musketter, 2 flintlåser, 4 duellpistoler, Lead Shot x20.
 - Exe 4d15b987…, 307/307. Angre: RCMusket_backup\gun1_inst\angre_gun1.bat.
+
+## Fjerneverktøy (30.12, fjern1)
+- Numpad - i plasseringsmodus fjerner valgt objekt med spillets egne deler av ec.RemoveObject: 0x4f16d0() ([0xddbf34] eller markørens mål [0xddbf90]) og 0x8ae730(objekt). Aldri helten, ditt skip eller forhåndsvisningen. Logg i plassering.bin type 3 med posisjon.
+- Bare ting spillet lar deg sikte på (personer, kister, gjenstander, trolig fysikk-props). Statiske bygninger og murer kan ikke siktes på; det krever sektorens objektliste (ikke kartlagt).
+- Exe 29928d14…, 308/308. Angre: RCMusket_backup\fjern1_inst\angre_fjern1.bat.

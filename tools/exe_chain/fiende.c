@@ -637,7 +637,7 @@ T2 static void plasser(void){ char *h=hero(),*s=h?P(h,0x24):0,t[16],*o; float dx
    retningen i 1/256 omdreining (int * pi / 128, 0x59b414). z = 0 gir bakkehøyden (0x587f00); ellers terrenghøyde + høyde. Katalogen leses fra
    skip.ini [plassering] antall, 1, 2, ... Hver plassering og angring legges til RCMusket\\plassering.bin ('PLAS'). RC_SHIP_VENDOR får butikk ved plassering. */
 typedef struct { u32 m,t; int type,n; char kl[32]; char *s; int ox,oy; float sx,sy,x,y,z; int rot,hoy,dist; char *o; float hx,hy,hz,fx,fy; int ob[24]; } Plas;
-static const char PM0[] T4D="plassering"; static const char PM1[] T4D="RCMusket\\plassering.bin"; static const char PM2[] T4D="GetPrivateProfileStringA"; static const char PM3[] T4D="antall"; static const char PM4[] T4D="RCMusket\\dry.wav"; static const char PM5[] T4D="CreateFileA"; static const char PM6[] T4D="WriteFile"; static const char PM7[] T4D="CloseHandle"; static const char PM8[] T4D="GetPrivateProfileIntA"; static const char PM9[] T4D=""; static const char PM10[] T4D="RCMusket\\ready.wav"; static const char PM11[] T4D="navn"; static const char PM12[] T4D="Props"; static const char PM13[] T4D=" "; static const char PM14[] T4D="/"; static const char PM15[] T4D=": "; static const char PM16[] T4D="kategorier"; static const char PM17[] T4D="Placement: "; static const char PM18[] T4D="Placement mode off"; static const char PM19[] T4D="Placed: "; static const char PM20[] T4D="Undone: ";
+static const char PM0[] T4D="plassering"; static const char PM1[] T4D="RCMusket\\plassering.bin"; static const char PM2[] T4D="GetPrivateProfileStringA"; static const char PM3[] T4D="antall"; static const char PM4[] T4D="RCMusket\\dry.wav"; static const char PM5[] T4D="CreateFileA"; static const char PM6[] T4D="WriteFile"; static const char PM7[] T4D="CloseHandle"; static const char PM8[] T4D="GetPrivateProfileIntA"; static const char PM9[] T4D=""; static const char PM10[] T4D="RCMusket\\ready.wav"; static const char PM11[] T4D="navn"; static const char PM12[] T4D="Props"; static const char PM13[] T4D=" "; static const char PM14[] T4D="/"; static const char PM15[] T4D=": "; static const char PM16[] T4D="kategorier"; static const char PM17[] T4D="Placement: "; static const char PM18[] T4D="Placement mode off"; static const char PM19[] T4D="Placed: "; static const char PM20[] T4D="Undone: "; static const char PM21[] T4D="(removed)"; static const char PM22[] T4D="Removed"; static const char PM23[] T4D="Nothing to remove (aim at it so the interact icon shows)";
 static const char PMK[] T4D="PHX_BARREL_01\0PHX_CRATE_01\0PHX_CRATE_02\0PHX_LADDER_01\0PHX_WHEEL_01\0PHX_BUCKET_01\0PHX_ROADBLOCK\0PHX_RAFT_01\0PHX_BOOKS\0SHOPKEEPER_01\0CITIZEN_10_1\0RC_SHIP_VENDOR";
 #define NPMK 12
 T4 static int k32(const char *f){ int k=((int(SC*)(const char*))G(GMH))((const char*)S_K32); return k?((int(SC*)(int,const char*))G(GPA))(k,f):0; }
@@ -712,6 +712,17 @@ T4 static void pmodus(void){ char *h=hero(),*s=h?P(h,0x24):0,kl[64],*o; float x,
     if(tast(0x69,7,1)) D->ph+=2;
     if(tast(0x63,8,1)) D->ph-=2;
     if(tast(0x6e,9,0)&&D->pnob>0){ o=D->pob[--D->pnob]; D->pob[D->pnob]=0; katalog(D->pk,kl); plaslogg(2,o,kl,0,0,0); grav(o); pmlyd(PM4); vis(PM20,0); }
+    /* Fjerneverktøy (Rancor 01.20: «lag fjerneverktøy»): numpad - fjerner det du sikter på, med spillets egne ec.RemoveObject-deler:
+       0x4f16d0() = valgt objekt ([0xddbf34] eller markørens mål [0xddbf90]) og 0x8ae730(objekt) (stdcall: [o+8] & 2, så o->vt+0x90(0,0)).
+       Aldri helten, ditt skip eller forhåndsvisningen. Ting spillet ikke lar deg sikte på (hus, murer) kan ikke fjernes slik. Logg: type 3. */
+    if(tast(0x6d,13,0)){ char *m=((char*(*)(void))0x4f16d0)(); int i,j;
+        if(m&&m!=h&&m!=D->my.boat&&m!=D->pv){
+            plaslogg(3,m,PM21,F(m,0x58),F(m,0x5c),F(m,0x60));
+            for(i=0;i<D->pnob;i++) if(D->pob[i]==m) break;
+            if(i<D->pnob){ for(j=i;j<D->pnob-1;j++) D->pob[j]=D->pob[j+1]; D->pob[--D->pnob]=0; grav(m); }   /* en av våre siste plasseringer: vår referanse slippes senere (ringen) */
+            else ((void(SC*)(char*))0x8ae730)(m);
+            pmlyd(PM4); vis(PM22,0); }
+        else vis(PM23,0); }
     if(!h||!s||!P(s,0x90)) return;
     x=F(h,0x58)+F(h,0x38)*D->pd; y=F(h,0x5c)+F(h,0x3c)*D->pd;
     if(tast(0x65,10,0)&&D->pv){ char pk_[64]; o=D->pv; katalog(D->pk,kl); pvklasse(D->pk,pk_);

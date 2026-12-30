@@ -2685,6 +2685,11 @@ pmf({0x67: 0x8000}); pmf({0x68: 0x8000}); pmf({}); l3_ = sl11.laget[-1]
 check('plassering: numpad 7 dreier (+4 av 256), numpad 8 skyver 5 lenger unna', l3_[3][0] == 4 and abs(l3_[2][0] - (hx_ + 35)) < 0.5 and pm_(6) == 4 and pm_(4) == 35, str(l3_))
 pv_ = rdu(sl11.mu, CDATA + CS['dpm'] + 4 * 14); n5_ = len(sl11.fjernet); pmf({0x65: 0x8000}); pmf({})
 check('plassering: numpad 5 plasserer: objektet blir stående (ikke fjernet), angrelista får 1, ny forhåndsvisning lages', pm_(7) == 1 and pv_ not in sl11.fjernet[n5_:] and sl11.laget[-1][1] == b'PHX_CRATE_01' and len(sl11.laget) > n1_ + 2, str((pm_(7), hex(pv_))))
+# fjerneverktøy: numpad - fjerner valgt mål (0x4f16d0: [0xddbf34] eller [0xddbf90]); aldri helten eller forhåndsvisningen
+mal_ = sl11.laget[-1]; obj_ = sl11.h.alloc(0x400); sl11.w(obj_, sl11.mvt, 1, 0xf027); sl11.w(0xddbf34, 0); sl11.w(0xddbf90, obj_); nR_ = len(sl11.fjernet)
+pmf({0x6d: 0x8000}); pmf({}); r1_ = sl11.fjernet[nR_:]
+sl11.w(0xddbf90, sl11.hero); nR2_ = len(sl11.fjernet); pmf({0x6d: 0x8000}); pmf({}); r2_ = sl11.fjernet[nR2_:]; sl11.w(0xddbf90, 0)
+check('fjerneverktøy (30.12): numpad - fjerner objektet du sikter på ([0xddbf90]); sikter du på helten, fjernes ingenting', r1_ == [obj_] and r2_ == [] and 'Removed' in tekst11 and any(t_.startswith('Nothing to remove') for t_ in tekst11), str((r1_, r2_, tekst11[-3:])))
 pmf({0x6e: 0x8000}); pmf({})
 check('plassering: desimal angrer siste plassering (objektet fjernes), angrelista tom', pm_(7) == 0 and pv_ in sl11.fjernet, str((pm_(7), hex(pv_), sl11.fjernet[-3:])))
 sl11.enhet = 1; pmf({0x66: 0x8000}); pmf({}); nE_ = len(sl11.laget); sl11.mu.mem_write(sl11.hero + 0x58, struct.pack('<f', hx_ + 10)); pmf({}, 300); nE2_ = len(sl11.laget); sl11.mu.mem_write(sl11.hero + 0x58, struct.pack('<f', hx_ + 40)); pmf({}, 300); nE3_ = len(sl11.laget); pmf({}, 800); nE4_ = len(sl11.laget)
