@@ -284,3 +284,6 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
   Test 319/319, sha f26e2b3f….
 - FEIL i kat2 rettet: sammenslåingen hadde fjernet [plassering] (kategorier=) fra skip.ini. Nå beholdes seksjonen, kategorier=62.
 - Installert exe + ZZ_Placement_1.wd + skip.ini; backup og angre_fiender1.bat i RCMusket_backup\fiender1_inst.
+- sabel1 (23.20, Rancor «fiendetype, pirat med sabel»): EN_PIRATE_SABER = BANDIT_01_V med RC-sjømannen, felt 18 (høyre hånd) = WP_SABER_15/25/35/45/50
+  etter nivå (≤15/≤25/≤35/≤45/resten), felt 20 (skjold) = ingen. Bare katalog + skip.ini (exe uendret); merge beholder nå [plassering].
+  Backup og angre_sabel1.bat i RCMusket_backup\sabel1_inst.

@@ -142,7 +142,8 @@ kat['Lights and fire'] = lys[:90]
 # 27 og 28, som i spillets egne klasser følger 26 = 15·L² + 140, 27 = 26 // 30, 28 = 270 + 30·L. Hver fiende får varianter <EN_X>_L01 … _L60;
 # posten «EN_X|Navn|PV|L» sier til exe-en at Numpad 9/3 velger nivå og at klassen er EN_X_Lnn. Pirater = spillets banditter med RC-sjømannen.
 NIVAA = [1, 3, 5, 8, 10, 13, 15, 18, 20, 25, 30, 35, 40, 45, 50, 55, 60]
-FIENDER = [('Enemies: Pirates', [('EN_PIRATE', 'BANDIT_01_V', 'Pirate', 'MOD\\RC\\MANN_[1-6].chv'), ('EN_PIRATE_ARCHER', 'BANDIT_BOW', 'Pirate archer', 'MOD\\RC\\MANN_[1-6].chv')]),
+FIENDER = [('Enemies: Pirates', [('EN_PIRATE', 'BANDIT_01_V', 'Pirate', 'MOD\\RC\\MANN_[1-6].chv'), ('EN_PIRATE_SABER', 'BANDIT_01_V', 'Pirate (saber)', 'MOD\\RC\\MANN_[1-6].chv'),
+                                 ('EN_PIRATE_ARCHER', 'BANDIT_BOW', 'Pirate archer', 'MOD\\RC\\MANN_[1-6].chv')]),
            ('Enemies: Necris', [('EN_NECRIS', 'SKELETON_02_01_V', 'Necris', None), ('EN_NECRIS_ARCHER', 'SKELETON_ARCHER_01_A', 'Necris archer', None),
                                 ('EN_NECRIS_GRAND', 'SKELETON_04_01_A', 'Grand Necris', None), ('EN_NECRIS_DARK', 'SKELETON_06_A', 'Dark Necris', None),
                                 ('EN_NECRIS_ARMOURED', 'SKELETON_02E', 'Armoured Necris', None)]),
@@ -156,6 +157,8 @@ for kn, liste in FIENDER:
         for L in NIVAA:
             hp = 15 * L * L + 140; over = {25: L, 26: hp, 27: hp // 30, 28: 270 + 30 * L}
             if modell_: over[2] = ('S', modell_)
+            if ny_ == 'EN_PIRATE_SABER':   # sabel1 (Rancor 23.20 «pirat med sabel»): felt 18 = våpen (høyre hånd), 20 = skjold; sabel etter nivå, uten skjold
+                over[18] = ('R', 'WP_SABER_%d' % next(t for t in (15, 25, 35, 45, 50) if L <= t or t == 50)); over[20] = ('R', None)
             objs.append(hent(mal_, '%s_L%02d' % (ny_, L), over))
         poster.append([ny_, navn_, forh(mal_), 'L'])
     kat[kn] = poster
