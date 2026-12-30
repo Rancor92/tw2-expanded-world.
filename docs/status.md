@@ -191,3 +191,15 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - Exe: [fast] z er nå høyde over bakken (0 = bakken; ellers terrenghøyde + z), som 9/3 i plasseringsmodusen. Exe d88c3382…, 308/308.
 - Testet på kopi av skip.ini og plassering.bin (14 poster: 2 angret/flyttet, 3 allerede i [fast], 9 foreslått).
 - Angre: RCMusket_backup\bake1_inst\angre_bake1.bat.
+
+## fjern2 (30.12): diagnose for fjerneverktøyet
+- Rancor: fjerning av skipsbyggeren (RC_SHIP_VENDOR) virket ikke; plassering.bin fikk ingen ny post (type 3) i dag.
+- Ny kodedel .t5 (0xf08400-0xf0c400, død reloc-tabell) fordi .text/.t2/.t3/.t4 er nesten fulle.
+- Numpad - i plasseringsmodus: logger alltid type 4 (forsøk, objektet 0x4f16d0() ga) i plassering.bin og skriver RCMusket\objdump.bin:
+  hode (helt, sektor, s+0x70, [0xdd4ad4], nivå 0 og dets +0x70, [0xddbf34], [0xddbf90], mål, siktepunkt, sektoropphav/størrelse, båt, forhåndsvisning),
+  0x400 byte av sektor, rutenett, mål og [0xddbf34], og objektene i rutenettet (bredde +0x1f0, ruter +0x1f8 à 20 byte, liste +4, neste obj+0xe8,
+  rute 160): de 20 første + alle innen 40 m av siktepunktet, høyst 400. Bare lesing, IsBadReadPtr på hver peker. Fjerningen ellers som før.
+- Funnet statisk: ec.CountUnitsInArea (0x74d710) -> 0x8f9230(nivå, x, y, r, liste) -> [nivå+0x70]->0x58aea0 (kulesøk i rutenettet).
+- 0x4f16d0: [0xddbf34] brukes hvis flagg 4 og fiendesjekk (0x4f11c0); ellers [0xddbf90] hvis [0xddbf34] er 0 eller [0xddbf90] har flagg 4.
+- Test: 310/310 PASS, sha cb97ec5c…. Installert; backup og angre_fjern2.bat i RCMusket_backup\fjern2_inst.
+- Plan etter loggen: fjernemodus med markør (forhåndsvisningen som sikte), nærmeste objekt med navn på skjermen, Numpad - fjerner.

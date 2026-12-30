@@ -528,6 +528,8 @@ static void stoet(char *b,char *a,char *s,float *pv,u32 T,float dt){
 #define T2 __attribute__((section(".t2"),noinline))
 #define T4 __attribute__((section(".t4"),noinline))
 #define T4D __attribute__((section(".t4d")))
+#define T5 __attribute__((section(".t5"),noinline))
+#define T5D __attribute__((section(".t5d")))
 T2 static void fobj_bort(char *o){ if(I(o,8)&1) ((void(TC*)(char*,int,int))I(P(o,0),0x90))(o,0,0); }
 T2 static void flogg(int kode,int k,float x,float y,float z){ int i=D->fl.n++%16; D->fl.m=0x4b534e46; D->fl.r[i][0]=now(); D->fl.r[i][1]=kode; D->fl.r[i][2]=k; D->fl.r[i][3]=(int)x; D->fl.r[i][4]=(int)y; D->fl.r[i][5]=(int)z;
     stegfil(&D->fl,1,"RCMusket\\fiendeskip.bin",sizeof(D->fl)); }
@@ -676,6 +678,34 @@ T4 static void plaslogg(int type,char *o,const char *kl,float x,float y,float z)
     cf=k32(PM5); wr=k32(PM6); ch=k32(PM7); if(!cf||!wr||!ch) return;
     f=((int(SC*)(const char*,u32,u32,int,u32,u32,int))cf)(PM1,4,1,0,4,0x80,0); if(f==-1) return;
     ((int(SC*)(int,void*,u32,u32*,int))wr)(f,&r,sizeof(r),&n,0); ((int(SC*)(int))ch)(f); }
+/* fjern2 (Rancor 30.12 16.12: fjerning av skipsbyggeren virket ikke, plassering.bin fikk ingen post): diagnose. Numpad - i plasseringsmodus
+   skriver RCMusket\objdump.bin: hode (helt, sektor, [0xddbf34], [0xddbf90], 0x4f16d0()), 0x400 byte av sektoren og rutenettet, og objektene i
+   spillets eget rutenett (det ec.CountUnitsInArea / 0x58aea0 går gjennom: bredde +0x1f0, ruter +0x1f8 à 20 byte, liste på +4, neste på
+   objekt+0xe8, rute 160 enheter): de 20 første og alle innen 40 m fra siktepunktet, høyst 400. Bare lesing, hver peker sjekkes med IsBadReadPtr. */
+static const char OD0[] T5D="RCMusket\\objdump.bin"; static const char OD1[] T5D="IsBadReadPtr";
+typedef struct { u32 m; int tag,cx,cy; char *o,*nx; int w[28]; } Odo;
+T5 static int okp(int ib,void *p,int n){ return p&&!((int(SC*)(void*,u32))ib)(p,n); }
+T5 static void odw(int f,int wr,void *b,int n){ u32 k=0; ((int(SC*)(int,void*,u32,u32*,int))wr)(f,b,n,&k,0); }
+T5 static void odrec(int f,int wr,int ib,int tag,int cx,int cy,char *o){ Odo r; int i; r.m=0x314f444f; r.tag=tag; r.cx=cx; r.cy=cy; r.o=o; r.nx=0;
+    for(i=0;i<28;i++) r.w[i]=0; if(okp(ib,o,0xf0)){ r.nx=P(o,0xe8); for(i=0;i<28;i++) r.w[i]=((int*)o)[i]; } odw(f,wr,&r,sizeof(r)); }
+T5 static void odraw(int f,int wr,int ib,int tag,char *p){ odrec(f,wr,ib,tag,0,0,p); if(okp(ib,p,0x400)) odw(f,wr,p,0x400); }
+T5 static int odgrid(int f,int wr,int ib,int tag,char *g,float ax,float ay,int left){ int W,X,Y,cx,cy,k,n=0; char *c,*o; float dx,dy;
+    if(!okp(ib,g,0x250)) return left; W=I(g,0x1f0); X=I(g,0x244); Y=I(g,0x248);
+    odrec(f,wr,ib,tag,X,Y,g); if(W<=0||W>2048||X<=0||X>2048||Y<=0||Y>2048||X*Y>262144) return left;
+    for(cy=0;cy<Y;cy++) for(cx=0;cx<X;cx++){ c=P(g,0x1f8)+(cy*W+cx)*20; if(!okp(ib,c,20)) continue;
+        for(o=P(c,4),k=0;o&&k<500&&okp(ib,o,0xf0);o=P(o,0xe8),k++){ n++; dx=F(o,0x58)-ax; dy=F(o,0x5c)-ay;
+            if(left>0&&(n<=20||dx*dx+dy*dy<400.0f*400.0f)){ odrec(f,wr,ib,tag+1,cx,cy,o); left--; } } }
+    odrec(f,wr,ib,tag+2,n,left,g); return left; }
+T5 static void odump(char *m){ char *h=hero(),*s=h?P(h,0x24):0,*wd,*l0=0,*g2=0; int cf=k32(PM5),wr=k32(PM6),ch=k32(PM7),ib=k32(OD1),f,left=400; float ax,ay; Odo r;
+    if(!cf||!wr||!ch||!ib||!s) return; f=((int(SC*)(const char*,u32,u32,int,u32,u32,int))cf)(OD0,4,1,0,4,0x80,0); if(f==-1) return;
+    ax=F(h,0x58)+F(h,0x38)*D->pd; ay=F(h,0x5c)+F(h,0x3c)*D->pd; wd=*(char**)0xdd4ad4;
+    if(okp(ib,wd,0x490)&&I(wd,0x48c)>0&&okp(ib,P(wd,0x488),4)){ l0=*(char**)P(wd,0x488); if(okp(ib,l0,0x74)) g2=P(l0,0x70); }
+    r.m=0x484f444f; r.tag=0; r.cx=0; r.cy=0; r.o=h; r.nx=s; { int i; for(i=0;i<28;i++) r.w[i]=0; }
+    r.w[0]=(int)P(s,0x70); r.w[1]=(int)wd; r.w[2]=(int)l0; r.w[3]=(int)g2; r.w[4]=G(0xddbf34); r.w[5]=G(0xddbf90); r.w[6]=(int)m; r.w[7]=D->pm;
+    r.w[8]=*(int*)&ax; r.w[9]=*(int*)&ay; r.w[10]=I(h,0x58); r.w[11]=I(h,0x5c); r.w[12]=I(h,0x60); r.w[13]=I(s,0x310); r.w[14]=I(s,0x314); r.w[15]=I(s,0x25c); r.w[16]=I(s,0x260); r.w[17]=(int)D->my.boat; r.w[18]=(int)D->pv; r.w[19]=now();
+    odw(f,wr,&r,sizeof(r)); odraw(f,wr,ib,1,s); odraw(f,wr,ib,2,P(s,0x70)); if(m) odraw(f,wr,ib,3,m); odraw(f,wr,ib,4,(char*)G(0xddbf34));
+    left=odgrid(f,wr,ib,10,P(s,0x70),ax,ay,left); if(g2&&g2!=P(s,0x70)) left=odgrid(f,wr,ib,20,g2,ax,ay,left);
+    ((int(SC*)(int))ch)(f); }
 /* plass2 krasjet (Rancor 22.16, etter mange forhåndsvisninger av RC_SHIP_VENDOR): objekter som fjernes slippes ikke med en gang, men ligger i en
    ring på 8 og slippes først når plassen brukes igjen (sekunder senere), så spillet rekker å slutte å bruke dem (modell som lastes, markør, AI). */
 /* katalog1 krasjet (Rancor 23.22: «etter en stund bytta mellom ulike npc's»): et objekt i ringen slippes bare hvis det har ligget der i minst
@@ -716,6 +746,7 @@ T4 static void pmodus(void){ char *h=hero(),*s=h?P(h,0x24):0,kl[64],*o; float x,
        0x4f16d0() = valgt objekt ([0xddbf34] eller markørens mål [0xddbf90]) og 0x8ae730(objekt) (stdcall: [o+8] & 2, så o->vt+0x90(0,0)).
        Aldri helten, ditt skip eller forhåndsvisningen. Ting spillet ikke lar deg sikte på (hus, murer) kan ikke fjernes slik. Logg: type 3. */
     if(tast(0x6d,13,0)){ char *m=((char*(*)(void))0x4f16d0)(); int i,j;
+        plaslogg(4,m,PM21,0,0,0); odump(m);   /* fjern2: diagnose, alltid (type 4 = forsøk; bakeverktøyet bruker bare 1, 2 og 3) */
         if(m&&m!=h&&m!=D->my.boat&&m!=D->pv){
             plaslogg(3,m,PM21,F(m,0x58),F(m,0x5c),F(m,0x60));
             for(i=0;i<D->pnob;i++) if(D->pob[i]==m) break;
