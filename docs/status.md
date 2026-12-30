@@ -245,4 +245,4 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
   («Selling», MESH NODE_SELL.vdf, WORK_TIME 3-21, RADIUS 3, SHOP_TYPE). Parser 0x55d5c0 (arbeid+0x20 = node-modellnavn). Ingen par-klasse for noder;
   kampanjekartene (.lnd) er ikke lesbare her. AttachCustomWork (0x7411e0 -> 0x524760) gjelder verktøy i hendene, ikke plassering.
 - Diagnose: i fjernemodus skriver Numpad / RCMusket\workdump.bin (objekter innen 8 m: 0x400 byte + navn; nærmeste enhet 0x1400 byte + 0x200 byte av
-  hvert objekt den peker på). Test 318/318, sha 0a7eee4c…. Backup og angre_work1.bat i RCMusket_backup\work1_inst. Exe ikke byttet ennå (spillet var åpent).
+  hvert objekt den peker på). Test 318/318, sha 0a7eee4c…. Backup og angre_work1.bat i RCMusket_backup\work1_inst. Numpad / byttet til Numpad + (/ bytter kategori); i tillegg dumpes en person automatisk rett før den fjernes. Installert, sha 2e991876….

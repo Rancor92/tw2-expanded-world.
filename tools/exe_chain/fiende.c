@@ -760,7 +760,7 @@ T5 static void fjvis(char *o,float db,int l,int alltid){ char t[128]; int i,dm=0
     t[i++]=' '; t[i++]='('; i=fjtall(t,i,(u32)(dm/10)); t[i++]='.'; t[i++]='0'+dm%10; t[i]=0; i=leggtil(t,i,FJ2);
     ((void(*)(const char*))0x47a170)(t); }
 /* work1 (Rancor 30.12 «finn en måte å plassere statiske vendors på»): diagnose. Handlerne i grunnspillet står ved usynlige arbeidspunkter
-   (work_config.xml, «Selling», NODE_SELL.vdf). I fjernemodus skriver Numpad / RCMusket\workdump.bin: alle objekter innen 8 m fra siktepunktet
+   (work_config.xml, «Selling», NODE_SELL.vdf). I fjernemodus skriver Numpad + RCMusket\workdump.bin: alle objekter innen 8 m fra siktepunktet
    i hovedrutenettet (0x400 byte hver + navn), og for nærmeste enhet 0x1400 byte + 0x200 byte av hvert objekt den peker på (vtabell i .rdata).
    Bare lesing. */
 static const char WD0[] __attribute__((section(".t5d")))="RCMusket\\workdump.bin";
@@ -786,9 +786,11 @@ T5 static int fjmodus(char *h,int tast){ char *s=h?P(h,0x24):0,*o; float ax,ay,d
     if(!FJ[0]&&!tast) return 0;
     if(!FJ[0]){ FJ[0]=1; FJ[1]=0; FJ[2]=-1; pvbort(); pmlyd(PM10); tast=0; }
     ax=F(h,0x58)+F(h,0x38)*D->pd; ay=F(h,0x5c)+F(h,0x3c)*D->pd;
-    { static int wk __attribute__((section(".t5w"))); int ned=(((short(SC*)(int))G(GAKS))(0x6f)&0x8000)!=0; if(ned&&!wk) wdump(h,s,ax,ay); wk=ned; }   /* work1: Numpad / */
+    { static int wk __attribute__((section(".t5w"))); int ned=(((short(SC*)(int))G(GAKS))(0x6b)&0x8000)!=0; if(ned&&!wk) wdump(h,s,ax,ay); wk=ned; }   /* work1: Numpad + (/ bytter kategori) */
     o=fjfinn(h,s,ax,ay,&db,&l);
-    if(tast&&FJ[1]&&o==(char*)FJ[1]){ const char *nm=fjnavn(I(o,0xc)); plaslogg(3,o,nm[0]?nm:PM21,F(o,0x58),F(o,0x5c),F(o,0x60));
+    if(tast&&FJ[1]&&o==(char*)FJ[1]){ const char *nm;
+        if(I(o,0)==0xc9106c) wdump(h,s,F(o,0x58),F(o,0x5c));   /* work1: en person som fjernes, dumpes først (Rancor 22.17) */
+        nm=fjnavn(I(o,0xc)); plaslogg(3,o,nm[0]?nm:PM21,F(o,0x58),F(o,0x5c),F(o,0x60));
         for(i=0;i<D->pnob;i++) if(D->pob[i]==o) break;
         if(i<D->pnob){ for(j=i;j<D->pnob-1;j++) D->pob[j]=D->pob[j+1]; D->pob[--D->pnob]=0; grav(o); }
         else ((void(SC*)(char*))0x8ae730)(o);

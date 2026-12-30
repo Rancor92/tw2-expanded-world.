@@ -31,7 +31,7 @@ PASS dataene får plass (0xf3c000-0xf3d000) 4080 byte
 PASS C-del 2 (.t2) passer og området var ledig 3325 byte
 PASS C-del 3 (.t3, HUD) passer og området var ledig 3090 byte
 PASS C-del 4 (.t4, plassering) passer: 0xf0c400-0xf0d3c2 er gamle reloc-poster (katalog 5 har størrelse 0, lasteren leser dem ikke), resten var ledig 6835 byte
-PASS C-del 5 (.t5, fjern2-diagnose) passer i den døde reloc-tabellen (0xe99000-0xf0d3c2, katalog 5 har størrelse 0) foran .t4 4964 byte
+PASS C-del 5 (.t5, fjern2-diagnose) passer i den døde reloc-tabellen (0xe99000-0xf0d3c2, katalog 5 har størrelse 0) foran .t4 4996 byte
 PASS avstigningskallet 0x52e2c5 = call 0x52c7c0 
 PASS Create-kroken: originalbyte e8 (0x59b250) c2 1c 00 ved 0x8f6d54 
 PASS samtalekroken: originalbyte 8b8ef4030000 85c9 7416 ved 0x62ea84 
@@ -112,7 +112,7 @@ PASS treffeffekten kommer på fiendeskipet (før: i feil sektor, 5120 unna) [497
 PASS munningen til dine skudd ligger ved skipet ditt i riktig sektor [5003, 5006, 4997]
 PASS senket: synker over 300 enheter og skyter ikke z -455
 PASS skadelag: festet til fiendeskipet, nivå 1 -> 3 i truffet sone, gammelt lag fjernes [('31', False), ('11', False), ('12', False), ('32', False), ('13', True), ('33', True)]
-PASS treff på babord/styrbord side gir soner på den siden kulene kom fra {'1', '3'}
+PASS treff på babord/styrbord side gir soner på den siden kulene kom fra {'3', '1'}
 PASS brann (4) og røyk etter hvert som HP faller, eksplosjon ved senking; brannen slukkes under vann og referansene slippes [('FX_RC_LANTERNE_LYS', True), ('FX_RC_LANTERNE_LYS', True), ('FX_RC_SKIP_BRANN1', False), ('FX_RC_SKIP_BRANN2', False), ('FX_RC_SKIP_ROYK', False), ('FX_RC_SKIP_BRANN1', False), ('FX_RC_SKIP_DOD', True), ('FX_RC_SKIP_BRANN2', False)]
 PASS referanser: hver fjernet effekt er sluppet én gang [2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 2, 1, 2, 1, 1, 2, 1, 1, 1]
 PASS treffeffekten på skipet er RCs treverk 
@@ -326,6 +326,6 @@ PASS kuler (25): 1 kule igjen -> neste pakke tas (1, [('fjern', 202430560, 900, 
 PASS kuler (25): ingen pakker -> ingen salve (0), ingenting fjernes (0, [])
 PASS kuler (25): tomt inventar (liste 0) -> ingen salve, ingen krasj (0, [])
 PASS kuler (25): pekeren FKULE (FCODE+25) = c_kuler, og skudd kaller den (ff 15) 
-PASS bare de to krokene, ny kode, konstanter og strenger endret 45316 byte
+PASS bare de to krokene, ny kode, konstanter og strenger endret 45353 byte
 resultat: 318/318 PASS
-ut /tmp/X.exe 0a7eee4c1c8d36f8537ed0a7b89af0c288016395dfd9e104a2c38ad7375e9eae
+ut /tmp/X.exe 2e991876acfa8683941fcc73e5ba48eb3e3b1ad5f08f9ccf003b8688c8224a17
