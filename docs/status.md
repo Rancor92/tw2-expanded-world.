@@ -417,3 +417,6 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 ## potff5 — installert
 - Questfila i riktig rekkefølge: GUILD, hovedspillets NPC/LOCATION, PotFFs NPC/LOCATION, hovedspillets quester, PotFFs quester (samme linjer som før). Byggeskriptet stopper hvis en NPC/LOCATION står etter questene.
 - Angre: RCMusket_backup\potff5_inst\angre_potff5.bat (legger diag2 tilbake; diag3 ligger også der).
+- potff5 testet: ingen krasj, start i Vakhmaar (øya/PotFF ikke sjekket).
+- PotFF original: StartLevel 12_A01, CampaignChapter 6 -1; startquest Q_6505 (FIND_PLACE 12_A1 -> mellomsekvens SC5998 + NPC_6500). Vi bruker CampaignChapter 0 -1 (hovedspillet).
+- diag4 installert: potff5 med StartLevel 12_A01 (PotFFs start) for å teste PotFF-delen i den sammenslåtte verdenen. Angre: RCMusket_backup\diag4_inst\angre_diag4.bat (legger potff5 tilbake).

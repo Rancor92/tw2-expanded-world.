@@ -29,3 +29,5 @@ Sist oppdatert 30.12 23.28. Alt under er installert, men ikke prøvd i spillet.
 - potff4: sammenslåtte quester + hovedkampanjens kartskript (Dar Pha, vakter, mellomsekvenser i Vakhmaar).
 - potff4: TESTET, krasjet. diag2 (bare hovedspillet): TESTET, virker (Dar Pha, ut av slottet). diag3: TESTET, krasjet.
 - potff5: questfila i riktig bolk-rekkefølge (NPC-er før quester).
+- potff5: TESTET, starter uten krasj i Vakhmaar.
+- diag4: start på PotFF-øya (12_A01) i den sammenslåtte verdenen.
