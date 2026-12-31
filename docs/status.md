@@ -398,3 +398,9 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - filelog: alle kart 1-12 leses, MissionSea på havrutene, DLC_PIRATES.eco, felles skript, så EW_WORLD.lan/.dat/.qtx – krasj rett etter .qtx. Ingen Mission1_F08_1.eco lest.
 - Forskjeller mot WorldMerge: (1) WorldMerge har missionscript for hovedspillets kart (1_F02, 1_F08_1, 3_A03_2, 3_b03_1, 5_A01, 5_A01_1, 6_A01_2, 6_b01, 6_b01_2, 6_b02) + DisableUseDynamicTeleports/LocationMask for 1_E02/1_F02; (2) ingen Barrier-linjer; (3) zoom 13/12; (4) WorldMerges quester bruker 1_E2/1_F2 der Update13 bruker 1_E3/1_F3 (begge kartene finnes).
 - diag1 installert: samme oppsett, men PotFFs egne questfiler (TWII_DLC_SP1). Krasj = oppsett/verden; ingen krasj = sammenslåtte quester. Angre: RCMusket_backup\diag1_inst\angre_diag1.bat (legger potff3 tilbake).
+- diag1 testet: ingen krasj, start i Vakhmaar, men ingen Dar Pha, vakter eller mellomsekvenser (ventet: bare PotFF-quester og ingen kartskript). Oppsett og verden er altså i orden; krasjen kom med de sammenslåtte questene.
+- Hovedkampanjens eget oppsett ligger fast i Update13 Scripts\Campaigns\TwoWorlds2Campaign.eco (strenger): kartskript for 1_F03, 1_F08_1, 3_A03_2, 3_B03_1, 5_A01, 5_A01_1, 6_A01_2, 6_B01, 6_B01_2, 6_B02; 1_E03/1_F03 (tutorial-øya i 2.0) før skriptlista; questfilene TwoWorldsII.*.
+- WorldMerges wm.dat: gestetabellen er IKKE flyttet (indeks 17-441 selv om PotFF-dialogene starter på 783), + 1 ekstra nullbyte på slutten. Spillet tåler altså feile indekser.
+
+## potff4 — installert
+- potff3 + hovedkampanjens kartskript, DisableUseDynamicTeleports og LocationMask 0x4 for 1_E03/1_F03, kartzoom 13/12 (som WorldMerge). Angre: RCMusket_backup\potff4_inst\angre_potff4.bat (legger diag1 tilbake).

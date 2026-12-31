@@ -22,6 +22,14 @@ KART = ['Map = 0 7 14 10', 'Map = 1 8 10 10', 'Map = 2 9 10 10', 'Map = 3 10 10 
         'Map = 0 1 13 14', 'Map = 0 2 20 20', 'Map = 0 3 13 21', 'Map = 0 4 15 25', 'Map = 0 5 22 12', 'Map = 0 6 17 25']
 i = c.index(gml[0]); j = c.index(gml[-1]) + len(gml[-1]); c = c[:i] + '\n'.join(KART) + '\n' + c[j:]
 for x in ('dat', 'qtx', 'lan'): bytt('%s = Quests\\TWII_DLC_SP1.%s\n' % (x, x), '%s = Quests\\%s.%s\n' % (x, NAVN, x))
+# potff4: hovedkampanjens eget oppsett, som ellers ligger fast i Scripts\Campaigns\TwoWorlds2Campaign.eco (Update13):
+# kartskriptene (Vakhmaar-starten, Dar Pha, vakter, mellomsekvenser) og tutorial-øya 1_E03/1_F03 (WorldMerge brukte den gamle 1_E02/1_F02).
+bytt('CampaignScriptAttrib = WorldMapMaxZoomoutLevelsWidth 3\n', 'CampaignScriptAttrib = WorldMapMaxZoomoutLevelsWidth 13\n')
+bytt('CampaignScriptAttrib = WorldMapMaxZoomoutLevelsHeight 2\n', 'CampaignScriptAttrib = WorldMapMaxZoomoutLevelsHeight 12\n')
+HOVED = ['missionscript = %s Scripts\\Campaigns\\Missions\\Mission%s.eco' % (n, n) for n in
+         ('1_F03', '1_F08_1', '3_A03_2', '3_b03_1', '5_A01', '5_A01_1', '6_A01_2', '6_B01', '6_B01_2', '6_B02')]
+HOVED += ['DisableUseDynamicTeleports = 1_E03', 'DisableUseDynamicTeleports = 1_F03', 'LocationMask = 1_E03 0x00000004', 'LocationMask = 1_F03 0x00000004']
+bytt('DisableUseDynamicTeleports = 12_A01\n', 'DisableUseDynamicTeleports = 12_A01\n// --- hovedspillet (Expanded World)\n' + '\n'.join(HOVED) + '\n')
 cfg = c.replace('\n', nl).encode('latin1')
 # --- quest-liste (.qtx): GUILD-linjene samlet øverst, så hovedspillet, så PotFF
 def linjer(f): b = open(f, 'rb').read(); return b.decode('latin1').replace('\r\n', '\n').rstrip('\n').split('\n')
