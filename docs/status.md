@@ -393,3 +393,8 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 
 ## potff3 — installert
 - Dialogfila: PotFFs gestetabell flyttes nå med hovedspillets 783 dialoger (tools/potff/dlgfmt.py). Ellers likt potff2. Angre: RCMusket_backup\potff3_inst\angre_potff3.bat (legger potff2-utgaven tilbake).
+
+## potff3 testet: krasj ved ny PotFF-kampanje
+- filelog: alle kart 1-12 leses, MissionSea på havrutene, DLC_PIRATES.eco, felles skript, så EW_WORLD.lan/.dat/.qtx – krasj rett etter .qtx. Ingen Mission1_F08_1.eco lest.
+- Forskjeller mot WorldMerge: (1) WorldMerge har missionscript for hovedspillets kart (1_F02, 1_F08_1, 3_A03_2, 3_b03_1, 5_A01, 5_A01_1, 6_A01_2, 6_b01, 6_b01_2, 6_b02) + DisableUseDynamicTeleports/LocationMask for 1_E02/1_F02; (2) ingen Barrier-linjer; (3) zoom 13/12; (4) WorldMerges quester bruker 1_E2/1_F2 der Update13 bruker 1_E3/1_F3 (begge kartene finnes).
+- diag1 installert: samme oppsett, men PotFFs egne questfiler (TWII_DLC_SP1). Krasj = oppsett/verden; ingen krasj = sammenslåtte quester. Angre: RCMusket_backup\diag1_inst\angre_diag1.bat (legger potff3 tilbake).
