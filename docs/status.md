@@ -420,3 +420,4 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - potff5 testet: ingen krasj, start i Vakhmaar (øya/PotFF ikke sjekket).
 - PotFF original: StartLevel 12_A01, CampaignChapter 6 -1; startquest Q_6505 (FIND_PLACE 12_A1 -> mellomsekvens SC5998 + NPC_6500). Vi bruker CampaignChapter 0 -1 (hovedspillet).
 - diag4 installert: potff5 med StartLevel 12_A01 (PotFFs start) for å teste PotFF-delen i den sammenslåtte verdenen. Angre: RCMusket_backup\diag4_inst\angre_diag4.bat (legger potff5 tilbake).
+- diag4 TESTET: virker. PotFF-kampanjen starter med mellomsekvensen med en gang på 12_A01, hele verdenskartet synlig. PotFF-questene starter også med CampaignChapter 0.
