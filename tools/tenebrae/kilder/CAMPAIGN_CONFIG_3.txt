@@ -1,0 +1,615 @@
+// DLC2 campaign config
+SerialKeyMsg = translateDLC2EnterSerialKeyMessage
+
+//name on list
+name = translateDLC2CampaignName
+
+// hero config
+#include "Parameters\CAMPAIGN_CONFIG_3-HERO.txt"
+
+
+//Campaign config
+CampaignWorldColsCnt = 6
+CampaignWorldRowsCnt = 7
+Horizont = Levels\horizontDLC2.hor
+
+StartLevel = 20_B02
+
+//
+// thugs
+// StartLevel = 20_B01
+//
+// village
+// StartLevel = 20_B02
+//
+// hit
+// StartLevel = 20_A01
+// original
+//
+
+SetHadPotionMessage = 1
+//shop, random etc. parameters: base + DLC
+ParametersContentFlag = 0x00000011
+Map_Sea = Levels\Map_SeaDLC2.lnd
+CampaignScriptAttrib = KillHeroOnSea 0
+
+//Chapters
+//CampaignChapter = num takenQuest
+CampaignChapter = 7 -1
+
+//Bonus codes
+//BonusCode = num partVal1 partVal2 partVal3 null | item=ITEM_ID | quest=num translateEnabledQuest
+//partVal1 partVal2 partVal3 - do generowania kodu, nie ruszac
+//BonusCode = 11 45 6 91  item=WP_BOW_35-WP_BOW_SPEC_01
+//BonusCode = 12 3 23 45  item=WP_STAFF_15-WP_STAFF_SPEC_01
+//BonusCode = 13 18 77 86 item=WP_SWORD_50-WP_SWORD_SPEC_01
+//BonusCode = 14 34 76 3  item=WP_THHAMMER_50-WP_THHAMMER_SPEC_01
+//BonusCode = 15 67 12 88 item=WP_THSWORD_50-WP_THSWORD_SPEC_01
+//BonusCode = 16 45 60 12 item=WP_CLUB_45-WP_CLUB_SPEC_01
+//BonusCode = 17 7 34 61  item=WP_HALBERD_50-WP_HALBERD_SPEC_01
+//BonusCode = 18 32 23 15 item=WP_BOW_01-WP_CROSSBOW_SPEC_01
+//BonusCode = 19 83 4 23  item=WP_BOW_01-WP_CROSSBOW_SPEC_02
+//BonusCode = 20 16 24 57 item=AR_RING_01-BADGE_PLATINUM_01
+
+//Levels setup: Map_Num WorldStartCol WorldStartRow
+Map = 0 20 2 2
+//Map = 1 21 0 0
+//0 nr kolejnego zestawu map , 20 jak map_20 , 2 zaczynaja sie w 2 kolumnie i rzedzie, wyzej jest morze
+
+//move out hero pos when on replaced level: col row x y z
+//niepotrzebne teraz
+//MoveOutHero = 5 2 2560 2560 -160
+
+//quests
+dat = Quests\TWII_DLC_SP2.dat
+qtx = Quests\TWII_DLC_SP2.qtx
+lan = Quests\TWII_DLC_SP2.lan
+
+//Map config attributes
+CampaignScriptAttrib = WorldMapMaxZoomoutLevelsWidth 3
+CampaignScriptAttrib = WorldMapMaxZoomoutLevelsHeight 2
+
+//Campaign script attributes
+//CampaignScriptAttrib = key value
+
+//Achivements config
+//CampaignScriptAttrib = 
+//CampaignScriptAttrib = 
+
+//cutscenes config
+//MapScriptAttrib = 7_A01    _EMPTY_HANDS_IN_CUTSCENE_ 1
+//MapScriptAttrib = 20_B02    _EMPTY_HANDS_IN_CUTSCENE_ 1
+
+//MapScriptAttrib = 7_A01    _DISARM_IN_CUTSCENE_ 1
+//MapScriptAttrib = 20_B02    _DISARM_IN_CUTSCENE_ 1
+//MapScriptAttrib = 20_B01  _DISARM_IN_CUTSCENE_ 1
+//MapScriptAttrib = 20_B02  _DISARM_IN_CUTSCENE_ 1
+
+MapScriptAttrib = 20_A01 _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 20_A02  _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 20_B01    _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 20_B02  _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 20_C01    _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 20_C02  _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 20_C03  _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 20_D01    _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 20_D02  _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 20_D03  _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 20_E01    _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 20_E02  _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 20_F01    _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 20_F02  _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 20_A01_1    _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 20_A01_2  _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 20_A02_1    _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 20_A02_2  _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 20_B01_1    _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 20_B01_2    _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 20_B02_1  _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 20_B02_2  _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 20_C01_1    _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 20_C01_2    _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 20_C02_1  _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 20_C02_2  _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 20_D01_1    _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 20_D01_2  _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 20_D02_1    _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 20_D02_2  _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 20_E01_1    _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 20_E01_2  _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 20_E02_1    _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 20_E02_2  _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 20_F01_1    _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 20_F01_2  _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 20_F02_1    _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 20_F02_2  _EMPTY_HANDS_IN_CUTSCENE_ 1
+
+//Activate teleports: takenQuestNum map teleportMarker markerNum name
+//niepotrzebne teraz, teleport aktywany po rozmowie z Jack na Bayan
+//ActivateTeleport = 28 7_C01 MARKER_TELEPORT_GLOBAL_START 2 translateTEL_7_C01_0_2
+
+//new locations in old maps: map locationType locationId x y z angle
+//niepotrzebne teraz
+//ExtraLocation = 6_B02 1 6500 2600 2622 -42 0
+
+//new global scripts - fakeowy skrypt blokujacy zaladowanie save'a gdy DLC zostanie usuniete
+globalscript = Scripts\Campaigns\Missions\DLC_2.eco
+
+//possible mission script
+//missionscript = 7_A01 Scripts\Campaigns\Missions\Mission7_A01.eco
+
+//levels with disabled use of personal teleports
+//DisableUseDynamicTeleports = 8_A01
+DisableUseDynamicTeleports = 20_D02
+DisableUseDynamicTeleports = 20_A01_1
+DisableUseDynamicTeleports = 20_A01_2
+DisableUseDynamicTeleports = 20_A02_1
+DisableUseDynamicTeleports = 20_A02_2
+DisableUseDynamicTeleports = 20_B01_1
+DisableUseDynamicTeleports = 20_B01_2
+DisableUseDynamicTeleports = 20_B02_1
+DisableUseDynamicTeleports = 20_B02_2
+DisableUseDynamicTeleports = 20_C01_1
+DisableUseDynamicTeleports = 20_C01_2
+DisableUseDynamicTeleports = 20_C02_1
+DisableUseDynamicTeleports = 20_C02_2
+DisableUseDynamicTeleports = 20_D01_1
+DisableUseDynamicTeleports = 20_D01_2
+DisableUseDynamicTeleports = 20_D02_1
+DisableUseDynamicTeleports = 20_D02_2
+
+//bez marginesow na koncu swiata
+EndOfWorldSmallMargin = 10
+EndOfWorldWideMargin = 20
+
+//enable ghosts of dead units
+//EnableGhosts = 7_A01
+EnableGhosts = 20_A01
+EnableGhosts = 20_A01_1
+EnableGhosts = 20_A01_2
+
+//levels with forced Quests or Minimap position on other level: heroLevel destLevel destX destY destZ
+//ForceLevelMiniMapPosition = 8_A01 7_A01_1 1634 2378 304
+
+
+//horizont particles
+//moze byc jeden partikiel albo kilka
+//pozycja statku: 2741 2322 160
+//
+//testowanie w ParticleEdicie:
+//ParticleEdit.NoFog 1
+//Engine.FarPlane 5000
+//Graph.Camera.ZoomMax 5000
+//testowe wylaczenie w grze: graph.RenderHorizontParticles 0
+//
+//HorizonParticle = nID pszParticle map nPosX nPosY nPosZ nAngle nDisabledIfHeroOverZ nEnabledIfHeroOverZ rotateToCamera
+//HorizonParticle = 1 DLC\hor_fortress_01.prt 7_D03 3500 1500  -100 0 -178 0 1
+
+
+//locationMask - see Enums.ech
+//LocationMask = 7_A01 0x00000002
+
+//XBox presence - from xlast -> CONTEXT_CAMPAIGN_DLC2MAP_*
+XBoxContextPresenceValue = 9 //CONTEXT_PRESENCE_PLAYING_CAMPAIGN_DLC2
+XBoxContextMapId = 7 //CONTEXT_CAMPAIGN_DLC2MAP
+//CONTEXT_CAMPAIGN_DLC2MAP_UNKNOWN = 0, CONTEXT_CAMPAIGN_DLC2MAP_SEA = 1 - takie samo dla wszystkich contextow
+//XBoxPresence = 7_A01      2
+
+
+//Barriers: map X0 Y0 Z0 X1 Y1 Z1 [opt-width]
+//zmiana: z marginesem 1 sea
+//Barrier = Sea_B2    0 5119 -180  5119 5119 20 10 translateTooCloseSeaLevelBarrierMsg
+//Barrier = Sea_C2    0 5119 -180  5119 5119 20 10 translateTooCloseSeaLevelBarrierMsg
+//Barrier = Sea_D2    0 5119 -180  5119 5119 20 10 translateTooCloseSeaLevelBarrierMsg
+//Barrier = Sea_E2    0 5119 -180  5119 5119 20 10 translateTooCloseSeaLevelBarrierMsg
+//Barrier = Sea_F2    0 5119 -180  5119 5119 20 10 translateTooCloseSeaLevelBarrierMsg
+//Barrier = Sea_F2 5119 5119 -180  5119    0 20 10 translateTooCloseSeaLevelBarrierMsg
+//Barrier = Sea_F3 5119 5119 -180  5119    0 20 10 translateTooCloseSeaLevelBarrierMsg
+//Barrier = Sea_F4 5119 5119 -180  5119    0 20 10 translateTooCloseSeaLevelBarrierMsg
+//Barrier = 7_D03  5119 5119 -180  5119    0 20 10 translateTooCloseSeaLevelBarrierMsg
+//Barrier = 7_D03  5119    0 -180     0    0 20 10 translateTooCloseSeaLevelBarrierMsg
+//Barrier = Sea_E5 5119    0 -180     0    0 20 10 translateTooCloseSeaLevelBarrierMsg
+//Barrier = Sea_D5 5119    0 -180     0    0 20 10 translateTooCloseSeaLevelBarrierMsg
+//Barrier = Sea_C5 5119    0 -180     0    0 20 10 translateTooCloseSeaLevelBarrierMsg
+//Barrier = Sea_B5 5119    0 -180     0    0 20 10 translateTooCloseSeaLevelBarrierMsg
+//Barrier = Sea_B5    0    0 -180     0 5119 20 10 translateTooCloseSeaLevelBarrierMsg
+//Barrier = Sea_B4    0    0 -180     0 5119 20 10 translateTooCloseSeaLevelBarrierMsg
+//Barrier = Sea_B3    0    0 -180     0 5119 20 10 translateTooCloseSeaLevelBarrierMsg
+//Barrier = Sea_B2    0    0 -180     0 5119 20 10 translateTooCloseSeaLevelBarrierMsg
+//wewnetrzna
+//Barrier = 7_D03     0    0 -180     0 5119 20 10 translateTooCloseSeaLevelBarrierMsg
+//Barrier = 7_D03     0 5119 -180  5119 5119 20 10 translateTooCloseSeaLevelBarrierMsg
+
+
+//Barrier = 11_A01 910 570 5  4090 570 200 5
+//Barrier = 11_A01 910 4540 5 910 570 200 5
+
+
+
+//override WeatherType over some height: map height weatherType
+//WeatherTypeOverride = 7_D03 100 76
+WeatherTypeOverride = 20_A01 140 95
+//WeatherTypeOverride = 20_A01 130 37
+
+//WeatherTypeEnabledRain = weatherType startRainingTimeSec rainingTimeSec endRainingTimeSec notRainingTimeSec maxIntensityPercent rainWave rainParticleOnCameraFull rainParticleOnHeroFull rainParticleOnCameraMedium rainParticleOnHeroMedium rainParticleOnCameraLow rainParticleOnHeroLow
+//weatherType - nr. worldConfiga
+//rainingTimeMin - czas w minutach przez jaki pada deszcz; jest losowany miedzy 2/3 a 1 tej wartoœci
+//notRainingTimeMin - odstêpy w minutach kiedy nie pada deszcz; jest losowany miedzy 2/3 a 1 tej wartoœci; jak jest 0 to wtedy pada ca³y czas
+//maxIntensityPercent - intensywnoœæ deszczu; maks. 100, mniej ni¿ 40-50 nie ma sensu
+//rainWave - nazwa wave'a deszczu (jeœli ma go nie byæ to null)
+//rainParticle - nazwa particla deszczu
+//zmiana atmosfery - jeœli dla danej atmosfery NN jest world config EAXNN_RAIN.cfg to jest on ustawiany w czasie deszczu
+
+
+WeatherTypeEnableRain = 12 45 240 30 1000 100 RAIN DLC\TT\Rain.prt DLC\TT\Rain.prt DLC\TT\Rain.prt DLC\TT\Rain.prt DLC\TT\Rain.prt DLC\TT\Rain.prt
+WeatherTypeEnableRain = 66 0 300 0 0 100 xxxdefoult DLC\TT\mind_effect_1.prt DLC\TT\mind_effect_1.prt DLC\TT\mind_effect_1.prt DLC\TT\mind_effect_1.prt DLC\TT\mind_effect_1.prt DLC\TT\mind_effect_1.prt
+WeatherTypeEnableRain = 69 0 300 0 0 100 xxxdefoult DLC\TT\mind_effect_2.prt DLC\TT\mind_effect_2.prt DLC\TT\mind_effect_2.prt DLC\TT\mind_effect_2.prt DLC\TT\mind_effect_2.prt DLC\TT\mind_effect_2.prt
+WeatherTypeEnableRain = 70 0 30 0 100 100 RAIN DLC\TT\Rain.prt DLC\TT\Rain.prt DLC\TT\Rain.prt DLC\TT\Rain.prt DLC\TT\Rain.prt DLC\TT\Rain.prt
+//WeatherTypeEnableRain = 71 0 300 0 0 100 xxxdefoult DLC\TT\mind_effect_4.prt DLC\TT\mind_effect_4.prt DLC\TT\mind_effect_4.prt DLC\TT\mind_effect_4.prt DLC\TT\mind_effect_4.prt DLC\TT\mind_effect_4.prt
+
+WeatherTypeEnableRain = 99 0 500 90 0 100 RAIN DLC\TT\Rain.prt DLC\TT\Rain.prt DLC\TT\Rain.prt DLC\TT\Rain.prt DLC\TT\Rain.prt DLC\TT\Rain.prt
+
+WeatherTypeEnableRain = 88 45 240 30 1000 100 RAIN DLC\TT\Rain.prt DLC\TT\Rain.prt DLC\TT\Rain.prt DLC\TT\Rain.prt DLC\TT\Rain.prt DLC\TT\Rain.prt
+WeatherTypeEnableRain = 105 45 240 30 1000 100 RAIN DLC\TT\Rain.prt DLC\TT\Rain.prt DLC\TT\Rain.prt DLC\TT\Rain.prt DLC\TT\Rain.prt DLC\TT\Rain.prt
+WeatherTypeEnableRain = 120 45 240 30 1000 100 RAIN DLC\TT\Rain.prt DLC\TT\Rain.prt DLC\TT\Rain.prt DLC\TT\Rain.prt DLC\TT\Rain.prt DLC\TT\Rain.prt
+
+
+//Sabina EAX 88
+
+//WeatherTypeEnableRain = 88 0 300 255 0 100 RAIN DLC\TT\Rain.prt DLC\TT\Rain.prt DLC\TT\Rain.prt DLC\TT\Rain.prt DLC\TT\Rain.prt DLC\TT\Rain.prt
+//WeatherTypeEnableRain = 88 9 0 100 RAIN DLC\TT\Rain.prt DLC\TT\Rain.prt DLC\TT\Rain.prt DLC\TT\Rain.prt DLC\TT\Rain.prt DLC\TT\Rain.prt
+
+//WeatherTypeEnableRain = 72 9 0 100 RAIN DLC\TT\Rain.prt DLC\TT\Rain.prt DLC\TT\Rain.prt DLC\TT\Rain.prt DLC\TT\Rain.prt DLC\TT\Rain.prt
+
+//WeatherTypeEnableRain = 72 0 300 255 0 100 RAIN DLC\TT\Rain.prt DLC\TT\Rain.prt DLC\TT\Rain.prt DLC\TT\Rain.prt DLC\TT\Rain.prt DLC\TT\Rain.prt
+//WeatherRainbowConfig = 72 DLC\TT\rainbow.prt 100 0 255 0 0 300 300 1500
+//WeatherTypeWind = 72 WIND3 255 100
+
+//Sabina EAX 88
+
+
+//EAX95
+//WeatherTypeEnableRain = 95 9 0 100 RAIN DLC\TT\Rain.prt DLC\TT\Rain.prt DLC\TT\Rain.prt DLC\TT\Rain.prt DLC\TT\Rain.prt DLC\TT\Rain.prt
+WeatherTypeEnableRain = 95 0 300 255 0 100 RAIN DLC\TT\Rain.prt DLC\TT\Rain.prt DLC\TT\Rain.prt DLC\TT\Rain.prt DLC\TT\Rain.prt DLC\TT\Rain.prt
+WeatherRainbowConfig = 95 DLC\TT\rainbow.prt 100 0 255 0 0 300 300 1500
+
+
+
+//WeatherRainbowConfig = weatherType particle showRandomPercent dayTimeMin dayTimeMax showDelaySec startSec fullSec endSec distanceFromCamera
+//weatherType - nr worldConfiga
+//particle - nazwa particla
+//showRandomPercent - prawdopodobienstwo utworzenia
+//dayTimeMin, dayTimeMax - min/max czas dnia w ktorym pokazuje sie tecza
+//showDelaySec - opoznienie po zakonczeniu deszczu i rozpoczeciu przejscia atmosfery
+//startSec - czas fade'a od alphy 0 do 255
+//fullSec - czas wyswietlania z pelna alpha
+//endSec - czas fade'a od alphy 255 do 0
+//distanceFromCamera - odleglosc od kamery
+
+WeatherRainbowConfig = 12 DLC\TT\rainbow.prt 100 70 190 15 10 30 15 1500
+WeatherRainbowConfig = 30 DLC\TT\rainbow.prt 100 70 190 15 10 30 15 1500
+WeatherRainbowConfig = 70 DLC\TT\rainbow.prt 100 0 255 0 0 300 300 1500
+
+//WeatherLightningConfig = configNum WorldConfigFile startTicksMin-startTicksMax ticksMin-ticksMax endTicksMin-endTicksMax thunderWave thunderDelayTicksMin-thunderDelayTicksMax [worldUsedConfigValues]
+//zdefiniowanie wygl¹du b³yskawicy
+//configNum - to numer b³yskawicy u¿ywany poni¿ej, nie numer worldConfiga
+//worldConfigFile - worldconfig z parametrami b³yskawicy
+//startTicksMin-Max - czas fade'a na starcie b³yskawicy (losowany miedzy Min i Max) - w tickach
+//ticksMin-ticksMax - czas pe³nej b³yskawicy
+//endTicksMin-endTicksMax - czas fade'a na koñcu b³yskawicy
+//thunderWave - wave z grzmotem
+//thunderDelayTicksMin-Max - opóŸnienie grzmotu wzgledem poczatku b³yskawicy
+//worldUsedConfigValues - opcjonalna lista nazw wartoœci z worldConfiga które maj¹ byæ brane, jak nie ma to brane s¹ wszystkie
+
+WeatherLightningConfig = 1 Editor\WorldConf\RAIN_LIGHTNING.cfg 1-1 1-5 10-25 THUNDER 6-30 CloudsDiffRGB CloudsAmbientRGB DiffRGB LumCube2RGB LumCube1RGB LumCube0RGB LightMull SnowFlakeRGBA
+WeatherLightningConfig = 2 Editor\WorldConf\RAIN_LIGHTNING_2.cfg 1-1 3-5 10-30 THUNDER 10-20
+WeatherLightningConfig = 3 Editor\WorldConf\RAIN_LIGHTNING_3.cfg 1-1 3-5 10-30 THUNDER 10-20
+WeatherLightningConfig = 4 Editor\WorldConf\RAIN_LIGHTNING_4.cfg 1-1 3-5 10-30 THUNDER 10-20
+WeatherLightningConfig = 5 Editor\WorldConf\RAIN_LIGHTNING_5.cfg 1-1 3-5 10-30 THUNDER 10-20
+WeatherLightningConfig = 6 Editor\WorldConf\RAIN_LIGHTNING_6.cfg 1-1 3-5 10-30 THUNDER 10-20
+
+//test: WeatherLightningConfig = 2 Editor\WorldConf\RAIN_LIGHTNING.cfg 30-40 50-60 30-40 THUNDER 20-30
+
+
+//WeatherLightningTiming = weatherType delayTicks1Min-delayTicks1Max lightning1configNum delayTicks2Min-delayTicks2Max lightning2configNum ...
+//zdefiniowanie czasu miêdzy b³yskawicami - dla danego weatherType - mo¿e byæ ich wiêcej, wtedy s¹ losowane
+//weatherType - nr. worldConfiga
+//delayTicksMin-delayTicksMax - czas odstepu miedzy blyskawicami w tickach (30 ticków - 1sek) - losowany miêdzy min i max
+
+WeatherLightningTiming = 12 600-700 1 800-900 1 900-1400 1 100-300 1
+WeatherLightningTiming = 66 300-700 2 800-900 2 1400-2000 2 100-300 2 
+WeatherLightningTiming = 69 300-700 3 800-900 3 1400-2000 3 100-300 3
+//WeatherLightningTiming = 88 300-500 4 800-900 1 1400-2000 2 100-300 3
+
+WeatherLightningTiming = 88 300-500 6 800-900 6 1400-2000 2 100-300 3
+
+WeatherLightningTiming = 105 300-500 6 800-900 6 1400-2000 2 100-300 3
+WeatherLightningTiming = 120 300-500 6 800-900 6 1400-2000 2 100-300 3
+//WeatherLightningTiming = 71 300-700 5 800-900 5 1400-2000 5 100-300 5
+//test: WeatherLightningTiming = 66 220-460 1 20-40 2 60-80 1
+
+
+//obszary clipowania deszczu - 4 punkty zgodnie z ruchem wskazowek zegara, minZ i maxZ
+//ClipRainArea = map X1 Y1 X2 Y2 X3 Y3 X4 Y4 minZ maxZ
+//ClipRainArea = 7_C01 3318 3916 3318 3976 3435 3983 3442 3924 -130 30
+ClipRainArea = 20_B02 2459 2009 2546 2062 2558 1964 2522 1946 -130 70
+ClipRainArea = 20_A01 3741 564 3507 557 3497 508 3460 515 198 230
+ClipRainArea = 20_A01 3551 675 3583 703 3605 672 3575 646 198 230
+ClipRainArea = 20_A01 3609 736 3609 786 3624 786 3622 744 198 230
+ClipRainArea = 20_A01 3624 728 3625 790 3655 790 3655 730 198 240
+ClipRainArea = 20_A01 3938 1002 3965 1018 3964 975 3936 977 202 230
+ClipRainArea = 20_A01 4006 813 3971 823 3981 867 4012 851 202 234
+ClipRainArea = 20_A01 4162 800 4114 790 4113 804 4158 815 204 236
+ClipRainArea = 20_A01 4166 817 4105 805 4100 834 4160 846 201 233
+ClipRainArea = 20_A01 4297 832 4269 861 4297 886 4324 860 197 229
+ClipRainArea = 20_A01 4464 999 4482 981 4474 968 4452 991 205 225
+ClipRainArea = 20_A01 4530 1189 4550 1178 4543 1163 4524 1171 173 250
+ClipRainArea = 20_A01 4391 1256 4410 1248 4403 1235 4386 1244 170 250
+ClipRainArea = 20_A01 4653 1886 4708 1873 4670 1774 4630 1809 135 300
+ClipRainArea = 20_A01 2803 2876 2763 2877 2765 2923 2802 2922 109 141
+ClipRainArea = 20_A01 2715 2929 2677 2927 2678 2967 2715 2967 109 141
+ClipRainArea = 20_A01 2776 3010 2749 3037 2783 3071 2808 3045 108 140
+ClipRainArea = 20_A01 4388 3806 4349 3808 4350 3843 4386 3845 134 162
+ClipRainArea = 20_A01 4847 4193 4857 4227 4864 4223 4855 4193 136 168
+ClipRainArea = 20_A01 1580 3586 1634 3529 1601 3505 1550 3553 97 190
+ClipRainArea = 20_A01 1090 3045 1040 2995 1015 3021 1063 3069 83 165
+ClipRainArea = 20_A01 4736 440 4703 422 4663 465 4678 496 202 234
+ClipRainArea = 20_A01 4703 422 4670 426 4666 432 4663 465 202 220
+ClipRainArea = 20_A01 4558 123 4540 68 4480 92 4516 143 202 400
+ClipRainArea = 20_A01 4870 784 4872 753 4872 729 4801 748 202 234
+ClipRainArea = 20_A01 4872 753 4862 727 4853 722 4872 729 202 220
+ClipRainArea = 20_A01 4485 666 4518 685 4537 651 4506 630 204 236
+ClipRainArea = 20_A01 4624 1349 4638 1344 4631 1326 4613 1331 135 235
+ClipRainArea = 20_A01 4709 1073 4768 1075 4766 1017 4708 1010 199 350
+ClipRainArea = 20_A01 4768 1075 4793 1046 4783 1006 4766 1017 200 350
+ClipRainArea = 20_A01 4021 1136 3988 1147 4003 1184 4034 1168 205 237
+ClipRainArea = 20_A01 4100 1192 4108 1227 4142 1220 4135 1186 203 235
+ClipRainArea = 20_A01 2515 3701 2197 3754 2351 4278 2761 4276 13 150
+ClipRainArea = 20_A02 4560 4552 4560 4560 4594 4560 4594 4552 120 152
+ClipRainArea = 20_A02 4494 4588 4500 4593 4527 4579 4525 4572 120 152
+ClipRainArea = 20_A02 4421 4580 4425 4606 4484 4598 4479 4568 120 162
+ClipRainArea = 20_A02 4431 4605 4435 4622 4483 4615 4479 4597 120 152
+ClipRainArea = 20_A02 4390 4571 4403 4582 4411 4568 4401 4558 120 200
+ClipRainArea = 20_A02 4316 4596 4317 4610 4336 4610 4335 4592 120 152
+ClipRainArea = 20_A02 4308 4651 4297 4661 4312 4676 4322 4667 118 150
+ClipRainArea = 20_A02 3981 4590 3969 4624 3996 4634 4001 4599 121 200
+ClipRainArea = 20_A02 3785 4556 3784 4604 3803 4605 3818 4561 122 154
+ClipRainArea = 20_A02 3758 4466 3794 4473 3797 4437 3767 4432 120 152
+ClipRainArea = 20_A02 3579 4551 3546 4534 3530 4565 3563 4582 120 152
+ClipRainArea = 20_A02 3524 4480 3535 4435 3493 4438 3486 4464 120 155
+ClipRainArea = 20_A02 3557 4427 3589 4454 3612 4414 3587 4396 120 155
+ClipRainArea = 20_A02 3652 4450 3711 4448 3711 4420 3652 4419 120 162
+ClipRainArea = 20_A02 3705 4403 3658 4403 3658 4419 3707 4418 120 152
+ClipRainArea = 20_A02 3554 3837 3526 3818 3483 3845 3486 3882 120 152
+ClipRainArea = 20_A02 3526 3818 3498 3815 3490 3822 3483 3845 120 145
+ClipRainArea = 20_A02 3600 4060 3603 4091 3654 4110 3676 4083 120 152
+ClipRainArea = 20_A02 3603 4091 3620 4117 3630 4121 3654 4110 120 152
+ClipRainArea = 20_A02 3869 3974 3885 3945 3851 3907 3819 3915 125 157
+ClipRainArea = 20_A02 3885 3945 3885 3915 3876 3907 3851 3907 125 160
+ClipRainArea = 20_A02 4066 3937 4066 3918 4043 3916 4043 3939 138 320
+ClipRainArea = 20_A02 4018 4152 4021 4168 4043 4173 4041 4156 122 320
+ClipRainArea = 20_A02 4627 3629 4635 3657 4694 3633 4864 3606 120 162
+ClipRainArea = 20_A02 4645 3652 4649 3669 4693 3653 4687 3637 120 152
+ClipRainArea = 20_A02 4591 3403 4591 3373 4532 3372 4530 3402 120 162
+ClipRainArea = 20_A02 4584 3371 4585 3355 4538 3354 4535 3371 120 152
+ClipRainArea = 20_A02 4272 3032 4301 3054 4325 3025 4295 3003 120 152
+ClipRainArea = 20_A02 4099 2788 4078 2767 4034 2815 4057 2839 120 162
+ClipRainArea = 20_A02 4071 2771 4060 2761 4029 2797 4039 2806 120 152
+ClipRainArea = 20_A02 4174 2847 4151 2818 4112 2800 4092 2830 120 145
+ClipRainArea = 20_A02 4254 2750 4224 2750 4213 2785 4237 2803 120 145
+ClipRainArea = 20_A02 4257 2672 4223 2648 4203 2673 4234 2707 120 162
+ClipRainArea = 20_A02 4353 2212 4333 2231 4378 2275 4396 2255 120 162
+ClipRainArea = 20_A02 4337 2239 4327 2250 4358 2281 4375 2262 120 155
+ClipRainArea = 20_A02 4408 2037 4388 2015 4345 2059 4366 2079 120 162
+ClipRainArea = 20_A02 4387 2028 4371 2011 4339 2044 4349 2055 120 155
+ClipRainArea = 20_A02 4508 1996 4475 1965 4452 1991 4485 2022 120 152
+ClipRainArea = 20_A02 4618 1998 4600 1967 4566 1984 4586 2019 120 152
+ClipRainArea = 20_A02 4729 2169 4716 2206 4735 2218 4756 2187 120 155
+ClipRainArea = 20_A02 4759 2079 4733 2082 4738 2120 4767 2112 120 155
+ClipRainArea = 20_A02 4490 818 4517 844 4542 816 4516 791 120 152
+ClipRainArea = 20_A02 4528 926 4541 972 4584 960 4574 914 120 152
+ClipRainArea = 20_A02 4631 802 4642 764 4613 752 4593 790 120 152
+ClipRainArea = 20_A02 2364 2578 2371 2544 2335 2537 2329 2572 119 152
+ClipRainArea = 20_A02 2632 1667 2631 1704 2668 1703 2669 1668 120 152
+ClipRainArea = 20_A02 2710 1634 2737 1624 2713 1567 2686 1579 120 162
+ClipRainArea = 20_A02 2736 1616 2751 1609 2732 1568 2715 1577 120 152
+ClipRainArea = 20_A02 2498 323 2512 290 2472 250 2437 262 119 151
+ClipRainArea = 20_A02 2512 290 2511 257 2504 252 2472 250 119 151
+ClipRainArea = 20_A02 2347 288 2391 284 2390 251 2347 243 120 155
+ClipRainArea = 20_A02 2286 257 2255 230 2235 251 2261 282 120 152
+ClipRainArea = 20_A02 1747 1156 1715 1189 1739 1212 1772 1179 200 232
+ClipRainArea = 20_A02 1826 1127 1855 1127 1855 1065 1827 1065 200 242
+ClipRainArea = 20_A02 1855 1122 1873 1119 1872 1072 1855 1070 200 242
+ClipRainArea = 20_A02 562 3437 571 3413 485 3418 492 3450 90 200
+ClipRainArea = 20_A02 3769 3159 3800 3158 3800 3126 3767 3123 120 152
+ClipRainArea = 20_A02 3661 3169 3691 3169 3691 3124 3653 3127 120 152
+ClipRainArea = 20_A02 3774 3127 3795 3103 3772 3077 3743 3097 120 152
+ClipRainArea = 20_A02 3626 2923 3606 2924 3608 2963 3630 2960 122 145
+ClipRainArea = 20_A02 3626 2876 3604 2876 3606 2909 3692 2910 121 135
+ClipRainArea = 20_A02 3608 2789 3584 2791 3588 2821 3614 2817 120 152
+ClipRainArea = 20_A02 3726 2799 3692 2804 3717 2879 3745 2865 120 160
+ClipRainArea = 20_A02 3688 2762 3662 2772 3679 2801 3705 2787 120 152
+ClipRainArea = 20_A02 3628 3331 3556 3334 3570 3364 3624 3372 110 300
+ClipRainArea = 20_A02 3621 3171 3563 3188 3575 3221 3624 3218 110 300
+ClipRainArea = 20_B01 1043 3025 966 3216 1175 3328 1214 3143 -30 150
+ClipRainArea = 20_B01 419 2378 327 2348 314 2369 352 2444 0 42
+ClipRainArea = 20_B01 2042 1397 2045 1515 2328 1500 2340 1394 0 150
+ClipRainArea = 20_B01 2214 2213 2178 2253 2260 2339 2300 2292 120 170
+ClipRainArea = 20_B01 2183 2259 2168 2277 2201 2309 2216 2292 120 150
+ClipRainArea = 20_B01 2943 3425 2938 3384 2908 3382 2901 3428 -88 -56
+ClipRainArea = 20_B01 2828 3342 2818 3304 2788 3306 2788 3348 -88 -56
+ClipRainArea = 20_B01 2774 3447 2800 3420 2773 3394 2747 3419 -88 -56
+ClipRainArea = 20_B01 2883 3677 2828 3736 2882 3745 2894 3728 -88 -56
+ClipRainArea = 20_B01 2763 3511 2735 3511 2737 3574 2766 3571 -88 -46
+ClipRainArea = 20_B01 2730 3520 2715 3521 2718 3567 2734 3567 -88 -56
+ClipRainArea = 20_B01 4288 3007 4259 2981 4233 3008 4262 3033 0 32
+ClipRainArea = 20_B01 4352 3082 4380 3076 4366 3014 4337 3021 0 42
+ClipRainArea = 20_B01 4381 3067 4398 3064 4386 3018 4372 3020 0 32
+ClipRainArea = 20_B01 4370 3137 4367 3172 4414 3173 4415 3141 0 32
+ClipRainArea = 20_B01 4425 3239 4451 3269 4477 3240 4454 3214 0 32
+ClipRainArea = 20_B01 4383 3328 4345 3365 4382 3400 4416 3366 0 32
+ClipRainArea = 20_B01 4136 3223 4101 3207 4078 3232 4113 3259 0 40
+ClipRainArea = 20_B01 4171 3097 4175 3058 4132 3059 4133 3097 0 32
+ClipRainArea = 20_B01 4499 783 4529 781 4510 588 4468 594 75 130
+ClipRainArea = 20_B01 4300 632 4306 666 4522 630 4514 598 75 130
+ClipRainArea = 20_B01 4806 348 4789 304 4757 317 4772 363 148 180
+ClipRainArea = 20_B01 4866 422 4888 400 4848 354 4820 373 146 188
+ClipRainArea = 20_B01 4509 3035 4531 3010 4506 2988 4483 3008 0 120
+ClipRainArea = 20_B01 4531 3010 4550 2986 4529 2968 4506 2988 0 42
+ClipRainArea = 20_B01 4336 4554 4391 5116 5059 5023 4529 4450 -20 150
+ClipRainArea = 20_C02 3784 2464 3950 2556 4152 2483 4240 2295 90 400?
+ClipRainArea = 20_C02 4153 2156 3984 2077 3809 2147 3743 2307 90 400
+ClipRainArea = 20_C02 3784 2464 4240 2295 4153 2156 3743 2307 90 400
+ClipRainArea = 20_C02 4080 1164 4129 1153 4154 1118 4138 1069 135 250
+ClipRainArea = 20_C02 4102 1042 4057 1051 4029 145 4030 1130 135 250
+ClipRainArea = 20_C02 4080 1164 4138 1069 4102 1042 4030 1130 135 250
+ClipRainArea = 20_C02 2679 805 2626 820 2633 901 2693 887 20 140
+ClipRainArea = 20_D02 2374 781 2369 717 2266 702 2264 780 184 264
+ClipRainArea = 20_D02 2438 1134 2547 1127 2546 1065 2441 1065 195 265
+ClipRainArea = 20_D02 2526 1023 2520 951 2495 955 2469 1026 190 275
+ClipRainArea = 20_D02 2452 976 2459 1057 2481 1041 2494 997 190 275
+ClipRainArea = 20_D02 2448 920 2546 928 2549 837 2452 829 190 260
+ClipRainArea = 20_D02 2436 718 2545 724 2557 637 2450 625 165 260
+ClipRainArea = 20_D02 2590 864 2692 873 2699 794 2595 788 170 250
+ClipRainArea = 20_D02 2603 662 2673 667 2680 580 2616 575 170 260
+ClipRainArea = 20_D02 2483 622 2461 506 2369 517 2397 638 189 260
+ClipRainArea = 20_D02 2375 524 2285 549 2295 636 2390 611 185 265
+ClipRainArea = 20_D02 2249 620 2246 537 2151 535 2153 613 179 265
+ClipRainArea = 20_D02 2118 3243 2080 3179 2030 3284 2086 3332 257 330
+ClipRainArea = 20_D02 2070 3177 2025 3135 1940 3206 1992 3256 250 330
+ClipRainArea = 20_D02 2514 3471 2544 3406 2436 3354 2408 3419 218 280
+ClipRainArea = 20_D02 2554 3060 2474 3024 2441 3110 2518 3146 180 260
+ClipRainArea = 20_D02 2353 3131 2315 3226 2382 3262 2426 3167 220 300
+ClipRainArea = 20_D02 2435 3186 2392 3263 2490 3315 2526 3236 215 295
+ClipRainArea = 20_D02 2664 3180 2619 3266 2726 3317 2768 3227 185 265
+ClipRainArea = 20_D02 2844 3117 2762 3074 2711 3184 2789 3219 180 260
+ClipRainArea = 20_D02 2717 3169 2736 3059 2666 3038 2646 3132 180 260
+ClipRainArea = 20_D02 2564 2829 2458 2876 2510 2989 2616 2949 178 260
+ClipRainArea = 20_D02 2584 2828 2615 2904 2729 2867 2687 2774 185 260
+ClipRainArea = 20_D02 2287 2849 2363 2877 2405 2781 2330 2750 175 255
+ClipRainArea = 20_D02 2300 2954 2214 2913 2177 3000 2251 3037 225 285
+ClipRainArea = 20_D02 2343 2948 2329 2980 2388 3011 2406 2980 190 235
+ClipRainArea = 20_D02 2686 3458 2621 3576 2773 3657 2838 3539 174 270
+ClipRainArea = 20_D02 4046 710 3942 718 3947 793 4042 810 190 260
+ClipRainArea = 20_D02 3945 713 4049 680 4029 616 3949 635 190 260
+ClipRainArea = 20_D02 4723 3137 4699 3148 4714 3193 4741 3182 195 245
+ClipRainArea = 20_D02 4523 4274 4620 4257 4879 3968 4546 4108 415 500
+ClipRainArea = 20_D02 4366 4185 4312 4170 4320 4241 4364 4228 405 525
+ClipRainArea = 20_D02 4370 4204 4385 4266 4417 4260 4419 4205 405 525
+ClipRainArea = 20_D02 4383 4172 4409 4217 4459 4192 4452 4155 405 525
+ClipRainArea = 20_D02 4347 4200 4398 4179 4342 4124 4392 4122 405 52
+ClipRainArea = 20_B02 2233 2051 2234 1942 2175 1942 2175 2052 55 150
+ClipRainArea = 20_B02 2223 2013 2278 2010 2276 1957 2227 1959 55 105
+ClipRainArea = 20_B02 2546 2055 2544 2000 2503 1978 2460 2008 54 100
+ClipRainArea = 20_B02 2544 2000 2558 1964 2527 1950 2503 1978 54 90
+ClipRainArea = 20_B02 2689 2101 2790 2003 2722 1936 2628 2037 55 150
+ClipRainArea = 20_B02 3087 2087 2838 2088 2844 2200 3096 2202 55 180
+ClipRainArea = 20_B02 3152 2110 3085 2112 3087 2170 3152 2168 55 370
+ClipRainArea = 20_B02 3152 2154 3179 2154 3177 2122 3154 2121 55 115
+ClipRainArea = 20_B02 3356 2212 3287 2144 3241 2149 3306 2256 54 150
+ClipRainArea = 20_B02 3412 2212 3381 2177 3320 2243 3354 2276 54 100
+ClipRainArea = 20_B02 3287 2426 3191 2329 3137 2384 3233 2483 55 180
+ClipRainArea = 20_B02 3226 2463 3190 2420 3174 2441 3207 2472 55 110
+ClipRainArea = 20_B02 2820 2472 2916 2482 2908 2408 2816 2403 55 150
+ClipRainArea = 20_B02 2772 2509 2846 2503 2838 2426 2775 2429 55 100
+ClipRainArea = 20_B02 2344 2270 2291 2271 2294 2397 2349 2400 55 245
+ClipRainArea = 20_B02 2291 2307 2270 2312 2277 2391 2324 2387 55 150
+ClipRainArea = 20_B02 2409 2364 2417 2279 2343 2290 2335 2381 55 260
+ClipRainArea = 20_B02 2384 2395 2349 2373 2423 2265 2392 2265 55 120
+ClipRainArea = 20_B02 2372 2686 2375 2566 2309 2564 2310 2687 55 150
+ClipRainArea = 20_B02 2368 2680 2342 2679 2432 2589 2362 2582 55 170
+ClipRainArea = 20_B02 2845 2032 2705 2968 2734 3085 2873 3045 55 150
+ClipRainArea = 20_B02 3844 4046 3749 3931 3602 4080 3716 4208 99 210
+ClipRainArea = 20_B02 2176 2493 2003 2495 2005 2580 2175 2582 120 245
+ClipRainArea = 20_B02 1755 2142 1828 2217 1898 2146 1823 2073 58 150
+ClipRainArea = 20_B02 1871 2137 1909 2105 1884 2077 1844 2117 58 140
+ClipRainArea = 20_B02 1843 2188 1870 2214 1899 2211 1858 2173 58 110
+ClipRainArea = 20_B02 1856 2172 1893 2209 1907 2188 1869 2151 58 110
+ClipRainArea = 20_B02 1770 2192 1799 2226 1829 2194 1798 2162 58 110
+ClipRainArea = 20_B02 1614 2117 1613 1984 1528 1982 1529 2120 93 220
+ClipRainArea = 20_B02 1483 1740 1521 1843 1564 1824 1528 1718 97 220
+ClipRainArea = 20_B02 1818 3061 1816 3091 1836 3112 1867 3110 120 400
+ClipRainArea = 20_B02 1886 3087 1884 3057 1864 3044 1835 3039 120 400
+ClipRainArea = 20_B02 1818 3061 1867 3110 1886 3087 1835 3039 120 400
+ClipRainArea = 20_B02 1241 2967 1207 3097 1293 3133 1341 2994 89 200
+ClipRainArea = 20_B02 762 3482 687 3490 707 3614 779 3609 101 291
+ClipRainArea = 20_B02 823 3597 812 3507 751 3511 763 3610 101 306
+ClipRainArea = 20_B02 2887 1243 3202 1360 3170 1142 2963 1088 80 250
+ClipRainArea = 20_B02 3994 633 4045 586 3948 498 3903 544 97 207
+ClipRainArea = 20_B02 4006 527 3977 555 4011 586 4042 562 97 150
+ClipRainArea = 20_B02 4669 1076 4702 973 4627 947 4581 1054 60 180
+ClipRainArea = 20_B02 1428 4948 1436 4894 1421 4890 1395 4940 -30 200
+ClipRainArea = 20_B02 296 2622 265 2596 237 2627 272 2652 -12 150
+ClipRainArea = 20_B02 1305 1139 1389 1130 1389 1013 1323 1019 90 300
+
+
+
+//levels with disabled terrain
+//wyl¹czenie wyœwietlania terenu, jak hero sie znajdzie na terenie (spadnie) to jest zabijany
+//DisableTerrain = 8_A01
+
+
+//FixedLevelDayTime = level dayTime0_255
+//ustawienie sta³ej pory dnia na levelu
+//FixedLevelDayTime = 8_A01 130
+
+FixedLevelDayTime = 20_A01_1 0
+//FixedLevelDayTime = 20_A02 0
+FixedLevelDayTime = 20_A02_1 0
+FixedLevelDayTime = 20_B01_1 0
+FixedLevelDayTime = 20_B01_2 0
+FixedLevelDayTime = 20_B02_1 130
+FixedLevelDayTime = 20_B02_2 130
+FixedLevelDayTime = 20_D02_1 0
+FixedLevelDayTime = NET_M_24 28
+FixedLevelDayTime = NET_M_25 28
+FixedLevelDayTime = NET_M_35 28
+
+//wyspa
+//FixedLevelDayTime = 20_C02 218
+//bagna
+//FixedLevelDayTime = 20_D02 200
+
+
+
+//limited oculus - max 10m 
+//zostaje bez zmiany
+//LimitedUseFlyingEye = 8_A01
+
+//oculus effect on level
+//MapFlyingEyeEffect = level GraphParam1 GraphParam2 GraphParam3 GraphParam4 [LightFlags LightColor LightSpotAngle LightInnerDist LightOuterDist]
+//lightFlags: 0x01 - spot, 0x02 - shadow, 0x04 - environment
+//testowanie: ec.SetFlyingEyeEffectOnLevel GraphParam1 ...
+//MapFlyingEyeEffect = 8_A01 0.3 -20 1000 0.2 0x00 0x00000000 0 0 0
+
+
+//new DLC2 Wind
+//WeatherTypeWind = worldConfigNum CueName WaveVolume WindForce
+//worldConfigNum - nr WorldConfiga
+//CueName - nazwa cue
+//WaveVolume - volume cue 0-255
+//WindForce - si³a wiatru - oddzia³uje np na particle 0-100
+//przyk³ad: WeatherTypeWind = 20 WIND3 128 50
+
+WeatherTypeWind = 95 COT_WIND_COLD_HOWLING_1 180 40
+
+WeatherTypeWind = 101 COT_WIND_COLD_HOWLING_1 180 40
+WeatherTypeWind = 102 COT_WIND_COLD_HOWLING_1 180 40
+WeatherTypeWind = 103 COT_WIND_COLD_HOWLING_1 180 40
+WeatherTypeWind = 104 COT_WIND_COLD_HOWLING_1 180 40
+WeatherTypeWind = 105 COT_WIND_COLD_HOWLING_1 180 50
+WeatherTypeWind = 106 COT_WIND_COLD_HOWLING_1 180 40
+WeatherTypeWind = 107 COT_TAVERN_MUMBLE_1_LOOP 255 100
+
+
+WeatherTypeWind = 114 COT_WIND_COLD_HOWLING_1 180 40
+WeatherTypeWind = 115 COT_WIND_COLD_HOWLING_1 180 40
+WeatherTypeWind = 116 COT_WIND_COLD_HOWLING_1 180 40
+WeatherTypeWind = 117 COT_WIND_COLD_HOWLING_1 180 40
+WeatherTypeWind = 118 COT_WIND_COLD_HOWLING_1 180 40
+WeatherTypeWind = 119 COT_WIND_COLD_HOWLING_1 180 40
+WeatherTypeWind = 125 COT_WIND_COLD_HOWLING_1 180 40
+
+
+
+WeatherTypeWind = 120 COT_WIND_COLD_HOWLING_1 180 40

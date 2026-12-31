@@ -1,0 +1,148 @@
+//==== import hero params ====
+//z ktorych kampanii mozna zaimportowac
+ImportHeroFromSaveScript = Scripts\Campaigns\TwoWorlds2Campaign.eco
+ImportHeroFromSaveScript = Scripts\Campaigns\Missions\DLC_PIRATES.eco
+//exp level do ktorego upgrade'uje
+ImportHeroUpgradeExperienceLevel = 60
+//UpgradeSkill/ParamPoints - minimalna suma punktow wolnych i rozdzielonych ponizej ktorej upgradeuje, jak maja nie byc sprawdzane to usunac
+//(co najmniej tyle punktow bedzie mia³ po upradzie, ³¹cznie z tymi rozdzielonymy na statsy/skille)
+ImportHeroUpgradeParamPoints = 0
+ImportHeroUpgradeSkillPoints = 180
+//minimalna kasa do poziomu ktorej zupgradeuje
+ImportHeroUpgradeMoney = 70000
+//komunikaty - te ponizej s¹ z piratów - skopiowaæ do CoTT
+//ImportHeroUpgradeMsg - wyswietlany gdy parametry wybranego sa gorsze i moze zostaæ zupgrade'owany
+ImportHeroUpgradeMsg = translateDLC2ImportHeroUpgradeWeakMsg
+//ImportHeroWrongSaveMsg - wyswietlany po wyborze z³ego save'a (z CoTT)
+ImportHeroWrongSaveMsg = translateDLC2ImportHeroSelectedWrongSaveMsg
+
+//minimalne poziomy skilli do ktorych zupgrade'uje
+ImportHeroUpgradeSkills = Metallurgy=1 LockPicking=1 StoneJoin=1 Running=1 Armourer=1 Alchemy=1 SetTrap=1 Sneak=1 KnifeDeathStrike=1 Stealing=1 CounterStrike=1 Parry=1 MultiArrows=1 JumpStrike=1 FireMagic=1 WaterMagic=1 Concentration=1 MentalBlast=1 KnockDown=1 FastDrawing=1 StartingDraw=1 DistractionArrow=1 MagicSummoning=1 SorceryArtisan=1 MagicKnowledge=1
+
+//----------------------------- select hero ----------------------------------------------
+//==== WARRIOR ====
+SelectHero1 = HERO_WARRIOR_DLC2
+
+//dodanie kasy, skill pointow, param pointow (do tego co jest w parametrach), jak skill/param pointsy niepotrzebne to usunac
+HeroAddMoney1 = 0
+HeroAddParamPoints1 = 0
+HeroAddSkillPoints1 = 0
+
+//  wspolny junk [wykomentowano  WP_DAGGER_28(5),zast.nowym: WP_DAGGER_36-DLC2_RANGERS_DAGGER]]
+HeroInventory1 = POTION_HEALING_05[30] PERSONAL_TELEPORT LOCKPICK[10] ART_TORCH_01 FLYINGEYE1[3] FLYINGEYE2[3] FLYINGEYE3[3] EP_WOOD[100] EP_STEEL[100] EP_METAL[150] EP_LEATHER[100] EP_FABRIC[75] EP_CHAINMAIL[50] PERSONAL_TELEPORT_PLATFORM[3] POTION_POISON_01[3] AR_RING_06(8) AR_RING_07(8) AR_RING_08(8) AR_RING_09(8) AR_AMULET_01(8) TRAP_07[3] TRAP_HOLD_07[2] TRAP_BOMB_07[5] WP_DAGGER_36-DLC2_RANGERS_DAGGER(5)
+
+//  weaponry [zastapione stare-nowymi; najpierw bron, potem 3x coaty+tarcze -SK]
+//HeroInventory1 = WP_CLUB_45-DLC2_CLUB_60(10) WP_SWORD_40(10) WP_HALBERD_40(10) WP_THSWORD_40(10) WP_SWORD_40(10) WP_STICK_40(10) WP_AXE_40(10) WP_AXE_40(10) WP_THAXE_40(10) WP_PICK_40(10) WP_PICK_40(10) WP_THHAMMER_40(10) AR_BUCKLER_31(10) AR_ROUNDSHIELD_41(10) AR_SHIELD_46(10) AR_TOWERSHIELD_56(10)
+//HeroInventory1 = HELM_024_6-HELM_40(10) SURCOAT_002-SURCOAT_002_DLC1(10) SURCOAT_001-SURCOAT_001_DLC1(10) SURCOAT_003-SURCOAT_003_DLC1(10) SURCOAT_004-SURCOAT_004_DLC1(10) SURCOAT_005-SURCOAT_005_DLC1(10)
+HeroInventory1 = WP_CLUB_45-DLC2_CLUB_60(10) WP_SWORD_40-DLC2_SWORD_57(10) WP_AXE_30-DLC2_AXE_57(10) WP_THSWORD_50-DLC2_THSWORD_62(10) WP_THAXE_40-DLC2_THAXE_57(10)
+HeroInventory1 = HELM_021-EQ_HAT_10_1(10) SURCOAT_002-DLC2_COAT_01(10) SURCOAT_003-DLC2_COAT_02(10) SURCOAT_004-DLC2_COAT_03(10) AR_SHIELD_36-DLC2_VAND_SHIELD_65(10)
+
+#include "Parameters\CAMPAIGN_CONFIG_3-HERO-Exclusive.txt"
+
+//  skile wspolne
+HeroSkills1 = Regeneration=1 Metallurgy=10 LockPicking=4 StoneJoin=5 Running=1 Armourer=5 Alchemy=1 SetTrap=1 Sneak=1 KnifeDeathStrike=1 Stealing=1 CounterStrike=1 Parry=1 MultiArrows=1 JumpStrike=1 FireMagic=1 WaterMagic=1 Concentration=1
+//  skile wlasne
+HeroSkills1 = CounterStrike=10 Parry=10 WeaponSmith=5 ShieldMaker=1 KnockDown=1 FireStrike=1 Stun=1 DirtyTrick=1 Push=1 PullShield=1 Piruet=1 MentalBlast=1 FinishOff=1
+//  skile zablokowane
+HeroSkills1 = Bowyer=-1 
+HeroSkills1 = AirMagic=-1 NecromancyMagic=-1 EarthMagic=-1 SorceryArtisan=-1 MagicKnowledge=-1 MagicSummoning=-1 TalentedTongue=-1 ClearMind=-1
+HeroSkills1 = FireArrow=-1 FrozenArrow=-1 PoisonArrow=-1 DistractionArrow=-1 Overdraw=-1 PrecizeShooting=-1 StartingDraw=-1 FastDrawing=-1 Sniper=-1
+
+//==== RANGER ====
+SelectHero2 = HERO_RANGER_DLC2
+
+//  wspolny junk (podmiana sztylety na nowy-SK)
+HeroInventory2 = POTION_HEALING_05[30] PERSONAL_TELEPORT LOCKPICK[10] ART_TORCH_01 FLYINGEYE1[3] FLYINGEYE2[3] FLYINGEYE3[3] EP_WOOD[100] EP_STEEL[100] EP_METAL[150] EP_LEATHER[100] EP_FABRIC[75] EP_CHAINMAIL[50] PERSONAL_TELEPORT_PLATFORM[3] POTION_POISON_01[3] AR_RING_06(8) AR_RING_07(8) AR_RING_08(8) AR_RING_09(8) AR_AMULET_01(8) TRAP_07[3] TRAP_HOLD_07[2] TRAP_BOMB_07[5] WP_DAGGER_36-DLC2_RANGERS_DAGGER(5)
+//  wlasny sprzet [zast.stare->nowymi -SK]
+//HeroInventory2 = HELM_024_6-HELM_R_40(10) WP_BOW_31(10) WP_F_BOW_31(10) WP_S_BOW_31(10) AR_QUIVER_31(10) AR_S_QUIVER_31(10) AR_F_QUIVER_31(10)
+HeroInventory2 = WP_BOW_35-DLC2_CROSSBOW_60(10) AR_QUIVER_36-DLC2_AR_BOLTS_ASC60(10) AR_F_QUIVER_36-DLC2_AR_F_BOLTS_ASC60(10) AR_S_QUIVER_36-DLC2_AR_S_BOLTS_ASC60(10) AR_F_QUIVER_36-DLC2_AR_F_QUIVER_ASC60(10) AR_S_QUIVER_36-DLC2_AR_S_QUIVER_ASC60(10)
+
+//  skile wspolne
+HeroSkills2 = Regeneration=1 Metallurgy=10 LockPicking=4 StoneJoin=5 Running=1 Armourer=5 Alchemy=1 SetTrap=1 Sneak=1 KnifeDeathStrike=1 Stealing=1 CounterStrike=1 Parry=1 MultiArrows=1 JumpStrike=1 FireMagic=1 WaterMagic=1 Concentration=1
+//  skile wlasne
+HeroSkills2 = Bowyer=5 StartingDraw=10 Fastdrawing=10 FireArrow=1 FrozenArrow=1 PoisonArrow=1 DistractionArrow=1 Overdraw=1 PrecizeShooting=1 Sniper=1
+//  skile zablokowane
+HeroSkills2 = WeaponSmith=-1 ShieldMaker=-1 KnockDown=-1 FireStrike=-1 Stun=-1 DirtyTrick=-1 Push=-1 PullShield=-1 Piruet=-1 MentalBlast=-1 FinishOff=-1
+HeroSkills2 = AirMagic=-1 NecromancyMagic=-1 EarthMagic=-1 SorceryArtisan=-1 MagicKnowledge=-1 MagicSummoning=-1 TalentedTongue=-1 ClearMind=-1
+
+//==== MAGE ====
+SelectHero3 = HERO_MAGE_DLC2
+
+//  wspolny junk (podmiana sztyletu-SK)
+HeroInventory3 = POTION_HEALING_05[30] POTION_MANA_05[30] PERSONAL_TELEPORT LOCKPICK[10] ART_TORCH_01 FLYINGEYE1[3] FLYINGEYE2[3] FLYINGEYE3[3] EP_WOOD[100] EP_STEEL[100] EP_METAL[150] EP_LEATHER[100] EP_FABRIC[75] EP_CHAINMAIL[50] PERSONAL_TELEPORT_PLATFORM[3] POTION_POISON_01[3] AR_RING_06(8) AR_RING_07(8) AR_RING_08(8) AR_RING_09(8) AR_AMULET_01(8) TRAP_07[3] TRAP_HOLD_07[2] TRAP_BOMB_07[5] WP_DAGGER_36-DLC2_RANGERS_DAGGER(5)
+
+//wlasny sprzet
+HeroInventory3 = MAGE_HAT_05_A_01 EP_FIRE[30] EP_AIR[30] EP_EARTH[30] EP_WATER[30] EP_NECRO[30]
+//wykomentowano nizej standardowy ekwipunek,zastapiony w DLC2 nowszym [-SK]
+// HeroInventory3 = COAT_MAGE_001_2-COAT_MAGE_001_2_DLC1(5) COAT_MAGE_001_3-COAT_MAGE_001_3_DLC1(5) COAT_MAGE_002_1-COAT_MAGE_002_1_DLC1(5) COAT_MAGE_002_2-COAT_MAGE_002_2_DLC1(5) COAT_MAGE_002_3-COAT_MAGE_002_3_DLC1(5) COAT_MAGE_003_1-COAT_MAGE_003_1_DLC1(5) WP_STAFF_01 COAT_MAGE_001_1-COAT_MAGE_001_1_DLC1(5)
+// HeroInventory3 = WP_STAFF_05(5) MAGE_HAT_40_A_02(5) ROBE_40_A_01(5) SPELL_AMULET_01 SPELL_AMULET_01
+// HeroInventory3 = WP_STAFF_15(5) MAGE_HAT_40_F_02(5) ROBE_40_F_01(5) 
+// HeroInventory3 = WP_STAFF_25(5) MAGE_HAT_40_E_02(5) ROBE_40_E_01(5) 
+// HeroInventory3 = WP_STAFF_35(5) MAGE_HAT_40_N_02(5) ROBE_40_N_01(5) 
+// HeroInventory3 = WP_STAFF_45(5) MAGE_HAT_40_W_02(5) ROBE_40_W_01(5) 
+//zastepniki do powyszych z DLC2: staffy, coaty, robe'y, haty, buty [-SK]
+HeroInventory3 = WP_STAFF_45-DLC2_STAFF_NECRO_60
+HeroInventory3 = WP_STAFF_35-DLC2_STAFF_EARTH_60
+HeroInventory3 = WP_STAFF_05-DLC2_STAFF_AIR_60
+HeroInventory3 = WP_STAFF_25-DLC2_STAFF_WATER_62
+HeroInventory3 = COAT_MAGE_001-DLC2_COAT_MAGE_01
+HeroInventory3 = COAT_MAGE_002-DLC2_COAT_MAGE_02
+HeroInventory3 = COAT_MAGE_004-DLC2_COAT_MAGE_04
+HeroInventory3 = COAT_MAGE_005-DLC2_COAT_MAGE_05
+HeroInventory3 = ROBE_50_A_01-DLC2_ROBE_60_A(5) SPELL_AMULET_01 SPELL_AMULET_01
+HeroInventory3 = ROBE_50_W_01-DLC2_ROBE_60_W(5)
+HeroInventory3 = ROBE_50_E_01-DLC2_ROBE_60_E(5)
+HeroInventory3 = ROBE_50_N_01-DLC2_ROBE_60_N(5)
+HeroInventory3 = MAGE_HAT_25_A_01-DLC2_MAGE_HAT_60_A(5)
+HeroInventory3 = MAGE_HAT_25_W_01-DLC2_MAGE_HAT_60_W(5)
+HeroInventory3 = MAGE_HAT_25_E_01-DLC2_MAGE_HAT_60_E(5)
+HeroInventory3 = MAGE_HAT_25_N_01-DLC2_MAGE_HAT_60_N(5)
+HeroInventory3 = LIGHT_BOOTS_01-DLC2_BOOTS_M_60_A(5)
+HeroInventory3 = LIGHT_BOOTS_01-DLC2_BOOTS_M_60_W(5)
+HeroInventory3 = LIGHT_BOOTS_01-DLC2_BOOTS_M_60_E(5)
+HeroInventory3 = LIGHT_BOOTS_01-DLC2_BOOTS_M_60_N(5)
+//ponizej stare itemy,co zostaja [nie ruszalem!-SK]
+HeroInventory3 = SPELL_AMULET_01#CARD_MISSILE(3),CARD_HOMING,CARD_BOUNCE(2),CARD_SPRAY,CARD_FIRE_FIRE(5),CARD_DAMAGE|CARD_ENCHANT(3),CARD_AIR_LIGHTNING(5),CARD_DAMAGE,CARD_TIME
+HeroInventory3 = SPELL_AMULET_01#CARD_MISSILE(6),CARD_WATER_ICE(5),CARD_DAMAGE,CARD_HOMING
+HeroInventory3 = SPELL_AMULET_01#CARD_SUMMON(6),CARD_WATER_WATER(5),CARD_TIME(5)
+HeroInventory3 = SPELL_AMULET_01#CARD_AREA|CARD_ENCHANT(5),CARD_NECRO_DECAY(5),CARD_DAMAGE,CARD_PROTECT,CARD_TIME(5)
+HeroInventory3 = SPELL_AMULET_01#CARD_MISSILE(5),CARD_NECRO_CORPSE(5),CARD_DAMAGE,CARD_HOMING,CARD_SPRAY(2),CARD_BOUNCE(3)
+HeroInventory3 = SPELL_AMULET_01#CARD_AREA(5),CARD_AIR_LIGHTNING(5),CARD_TIME(6),CARD_DAMAGE
+HeroInventory3 = SPELL_AMULET_01#CARD_ENCHANT(5),CARD_PROTECT,CARD_TIME(5),CARD_EARTH_STONE(5)
+HeroInventory3 = SPELL_AMULET_01#CARD_MISSILE(3),CARD_FIRE_POWER(5),CARD_DAMAGE|CARD_AREA(3),CARD_EARTH_EARTH(5),CARD_DAMAGE
+HeroInventory3 = CARD_AREA[5]    
+HeroInventory3 = CARD_TRAP[5]    
+HeroInventory3 = CARD_SUMMON[5]         
+HeroInventory3 = CARD_ALTAR[5]      
+HeroInventory3 = CARD_ENCHANT[5]        
+HeroInventory3 = CARD_MISSILE[5]      
+HeroInventory3 = CARD_DAMAGE[5]      
+HeroInventory3 = CARD_HOMING[5]      
+HeroInventory3 = CARD_PROTECT[5]        
+HeroInventory3 = CARD_TIME[20]
+HeroInventory3 = CARD_BOUNCE[5]
+HeroInventory3 = CARD_SPRAY[5]          
+HeroInventory3 = CARD_AIR_AIR[10]    
+HeroInventory3 = CARD_AIR_LIGHTNING[10]   
+HeroInventory3 = CARD_EARTH_EARTH[10]
+HeroInventory3 = CARD_EARTH_STONE[10]
+HeroInventory3 = CARD_EARTH_CREEPER[10]        
+HeroInventory3 = CARD_FIRE_FIRE[10]    
+HeroInventory3 = CARD_FIRE_FORCE[10]    
+HeroInventory3 = CARD_FIRE_POWER[10]    
+HeroInventory3 = CARD_WATER_ICE[10]    
+HeroInventory3 = CARD_WATER_WATER[10]    
+HeroInventory3 = CARD_WATER_PSYCHE[10]    
+HeroInventory3 = CARD_NECRO_DECAY[10]            
+HeroInventory3 = CARD_NECRO_CORPSE[10]            
+HeroInventory3 = CARD_NECRO_POISON[10] 
+//karta dodana DLC2 [-sk!]
+HeroInventory3 = CARD_NECRO_CORPSE-DLC2_ANT
+
+//  skile wspolne
+HeroSkills3 = Regeneration=1 Metallurgy=10 LockPicking=4 StoneJoin=5 Running=1 Armourer=5 Alchemy=1 SetTrap=1 Sneak=1 KnifeDeathStrike=1 Stealing=1 CounterStrike=1 Parry=1 MultiArrows=1 JumpStrike=1 FireMagic=1 WaterMagic=1 Concentration=1
+//  skile wlasne
+HeroSkills3 = SorceryArtisan=6 MagicKnowledge=6 ManaRegeneration=5 AirMagic=1 NecromancyMagic=1 EarthMagic=1 MagicSummoning=1 TalentedTongue=1 ClearMind=1 WeaponSmith=1
+//  skile zablokowane
+HeroSkills3 = ShieldMaker=-1 KnockDown=-1 FireStrike=-1 Stun=-1 DirtyTrick=-1 Push=-1 PullShield=-1 Piruet=-1 MentalBlast=-1 FinishOff=-1
+HeroSkills3 = Bowyer=-1 StartingDraw=-1 Fastdrawing=-1 FireArrow=-1 FrozenArrow=-1 PoisonArrow=-1 DistractionArrow=-1 Overdraw=-1 PrecizeShooting=-1 Sniper=-1
