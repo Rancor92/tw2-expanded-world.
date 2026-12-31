@@ -338,3 +338,9 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - Lærdom: en par kan bare vise til klasser i par-filer som leses før den (sjekk rekkefølgen i RCMusket\filelog.txt).
 - Musketten er kopiert inn i ZZ_PlacementMusket.par som WP_EN_PIRATMUSKETT (fra installert ZZ_RCPirat_1.wd, tools/katalog/kilder/). Den viser til SNDSET_WP_MUSKET (ZZ_RCMusket.par) og spillets egne klasser. Navn i Language\GAME_DATA_EWPIRAT.lan.
 - Bare ZZ_RCPirat_2.wd endret. Angre: RCMusket_backup\musk3_inst\angre_musk3.bat
+
+## musk4 (muskettpirat og bueskytterpirat som ekte banditter) — installert
+- musk3 testet: muskett OK, men han gikk rundt og ropte HELP når han ble angrepet (sivil).
+- BANDIT_BOW er sivil: felt 1 = CITIZEN_13, part 23 = 25 (som CITIZEN_13 og SHOPKEEPER_01). Banditter: felt 1 = BANDIT, part 20 (BANDIT_01_V, BANDIT_05_V). Necris 21, Scapulari 19.
+- Pirate archer bygger nå på BANDIT_05_V (spillets bueskytende banditt, WP_BOW_04). Pirate (musket) beholder felt 1 BANDIT og part 20 fra BANDIT_05_V (musk2 satte 1 = None og 23 = 25).
+- skip.ini uendret. Angre: RCMusket_backup\musk4_inst\angre_musk4.bat

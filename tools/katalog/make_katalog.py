@@ -138,12 +138,13 @@ for f in editordef.FILER:
                 lys.append([kl, nv_[:40], None])
 lys.append(['PHX_UG_LAMP', 'Mine lamp (physics)', forh('PHX_UG_LAMP')])
 kat['Lights and fire'] = lys[:90]
+# musk4 (31.12 01.00): Pirate archer bygger på BANDIT_05_V (spillets bueskytende banditt), ikke BANDIT_BOW (sivil, part 25).
 # fiender1 (Rancor 30.12 22.54: «plassere fiender ... pirater, necris og scapulari ... justere level»): nivået ligger i felt 25 (nivå), 26 (HP),
 # 27 og 28, som i spillets egne klasser følger 26 = 15·L² + 140, 27 = 26 // 30, 28 = 270 + 30·L. Hver fiende får varianter <EN_X>_L01 … _L60;
 # posten «EN_X|Navn|PV|L» sier til exe-en at Numpad 9/3 velger nivå og at klassen er EN_X_Lnn. Pirater = spillets banditter med RC-sjømannen.
 NIVAA = [1, 3, 5, 8, 10, 13, 15, 18, 20, 25, 30, 35, 40, 45, 50, 55, 60]
 FIENDER = [('Enemies: Pirates', [('EN_PIRATE', 'BANDIT_01_V', 'Pirate', 'MOD\\RC\\MANN_[1-6].chv'), ('EN_PIRATE_SABER', 'BANDIT_01_V', 'Pirate (saber)', 'MOD\\RC\\MANN_[1-6].chv'),
-                                 ('EN_PIRATE_ARCHER', 'BANDIT_BOW', 'Pirate archer', 'MOD\\RC\\MANN_[1-6].chv'),
+                                 ('EN_PIRATE_ARCHER', 'BANDIT_05_V', 'Pirate archer', 'MOD\\RC\\MANN_[1-6].chv'),
                                  ('EN_PIRATE_MUSKET', 'BANDIT_05_V', 'Pirate (musket)', 'MOD\\RC\\MANN_[1-6].chv')]),
            ('Enemies: Necris', [('EN_NECRIS', 'SKELETON_02_01_V', 'Necris', None), ('EN_NECRIS_ARCHER', 'SKELETON_ARCHER_01_A', 'Necris archer', None),
                                 ('EN_NECRIS_GRAND', 'SKELETON_04_01_A', 'Grand Necris', None), ('EN_NECRIS_DARK', 'SKELETON_06_A', 'Dark Necris', None),
@@ -161,7 +162,7 @@ for kn, liste in FIENDER:
             if ny_ == 'EN_PIRATE_SABER':   # sabel1 (Rancor 23.20 «pirat med sabel»): felt 18 = våpen (høyre hånd), 20 = skjold; sabel etter nivå, uten skjold
                 over[18] = ('R', 'WP_SABER_%d' % next(t for t in (15, 25, 35, 45, 50) if L <= t or t == 50)); over[20] = ('R', None)
             if ny_ == 'EN_PIRATE_MUSKET':   # musk1 (Rancor 31.12 00.32 «samme logikk som archer»): som RC_PIRAT_MUSKETT_01 (tools/pirat/make_pirat.py), men nivå etter formelen
-                over.update({18: ('R', 'WP_EN_PIRATMUSKETT'), 21: ('R', 'AR_QUIVER_36-AR_BULLETS_01'), 45: ('S', 'HUMAN_RC_MUSKET.act'), 1: ('R', None), 23: 25})   # musk2: part 25 som de andre katalogpiratene (20 = bandittene, som angrep ham)
+                over.update({18: ('R', 'WP_EN_PIRATMUSKETT'), 21: ('R', 'AR_QUIVER_36-AR_BULLETS_01'), 45: ('S', 'HUMAN_RC_MUSKET.act')})   # musk4: felt 1 (BANDIT) og part 20 beholdes fra BANDIT_05_V; BANDIT_BOW (part 25, CITIZEN_13) er sivil og roper HELP
             objs.append(hent(mal_, '%s_L%02d' % (ny_, L), over))
         poster.append([ny_, navn_, forh(mal_), 'L'])
     kat[kn] = poster

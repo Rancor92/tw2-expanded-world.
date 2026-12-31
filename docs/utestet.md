@@ -14,6 +14,6 @@ Sist oppdatert 30.12 23.28. Alt under er installert, men ikke prøvd i spillet.
 | fjern3 | Navn i fjernemodus virker ikke (viser «object <id>») – kjent feil, ikke rettet | – |
 - lenke3: Numpad 7 i fjernemodus lenker en person (lenke2 testet: holdes på plass, men gikk på stedet). lenke3 tømmer gangruten hver runde.
 - plass4: personer og fiender skal ikke lenger lande oppå forhåndsvisningen; muskettpiratene i Enemies: Pirates.
-- musk3: Pirate (musket) med nivåvalg (musk2 testet: fortsatt uten våpen; musketten nå i samme fil).
+- musk4: Pirate (musket) og Pirate archer som ekte banditter (musk3 testet: muskett OK, men sivil og ropte HELP).
 - gud1: udødelig i plasseringsmodus; Home/End = sprintfart.
 - laste1: TESTET, virket ikke (BkgSlideShow er ikke lasteskjermen). Kan angres.
