@@ -18,3 +18,5 @@ Sist oppdatert 30.12 23.28. Alt under er installert, men ikke prøvd i spillet.
 - gud1: udødelig i plasseringsmodus; Home/End = sprintfart.
 - laste1: TESTET, virket ikke (BkgSlideShow er ikke lasteskjermen). Kan angres.
 - mann2: 12 piratmodeller i stedet for 6 (katalogpirater og muskettpirater).
+- flint1: Pirate (flintlock) i Enemies: Pirates med nivåvalg.
+- vill1: Pirate villager i People: Pirates (nøytral, slår tilbake).

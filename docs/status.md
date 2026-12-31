@@ -350,3 +350,9 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - ZZ_RCSkonnert_6.wd = den installerte (beholder ANI_KANONREKYL.chm og KANON.chv) + nye filer (tools/rc_ship/mannskap/legg_til_menn.py). MANN_1–6 uendret.
 - Katalogpiratene, muskettpiratene og RC_GUN_DEALER bruker MOD\RC\MANN_[1-12].chv (spillet bruker selv tosifrede områder, f.eks. COW_01_c[1-12].dds). Mannskap, skipshandler og de gamle Create-piratene har fortsatt [1-6].
 - Angre: RCMusket_backup\mann2_inst\angre_mann2.bat
+
+## flint1 + vill1 (flintlåspirat og pirat-villagers) — installert
+- Rancor 01.15: villagers som går rundt, ikke fiender, pirater, angriper hvis de blir angrepet; flintlås-fiendepirat med spillerens flintlåsanimasjon, nivå som archer/musket.
+- vill1: kategori «People: Pirates», VP_PIRATE_L01–L60 fra GUARDIAN_10 (part 25 som borgerne, men TM_GUARDIAN.smt + HUMAN_GUARD.act og våpen; CITIZEN_13 har ingen og flykter), sabel etter nivå som sabelpiraten, MANN_[1-12]. Vaktoppførsel: kan trolig også blande seg når helten angriper andre borgere.
+- flint1: EN_PIRATE_FLINTLOCK_L01–L60 i ZZ_RCPirat_2.wd (BANDIT_05_V, part 20). Våpen WP_EN_PIRATPISTOL = kopi av WP_BOW_01-WP_PISTOL_01 (ZZ_RCMusket.par, leses først; MOD_PISTOL_01.chv) med 56/57 = 100, 29 = 8 og lyd SNDSET_WP_FLINTLOCK. ActionSets\HUMAN_RC_PISTOL.act (tools/katalog/pistolact.py): muskettpiratens sett der hvile/sikte/blokk = PISTOL_IDLE (150), skudd = PISTOL_SHOOT_RELOAD_1 (37, brytbar 25–37), gange = PISTOL_WALK (32, fart og FRAMES fra STATE_MOD_PistolWalkFwd); løp (N_MUSKET_RUN) og sidesteg (FIGHT7) beholdt.
+- Kategorier 62 -> 63 (People: Pirates er kat60). Angre: RCMusket_backup\flint1_inst\angre_flint1.bat
