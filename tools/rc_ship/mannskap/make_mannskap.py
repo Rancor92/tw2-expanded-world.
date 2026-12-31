@@ -12,7 +12,15 @@ MENN = {1: [('CHARACTERS/NPC_HEADS/NPC_HEAD_1.chv', 0), ('EQ/HATS/HAT_01_1.chv',
         3: [('CHARACTERS/NPC_HEADS/NPC_HEAD_5.chv', 0), ('CHARACTERS/NPC/NPC_14/NPC_14_1_NH.chv', 0)],
         4: [('CHARACTERS/NPC_HEADS/NPC_HEAD_1.chv', 0), ('EQ/HATS/HAT_01_2.chv', 0), ('CHARACTERS/NPC/NPC_02/NPC_02_1_NH.chv', 0)],
         5: [('CHARACTERS/NPC_HEADS/NPC_HEAD_5.chv', 0), ('EQ/HATS/HAT_01_1.chv', ('NPC_05_C1', 'NPC_05_C2')), ('CHARACTERS/NPC/NPC_01/NPC_01_2.chv', 0)],
-        6: [('CHARACTERS/NPC_HEADS/NPC_HEAD_6.chv', 0), ('HAIR/01/HAIR_26.chv', ('HAIR_01_C1', 'HAIR_01_C18')), ('CHARACTERS/NPC/NPC_16/NPC_16_1_NH.chv', 0)]}
+        6: [('CHARACTERS/NPC_HEADS/NPC_HEAD_6.chv', 0), ('HAIR/01/HAIR_26.chv', ('HAIR_01_C1', 'HAIR_01_C18')), ('CHARACTERS/NPC/NPC_16/NPC_16_1_NH.chv', 0)],
+        # mann2 (Rancor 31.12 01.07: «trenger ikke voldsom variasjon, men mer enn nå»): 6 nye av delene som allerede finnes (ingen nye kropper).
+        # Hår bruker HAIR_01_C18 (finnes i TW2, sendes ikke med): C1/C11/C16 kan finnes i TW2 og ville da byttet hårfarge på spillets egne folk.
+        7: [('CHARACTERS/NPC_HEADS/NPC_HEAD_3.chv', 0), ('EQ/HATS/HAT_01_3.chv', 0), ('CHARACTERS/NPC/NPC_02/NPC_02_1_NH.chv', 0)],
+        8: [('CHARACTERS/NPC_HEADS/NPC_HEAD_4.chv', 0), ('HAIR/01/HAIR_16.chv', ('HAIR_01_C1', 'HAIR_01_C18')), ('CHARACTERS/NPC/NPC_05/NPC_05_1_NH.chv', ('NPC_05_C1', 'NPC_05_C3'))],
+        9: [('CHARACTERS/NPC_HEADS/NPC_HEAD_2.chv', 0), ('HAIR/01/HAIR_23.chv', ('HAIR_01_C1', 'HAIR_01_C18')), ('CHARACTERS/NPC/NPC_01/NPC_01_1.chv', 0)],
+        10: [('CHARACTERS/NPC_HEADS/NPC_HEAD_6.chv', 0), ('EQ/HATS/HAT_01_2.chv', 0), ('CHARACTERS/NPC/NPC_14/NPC_14_1_NH.chv', 0)],
+        11: [('CHARACTERS/NPC_HEADS/NPC_HEAD_3.chv', 0), ('DLC/HAIR/03/DLC_HAIR_03_01.chv', ('HAIR_01_C1', 'HAIR_01_C18')), ('CHARACTERS/NPC/NPC_01/NPC_01_3.chv', 0)],
+        12: [('CHARACTERS/NPC_HEADS/NPC_HEAD_4.chv', 0), ('EQ/HATS/HAT_01_1.chv', ('NPC_05_C1', 'NPC_05_C2')), ('CHARACTERS/NPC/NPC_16/NPC_16_1_NH.chv', 0)]}
 OKS = {'lightmap_hs.efx', 'metal_hs.efx', 'lightmap_alpha_hs.efx', 'hair_hs.efx', 'metal_alpha_hs.efx', 'diffonly_hs.efx'}
 files, tex = [], set()
 for nr, deler in MENN.items():

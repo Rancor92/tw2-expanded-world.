@@ -344,3 +344,9 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - BANDIT_BOW er sivil: felt 1 = CITIZEN_13, part 23 = 25 (som CITIZEN_13 og SHOPKEEPER_01). Banditter: felt 1 = BANDIT, part 20 (BANDIT_01_V, BANDIT_05_V). Necris 21, Scapulari 19.
 - Pirate archer bygger nå på BANDIT_05_V (spillets bueskytende banditt, WP_BOW_04). Pirate (musket) beholder felt 1 BANDIT og part 20 fra BANDIT_05_V (musk2 satte 1 = None og 23 = 25).
 - skip.ini uendret. Angre: RCMusket_backup\musk4_inst\angre_musk4.bat
+
+## mann2 (flere piratmodeller) — installert
+- Rancor 01.07: «trenger ikke voldsom variasjon, men mer enn nå». MANN_7–12 laget av delene som allerede finnes i mannrc (hoder 2/3/4/6, hatt 1/2/3, hår 16/23 og DLC_HAIR_03_01, kropper NPC_01_1/01_3/02/05/14/16, NPC_05_C3). Hår bruker HAIR_01_C18 (TW2s egen) så spillets egne hårteksturer ikke overstyres.
+- ZZ_RCSkonnert_6.wd = den installerte (beholder ANI_KANONREKYL.chm og KANON.chv) + nye filer (tools/rc_ship/mannskap/legg_til_menn.py). MANN_1–6 uendret.
+- Katalogpiratene, muskettpiratene og RC_GUN_DEALER bruker MOD\RC\MANN_[1-12].chv (spillet bruker selv tosifrede områder, f.eks. COW_01_c[1-12].dds). Mannskap, skipshandler og de gamle Create-piratene har fortsatt [1-6].
+- Angre: RCMusket_backup\mann2_inst\angre_mann2.bat

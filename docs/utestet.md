@@ -17,3 +17,4 @@ Sist oppdatert 30.12 23.28. Alt under er installert, men ikke prøvd i spillet.
 - musk4: Pirate (musket) og Pirate archer som ekte banditter (musk3 testet: muskett OK, men sivil og ropte HELP).
 - gud1: udødelig i plasseringsmodus; Home/End = sprintfart.
 - laste1: TESTET, virket ikke (BkgSlideShow er ikke lasteskjermen). Kan angres.
+- mann2: 12 piratmodeller i stedet for 6 (katalogpirater og muskettpirater).
