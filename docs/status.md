@@ -404,3 +404,6 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 
 ## potff4 — installert
 - potff3 + hovedkampanjens kartskript, DisableUseDynamicTeleports og LocationMask 0x4 for 1_E03/1_F03, kartzoom 13/12 (som WorldMerge). Angre: RCMusket_backup\potff4_inst\angre_potff4.bat (legger diag1 tilbake).
+
+- potff4 testet: krasj igjen rett etter EW_WORLD.qtx (nå etter at startkartet og helten var lastet).
+- diag2 installert: potff4-oppsettet med hovedspillets egne questfiler (Quests\TwoWorldsII.*). Angre: RCMusket_backup\diag2_inst\angre_diag2.bat.
