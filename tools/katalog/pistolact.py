@@ -15,8 +15,8 @@ def lag(musk, hero):
         def brekk(b, f, t): return re.sub(r'<HOTSPOT from="[^"]*" to="[^"]*" type="HST_BREAKABLE"', '<HOTSPOT from="%.2f" to="%.2f" type="HST_BREAKABLE"' % (f, t), b, count=1)
         if fil in ('MUSKET_KLAR.CHM', 'MUSKET_TIGHTENED_1.CHM'):
             h = sett(h, file='MOD\\MOCAP\\PISTOL_IDLE.chm', length='150.00', **{'from': '0.00', 'to': '150.00'}); body = brekk(body, 0, 150)
-        elif fil == 'MUSKET_SHOOT.CHM':      # løfte (Tighten): starten av hvilestillingen, samme punkter som musketten (0-11)
-            h = sett(h, file='MOD\\MOCAP\\PISTOL_IDLE.chm', length='150.00')
+        elif fil == 'MUSKET_SHOOT.CHM':      # flint2 (Rancor 31.12 01.29: «RC sin flintlock lade animasjon ... som en cooldown»): ladingen (Tighten) = RCs omlading, 105 bilder
+            h = sett(h, file='MOD\\MOCAP\\PISTOL_RELOAD_1.chm', length='105.00', **{'from': '0.00', 'to': '105.00'}); body = brekk(body, 95, 105)
         elif fil == 'MUSKET_SHOOT_1_R.CHM':
             h = sett(h, file='MOD\\MOCAP\\PISTOL_SHOOT_RELOAD_1.chm', length='37.00', **{'from': '0.00', 'to': '37.00'}); body = brekk(body, 25, 37)
         elif fil == 'N_MUSKET_WALK.CHM':

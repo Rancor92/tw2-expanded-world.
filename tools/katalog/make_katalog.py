@@ -224,7 +224,8 @@ lver, _, lhal = lanfmt.parse(kp.read('Language\\GAME_DATA_RCPIRAT.lan'))
 mlan = lanfmt.build(lver, [('WP_EN_PIRATMUSKETT', 'Pirate Musket'), ('WP_EN_PIRATPISTOL', 'Pirate Flintlock')] + [(o['name'], 'Pirate Gunman' if 'FLINTLOCK' in o['name'] else 'Pirate Musketeer') for o in mobj], lhal)
 MOUT = os.path.join(os.path.dirname(os.path.abspath(OUT)), 'ZZ_RCPirat_2.wd')
 print('muskett', len(mobj), 'referanser utenfor', mhale, '->', MOUT)
-wd.pack([('Parameters\\ZZ_PlacementMusket.par', mpar), ('Language\\GAME_DATA_EWPIRAT.lan', mlan), ('ActionSets\\HUMAN_RC_PISTOL.act', pact.replace('\n', '\r\n').encode('latin1'))], MOUT)
+wd.pack([('Parameters\\ZZ_PlacementMusket.par', mpar), ('Language\\GAME_DATA_EWPIRAT.lan', mlan), ('ActionSets\\HUMAN_RC_PISTOL.act', pact.replace('\n', '\r\n').encode('latin1')),
+         ('Models\\MOD\\MOCAP\\PISTOL_RELOAD_1.chm', open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'kilder', 'PISTOL_RELOAD_1.chm'), 'rb').read())], MOUT)   # flint2: RCs omlading
 for k, l in kat.items():   # like navn i en kategori nummereres 1, 2, 3 ...
     c = collections.Counter(x[1] for x in l); i = collections.Counter()
     for x in l:

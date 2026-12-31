@@ -356,3 +356,12 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - vill1: kategori «People: Pirates», VP_PIRATE_L01–L60 fra GUARDIAN_10 (part 25 som borgerne, men TM_GUARDIAN.smt + HUMAN_GUARD.act og våpen; CITIZEN_13 har ingen og flykter), sabel etter nivå som sabelpiraten, MANN_[1-12]. Vaktoppførsel: kan trolig også blande seg når helten angriper andre borgere.
 - flint1: EN_PIRATE_FLINTLOCK_L01–L60 i ZZ_RCPirat_2.wd (BANDIT_05_V, part 20). Våpen WP_EN_PIRATPISTOL = kopi av WP_BOW_01-WP_PISTOL_01 (ZZ_RCMusket.par, leses først; MOD_PISTOL_01.chv) med 56/57 = 100, 29 = 8 og lyd SNDSET_WP_FLINTLOCK. ActionSets\HUMAN_RC_PISTOL.act (tools/katalog/pistolact.py): muskettpiratens sett der hvile/sikte/blokk = PISTOL_IDLE (150), skudd = PISTOL_SHOOT_RELOAD_1 (37, brytbar 25–37), gange = PISTOL_WALK (32, fart og FRAMES fra STATE_MOD_PistolWalkFwd); løp (N_MUSKET_RUN) og sidesteg (FIGHT7) beholdt.
 - Kategorier 62 -> 63 (People: Pirates er kat60). Angre: RCMusket_backup\flint1_inst\angre_flint1.bat
+
+## flint2 (omlading som nedkjøling) — installert
+- Rancor 01.29: «RC sin flintlock lade animasjon ... som en cooldown». Flintlåspiratens ladetrinn (Tighten) spiller nå RCs PISTOL_RELOAD_1.chm (105 bilder ≈ 3,5 s, brytbar 95–105) før han sikter igjen. Filen ligger i ZZ_RCPirat_2.wd (Models\MOD\MOCAP\PISTOL_RELOAD_1.chm, kilde tools/katalog/kilder/).
+- Angre: RCMusket_backup\flint2_inst\angre_flint2.bat
+
+## bombe1 (bombepirat, forarbeid)
+- RC har en egen bombekaster: HUMAN_BOMB.act med Strike5 Tighten/Tightened/Shoot = ENEMY_BOMB_1(.chm/_TIGHTENED), våpen GRENADE_01 (EQ\WEAPONS\GRENADE_01\WP_GRENADE_01_1/2.vdf), missil MIS_THROW_GRENADE_01, eksplosjon EXPL_GRENADE (WEAPONS\expl_grenade.prt), TEST_ENEMY_BOMB. Samme bue-mekanikk som TW2s bueskyttere.
+- RCs graphics.wd er 5,5 GB; uttrekk via hent_bombe_rc.bat/.ps1 + bombe_indeks.tsv i TW2-mappa (tools/bombe/), skriver til RCMusket_staging\bombe_rc. Leser bare.
+- Funnet samtidig: RCMusket_staging\skonnert_2a\toc\Graphics.wd.toc.bin = innholdslista til TW2s Graphics.wd (kan brukes til å finne lasteskjermbildet).
