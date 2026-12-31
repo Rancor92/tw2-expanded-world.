@@ -407,3 +407,6 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 
 - potff4 testet: krasj igjen rett etter EW_WORLD.qtx (nå etter at startkartet og helten var lastet).
 - diag2 installert: potff4-oppsettet med hovedspillets egne questfiler (Quests\TwoWorldsII.*). Angre: RCMusket_backup\diag2_inst\angre_diag2.bat.
+- diag2 testet: ingen krasj; kom ut av Vakhmaar, øya lå på kartet. Hovedspillets quester alene virker i PotFF-kampanjen.
+- Sjekket: ingen like dialognavn eller linjenøkler mellom hovedspillet og PotFF; LOCATION-numre er per kart.
+- diag3 installert: potff4, men dialogfila slik WorldMerge har den (gestetabellen ikke flyttet, = potff2). Angre: RCMusket_backup\diag3_inst\angre_diag3.bat (legger diag2 tilbake).
