@@ -146,7 +146,8 @@ NIVAA = [1, 3, 5, 8, 10, 13, 15, 18, 20, 25, 30, 35, 40, 45, 50, 55, 60]
 FIENDER = [('Enemies: Pirates', [('EN_PIRATE', 'BANDIT_01_V', 'Pirate', 'MOD\\RC\\MANN_[1-12].chv'), ('EN_PIRATE_SABER', 'BANDIT_01_V', 'Pirate (saber)', 'MOD\\RC\\MANN_[1-12].chv'),
                                  ('EN_PIRATE_ARCHER', 'BANDIT_05_V', 'Pirate archer', 'MOD\\RC\\MANN_[1-12].chv'),
                                  ('EN_PIRATE_MUSKET', 'BANDIT_05_V', 'Pirate (musket)', 'MOD\\RC\\MANN_[1-12].chv'),
-                                 ('EN_PIRATE_FLINTLOCK', 'BANDIT_05_V', 'Pirate (flintlock)', 'MOD\\RC\\MANN_[1-12].chv')]),
+                                 ('EN_PIRATE_FLINTLOCK', 'BANDIT_05_V', 'Pirate (flintlock)', 'MOD\\RC\\MANN_[1-12].chv'),
+                                 ('EN_PIRATE_BOMBER', 'BANDIT_05_V', 'Pirate (bomber)', 'MOD\\RC\\MANN_[1-12].chv')]),
            ('Enemies: Necris', [('EN_NECRIS', 'SKELETON_02_01_V', 'Necris', None), ('EN_NECRIS_ARCHER', 'SKELETON_ARCHER_01_A', 'Necris archer', None),
                                 ('EN_NECRIS_GRAND', 'SKELETON_04_01_A', 'Grand Necris', None), ('EN_NECRIS_DARK', 'SKELETON_06_A', 'Dark Necris', None),
                                 ('EN_NECRIS_ARMOURED', 'SKELETON_02E', 'Armoured Necris', None)]),
@@ -167,6 +168,8 @@ for kn, liste in FIENDER:
                 over[18] = ('R', 'WP_SABER_%d' % next(t for t in (15, 25, 35, 45, 50) if L <= t or t == 50)); over[20] = ('R', None)
             if ny_ == 'EN_PIRATE_FLINTLOCK':   # flint1 (Rancor 31.12 01.15: «flintlock fiendepirat ... samme flintlock animasjon som spiller ... samme struktur som archer og musket»)
                 over.update({18: ('R', 'WP_EN_PIRATPISTOL'), 21: ('R', 'AR_QUIVER_36-AR_BULLETS_01'), 45: ('S', 'HUMAN_RC_PISTOL.act')})
+            if ny_ == 'EN_PIRATE_BOMBER':   # bombe1 (Rancor 31.12 01.29: «kaste bomber ... kaste animasjon fra RC og BOMBE fra RC»)
+                over.update({18: ('R', 'WP_EN_BOMBE'), 21: ('R', 'AR_EN_BOMBER'), 45: ('S', 'HUMAN_RC_BOMBE.act')})
             if ny_ == 'EN_PIRATE_MUSKET':   # musk1 (Rancor 31.12 00.32 «samme logikk som archer»): som RC_PIRAT_MUSKETT_01 (tools/pirat/make_pirat.py), men nivå etter formelen
                 over.update({18: ('R', 'WP_EN_PIRATMUSKETT'), 21: ('R', 'AR_QUIVER_36-AR_BULLETS_01'), 45: ('S', 'HUMAN_RC_MUSKET.act')})   # musk4: felt 1 (BANDIT) og part 20 beholdes fra BANDIT_05_V; BANDIT_BOW (part 25, CITIZEN_13) er sivil og roper HELP
             objs.append(hent(mal_, '%s_L%02d' % (ny_, L), over))
@@ -192,7 +195,7 @@ def bygg_par(objs, guid):
     return par, hale
 # musk2 (Rancor 31.12 00.51: «pirat med muskett hadde ikke noe våpen»): muskettpiratene viser til klasser i ZZ_RCMusket.wd og ZZ_RCPirat_1.wd, som lastes
 # etter ZZ_Placement_1.wd; da ble våpenet borte. De legges derfor i ZZ_RCPirat_2.wd ved siden av OUT, som lastes etter begge.
-RCP = ('EN_PIRATE_MUSKET_', 'EN_PIRATE_FLINTLOCK_')   # flint1: flintlåspiraten viser også til mod-klasser og hører hjemme her
+RCP = ('EN_PIRATE_MUSKET_', 'EN_PIRATE_FLINTLOCK_', 'EN_PIRATE_BOMBER_')   # flint1: flintlåspiraten viser også til mod-klasser og hører hjemme her
 mobj = [o for o in objs if o['name'].startswith(RCP)]; objs = [o for o in objs if not o['name'].startswith(RCP)]
 par, hale = bygg_par(objs, b"PLACEMT\x08tw2mod1\x00")
 print('klasser', len(objs) - 1, 'referanser utenfor', hale, 'hoppet', dict(hoppet))
@@ -215,16 +218,31 @@ rcm = parfmt.parse_full(km.read('Parameters\\ZZ_RCMusket.par'))
 pvaapen = hent_fra(rcm, 'WP_BOW_01-WP_PISTOL_01', 'WP_EN_PIRATPISTOL')
 for i_, v_ in ((56, 100), (57, 100), (29, 8)): pvaapen['vals'][i_] = v_
 pvaapen['vals'][4] = ('R', 'SNDSET_WP_FLINTLOCK')   # flintlåslyden (ZZ_RCMusket.par) i stedet for muskettlyden
+# bombe1: usynlig bue-våpen (pistolmodellen klemt til ett punkt, tools/bombe/kilder/TOM_VAAPEN.chv) med bueskytterlyd; «pilene» er RCs granat (GRENADE_01)
+# som flyr som MIS_STONE og eksploderer som bombefella MIS_TRAP_BOMB_01 (felt 20 = 40, 28 = 50, 34 = EXP_TRAP_BOMB_01; 10/11 = 75/55 som fella).
+BK = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'bombe', 'kilder')
+bvaapen = copy.deepcopy(pvaapen); bvaapen['name'] = 'WP_EN_BOMBE'
+bvaapen['vals'][2] = ('S', 'MOD\\RC\\BOMBE\\TOM_VAAPEN.chv?DLC\\EQ\\WEAPON\\CROSSBOW\\DLC_ANI_CROSSBOW_01.chm'); bvaapen['vals'][4] = hent('WP_BOW_04', 'x', {})['vals'][4]
+bpil = hent_fra(rcm, 'AR_QUIVER_36-AR_BULLETS_01', 'AR_EN_BOMBER'); bpil['vals'][39] = ('R', 'MIS_EN_BOMBE')
+bmis = hent('MIS_STONE', 'MIS_EN_BOMBE', {2: ('S', 'EQ\\WEAPONS\\GRENADE_01\\WP_GRENADE_01_1.vdf'), 10: 75, 11: 55, 20: 40, 28: 50, 34: ('RA', ['EXP_TRAP_BOMB_01'])})
+import bombeact
+bact = bombeact.lag(kp.read('ActionSets\\HUMAN_RC_MUSKET.act').decode('latin1').replace('\r\n', '\n'))
+rdb = lambda *x: open(os.path.join(BK, *x), 'rb').read()
+BFILER = [('ActionSets\\HUMAN_RC_BOMBE.act', bact.replace('\n', '\r\n').encode('latin1')), ('Models\\MOD\\RC\\BOMBE\\TOM_VAAPEN.chv', rdb('TOM_VAAPEN.chv'))] + \
+    [('Models\\MOD\\RC\\BOMBE\\' + n, rdb('Models', 'MOCAP', 'RAVENSCRY', 'THROW', n)) for n in ('THROW_IDLE.chm', 'ENEMY_BOMB_1.chm', 'ENEMY_BOMB_1_TIGHTENED.chm')] + \
+    [('Models\\EQ\\WEAPONS\\GRENADE_01\\' + n, rdb('Models', 'EQ', 'WEAPONS', 'GRENADE_01', n)) for n in ('WP_GRENADE_01.mtr', 'WP_GRENADE_01_1.vdf')] + \
+    [('Textures\\' + n, rdb('Textures', n)) for n in ('WP_GRENADE_01.dds', 'WP_GRENADE_01_bump.dds')]
 import pistolact
 pact = pistolact.lag(kp.read('ActionSets\\HUMAN_RC_MUSKET.act').decode('latin1').replace('\r\n', '\n'), km.read('ActionSets\\HERO.act').decode('latin1').replace('\r\n', '\n'))
 mnul = copy.deepcopy(nul); mnul['name'] = '--NULL--extPlacementMusket'
-mpar, mhale = bygg_par([mnul, mvaapen, pvaapen] + mobj, b"PLMUSKT\x08tw2mod1\x00")
+mpar, mhale = bygg_par([mnul, mvaapen, pvaapen, bvaapen, bpil, bmis] + mobj, b"PLMUSKT\x08tw2mod1\x00")
 assert 'WP_RC_PIRATMUSKETT' not in mhale, mhale
 lver, _, lhal = lanfmt.parse(kp.read('Language\\GAME_DATA_RCPIRAT.lan'))
-mlan = lanfmt.build(lver, [('WP_EN_PIRATMUSKETT', 'Pirate Musket'), ('WP_EN_PIRATPISTOL', 'Pirate Flintlock')] + [(o['name'], 'Pirate Gunman' if 'FLINTLOCK' in o['name'] else 'Pirate Musketeer') for o in mobj], lhal)
+mlan = lanfmt.build(lver, [('WP_EN_PIRATMUSKETT', 'Pirate Musket'), ('WP_EN_PIRATPISTOL', 'Pirate Flintlock'), ('WP_EN_BOMBE', 'Pirate Bombs')] + [(o['name'], 'Pirate Gunman' if 'FLINTLOCK' in o['name'] else 'Pirate Bomber' if 'BOMBER' in o['name'] else 'Pirate Musketeer') for o in mobj], lhal)
 MOUT = os.path.join(os.path.dirname(os.path.abspath(OUT)), 'ZZ_RCPirat_2.wd')
 print('muskett', len(mobj), 'referanser utenfor', mhale, '->', MOUT)
 wd.pack([('Parameters\\ZZ_PlacementMusket.par', mpar), ('Language\\GAME_DATA_EWPIRAT.lan', mlan), ('ActionSets\\HUMAN_RC_PISTOL.act', pact.replace('\n', '\r\n').encode('latin1')),
+         *BFILER,
          ('Models\\MOD\\MOCAP\\PISTOL_RELOAD_1.chm', open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'kilder', 'PISTOL_RELOAD_1.chm'), 'rb').read())], MOUT)   # flint2: RCs omlading
 for k, l in kat.items():   # like navn i en kategori nummereres 1, 2, 3 ...
     c = collections.Counter(x[1] for x in l); i = collections.Counter()

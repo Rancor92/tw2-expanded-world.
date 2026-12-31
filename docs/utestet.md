@@ -21,3 +21,4 @@ Sist oppdatert 30.12 23.28. Alt under er installert, men ikke prøvd i spillet.
 - flint1: Pirate (flintlock) i Enemies: Pirates med nivåvalg.
 - vill1: Pirate villager i People: Pirates (nøytral, slår tilbake).
 - flint2: flintlåspiraten lader om med RCs omladingsanimasjon mellom skuddene.
+- bombe2: Pirate (bomber) i Enemies: Pirates (RC-kast og RC-granat, eksploderer som TW2s bombefelle).

@@ -365,3 +365,11 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - RC har en egen bombekaster: HUMAN_BOMB.act med Strike5 Tighten/Tightened/Shoot = ENEMY_BOMB_1(.chm/_TIGHTENED), våpen GRENADE_01 (EQ\WEAPONS\GRENADE_01\WP_GRENADE_01_1/2.vdf), missil MIS_THROW_GRENADE_01, eksplosjon EXPL_GRENADE (WEAPONS\expl_grenade.prt), TEST_ENEMY_BOMB. Samme bue-mekanikk som TW2s bueskyttere.
 - RCs graphics.wd er 5,5 GB; uttrekk via hent_bombe_rc.bat/.ps1 + bombe_indeks.tsv i TW2-mappa (tools/bombe/), skriver til RCMusket_staging\bombe_rc. Leser bare.
 - Funnet samtidig: RCMusket_staging\skonnert_2a\toc\Graphics.wd.toc.bin = innholdslista til TW2s Graphics.wd (kan brukes til å finne lasteskjermbildet).
+
+## bombe2 (bombepirat) — installert
+- RC-filene hentet med hent_bombe_rc.bat (15 filer, sha OK) -> tools/bombe/kilder/.
+- EN_PIRATE_BOMBER_L01–L60 (BANDIT_05_V, part 20, nivå som archer) i ZZ_RCPirat_2.wd. Kategori Enemies: Pirates post 6.
+- Våpen WP_EN_BOMBE: kopi av piratpistolen med usynlig modell (MOD_PISTOL_01.chv med alle punkter i origo = tools/bombe/kilder/TOM_VAAPEN.chv) og SNDSET_WP_BOW.
+- Ammo AR_EN_BOMBER (kopi av AR_QUIVER_36-AR_BULLETS_01) -> MIS_EN_BOMBE: MIS_STONE (bue, 600) med RCs granatmodell EQ\WEAPONS\GRENADE_01\WP_GRENADE_01_1.vdf og eksplosjon som bombefella MIS_TRAP_BOMB_01 (20 = 40, 28 = 50, 10/11 = 75/55, 34 = EXP_TRAP_BOMB_01 = TW2s TT\EXPL\EXP_BOMB_01.prt). RCs egen expl_grenade.prt er ikke brukt.
+- ActionSets\HUMAN_RC_BOMBE.act (tools/katalog/bombeact.py): hvile/blokk = THROW_IDLE, lade = ENEMY_BOMB_1 0–18 (granaten i høyre hånd ved 3–5), sikte = ENEMY_BOMB_1_TIGHTENED, kaste = ENEMY_BOMB_1 44–95 (TW2 slipper prosjektilet når Shoot starter; RC slipper ved 51). Gange/løp arves fra HUMAN.act.
+- Angre: RCMusket_backup\bombe2_inst\angre_bombe2.bat
