@@ -224,7 +224,11 @@ BK = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'bombe', 'ki
 bvaapen = copy.deepcopy(pvaapen); bvaapen['name'] = 'WP_EN_BOMBE'
 bvaapen['vals'][2] = ('S', 'MOD\\RC\\BOMBE\\TOM_VAAPEN.chv?DLC\\EQ\\WEAPON\\CROSSBOW\\DLC_ANI_CROSSBOW_01.chm'); bvaapen['vals'][4] = hent('WP_BOW_04', 'x', {})['vals'][4]
 bpil = hent_fra(rcm, 'AR_QUIVER_36-AR_BULLETS_01', 'AR_EN_BOMBER'); bpil['vals'][39] = ('R', 'MIS_EN_BOMBE')
-bmis = hent('MIS_STONE', 'MIS_EN_BOMBE', {2: ('S', 'EQ\\WEAPONS\\GRENADE_01\\WP_GRENADE_01_1.vdf'), 10: 75, 11: 55, 20: 40, 28: 50, 34: ('RA', ['EXP_TRAP_BOMB_01'])})
+# bombe3 (Rancor 31.12 01.43: «han sprenger med engang han spawner inn»): felt 20 (bombefellene 40-100 etter nivå) er trolig utløsningsradiusen,
+# og kasteren står inni den. Bygger nå på MIS_ENT_02 (PotFF-entens kastede stein: 18 = 1088, 27 = 5000, 28 = 30, ingen 20), med granaten og bombeeksplosjonen.
+# MIS_ENT_02 ligger i PotFF-parameterne, som leses ETTER ZZ_PlacementMusket.par: verdiene kopieres, og referansene til PotFF-klasser (lyd, treffeffekt) byttes.
+bmis = hent_fra(parfmt.parse_full(open(PAR2, 'rb').read()), 'MIS_ENT_02', 'MIS_EN_BOMBE')
+for i_, v_ in ((2, ('S', 'EQ\\WEAPONS\\GRENADE_01\\WP_GRENADE_01_1.vdf')), (4, ('R', 'SNDSET_MIS_STONE')), (10, 75), (11, 55), (34, ('RA', ['EXP_TRAP_BOMB_01']))): bmis['vals'][i_] = v_
 import bombeact
 bact = bombeact.lag(kp.read('ActionSets\\HUMAN_RC_MUSKET.act').decode('latin1').replace('\r\n', '\n'))
 rdb = lambda *x: open(os.path.join(BK, *x), 'rb').read()

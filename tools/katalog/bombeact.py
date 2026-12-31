@@ -22,7 +22,9 @@ def lag(musk):
         if re.fullmatch(r'SM_STATE_Fight[57]Tightened', st):
             return sett(h, file=M + 'ENEMY_BOMB_1_TIGHTENED.chm', length='60.00', **{'from': '0.00', 'to': '60.00'}) + hot(body, [BR % (0, 60)])
         if re.fullmatch(r'SM_STATE_Fight[57]Shoot', st):
-            return sett(h, file=M + 'ENEMY_BOMB_1.chm', length='95.00', **{'from': '44.00', 'to': '95.00'}) + hot(body, [BR % (82.5, 95)])
+            # bombe3 (Rancor 01.45: «skikkelig delay på kaste animasjon og at bomben kommer»): prosjektilet kom ved slutten av Shoot (brytbar-punktet),
+            # ikke ved starten. Shoot = 28-55 med brytbar 51-55, så slippet faller på RCs HSA_SHOOT (bilde 51).
+            return sett(h, file=M + 'ENEMY_BOMB_1.chm', length='95.00', **{'from': '28.00', 'to': '55.00'}) + hot(body, [BR % (51, 55)])
         return ''
     ut = re.sub(r'    <ACTION stateNodeId="([^"]*)".*?    </ACTION>\n', bytt, musk, flags=re.S)
     n = len(re.findall(r'<ACTION ', ut)); assert n == 10, n

@@ -373,3 +373,9 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - Ammo AR_EN_BOMBER (kopi av AR_QUIVER_36-AR_BULLETS_01) -> MIS_EN_BOMBE: MIS_STONE (bue, 600) med RCs granatmodell EQ\WEAPONS\GRENADE_01\WP_GRENADE_01_1.vdf og eksplosjon som bombefella MIS_TRAP_BOMB_01 (20 = 40, 28 = 50, 10/11 = 75/55, 34 = EXP_TRAP_BOMB_01 = TW2s TT\EXPL\EXP_BOMB_01.prt). RCs egen expl_grenade.prt er ikke brukt.
 - ActionSets\HUMAN_RC_BOMBE.act (tools/katalog/bombeact.py): hvile/blokk = THROW_IDLE, lade = ENEMY_BOMB_1 0–18 (granaten i høyre hånd ved 3–5), sikte = ENEMY_BOMB_1_TIGHTENED, kaste = ENEMY_BOMB_1 44–95 (TW2 slipper prosjektilet når Shoot starter; RC slipper ved 51). Gange/løp arves fra HUMAN.act.
 - Angre: RCMusket_backup\bombe2_inst\angre_bombe2.bat
+
+## bombe3 (bomben sprengte ved spawn + forsinket kast) — installert
+- bombe2 testet: bombepiraten virket, men sprengte med en gang han ble laget; stor forsinkelse mellom kast og bombe; flintlåskuler og bomber «forstyrrer kamera heftig» (ikke forklart ennå).
+- Missilet bygger nå på PotFF-entens kastede stein MIS_ENT_02 (verdier kopiert; PotFF-par leses etter vår par, så lyd = SNDSET_MIS_STONE og treff = EXP_TRAP_BOMB_01). Felt 20 (bombefellenes 40-100, trolig utløsningsradius) er borte.
+- Prosjektilet slippes ved slutten av Shoot (brytbar-punktet), ikke ved starten: kast = ENEMY_BOMB_1 28-55, brytbar 51-55 (RCs slipp = 51).
+- Angre: RCMusket_backup\bombe3_inst\angre_bombe3.bat (gir bombe2).
