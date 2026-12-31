@@ -7,7 +7,7 @@ import sys, os, re, struct
 H = os.path.dirname(os.path.abspath(__file__)); K = lambda *x: os.path.join(H, 'kilder', *x)
 sys.path[:0] = [os.path.join(H, '..', '..'), H]
 from twx import wd
-import lanfmt
+import lanfmt, dlgfmt
 NAVN = 'EW_WORLD'
 # --- kampanjeoppsett
 c = open(K('CAMPAIGN_CONFIG_1_PotFF.txt'), 'rb').read().decode('latin1')
@@ -35,11 +35,14 @@ assert sum(1 for l in qm if l.split()[:1] == ['QUEST'] and l.split()[1] in ('Q_5
 qp = [('QUEST Q_5861' + l[len('QUEST Q_586'):]) if l.startswith('QUEST Q_586 ') else l for l in qp]
 assert not ider(qm) & ider(qp), 'id-kollisjon: %s' % sorted(ider(qm) & ider(qp))
 qtx = ('\r\n'.join(gm + gp + [l for l in qm if not l.startswith('GUILD ')] + [l for l in qp if not l.startswith('GUILD ')]) + '\r\n').encode('latin1')
-# --- dialoger (.dat): "DLG\0", versjon 1, antall, så dialogene etter hverandre; hovedspillets + PotFFs, antallet lagt sammen
-dm, dp = open(K('TwoWorldsII_Update13.dat'), 'rb').read(), open(K('TWII_DLC_SP1.dat'), 'rb').read()
-for d in (dm, dp): assert d[:4] == b'DLG\0' and struct.unpack_from('<I', d, 4)[0] == 1
-nm_, np_ = struct.unpack_from('<I', dm, 8)[0], struct.unpack_from('<I', dp, 8)[0]
-dat = b'DLG\0' + struct.pack('<II', 1, nm_ + np_) + dm[12:] + dp[12:]
+# --- dialoger (.dat), se dlgfmt.py: hovedspillets dialoger, så PotFFs. PotFFs gestetabell (slutten av fila) viser til dialogene med
+# indeks; den flyttes med hovedspillets antall (potff3: i potff2 pekte den på hovedspillets dialoger).
+dm, dp = dlgfmt.parse(open(K('TwoWorldsII_Update13.dat'), 'rb').read()), dlgfmt.parse(open(K('TWII_DLC_SP1.dat'), 'rb').read())
+assert dm['gest'] is None
+nm_, np_ = len(dm['dlgs']), len(dp['dlgs'])
+dat = dlgfmt.build(dlgfmt.merge(dm, dp)); chk = dlgfmt.parse(dat)
+assert len(chk['gest']) == len(dp['gest']) and all(x[0] == y[0] + nm_ and x[1:] == y[1:] for x, y in zip(chk['gest'], dp['gest']))
+assert all(chk['dlgs'][nm_ + i] == g for i, g in enumerate(dp['dlgs']))
 # --- tekst (.lan)
 vm, im, hm = lanfmt.parse(open(K('TwoWorldsII_Update_lan.lan'), 'rb').read()); vp, ip, hp = lanfmt.parse(open(K('TWII_DLC_SP1.lan'), 'rb').read())
 km = dict(im); assert vm == vp; ekstra = [(k, v) for k, v in ip if k not in km]; assert all(km[k] == v for k, v in ip if k in km)

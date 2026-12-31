@@ -21,7 +21,13 @@ DLC2 nummererer sine quester fra Q_1, så de kolliderer med hovedspillet:
 - NPC-er: 17 med hovedspillet (NPC_4..17, 45, 4104, 5001..5010), 10 med PotFF (6000-6010, 7028). Ulike personer med samme nummer.
 - Tekst (.lan): 1022 felles nøkler, 948 med ulik tekst (questnavn Q_#, NPC-navn Name_#, brevmakroer <letter_*>).
 - Dialoger: 287 i TWII_DLC_SP2.dat.
-Løsning: gi alle DLC2-quester og de 27 NPC-ene nye nummer (fast tillegg) i .qtx, .dat og .lan. Krever at vi parser .dat (dialogene viser til quest- og NPC-nummer); det har vi ikke gjort ennå.
+Løsning: gi alle DLC2-quester og de 27 NPC-ene nye nummer (fast tillegg) i .qtx, .dat og .lan.
+
+## Dialogfila (.dat) er kartlagt – tools/potff/dlgfmt.py
+- Format og byggesjekk står i dlgfmt.py. Leses og bygges tilbake byte for byte likt for hovedspillet, PotFF og DLC2.
+- Hvor nummer står i .dat: dialognavnet (DQ_<quest> for alle 216 DQ-dialoger, D_<n> for 61), linjenøklene (D_<n>_<i>, DQ_<quest>_<x>.<type>_<i>, samme nøkler i .lan) og taleren per linje (u32 NPC-id; 1 = helten). Lydnavnene (CUE_<nr>_<nr>) er filnavn og skal ikke endres.
+- PotFF og DLC2 har en gestetabell til slutt som viser til dialogene med INDEKS (plass i fila). Hovedspillet har ingen.
+- Feil funnet i potff2: tabellen ble ikke flyttet, så 2534 PotFF-gester pekte på hovedspillets dialoger (1030 til linjer som ikke finnes). Rettet i potff3.
 
 ## Åpent
 - NPC-linja: `NPC NPC_10 10 0 416 20_A1_1 10 19 ...` – felt 4 (her 416) er trolig enhetsnummeret i nivåfila, felt 2/6 quest-ID. Hvis nivåfila bare peker på felt 4, kan NPC-ene få nytt nummer uten å røre .lnd. Må bekreftes (20_B02.lnd inneholder tallene 7002/5011 o.l. 1-3 ganger).

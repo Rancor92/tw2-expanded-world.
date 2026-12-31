@@ -390,3 +390,6 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 ## potff2 (PotFF inn i én verden) — installert
 - Se docs/potff_inn.md. Ny fil WDFiles\Mods\ZZ_EWWorld_1.wd (kampanjeoppsett + EW_WORLD-quester). Angre: RCMusket_backup\potff2_inst\angre_potff2.bat (flytter wd-en ut).
 - Testøya (Dead Man's Treasure) er ikke med (Rancor 11.54: skal senere til en annen plass).
+
+## potff3 — installert
+- Dialogfila: PotFFs gestetabell flyttes nå med hovedspillets 783 dialoger (tools/potff/dlgfmt.py). Ellers likt potff2. Angre: RCMusket_backup\potff3_inst\angre_potff3.bat (legger potff2-utgaven tilbake).
