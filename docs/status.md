@@ -379,3 +379,10 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - Missilet bygger nå på PotFF-entens kastede stein MIS_ENT_02 (verdier kopiert; PotFF-par leses etter vår par, så lyd = SNDSET_MIS_STONE og treff = EXP_TRAP_BOMB_01). Felt 20 (bombefellenes 40-100, trolig utløsningsradius) er borte.
 - Prosjektilet slippes ved slutten av Shoot (brytbar-punktet), ikke ved starten: kast = ENEMY_BOMB_1 28-55, brytbar 51-55 (RCs slipp = 51).
 - Angre: RCMusket_backup\bombe3_inst\angre_bombe3.bat (gir bombe2).
+
+## rek1 (kamerahopp ved treff fra fiendeskudd) — installert
+- Rancor 01.47-01.49: kameraet hopper når han blir truffet av kuler/bomber, ikke av sabelpirater.
+- Årsak (sannsynlig): fiendevåpnene var kopier av spillerens våpen og arvet felt 65 = exe-ens merke (struct +0x94..0x97): rekylbyte +0x97 (musket 10, pistol 12) gir kamerarekyl via 0x468f20 (patch_recoil.py / patch_flintlock.py kjenner våpnene på denne byten), og pistolen/bomben hadde bit 8 «skyt med en gang» (hopper over lading/sikting).
+- Felt 65 = 0 på WP_EN_PIRATMUSKETT, WP_EN_PIRATPISTOL og WP_EN_BOMBE: vanlige buer for exe-en. Bomben: Shoot = ENEMY_BOMB_1 48-95 igjen (slipp ved start av Shoot i vanlig bue-modus); forsinkelsen i bombe2 skyldtes trolig «skyt med en gang»-modusen.
+- Ikke endret: Create-piratene RC_PIRAT_MUSKETT_01/02 bruker WP_RC_PIRATMUSKETT (ZZ_RCPirat_1.wd) med rekylbyte 10.
+- Angre: RCMusket_backup\rek1_inst\angre_rek1.bat (gir bombe3).

@@ -24,7 +24,9 @@ def lag(musk):
         if re.fullmatch(r'SM_STATE_Fight[57]Shoot', st):
             # bombe3 (Rancor 01.45: «skikkelig delay på kaste animasjon og at bomben kommer»): prosjektilet kom ved slutten av Shoot (brytbar-punktet),
             # ikke ved starten. Shoot = 28-55 med brytbar 51-55, så slippet faller på RCs HSA_SHOOT (bilde 51).
-            return sett(h, file=M + 'ENEMY_BOMB_1.chm', length='95.00', **{'from': '28.00', 'to': '55.00'}) + hot(body, [BR % (51, 55)])
+            # rek1: våpenet var i exe-ens «skyt med en gang»-modus (felt 65 bit 8), som ga forsinkelsen. Som vanlig bue slippes prosjektilet når Shoot starter:
+            # Shoot = 48-95 (rett før RCs slipp ved 51), brytbar 82,5-95.
+            return sett(h, file=M + 'ENEMY_BOMB_1.chm', length='95.00', **{'from': '48.00', 'to': '95.00'}) + hot(body, [BR % (82.5, 95)])
         return ''
     ut = re.sub(r'    <ACTION stateNodeId="([^"]*)".*?    </ACTION>\n', bytt, musk, flags=re.S)
     n = len(re.findall(r'<ACTION ', ut)); assert n == 10, n

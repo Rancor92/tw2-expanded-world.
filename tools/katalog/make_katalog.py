@@ -239,6 +239,9 @@ BFILER = [('ActionSets\\HUMAN_RC_BOMBE.act', bact.replace('\n', '\r\n').encode('
 import pistolact
 pact = pistolact.lag(kp.read('ActionSets\\HUMAN_RC_MUSKET.act').decode('latin1').replace('\r\n', '\n'), km.read('ActionSets\\HERO.act').decode('latin1').replace('\r\n', '\n'))
 mnul = copy.deepcopy(nul); mnul['name'] = '--NULL--extPlacementMusket'
+# rek1 (Rancor 31.12 01.47-01.49: kameraet hopper når kuler/bomber treffer, ikke ved sabel): felt 65 (struct +0x94..0x97) er exe-ens merke for spillerens
+# musket/flintlås (rekylbyte +0x97 = kamerarekyl via 0x468f20, bit 8 = skyt med en gang). Fiendevåpnene arvet det; nullstilles, så de blir vanlige buer.
+for w_ in (mvaapen, pvaapen, bvaapen): w_['vals'][65] = 0
 mpar, mhale = bygg_par([mnul, mvaapen, pvaapen, bvaapen, bpil, bmis] + mobj, b"PLMUSKT\x08tw2mod1\x00")
 assert 'WP_RC_PIRATMUSKETT' not in mhale, mhale
 lver, _, lhal = lanfmt.parse(kp.read('Language\\GAME_DATA_RCPIRAT.lan'))
