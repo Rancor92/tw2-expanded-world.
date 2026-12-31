@@ -386,3 +386,7 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - Felt 65 = 0 på WP_EN_PIRATMUSKETT, WP_EN_PIRATPISTOL og WP_EN_BOMBE: vanlige buer for exe-en. Bomben: Shoot = ENEMY_BOMB_1 48-95 igjen (slipp ved start av Shoot i vanlig bue-modus); forsinkelsen i bombe2 skyldtes trolig «skyt med en gang»-modusen.
 - Ikke endret: Create-piratene RC_PIRAT_MUSKETT_01/02 bruker WP_RC_PIRATMUSKETT (ZZ_RCPirat_1.wd) med rekylbyte 10.
 - Angre: RCMusket_backup\rek1_inst\angre_rek1.bat (gir bombe3).
+
+## potff2 (PotFF inn i én verden) — installert
+- Se docs/potff_inn.md. Ny fil WDFiles\Mods\ZZ_EWWorld_1.wd (kampanjeoppsett + EW_WORLD-quester). Angre: RCMusket_backup\potff2_inst\angre_potff2.bat (flytter wd-en ut).
+- Testøya (Dead Man's Treasure) er ikke med (Rancor 11.54: skal senere til en annen plass).

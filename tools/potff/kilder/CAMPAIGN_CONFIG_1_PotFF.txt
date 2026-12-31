@@ -1,0 +1,448 @@
+// DLC PIRATES campaign config
+SerialKeyMsg = translateDLC1EnterSerialKeyMessage
+
+//name on list
+name = translateDLC1CampaignName
+
+// hero config
+#include "Parameters\CAMPAIGN_CONFIG_1-HERO.txt"
+
+
+//Campaign config
+CampaignWorldColsCnt = 7
+CampaignWorldRowsCnt = 6
+Horizont = Levels\horizontDLC1.hor
+StartLevel = 12_A01
+SetHadPotionMessage = 1
+//shop, random etc. parameters: base + DLC
+ParametersContentFlag = 0x00000003
+Map_Sea = Levels\Map_SeaDLC1.lnd
+CampaignScriptAttrib = KillHeroOnSea 0
+
+//Chapters
+//CampaignChapter = num takenQuest
+CampaignChapter = 6 -1
+
+//Bonus codes
+//BonusCode = num partVal1 partVal2 partVal3 null | item=ITEM_ID | quest=num translateEnabledQuest
+//partVal1 partVal2 partVal3 - do generowania kodu, nie ruszac
+BonusCode = 11 45 6 91  item=WP_BOW_35-WP_BOW_SPEC_01
+BonusCode = 12 3 23 45  item=WP_STAFF_15-WP_STAFF_SPEC_01
+BonusCode = 13 18 77 86 item=WP_SWORD_50-WP_SWORD_SPEC_01
+BonusCode = 14 34 76 3  item=WP_THHAMMER_50-WP_THHAMMER_SPEC_01
+BonusCode = 15 67 12 88 item=WP_THSWORD_50-WP_THSWORD_SPEC_01
+BonusCode = 16 45 60 12 item=WP_CLUB_45-WP_CLUB_SPEC_01
+BonusCode = 17 7 34 61  item=WP_HALBERD_50-WP_HALBERD_SPEC_01
+BonusCode = 18 32 23 15 item=WP_BOW_01-WP_CROSSBOW_SPEC_01
+BonusCode = 19 83 4 23  item=WP_BOW_01-WP_CROSSBOW_SPEC_02
+BonusCode = 20 16 24 57 item=AR_RING_01-BADGE_PLATINUM_01
+
+//Levels setup: Map_Num WorldStartCol WorldStartRow
+Map = 0 7 2 2
+Map = 1 8 0 0
+Map = 2 9 0 0
+Map = 3 10 0 0
+Map = 4 11 0 0
+Map = 5 12 0 0
+
+//move out hero pos when on replaced level: col row x y z
+//niepotrzebne teraz
+//MoveOutHero = 5 2 2560 2560 -160
+
+//quests
+dat = Quests\TWII_DLC_SP1.dat
+qtx = Quests\TWII_DLC_SP1.qtx
+lan = Quests\TWII_DLC_SP1.lan
+
+//Map config attributes
+CampaignScriptAttrib = WorldMapMaxZoomoutLevelsWidth 3
+CampaignScriptAttrib = WorldMapMaxZoomoutLevelsHeight 2
+
+//Campaign script attributes
+//CampaignScriptAttrib = key value
+
+//Achivements config
+CampaignScriptAttrib = ACH_KILL_CROSSBOW 54
+CampaignScriptAttrib = ACH_KILL_CROSSBOW_CNT 100
+
+//cutscenes config
+MapScriptAttrib = 7_A01    _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 7_A01_1  _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 7_A02    _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 7_A02_1  _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 7_A02_2  _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 7_B01    _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 7_B01_1  _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 7_B01_2  _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 7_B02    _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 7_B02_1  _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 7_B02_2  _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 7_C01    _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 7_C01_1  _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 7_C02    _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 7_D03    _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 8_A01    _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 8_A01_1  _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 9_A01    _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 9_A01_2  _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 10_A01   _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 11_A01   _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 11_A01_2 _EMPTY_HANDS_IN_CUTSCENE_ 1
+MapScriptAttrib = 12_A01   _EMPTY_HANDS_IN_CUTSCENE_ 1
+
+MapScriptAttrib = 7_A01    _DISARM_IN_CUTSCENE_ 1
+MapScriptAttrib = 7_A01_1  _DISARM_IN_CUTSCENE_ 1
+MapScriptAttrib = 7_A02    _DISARM_IN_CUTSCENE_ 1
+MapScriptAttrib = 7_A02_1  _DISARM_IN_CUTSCENE_ 1
+MapScriptAttrib = 7_A02_2  _DISARM_IN_CUTSCENE_ 1
+MapScriptAttrib = 7_B01    _DISARM_IN_CUTSCENE_ 1
+MapScriptAttrib = 7_B01_1  _DISARM_IN_CUTSCENE_ 1
+MapScriptAttrib = 7_B01_2  _DISARM_IN_CUTSCENE_ 1
+MapScriptAttrib = 7_B02    _DISARM_IN_CUTSCENE_ 1
+MapScriptAttrib = 7_B02_1  _DISARM_IN_CUTSCENE_ 1
+MapScriptAttrib = 7_B02_2  _DISARM_IN_CUTSCENE_ 1
+MapScriptAttrib = 7_C01    _DISARM_IN_CUTSCENE_ 1
+MapScriptAttrib = 7_C01_1  _DISARM_IN_CUTSCENE_ 1
+MapScriptAttrib = 7_C02    _DISARM_IN_CUTSCENE_ 1
+MapScriptAttrib = 7_D03    _DISARM_IN_CUTSCENE_ 1
+MapScriptAttrib = 8_A01    _DISARM_IN_CUTSCENE_ 1
+MapScriptAttrib = 8_A01_1  _DISARM_IN_CUTSCENE_ 1
+MapScriptAttrib = 9_A01    _DISARM_IN_CUTSCENE_ 1
+MapScriptAttrib = 9_A01_2  _DISARM_IN_CUTSCENE_ 1
+MapScriptAttrib = 10_A01   _DISARM_IN_CUTSCENE_ 1
+MapScriptAttrib = 11_A01   _DISARM_IN_CUTSCENE_ 1
+MapScriptAttrib = 11_A01_2 _DISARM_IN_CUTSCENE_ 1
+MapScriptAttrib = 12_A01   _DISARM_IN_CUTSCENE_ 1
+
+
+//Activate teleports: takenQuestNum map teleportMarker markerNum name
+//niepotrzebne teraz, teleport aktywany po rozmowie z Jack na Bayan
+//ActivateTeleport = 28 7_C01 MARKER_TELEPORT_GLOBAL_START 2 translateTEL_7_C01_0_2
+
+//new locations in old maps: map locationType locationId x y z angle
+//niepotrzebne teraz
+//ExtraLocation = 6_B02 1 6500 2600 2622 -42 0
+
+//new global scripts - fakeowy skrypt blokujacy zaladowanie save'a gdy DLC zostanie usuniete
+globalscript = Scripts\Campaigns\Missions\DLC_PIRATES.eco
+
+//possible mission script
+//missionscript = 7_A01 Scripts\Campaigns\Missions\Mission7_A01.eco
+
+//levels with disabled use of personal teleports
+DisableUseDynamicTeleports = 8_A01
+DisableUseDynamicTeleports = 8_A01_1
+DisableUseDynamicTeleports = 9_A01
+DisableUseDynamicTeleports = 10_A01
+DisableUseDynamicTeleports = 11_A01
+DisableUseDynamicTeleports = 12_A01
+
+
+//enable ghosts of dead units
+EnableGhosts = 7_A01
+EnableGhosts = 7_A01_1
+EnableGhosts = 7_A02
+EnableGhosts = 7_A02_1
+EnableGhosts = 7_B01
+EnableGhosts = 7_B01_1
+EnableGhosts = 7_B02
+EnableGhosts = 7_B02_1
+EnableGhosts = 7_C01
+EnableGhosts = 7_C01_1
+EnableGhosts = 7_C02
+EnableGhosts = 7_C02_1
+EnableGhosts = 7_D03
+EnableGhosts = 8_A01
+EnableGhosts = 9_A01
+EnableGhosts = 10_A01
+EnableGhosts = 11_A01
+
+//levels with forced Quests or Minimap position on other level: heroLevel destLevel destX destY destZ
+//ForceLevelMiniMapPosition = 8_A01 7_A01_1 1634 2378 304
+
+
+//horizont particles
+//moze byc jeden partikiel albo kilka
+//pozycja statku: 2741 2322 160
+//
+//testowanie w ParticleEdicie:
+//ParticleEdit.NoFog 1
+//Engine.FarPlane 5000
+//Graph.Camera.ZoomMax 5000
+//testowe wylaczenie w grze: graph.RenderHorizontParticles 0
+//
+//HorizonParticle = nID pszParticle map nPosX nPosY nPosZ nAngle nDisabledIfHeroOverZ nEnabledIfHeroOverZ rotateToCamera
+HorizonParticle = 1 DLC\hor_fortress_01.prt 7_D03 3500 1500  -100 0 -178 0 1
+HorizonParticle = 1 DLC\hor_fortress_02.prt 8_A01 2500 2250  610 0 600 0 1
+
+
+//locationMask - see Enums.ech
+LocationMask = 7_A01 0x00000002
+LocationMask = 7_A02 0x00000002
+LocationMask = 7_B01 0x00000002
+LocationMask = 7_B02 0x00000002
+LocationMask = 7_C01 0x00000002
+LocationMask = 7_C02 0x00000002
+LocationMask = 7_D03 0x00000002
+LocationMask = 8_A01 0x80000000
+LocationMask = 8_A01_1 0x80000000
+LocationMask = 9_A01 0x80000000
+LocationMask = 9_A01_2 0x80000000
+LocationMask = 10_A01 0x80000000
+LocationMask = 11_A01 0x80000000
+LocationMask = 11_A01_2 0x80000000
+LocationMask = 12_A01 0x00000002
+LocationMask = 7_C01_1 0x00000001
+
+//XBox presence - from xlast -> CONTEXT_CAMPAIGN_DLC1MAP_*
+XBoxContextPresenceValue = 9 //CONTEXT_PRESENCE_PLAYING_CAMPAIGN_DLC1
+XBoxContextMapId = 7 //CONTEXT_CAMPAIGN_DLC1MAP
+//CONTEXT_CAMPAIGN_DLC1MAP_UNKNOWN = 0, CONTEXT_CAMPAIGN_DLC1MAP_SEA = 1 - takie samo dla wszystkich contextow
+XBoxPresence = 7_A01      2
+XBoxPresence = 7_A01_1    3
+XBoxPresence = 7_A02      4
+XBoxPresence = 7_A02_1    5
+XBoxPresence = 7_A02_2    6
+XBoxPresence = 7_B01      7
+XBoxPresence = 7_B01_1    8
+XBoxPresence = 7_B01_2    9
+XBoxPresence = 7_B02     10
+XBoxPresence = 7_B02_1   11
+XBoxPresence = 7_B02_2   12
+XBoxPresence = 7_C01     13
+XBoxPresence = 7_C01_1   14
+XBoxPresence = 7_C02     15
+XBoxPresence = 7_D03     16
+XBoxPresence = 8_A01     17
+XBoxPresence = 8_A01_1   18
+XBoxPresence = 9_A01     19
+XBoxPresence = 9_A01_2   20
+XBoxPresence = 10_A01    21
+XBoxPresence = 11_A01    22
+XBoxPresence = 11_A01_2  23
+XBoxPresence = 12_A01    24
+
+
+//Barriers: map X0 Y0 Z0 X1 Y1 Z1 [opt-width]
+//zmiana: z marginesem 1 sea
+Barrier = Sea_B2    0 5119 -180  5119 5119 20 10 translateTooCloseSeaLevelBarrierMsg
+Barrier = Sea_C2    0 5119 -180  5119 5119 20 10 translateTooCloseSeaLevelBarrierMsg
+Barrier = Sea_D2    0 5119 -180  5119 5119 20 10 translateTooCloseSeaLevelBarrierMsg
+Barrier = Sea_E2    0 5119 -180  5119 5119 20 10 translateTooCloseSeaLevelBarrierMsg
+Barrier = Sea_F2    0 5119 -180  5119 5119 20 10 translateTooCloseSeaLevelBarrierMsg
+Barrier = Sea_F2 5119 5119 -180  5119    0 20 10 translateTooCloseSeaLevelBarrierMsg
+Barrier = Sea_F3 5119 5119 -180  5119    0 20 10 translateTooCloseSeaLevelBarrierMsg
+Barrier = Sea_F4 5119 5119 -180  5119    0 20 10 translateTooCloseSeaLevelBarrierMsg
+Barrier = 7_D03  5119 5119 -180  5119    0 20 10 translateTooCloseSeaLevelBarrierMsg
+Barrier = 7_D03  5119    0 -180     0    0 20 10 translateTooCloseSeaLevelBarrierMsg
+Barrier = Sea_E5 5119    0 -180     0    0 20 10 translateTooCloseSeaLevelBarrierMsg
+Barrier = Sea_D5 5119    0 -180     0    0 20 10 translateTooCloseSeaLevelBarrierMsg
+Barrier = Sea_C5 5119    0 -180     0    0 20 10 translateTooCloseSeaLevelBarrierMsg
+Barrier = Sea_B5 5119    0 -180     0    0 20 10 translateTooCloseSeaLevelBarrierMsg
+Barrier = Sea_B5    0    0 -180     0 5119 20 10 translateTooCloseSeaLevelBarrierMsg
+Barrier = Sea_B4    0    0 -180     0 5119 20 10 translateTooCloseSeaLevelBarrierMsg
+Barrier = Sea_B3    0    0 -180     0 5119 20 10 translateTooCloseSeaLevelBarrierMsg
+Barrier = Sea_B2    0    0 -180     0 5119 20 10 translateTooCloseSeaLevelBarrierMsg
+//wewnetrzna
+Barrier = 7_D03     0    0 -180     0 5119 20 10 translateTooCloseSeaLevelBarrierMsg
+Barrier = 7_D03     0 5119 -180  5119 5119 20 10 translateTooCloseSeaLevelBarrierMsg
+
+
+Barrier = 11_A01 910 570 5  4090 570 200 5
+Barrier = 11_A01 910 4540 5 910 570 200 5
+Barrier = 11_A01 910 4540 5  4090 4540 200 5
+Barrier = 11_A01 4090 4540 5  4090 570 200 5
+
+Barrier = 11_A01 910 2530 5  1478 2530 200 5
+Barrier = 11_A01 1558 2530 5   2935 2530 200 5
+
+Barrier = 11_A01 2660 2750 5  3710 2750 200 5
+Barrier = 11_A01 3790 2750 5  4090 2750 200 5
+
+//Barrier = 11_A01 2660 4540 5  2660 4290 200 5
+//Barrier = 11_A01 2660 4210 5  2660 2530 200 5
+
+Barrier = 11_A01 2935 2530 5  2935 920 200 5
+Barrier = 11_A01 2935 840 5  2935 570 200 5
+
+
+Barrier = 10_A01 110 3800 5  480 3500 350 5
+Barrier = 10_A01 510 3190 5  2220 2120 350 5
+Barrier = 10_A01 1900 1400 -100  2900 860 350 5
+Barrier = 10_A01 4700 2700 5 3790 1400 350 5
+Barrier = 10_A01 4710 3940 5  4440 4340 350 5
+
+
+Barrier = 9_A01 4740 2880 -50 4020 1810 350 5
+Barrier = 9_A01 2110 1170 -50 3710 1170 350 5
+Barrier = 9_A01 2110 1170 -50 1420 250 350 5
+Barrier = 9_A01 570 860 -50 1420 250 350 5
+Barrier = 9_A01 1250 1450 -50 570 860 350 5
+Barrier = 9_A01 1250 3390 -50 1250 1450 350 5
+Barrier = 9_A01 2160 4820 -50 1250 3390 350 5
+Barrier = 9_A01 3200 4850 -50 2160 4820 350 5
+
+
+
+//override WeatherType over some height: map height weatherType
+WeatherTypeOverride = 7_D03 100 76
+
+
+//WeatherTypeEnabledRain = weatherType startRainingTimeSec rainingTimeSec endRainingTimeSec notRainingTimeSec maxIntensityPercent rainWave rainParticleOnCameraFull rainParticleOnHeroFull rainParticleOnCameraMedium rainParticleOnHeroMedium rainParticleOnCameraLow rainParticleOnHeroLow
+//weatherType - nr. worldConfiga
+//rainingTimeMin - czas w minutach przez jaki pada deszcz; jest losowany miedzy 2/3 a 1 tej wartoœci
+//notRainingTimeMin - odstêpy w minutach kiedy nie pada deszcz; jest losowany miedzy 2/3 a 1 tej wartoœci; jak jest 0 to wtedy pada ca³y czas
+//maxIntensityPercent - intensywnoœæ deszczu; maks. 100, mniej ni¿ 40-50 nie ma sensu
+//rainWave - nazwa wave'a deszczu (jeœli ma go nie byæ to null)
+//rainParticle - nazwa particla deszczu
+//zmiana atmosfery - jeœli dla danej atmosfery NN jest world config EAXNN_RAIN.cfg to jest on ustawiany w czasie deszczu
+
+
+WeatherTypeEnableRain = 12 45 240 30 1000 100 RAIN DLC\TT\Rain.prt DLC\TT\Rain.prt DLC\TT\Rain.prt DLC\TT\Rain.prt DLC\TT\Rain.prt DLC\TT\Rain.prt
+WeatherTypeEnableRain = 66 0 300 0 0 100 xxxdefoult DLC\TT\mind_effect_1.prt DLC\TT\mind_effect_1.prt DLC\TT\mind_effect_1.prt DLC\TT\mind_effect_1.prt DLC\TT\mind_effect_1.prt DLC\TT\mind_effect_1.prt
+WeatherTypeEnableRain = 69 0 300 0 0 100 xxxdefoult DLC\TT\mind_effect_2.prt DLC\TT\mind_effect_2.prt DLC\TT\mind_effect_2.prt DLC\TT\mind_effect_2.prt DLC\TT\mind_effect_2.prt DLC\TT\mind_effect_2.prt
+WeatherTypeEnableRain = 70 0 300 0 0 100 xxxdefoult DLC\TT\mind_effect_3.prt DLC\TT\mind_effect_3.prt DLC\TT\mind_effect_3.prt DLC\TT\mind_effect_3.prt DLC\TT\mind_effect_3.prt DLC\TT\mind_effect_3.prt
+WeatherTypeEnableRain = 71 0 300 0 0 100 xxxdefoult DLC\TT\mind_effect_4.prt DLC\TT\mind_effect_4.prt DLC\TT\mind_effect_4.prt DLC\TT\mind_effect_4.prt DLC\TT\mind_effect_4.prt DLC\TT\mind_effect_4.prt
+
+
+//WeatherRainbowConfig = weatherType particle showRandomPercent dayTimeMin dayTimeMax showDelaySec startSec fullSec endSec distanceFromCamera
+//weatherType - nr worldConfiga
+//particle - nazwa particla
+//showRandomPercent - prawdopodobienstwo utworzenia
+//dayTimeMin, dayTimeMax - min/max czas dnia w ktorym pokazuje sie tecza
+//showDelaySec - opoznienie po zakonczeniu deszczu i rozpoczeciu przejscia atmosfery
+//startSec - czas fade'a od alphy 0 do 255
+//fullSec - czas wyswietlania z pelna alpha
+//endSec - czas fade'a od alphy 255 do 0
+//distanceFromCamera - odleglosc od kamery
+
+WeatherRainbowConfig = 12 DLC\TT\rainbow.prt 100 70 190 15 10 30 15 1500
+WeatherRainbowConfig = 30 DLC\TT\rainbow.prt 100 70 190 15 10 30 15 1500
+
+//WeatherLightningConfig = configNum WorldConfigFile startTicksMin-startTicksMax ticksMin-ticksMax endTicksMin-endTicksMax thunderWave thunderDelayTicksMin-thunderDelayTicksMax [worldUsedConfigValues]
+//zdefiniowanie wygl¹du b³yskawicy
+//configNum - to numer b³yskawicy u¿ywany poni¿ej, nie numer worldConfiga
+//worldConfigFile - worldconfig z parametrami b³yskawicy
+//startTicksMin-Max - czas fade'a na starcie b³yskawicy (losowany miedzy Min i Max) - w tickach
+//ticksMin-ticksMax - czas pe³nej b³yskawicy
+//endTicksMin-endTicksMax - czas fade'a na koñcu b³yskawicy
+//thunderWave - wave z grzmotem
+//thunderDelayTicksMin-Max - opóŸnienie grzmotu wzgledem poczatku b³yskawicy
+//worldUsedConfigValues - opcjonalna lista nazw wartoœci z worldConfiga które maj¹ byæ brane, jak nie ma to brane s¹ wszystkie
+
+WeatherLightningConfig = 1 Editor\WorldConf\RAIN_LIGHTNING.cfg 1-1 1-5 10-25 THUNDER 6-30 CloudsDiffRGB CloudsAmbientRGB DiffRGB LumCube2RGB LumCube1RGB LumCube0RGB LightMull SnowFlakeRGBA
+WeatherLightningConfig = 2 Editor\WorldConf\RAIN_LIGHTNING_2.cfg 1-1 3-5 10-30 THUNDER 10-20
+WeatherLightningConfig = 3 Editor\WorldConf\RAIN_LIGHTNING_3.cfg 1-1 3-5 10-30 THUNDER 10-20
+WeatherLightningConfig = 4 Editor\WorldConf\RAIN_LIGHTNING_4.cfg 1-1 3-5 10-30 THUNDER 10-20
+WeatherLightningConfig = 5 Editor\WorldConf\RAIN_LIGHTNING_5.cfg 1-1 3-5 10-30 THUNDER 10-20
+
+//test: WeatherLightningConfig = 2 Editor\WorldConf\RAIN_LIGHTNING.cfg 30-40 50-60 30-40 THUNDER 20-30
+
+
+//WeatherLightningTiming = weatherType delayTicks1Min-delayTicks1Max lightning1configNum delayTicks2Min-delayTicks2Max lightning2configNum ...
+//zdefiniowanie czasu miêdzy b³yskawicami - dla danego weatherType - mo¿e byæ ich wiêcej, wtedy s¹ losowane
+//weatherType - nr. worldConfiga
+//delayTicksMin-delayTicksMax - czas odstepu miedzy blyskawicami w tickach (30 ticków - 1sek) - losowany miêdzy min i max
+
+WeatherLightningTiming = 12 600-700 1 800-900 1 900-1400 1 100-300 1
+WeatherLightningTiming = 66 300-700 2 800-900 2 1400-2000 2 100-300 2 
+WeatherLightningTiming = 69 300-700 3 800-900 3 1400-2000 3 100-300 3
+WeatherLightningTiming = 70 300-700 4 800-900 4 1400-2000 4 100-300 4
+WeatherLightningTiming = 71 300-700 5 800-900 5 1400-2000 5 100-300 5
+//test: WeatherLightningTiming = 66 220-460 1 20-40 2 60-80 1
+
+
+//obszary clipowania deszczu - 4 punkty zgodnie z ruchem wskazowek zegara, minZ i maxZ
+//ClipRainArea = map X1 Y1 X2 Y2 X3 Y3 X4 Y4 minZ maxZ
+
+//chatka mareen 84,98
+ClipRainArea = 7_C01 3318 3916 3318 3976 3435 3983 3442 3924 -130 30
+//statek gorny 25,26
+ClipRainArea = 7_C01  980 1011 1020 1122 1053 1100 1024  988 -190 -135
+//statek dolny - dolny poklad 24,22
+ClipRainArea = 7_C01 1012  860  968  883  968  940 1023  935 -190 -126
+//statek dolny - gorny poklad 24,22
+ClipRainArea = 7_C01  970  854  964  914 1023  910 1006  851 -155 -105
+//wieza - 4 czworok¹ty 10,85
+ClipRainArea = 7_C01  400 3429  387 3386  360 3407  355 3443  -15 228
+ClipRainArea = 7_C01  400 3429  355 3443  382 3471  413 3473  -15 228
+ClipRainArea = 7_C01  400 3429  413 3473  442 3443  443 3422  -15 228
+ClipRainArea = 7_C01  400 3429  443 3422  423 3388  387 3386  -15 228
+
+//chatka 100,102
+ClipRainArea = 7_A01 3969 4049 3967 4116 4076 4133 4086 4066 -60 31
+//wieza 106,98
+ClipRainArea = 7_A01 4280 3930 4225 3911 4221 3936 4248 3969 -60 185
+ClipRainArea = 7_A01 4280 3930 4248 3969 4286 3975 4315 3953 -60 185
+ClipRainArea = 7_A01 4280 3930 4315 3953 4320 3916 4296 3888 -60 185
+ClipRainArea = 7_A01 4280 3930 4296 3888 4258 3884 4225 3911 -60 185
+
+//mniejszy otwarty namiot 104,25
+ClipRainArea = 7_A02 4158  994 4132 1023 4169 1054 4201 1028 -120 -50 
+//mniejszy otwarty namiot 105,28 
+ClipRainArea = 7_A02 4226 1182 4253 1150 4223 1117 4204 1151 -120 -50
+//duzy namiot 104,27
+ClipRainArea = 7_A02 4191 1030 4112 1111 4170 1168 4252 1088 -120 -35
+//ruiny 33,39
+ClipRainArea = 7_A02 1349 1525 1280 1583 1328 1633 1395 1591 -60 80
+//wieza 16,69
+ClipRainArea = 7_A02  680 2800  665 2763  636 2783  631 2818 -40 226
+ClipRainArea = 7_A02  680 2800  631 2818  652 2848  692 2849 -40 226
+ClipRainArea = 7_A02  680 2800  692 2849  719 2828  720 2792 -40 226
+ClipRainArea = 7_A02  680 2800  720 2792  700 2766  665 2763 -40 226
+
+//chatka 87,51
+ClipRainArea = 7_B01 3456 1976 3466 2152 3539 2149 3530 1975 -60 60
+//otwarta przybudowka chatki 89,52
+ClipRainArea = 7_B01 3546 2076 3549 2128 3625 2118 3616 2075 -60 20
+//wysoka chata 104,15
+ClipRainArea = 7_B01 4118 1086 4142 1186 4203 1173 4174 1077 -110 10
+//zniszczona chata 42,5
+ClipRainArea = 7_B01 1791  201 1711  164 1662  275 1741  303 -110  0
+//ukryta grota 44,10
+ClipRainArea = 7_B01 1800  370 1738  386 1745  430 1808  429 -140 -10
+//kamienny dom 47,13
+ClipRainArea = 7_B01 1971  501 1827  463 1822  570 1864  613 -100 0
+//tyl tego domu 46,12
+ClipRainArea = 7_B01 1901  493 1869  463 1828  507 1860  538 -100 0
+//otwarta ruina chatki 55,17
+ClipRainArea = 7_B01 2234  767 2285  754 2250  646 2194  668 -100 0
+
+//namiot 66,22
+ClipRainArea = 7_B02 2601  923 2683  922 2667  890 2637  878 -10 65
+//namiot 64,27
+ClipRainArea = 7_B02 2596 1084 2550 1090 2555 1135 2597 1128 0 75
+//chatka 103,43
+ClipRainArea = 7_B02 4124 1723 4189 1770 4217 1732 4151 1686 -60 25
+
+
+
+//levels with disabled terrain
+//wyl¹czenie wyœwietlania terenu, jak hero sie znajdzie na terenie (spadnie) to jest zabijany
+DisableTerrain = 8_A01
+
+
+//FixedLevelDayTime = level dayTime0_255
+//ustawienie sta³ej pory dnia na levelu
+FixedLevelDayTime = 8_A01 130
+FixedLevelDayTime = 9_A01 130
+FixedLevelDayTime = 10_A01 130
+FixedLevelDayTime = 11_A01 130
+FixedLevelDayTime = 12_A01 170
+
+
+//limited oculus - max 10m 
+//zostaje bez zmiany
+//LimitedUseFlyingEye = 8_A01
+
+//oculus effect on level
+//MapFlyingEyeEffect = level GraphParam1 GraphParam2 GraphParam3 GraphParam4 [LightFlags LightColor LightSpotAngle LightInnerDist LightOuterDist]
+//lightFlags: 0x01 - spot, 0x02 - shadow, 0x04 - environment
+//testowanie: ec.SetFlyingEyeEffectOnLevel GraphParam1 ...
+MapFlyingEyeEffect = 8_A01 0.3 -20 1000 0.2 0x00 0x00000000 0 0 0
+MapFlyingEyeEffect = 8_A01_1 0.3 -20 1000 0.2 0x00 0x00000000 0 0 0
+MapFlyingEyeEffect = 9_A01 0.3 -20 1000 0.2 0x00 0x00000000 0 0 0
+MapFlyingEyeEffect = 9_A01_2 0.3 -20 1000 0.2 0x00 0x00000000 0 0 0
+MapFlyingEyeEffect = 10_A01 0.3 -20 1000 0.2 0x00 0x00000000 0 0 0
+MapFlyingEyeEffect = 11_A01 0.3 -20 1000 0.2 0x00 0x00000000 0 0 0
+MapFlyingEyeEffect = 11_A01_2 0.3 -20 1000 0.2 0x00 0x00000000 0 0 0

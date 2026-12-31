@@ -1,0 +1,48 @@
+"""potff2 (Rancor 31.12: «føre inn PotFF. På samme måte som worldmerge ... quests, npc'er, item, vendors, interior levels»).
+Én verden i PotFF-kampanjen (slik WorldMerge 1.4a av youngneil1 gjør det): PotFFs CAMPAIGN_CONFIG_1.txt får hovedspillets kartgrupper 1-6 ved siden av
+PotFFs 7-12 (plasseringene i verdenskartet er WorldMerges; flerspillerkartene 13-24 og WorldMerges egne quester/steder er ikke med), start i Vakhmaar
+(1_F08_1), og egne quest-filer Quests\\EW_WORLD.* = hovedspillet (Update13 / Update_lan) + PotFF (TWII_DLC_SP1), slått sammen uten endringer.
+Hovedkampanjens egne filer røres ikke. usage: make_potff_inn.py <ut.wd>"""
+import sys, os, re, struct
+H = os.path.dirname(os.path.abspath(__file__)); K = lambda *x: os.path.join(H, 'kilder', *x)
+sys.path[:0] = [os.path.join(H, '..', '..'), H]
+from twx import wd
+import lanfmt
+NAVN = 'EW_WORLD'
+# --- kampanjeoppsett
+c = open(K('CAMPAIGN_CONFIG_1_PotFF.txt'), 'rb').read().decode('latin1')
+nl = '\r\n' if '\r\n' in c else '\n'; c = c.replace('\r\n', '\n')
+def bytt(a, b):
+    global c; assert c.count(a) == 1, a; c = c.replace(a, b)
+bytt('CampaignWorldColsCnt = 7\n', 'CampaignWorldColsCnt = 26\n'); bytt('CampaignWorldRowsCnt = 6\n', 'CampaignWorldRowsCnt = 50\n')
+bytt('Horizont = Levels\\horizontDLC1.hor\n', '//Horizont = Levels\\horizontDLC1.hor\n'); bytt('StartLevel = 12_A01\n', 'StartLevel = 1_F08_1\n')
+bytt('Map_Sea = Levels\\Map_SeaDLC1.lnd\n', '//Map_Sea = Levels\\Map_SeaDLC1.lnd\n'); bytt('CampaignChapter = 6 -1\n', 'CampaignChapter = 0 -1\n')
+gml = re.findall(r'(?m)^Map = .*\n', c); assert len(gml) == 6, gml
+KART = ['Map = 0 7 14 10', 'Map = 1 8 10 10', 'Map = 2 9 10 10', 'Map = 3 10 10 10', 'Map = 4 11 10 10', 'Map = 5 12 10 10',
+        'Map = 0 1 13 14', 'Map = 0 2 20 20', 'Map = 0 3 13 21', 'Map = 0 4 15 25', 'Map = 0 5 22 12', 'Map = 0 6 17 25']
+i = c.index(gml[0]); j = c.index(gml[-1]) + len(gml[-1]); c = c[:i] + '\n'.join(KART) + '\n' + c[j:]
+for x in ('dat', 'qtx', 'lan'): bytt('%s = Quests\\TWII_DLC_SP1.%s\n' % (x, x), '%s = Quests\\%s.%s\n' % (x, NAVN, x))
+cfg = c.replace('\n', nl).encode('latin1')
+# --- quest-liste (.qtx): GUILD-linjene samlet øverst, så hovedspillet, så PotFF
+def linjer(f): b = open(f, 'rb').read(); return b.decode('latin1').replace('\r\n', '\n').rstrip('\n').split('\n')
+qm, qp = linjer(K('TwoWorldsII_Update13.qtx')), linjer(K('TWII_DLC_SP1.qtx'))
+gm = [l for l in qm if l.startswith('GUILD ')]; gp = [l for l in qp if l.startswith('GUILD ')]
+assert not set(l.split()[1] for l in gm) & set(l.split()[1] for l in gp)
+def ider(q): return {tuple(l.split()[:2]) for l in q if l.split()[:1] and l.split()[0] in ('QUEST', 'NPC', 'LOCATION')}
+# Q_586 finnes i begge (hovedspillet Update13: snakk med NPC_1303; PotFF: teleport til 8_A1_1, ingen viser til den i .qtx/.dat). PotFFs får nytt
+# nummer Q_5861, som WorldMerge gjør.
+assert sum(1 for l in qm if l.split()[:1] == ['QUEST'] and l.split()[1] in ('Q_5861',)) == 0
+qp = [('QUEST Q_5861' + l[len('QUEST Q_586'):]) if l.startswith('QUEST Q_586 ') else l for l in qp]
+assert not ider(qm) & ider(qp), 'id-kollisjon: %s' % sorted(ider(qm) & ider(qp))
+qtx = ('\r\n'.join(gm + gp + [l for l in qm if not l.startswith('GUILD ')] + [l for l in qp if not l.startswith('GUILD ')]) + '\r\n').encode('latin1')
+# --- dialoger (.dat): "DLG\0", versjon 1, antall, så dialogene etter hverandre; hovedspillets + PotFFs, antallet lagt sammen
+dm, dp = open(K('TwoWorldsII_Update13.dat'), 'rb').read(), open(K('TWII_DLC_SP1.dat'), 'rb').read()
+for d in (dm, dp): assert d[:4] == b'DLG\0' and struct.unpack_from('<I', d, 4)[0] == 1
+nm_, np_ = struct.unpack_from('<I', dm, 8)[0], struct.unpack_from('<I', dp, 8)[0]
+dat = b'DLG\0' + struct.pack('<II', 1, nm_ + np_) + dm[12:] + dp[12:]
+# --- tekst (.lan)
+vm, im, hm = lanfmt.parse(open(K('TwoWorldsII_Update_lan.lan'), 'rb').read()); vp, ip, hp = lanfmt.parse(open(K('TWII_DLC_SP1.lan'), 'rb').read())
+km = dict(im); assert vm == vp; ekstra = [(k, v) for k, v in ip if k not in km]; assert all(km[k] == v for k, v in ip if k in km)
+lan = lanfmt.build(vm, im + ekstra, hm)
+wd.pack([('Parameters\\CAMPAIGN_CONFIG_1.txt', cfg), ('Quests\\%s.qtx' % NAVN, qtx), ('Quests\\%s.dat' % NAVN, dat), ('Quests\\%s.lan' % NAVN, lan)], sys.argv[1])
+print(sys.argv[1], os.path.getsize(sys.argv[1]), 'dialoger', nm_, '+', np_, 'tekster', len(im), '+', len(ekstra), 'qtx-linjer', qtx.count(b'\r\n'))

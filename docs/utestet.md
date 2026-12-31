@@ -23,3 +23,4 @@ Sist oppdatert 30.12 23.28. Alt under er installert, men ikke prøvd i spillet.
 - flint2: flintlåspiraten lader om med RCs omladingsanimasjon mellom skuddene.
 - bombe2: Pirate (bomber) i Enemies: Pirates (RC-kast og RC-granat, eksploderer som TW2s bombefelle).
 - bombe3/rek1: bomben sprenger ikke ved spawn; kast og bombe i takt; kameraet hopper ikke ved treff fra muskett-, flintlås- og bombepirater.
+- potff2: én verden i PotFF-kampanjen (hovedspill + PotFF), start i Vakhmaar via PotFF-menyen med importert helt.
