@@ -421,3 +421,13 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - PotFF original: StartLevel 12_A01, CampaignChapter 6 -1; startquest Q_6505 (FIND_PLACE 12_A1 -> mellomsekvens SC5998 + NPC_6500). Vi bruker CampaignChapter 0 -1 (hovedspillet).
 - diag4 installert: potff5 med StartLevel 12_A01 (PotFFs start) for å teste PotFF-delen i den sammenslåtte verdenen. Angre: RCMusket_backup\diag4_inst\angre_diag4.bat (legger potff5 tilbake).
 - diag4 TESTET: virker. PotFF-kampanjen starter med mellomsekvensen med en gang på 12_A01, hele verdenskartet synlig. PotFF-questene starter også med CampaignChapter 0.
+
+## Veien til PotFF (Rancor 31.12)
+- Man skal kunne teleportere til teleporteren der PotFF starter, og da skal PotFF-kampanjen starte. Ikke seile dit før en questlinje er gjort.
+- Senere: en gjenstand i Captain Teals kiste som man gir portvakten i vår nye piratleir på Alsorna; da får man kjøpe sitt første skip.
+- PotFFs innledning: start på 12_A1 (Q_6505 FIND_PLACE 12_A1 -> SC5998), Q_6504 gir armbåndet, viser/åpner teleporteren Kanger Bay (7_C01, MARKER_TELEPORT_GLOBAL_START 2, TEL_7_C01_0_2) og flytter helten til merke 1 på 7_C1. Q_617 = HERO_TELEPORT til merke 617 på 12_A1.
+
+## potff6 — installert
+- potff5 + skjult quest Q_99001 (som Q_1: tatt fra start, ikke i questloggen): viser og åpner Kanger Bay-teleporteren fra start; FC GO 1 7_C1 (landingsmerket ved teleporteren) -> tar Q_617 -> helten til 12_A1 -> PotFF starter som i diag4. Start i Vakhmaar som før.
+- ANTATT: GO-merke 1 på 7_C1 er samme merke som Q_6504 lander helten på, ved teleporteren.
+- Angre: RCMusket_backup\potff6_inst\angre_potff6.bat (legger potff5 tilbake; diag4 ligger også der).

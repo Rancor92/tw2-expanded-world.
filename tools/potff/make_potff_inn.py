@@ -50,7 +50,17 @@ def deler(q):
     assert not any(l.startswith(('NPC ', 'LOCATION ')) for l in q[i:]), 'NPC/LOCATION etter questene'
     return q[:i], q[i:]
 nm_q, qq_m = deler(qm); np_q, qq_p = deler(qp)
-qtx = ('\r\n'.join(gm + gp + nm_q + np_q + qq_m + qq_p) + '\r\n').encode('latin1')
+# potff6: veien til PotFF (Rancor 31.12): teleporteren ved Kanger Bay (7_C01, MARKER_TELEPORT_GLOBAL_START 2, der PotFF slipper helten
+# etter innledningen) er åpen og synlig på kartet fra start. Første gang helten kommer dit (FC GO 1 7_C1 = landingsmerket fra Q_6504),
+# tas PotFFs egen Q_617 (HERO_TELEPORT til 12_A1), og der starter PotFF av seg selv (Q_6505 FIND_PLACE 12_A1). Skjult quest (som Q_1).
+EW_Q = ['QUEST Q_99001 0 10 (null) 0 False False',
+        '  FC GO 1 7_C1 0 0 False',
+        '  ACTION TELEPORT_SHOW TAKE 0 MARKER_TELEPORT_GLOBAL_START 7_C1 2',
+        '  ACTION ENABLE_TELEPORT TAKE 0 MARKER_TELEPORT_GLOBAL_START 7_C1 2',
+        '  AOQ TAKE SOLVE Q_617 0',
+        'END']
+assert not any(l.startswith('QUEST Q_99001 ') for l in qm + qp)
+qtx = ('\r\n'.join(gm + gp + nm_q + np_q + qq_m + qq_p + EW_Q) + '\r\n').encode('latin1')
 # --- dialoger (.dat), se dlgfmt.py: hovedspillets dialoger, så PotFFs. PotFFs gestetabell (slutten av fila) viser til dialogene med
 # indeks; den flyttes med hovedspillets antall (potff3: i potff2 pekte den på hovedspillets dialoger).
 dm, dp = dlgfmt.parse(open(K('TwoWorldsII_Update13.dat'), 'rb').read()), dlgfmt.parse(open(K('TWII_DLC_SP1.dat'), 'rb').read())
