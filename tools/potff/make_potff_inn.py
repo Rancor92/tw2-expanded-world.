@@ -42,7 +42,15 @@ def ider(q): return {tuple(l.split()[:2]) for l in q if l.split()[:1] and l.spli
 assert sum(1 for l in qm if l.split()[:1] == ['QUEST'] and l.split()[1] in ('Q_5861',)) == 0
 qp = [('QUEST Q_5861' + l[len('QUEST Q_586'):]) if l.startswith('QUEST Q_586 ') else l for l in qp]
 assert not ider(qm) & ider(qp), 'id-kollisjon: %s' % sorted(ider(qm) & ider(qp))
-qtx = ('\r\n'.join(gm + gp + [l for l in qm if not l.startswith('GUILD ')] + [l for l in qp if not l.startswith('GUILD ')]) + '\r\n').encode('latin1')
+# potff5: spillet leser fila i bolker: GUILD, så alle NPC/LOCATION, så alle QUEST (slik hovedspillet, PotFF og WorldMerge har den).
+# En NPC-linje etter questene (potff2-4: PotFFs NPC-er etter hovedspillets quester) krasjet spillet rett etter .qtx.
+def deler(q):
+    q = [l for l in q if not l.startswith('GUILD ')]
+    i = next(k for k, l in enumerate(q) if l.startswith('QUEST '))
+    assert not any(l.startswith(('NPC ', 'LOCATION ')) for l in q[i:]), 'NPC/LOCATION etter questene'
+    return q[:i], q[i:]
+nm_q, qq_m = deler(qm); np_q, qq_p = deler(qp)
+qtx = ('\r\n'.join(gm + gp + nm_q + np_q + qq_m + qq_p) + '\r\n').encode('latin1')
 # --- dialoger (.dat), se dlgfmt.py: hovedspillets dialoger, så PotFFs. PotFFs gestetabell (slutten av fila) viser til dialogene med
 # indeks; den flyttes med hovedspillets antall (potff3: i potff2 pekte den på hovedspillets dialoger).
 dm, dp = dlgfmt.parse(open(K('TwoWorldsII_Update13.dat'), 'rb').read()), dlgfmt.parse(open(K('TWII_DLC_SP1.dat'), 'rb').read())

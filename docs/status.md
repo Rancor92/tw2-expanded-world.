@@ -410,3 +410,10 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - diag2 testet: ingen krasj; kom ut av Vakhmaar, øya lå på kartet. Hovedspillets quester alene virker i PotFF-kampanjen.
 - Sjekket: ingen like dialognavn eller linjenøkler mellom hovedspillet og PotFF; LOCATION-numre er per kart.
 - diag3 installert: potff4, men dialogfila slik WorldMerge har den (gestetabellen ikke flyttet, = potff2). Angre: RCMusket_backup\diag3_inst\angre_diag3.bat (legger diag2 tilbake).
+- diag2 presisert av Rancor: Dar Pha og tutorialen virket, kom seg ut av slottet.
+- diag3 testet: krasjet også (gestetabellen var ikke årsaken).
+- Funnet: spillet leser .qtx i bolker – GUILD, så alle NPC/LOCATION, så alle QUEST (hovedspillet, PotFF og WorldMerge har den slik). Vår fil hadde PotFFs NPC-er ETTER hovedspillets quester.
+
+## potff5 — installert
+- Questfila i riktig rekkefølge: GUILD, hovedspillets NPC/LOCATION, PotFFs NPC/LOCATION, hovedspillets quester, PotFFs quester (samme linjer som før). Byggeskriptet stopper hvis en NPC/LOCATION står etter questene.
+- Angre: RCMusket_backup\potff5_inst\angre_potff5.bat (legger diag2 tilbake; diag3 ligger også der).

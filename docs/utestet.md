@@ -27,3 +27,5 @@ Sist oppdatert 30.12 23.28. Alt under er installert, men ikke prøvd i spillet.
 - potff3: som potff2, men PotFF-dialogenes gester (bevegelser under samtaler) peker nå på riktige dialoger.
 - potff3: TESTET, krasjet ved ny PotFF-kampanje rett etter questfilen. diag1 (bare PotFF-quester): TESTET, ingen krasj, men ingen Dar Pha.
 - potff4: sammenslåtte quester + hovedkampanjens kartskript (Dar Pha, vakter, mellomsekvenser i Vakhmaar).
+- potff4: TESTET, krasjet. diag2 (bare hovedspillet): TESTET, virker (Dar Pha, ut av slottet). diag3: TESTET, krasjet.
+- potff5: questfila i riktig bolk-rekkefølge (NPC-er før quester).
