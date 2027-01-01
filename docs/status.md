@@ -462,3 +462,9 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - assets._chunks: degenererte trekanter (samme punkt to ganger) ga feil indeks; rettet (punktlista uten dubletter). Samme resultat for vanlige modeller.
 - TW2s leser i emulator: Map_30_A01 leses helt til slutt; tavernaen til objektlista.
 - Filer: WDFiles\Mods\ZZ_EWStLucia_1..4.wd (ny), ZZ_EWWorld_1.wd = potff7. Angre: RCMusket_backup\sl1_inst\angre_sl1.bat (flytter StLucia-arkivene ut, legger potff6 tilbake).
+
+## dyr1 – RC-lyder til krabber og papegøyer (pågår)
+- TW2 kobler dyr til lyd via felt 4 (referanse til et SNDSET-objekt), f.eks. PARROT_01 → SNDSET_PARROT = [0,0,VOICE_PARROT_IDLE,VOICE_PARROT_DEATH,0,0,VOICE_BIRD_FLY]. VOICE_* = [cue-navn,255,min,maks,0,150].
+- Spor (fra SNDSET_WASP/WOLF): 0 = bevegelses-/løkkelyd, 2 = idle, 3 = død, 4 = treff, 5 = angrep, 6 = flyging.
+- Plan: egen lydbank med RC PARROT_IDLE (21), PARROT_HIT (2), PARROT_DEATH (1), FLYING (10) og INSECT_MOVE_2_LOOP; nye VOICE_RC_* + SNDSET_RC_PARROT/SNDSET_RC_CRAB; papegøyeklassen og ZZ_RCCrab peker på dem.
+- Steg 1: hent_dyrelyd.bat (i spillmappa) henter 35 OGG-filer (1,9 MB) fra RC til RCMusket_staging\dyrelyd. Leser bare.
