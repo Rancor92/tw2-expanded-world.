@@ -470,3 +470,11 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - Steg 1: hent_dyrelyd.bat (i spillmappa) henter 35 OGG-filer (1,9 MB) fra RC til RCMusket_staging\dyrelyd. Leser bare. KJØRT.
 - dyr1 INSTALLERT (tools/dyrelyd/make_dyr.py): SOUNDDATA\RCDyr.idx/.asncdat/.database (cues RC_PARROT_IDLE/HIT/DEATH/FLY, RC_CRAB_MOVE; TW2-hode, siste float = lengste fil) og WDFiles\Mods\ZZ_RCDyr_1.wd (ZZ_RCDyr.par: RC_PARROT = PARROT_01 med SNDSET_RC_PARROT, RC_CRAB_01/02 = krabbene med SNDSET_RC_CRAB + krabbefilene). Alt nye filer. Angre: RCMusket_backup\dyr1_inst\angre_dyr1.bat.
 - ANTATT: spillet finner nye lydbanker i SOUNDDATA selv (som RCMusket); spor 0 spilles som løkke (som vepsens summing).
+
+## sl1-test og sl2 (diagnose, 02.01)
+- sl1-test: `jump 30_A01_2` gjør ingenting. `jump 7_C01` virker (Kanger Bay). Gruppe 30 blir altså ikke registrert; PotFF-gruppene blir det.
+- BEVIST (exe): `jump <navn>` (0x741cc0) -> 0x413560 tolker «%d_%c%d_%d» og slår opp (gruppe, kolonne, rad, under) i tabellen 0xd6d994 (0x413520). Ikke funnet -> prøver «%d %d %d» -> gjør ingenting, uten melding. Tabellen fylles bare av nivåobjektets koordinatsetter 0x56d890 -> 0x415150.
+- Levelhodene ligger ikke i sektorfila (hodet har ingen gruppe/rute). Map_LevelHeaders.lhc (Update11/12/13) har bare hovedspillets 127 nivåer, men PotFF registreres likevel, så .lhc er ikke kravet.
+- Forskjeller PotFF vs. vårt: PotFF-arkivet har flagg 3 i wd-hodet (u32 @0x20; Graphics 4, Update11 4, Update12/13/20 3; våre Mods-arkiver 1), og gruppe 7–12 mot vår 30.
+- sl2 (diagnose): ZZ_EWStLucia_1.wd med flagg 3 og samme bynivå også som Levels\Map_13_A01.lnd; config får `Map = 0 13 2 2`. Begge virker = flagget. Bare 13 virker = gruppenummeret. Ingen virker = noe annet (f.eks. MipMaps).
+- Backup/angre: RCMusket_backup\sl2_inst\angre_sl2.bat.
