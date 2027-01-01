@@ -441,3 +441,8 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - TW2-gruppestørrelser (TW2 Levels.wd): 1 = A-J x 1-8, 3 = A-C x 1-3, 6 = A-E x 1-4, 2/4/5 = 1 rute. Map-linja plasserer rute A01 på (kol, rad).
 - Kartet (skjermbilde 01.01) tilpasset med de to kjente teleporterne: x = 430 + (kol-13)*51, y = 217 + (rad-14)*48 (Kanger Bay 7_C01 og 5_A01 treffer nålene). Siktekorset = kol ~24, rad ~19.7.
 - Forslag: 3_B02 på (23,19), dvs. ny gruppe med A01 på (22,18); øya dekker kol 23-24, rad 19-20. Tegning: docs/saint_lucia_plassering.png.
+- SL steg 1 (01.01): RC-sektorene hentet (3_B02 og 3_B02_2 fra update0.wd = nyeste, 3_B03/3_C02/3_C03 fra levels.wd). tools/saint_lucia/rcsect.py leser alle fem: lndconv.parse_rc pluss
+  - veilista (RC 0x79a890/0x86ccf5): per vei 5 u32, 3 strenger (teksturer), 4 u32 (siste = antall punkter), punkter à 40 byte, ffffffff. Byen har 17 veier.
+  - lyslista (0x795bd5): per lys 100 byte, streng (projektortekstur, ofte tom), u32, float. Byen har 108, tavernaen 149.
+  - interiører (hode-byte 16 = 1): tomme rutenett, ingen 8-byte vannhale når det ikke er væsker, tomt 512-rutenett.
+  - Veier og statiske lys blir foreløpig ikke med til TW2 (lndconv skriver begge listene tomme). Bygningene er objekter og kommer med.
