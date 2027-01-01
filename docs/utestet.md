@@ -33,3 +33,4 @@ Sist oppdatert 30.12 23.28. Alt under er installert, men ikke prøvd i spillet.
 - diag4: start på PotFF-øya (12_A01) i den sammenslåtte verdenen.
 - diag4: TESTET, virker (PotFF-start med mellomsekvens, hele kartet synlig).
 - potff6: teleporten Kanger Bay åpen fra start; første ankomst dit sender helten til PotFF-innledningen på 12_A1.
+- potff6: TESTET, virker.

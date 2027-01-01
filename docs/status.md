@@ -431,3 +431,4 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - potff5 + skjult quest Q_99001 (som Q_1: tatt fra start, ikke i questloggen): viser og åpner Kanger Bay-teleporteren fra start; FC GO 1 7_C1 (landingsmerket ved teleporteren) -> tar Q_617 -> helten til 12_A1 -> PotFF starter som i diag4. Start i Vakhmaar som før.
 - ANTATT: GO-merke 1 på 7_C1 er samme merke som Q_6504 lander helten på, ved teleporteren.
 - Angre: RCMusket_backup\potff6_inst\angre_potff6.bat (legger potff5 tilbake; diag4 ligger også der).
+- potff6 TESTET (01.01): virker. Hovedspill og PotFF i samme verden, begge øygruppene på kartet, teleport til Kanger Bay starter PotFF-kampanjen, questloggen viser quester fra begge. Testet med konsoll: twoworldscheats 1 + ec.addobjecttoinventory personal_teleport 1.
