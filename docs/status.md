@@ -467,4 +467,6 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - TW2 kobler dyr til lyd via felt 4 (referanse til et SNDSET-objekt), f.eks. PARROT_01 → SNDSET_PARROT = [0,0,VOICE_PARROT_IDLE,VOICE_PARROT_DEATH,0,0,VOICE_BIRD_FLY]. VOICE_* = [cue-navn,255,min,maks,0,150].
 - Spor (fra SNDSET_WASP/WOLF): 0 = bevegelses-/løkkelyd, 2 = idle, 3 = død, 4 = treff, 5 = angrep, 6 = flyging.
 - Plan: egen lydbank med RC PARROT_IDLE (21), PARROT_HIT (2), PARROT_DEATH (1), FLYING (10) og INSECT_MOVE_2_LOOP; nye VOICE_RC_* + SNDSET_RC_PARROT/SNDSET_RC_CRAB; papegøyeklassen og ZZ_RCCrab peker på dem.
-- Steg 1: hent_dyrelyd.bat (i spillmappa) henter 35 OGG-filer (1,9 MB) fra RC til RCMusket_staging\dyrelyd. Leser bare.
+- Steg 1: hent_dyrelyd.bat (i spillmappa) henter 35 OGG-filer (1,9 MB) fra RC til RCMusket_staging\dyrelyd. Leser bare. KJØRT.
+- dyr1 INSTALLERT (tools/dyrelyd/make_dyr.py): SOUNDDATA\RCDyr.idx/.asncdat/.database (cues RC_PARROT_IDLE/HIT/DEATH/FLY, RC_CRAB_MOVE; TW2-hode, siste float = lengste fil) og WDFiles\Mods\ZZ_RCDyr_1.wd (ZZ_RCDyr.par: RC_PARROT = PARROT_01 med SNDSET_RC_PARROT, RC_CRAB_01/02 = krabbene med SNDSET_RC_CRAB + krabbefilene). Alt nye filer. Angre: RCMusket_backup\dyr1_inst\angre_dyr1.bat.
+- ANTATT: spillet finner nye lydbanker i SOUNDDATA selv (som RCMusket); spor 0 spilles som løkke (som vepsens summing).
