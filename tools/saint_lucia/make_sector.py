@@ -27,6 +27,7 @@ def lights_tw2(raw):
 def build(rc, tpl, objects=False, rc_textures=False):
     d = open(rc, 'rb').read(); t = open(tpl, 'rb').read()
     interior = struct.unpack_from('<I', d, 16)[0] == 1
+    t, _, _ = with_rc_markers(t, d, EMPTY_INTERIOR_REST if interior else None)
     S = rcsect.parse_rc(d)
     tpl_tex = lndconv.parse_tw2_lists(t) if not interior else None
     import make_island
@@ -63,6 +64,61 @@ _src = _src.replace("out = bytearray(b'LN\\x00\\x03' + struct.pack('<IIII', 128,
                     "out = bytearray(b'LN\\x00\\x03' + struct.pack('<IIII', 128, 128, 1 if interior else 0, 0))")
 assert 'interior else 0' in _src
 _ns = dict(lndconv.__dict__); exec(_src, _ns); build_tw2 = _ns['build_tw2']
+
+
+# ---------------------------------------------------------------- markers (start of the preblock)
+# TW2 (reader 0x57663b..): str class, u32 num, 3f pos, u8 angle, str, str, u32 0, u32 id, u32 1
+# RC  (reader 0x746977..): str class, u32 num, 3f pos, u8 angle, u32, str, u32, u32 id, u32 1
+TW2_MARKERS = None
+
+def _tw2_marker_classes():
+    import re
+    b = open('/home/claude/x/all_Startup/Parameters/TwoWorlds.par', 'rb').read()
+    return {m.group().decode() for m in re.finditer(rb'MARKER[A-Z0-9_]*', b)}
+
+def _rs(d, p):
+    L, = struct.unpack_from('<I', d, p); return d[p + 4:p + 4 + L], p + 4 + L
+
+def rc_markers(d):
+    """RC marker list at the start of the preblock -> list of dicts; returns (markers, end offset)."""
+    p = 44; n, g = struct.unpack_from('<II', d, p); p += 8; out = []
+    for _ in range(n):
+        name, p = _rs(d, p); num, x, y, z = struct.unpack_from('<Ifff', d, p); p += 16; ang = d[p]; p += 1
+        extra, = struct.unpack_from('<I', d, p); p += 4
+        s1, p = _rs(d, p); a, mid, one = struct.unpack_from('<III', d, p); p += 12
+        out.append(dict(name=name, num=num, pos=(x, y, z), ang=ang, extra=extra, s1=s1, a=a, id=mid, one=one))
+    return out, p
+
+def tw2_marker_list(ms):
+    global TW2_MARKERS
+    if TW2_MARKERS is None: TW2_MARKERS = _tw2_marker_classes()
+    keep = [m for m in ms if m['name'].decode() in TW2_MARKERS]
+    o = [struct.pack('<II', len(keep), 0)]
+    for m in keep:
+        o.append(struct.pack('<I', len(m['name'])) + m['name'] + struct.pack('<Ifff', m['num'], *m['pos']) + bytes([m['ang']])
+                 + struct.pack('<I', len(m['s1'])) + m['s1'] + struct.pack('<I', 0) + struct.pack('<iII', m['a'] if m['a'] < 0x80000000 else -1, m['id'], m['one']))
+    return b''.join(o), keep
+
+def tw2_marker_end(t):
+    """End of the marker list in a TW2 template (offset in the file)."""
+    p = 24; n, g = struct.unpack_from('<II', t, p); p += 8
+    for _ in range(n):
+        _, p = _rs(t, p); p += 17; _, p = _rs(t, p); _, p = _rs(t, p); p += 12
+    return p
+
+# Rest of a TW2 interior preblock, empty: list (n, g), boxes (n, g), u32, AI path graphs (n), u32, u32
+# (TW2 readers 0x5b9a15, 0x5b1345, 0x42b06c, 0x8c98e4, 0x8c99e2, 0x734ab4 in Map_6_A03_1).
+EMPTY_INTERIOR_REST = bytes(32)
+
+def with_rc_markers(tpl, d, rest=None):
+    """Template sector bytes with its marker list replaced by the RC sector's markers. The rest of the preblock
+    is the template's unless `rest` is given. Marker field 'a' (room number inside an interior, -1 outside) is
+    the same in both games (TW2's own Map_3_a03_2 / Map_3_A03)."""
+    ms, _ = rc_markers(d); ml, keep = tw2_marker_list(ms)
+    e = tw2_marker_end(tpl); skip, = struct.unpack_from('<I', tpl, 20)
+    pre = ml + (tpl[e:24 + skip] if rest is None else rest)
+    return tpl[:20] + struct.pack('<I', len(pre)) + pre + tpl[24 + skip:], keep, ms
+
 
 if __name__ == '__main__':
     a = sys.argv[1:]
