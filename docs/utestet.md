@@ -34,3 +34,4 @@ Sist oppdatert 30.12 23.28. Alt under er installert, men ikke prøvd i spillet.
 - diag4: TESTET, virker (PotFF-start med mellomsekvens, hele kartet synlig).
 - potff6: teleporten Kanger Bay åpen fra start; første ankomst dit sender helten til PotFF-innledningen på 12_A1.
 - potff6: TESTET, virker.
+- sl1: Saint Lucia (gruppe 30) på kartet, bare byruta som terreng + tavernaen med møbler, lys og dører.

@@ -455,3 +455,10 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - SL steg 4: tools/saint_lucia/make_sl_indeks.py + hent_saint_lucia.ps1/.bat (som bombe-skriptet, følger modeller -> teksturer, deler utdraget i samlet_N.bin à 350 MB). 946 startfiler (modeller, partikler, terrengteksturer for alle fem sektorene). Lagt i spillmappa; brukeren kjører hent_saint_lucia.bat.
 - SL: første uttrekk ga samlet_1.bin 363 MB + samlet_2.bin 203 MB (1573 filer: 1004 modeller, 532 teksturer, 37 partikler; 1 tekstur mangler i RC). samlet_2 overført; samlet_1 ble tidsavbrutt gang på gang. hent_saint_lucia_b.* lager samme uttrekk i deler på 120 MB (RCMusket_staging\saint_lucia_b). tools/saint_lucia/pakk_ut.py pakker ut og sjekker sha.
 - SL: saint_lucia_b overført (5 deler à ≤126 MB, hver tok 1-2 forsøk à 3 min) og pakket ut til /home/claude/slx: 1573 filer, 839 MB, sha og størrelse stemmer for alle.
+
+## sl1 — installert (02.01)
+- Saint Lucia som kartgruppe 30 med rute A01 på (23,19): potff7 = potff6 + `Map = 0 30 23 19`. RC 3_B02 -> Levels\Map_30_A01.lnd (bare terreng, RC-teksturer, markører/dører, ingen objekter ennå: byens objektliste har en ukjent blokk foran seg), RC 3_B02_2 -> Levels\Map_30_A01_2.lnd (tavernaen med objekter, 149 lys, 9 markører). Ruter B03/C02/C03 ikke med ennå.
+- Tavernaen: 1453 RC-objekter; MID_S/MID_W (+MID_W_SHADOW, MID_MESH_LIGHT, MID_PHX som faste MID_W) beholdt; RCs NPC-er, rotte, partikler (lys-flammer/røyk) tatt ut. 86 modeller, 111 kollisjonsfiler (synlig LOD-0 kokt med TW2s PhysX, som testøya). Filer TW2 selv har med samme navn sendes ikke med.
+- assets._chunks: degenererte trekanter (samme punkt to ganger) ga feil indeks; rettet (punktlista uten dubletter). Samme resultat for vanlige modeller.
+- TW2s leser i emulator: Map_30_A01 leses helt til slutt; tavernaen til objektlista.
+- Filer: WDFiles\Mods\ZZ_EWStLucia_1..4.wd (ny), ZZ_EWWorld_1.wd = potff7. Angre: RCMusket_backup\sl1_inst\angre_sl1.bat (flytter StLucia-arkivene ut, legger potff6 tilbake).

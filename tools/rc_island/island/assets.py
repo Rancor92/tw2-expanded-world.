@@ -237,7 +237,7 @@ def _chunks(parts, limit=20000):
         while start < len(F):
             used = {}; tris = []
             for t in F[start:]:
-                new = [v for v in t if v not in used]
+                new = list(dict.fromkeys(v for v in t if v not in used))   # degenerate triangles repeat a vertex
                 if len(used) + len(new) > limit:
                     break
                 for v in new:

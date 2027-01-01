@@ -49,6 +49,7 @@ def build(rc, tpl, objects=False, rc_textures=False):
         types, tail, rep = lndconv.convert_objects(d, S)
     out = bytearray(build_tw2(S, t, types=types, objtail=tail, textures=tex, lights=lights_tw2(S['rc_lights_raw']),
                               interior=interior))
+    S['_tw2_types'], S['_tw2_tail'] = types, tail
     return bytes(out), S
 
 # lndconv.build_tw2 with: interior header flag, the converted light list (roads stay empty), and for interiors
