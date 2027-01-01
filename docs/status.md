@@ -437,3 +437,7 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - Plassering: ved siktekorset på verdenskartet (skjermbilde 01.01), sørøst for Antaloor i åpent hav.
 - Saint Lucia har interiører, blant annet en detaljert bar. Den skal man kunne gå inn i.
 - Plan: egen kartgruppe (nytt gruppenummer) med egen Map-linje i kampanjeoppsettet (ikke overta 7_D03 som testøya), interiørene som eget lag (slik PotFF har 8-12), dører koblet med teleportmerker. RC-nivåfilene ligger ikke i rc_graphics.wd (0 .lnd der); må finne RC-arkivet med nivåene.
+- Saint Lucia i RC = kartgruppe 3: ruter 3_B02, 3_C02, 3_B03, 3_C03 (2x2, bokstav = kolonne, tall = rad) + interiør 3_B02_2 (EnvSnd: "santa lucia tavern"). RC-nivåene ligger i RC wdfiles\levels.wd (lokal kopi i /mnt/user-data/uploads/Vendetta.../wdfiles/levels.wd).
+- TW2-gruppestørrelser (TW2 Levels.wd): 1 = A-J x 1-8, 3 = A-C x 1-3, 6 = A-E x 1-4, 2/4/5 = 1 rute. Map-linja plasserer rute A01 på (kol, rad).
+- Kartet (skjermbilde 01.01) tilpasset med de to kjente teleporterne: x = 430 + (kol-13)*51, y = 217 + (rad-14)*48 (Kanger Bay 7_C01 og 5_A01 treffer nålene). Siktekorset = kol ~24, rad ~19.7.
+- Forslag: 3_B02 på (23,19), dvs. ny gruppe med A01 på (22,18); øya dekker kol 23-24, rad 19-20. Tegning: docs/saint_lucia_plassering.png.
