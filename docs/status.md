@@ -446,3 +446,4 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
   - lyslista (0x795bd5): per lys 100 byte, streng (projektortekstur, ofte tom), u32, float. Byen har 108, tavernaen 149.
   - interiører (hode-byte 16 = 1): tomme rutenett, ingen 8-byte vannhale når det ikke er væsker, tomt 512-rutenett.
   - Veier og statiske lys blir foreløpig ikke med til TW2 (lndconv skriver begge listene tomme). Bygningene er objekter og kommer med.
+- SL: TW2-interiør (mal Levels\Map_6_A03_1.lnd / 3_A03_1, fra TW2 Levels.wd): hode-u32 nr. 3 = 1, tomme rutenett, ingen vannhale (som RC). TW2 har også lyslista i sektorer: TW2-lys = 4 + 4 + 12 floats + 8 u32 + streng (92 byte med tom streng; TW2-leser 0x5bc895/0xafbb5e/0x441d44/0xa5df04). RC-lys (100 byte + streng + 8) må oversettes felt for felt for at tavernaen ikke skal bli mørk. Veilista i TW2: 0x5c2925.
