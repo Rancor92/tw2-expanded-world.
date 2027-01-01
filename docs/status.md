@@ -432,3 +432,8 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - ANTATT: GO-merke 1 på 7_C1 er samme merke som Q_6504 lander helten på, ved teleporteren.
 - Angre: RCMusket_backup\potff6_inst\angre_potff6.bat (legger potff5 tilbake; diag4 ligger også der).
 - potff6 TESTET (01.01): virker. Hovedspill og PotFF i samme verden, begge øygruppene på kartet, teleport til Kanger Bay starter PotFF-kampanjen, questloggen viser quester fra begge. Testet med konsoll: twoworldscheats 1 + ec.addobjecttoinventory personal_teleport 1.
+
+## Saint Lucia (Rancor 01.01)
+- Plassering: ved siktekorset på verdenskartet (skjermbilde 01.01), sørøst for Antaloor i åpent hav.
+- Saint Lucia har interiører, blant annet en detaljert bar. Den skal man kunne gå inn i.
+- Plan: egen kartgruppe (nytt gruppenummer) med egen Map-linje i kampanjeoppsettet (ikke overta 7_D03 som testøya), interiørene som eget lag (slik PotFF har 8-12), dører koblet med teleportmerker. RC-nivåfilene ligger ikke i rc_graphics.wd (0 .lnd der); må finne RC-arkivet med nivåene.
