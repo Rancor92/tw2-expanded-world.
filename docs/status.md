@@ -492,3 +492,5 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - Lærdom: backup-mapper må aldri hete WDFiles\Mods.
 - Rettelse (Rancor 01.58): PotFF ligger i riktig høyde. Det som ligger i feil høyde, er den store ruta (Saint Lucia eller en rest av testøy-terrenget). Testøya med alle RC-objektene lå i riktig høyde (make_island).
 - Neste: park1 + nytt spill. Er ruta fortsatt feil, er det Saint Lucia -> sammenlign make_sector (maler tw_Map_6_A03_1/3_A03 m.fl.) med make_island og rett vann/terrenghøyde der.
+- sl1/sl3 i spillet (Rancor 02.00): Saint Lucia nådd med jump; terreng uten props (som forventet). Et interaksjonsikon i lufta (RCs dørmarkør, huset mangler) tok helten inn i tavernaen 30_A01_2: BEVIST at dørkoblingen ute -> interiør virker uten ekstra arbeid. Tavernaen: mørkt rom, noen lyskilder og en liten båt synlig; resten av 1453 objekter/86 modeller vises ikke.
+- Neste for tavernaen: skjermbilde med/uten lys, og filelog.txt rett etter besøket (uten omstart) for filer som ikke finnes.
