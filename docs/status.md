@@ -483,3 +483,6 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - Havkanten ved PotFF (skjermbilde 01.05): PotFF-nivåenes vann ligger lavere enn hovedspillets hav (Map_sea.lnd), så det blir en vegg der de møtes. WM har ikke løftet PotFF-nivåene. Må måles og løftes før man kan seile mellom dem. Ikke påbegynt.
 - `hero.move.fastrunspeed` finnes i exe-en (innstilling, ikke kommando).
 - sl3 (diagnose, INSTALLERT): ZZ_EWDiag_1.wd = WMs Map_15_A01 som Map_13_A01 med sine kartbilder + de samme kartbildene som Map_30_A01@0..3. ZZ_EWStLucia_1.wd tilbake til sl1. Config som sl2. Begge virker = kartbildene manglet; bare 13 = sektorfila vår er feil; ingen = registreringen/configen. Angre: RCMusket_backup\sl3_inst\angre_sl3.bat.
+- sl3-test (01.16): ingen jump virker. Rancor fant testøya igjen (kartet viser en tom rute øst for PotFF-øya; øya er der i spillet og lager veggen i havet).
+- Sjekket: ingen aktive arkiver har testøya eller noen Levels-filer (alle ZZ_RCIsland_* ligger i RCMusket_backup; WDFiles\Mods har ingen nivåer utenom St Lucia/Diag). Ingen nivåcache i AppData\Local\Two Worlds II.
+- ANTATT: lagringen har med seg nivåene (slik de var da den ble lagret), så en gammel lagring gir gammel verden: testøya finnes, gruppe 13/30 finnes ikke. Test: nytt spill, så jump.
