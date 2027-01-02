@@ -37,3 +37,5 @@ Sist oppdatert 30.12 23.28. Alt under er installert, men ikke prøvd i spillet.
 - sl1: Saint Lucia (gruppe 30) på kartet, bare byruta som terreng + tavernaen med møbler, lys og dører.
 
 - dyr1: RC-lyder på papegøye og krabber. `Create RC_PARROT`, `Create RC_CRAB_01`, `Create RC_CRAB_02`. Angre: RCMusket_backup\dyr1_inst\angre_dyr1.bat.
+
+- sl2 (diagnose): `jump 30_A01` og `jump 13_A01`. Angre: RCMusket_backup\sl2_inst\angre_sl2.bat.

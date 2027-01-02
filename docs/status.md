@@ -477,4 +477,4 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - Levelhodene ligger ikke i sektorfila (hodet har ingen gruppe/rute). Map_LevelHeaders.lhc (Update11/12/13) har bare hovedspillets 127 nivåer, men PotFF registreres likevel, så .lhc er ikke kravet.
 - Forskjeller PotFF vs. vårt: PotFF-arkivet har flagg 3 i wd-hodet (u32 @0x20; Graphics 4, Update11 4, Update12/13/20 3; våre Mods-arkiver 1), og gruppe 7–12 mot vår 30.
 - sl2 (diagnose): ZZ_EWStLucia_1.wd med flagg 3 og samme bynivå også som Levels\Map_13_A01.lnd; config får `Map = 0 13 2 2`. Begge virker = flagget. Bare 13 virker = gruppenummeret. Ingen virker = noe annet (f.eks. MipMaps).
-- Backup/angre: RCMusket_backup\sl2_inst\angre_sl2.bat.
+- Backup/angre: RCMusket_backup\sl2_inst\angre_sl2.bat. INSTALLERT 02.01 01:00.
