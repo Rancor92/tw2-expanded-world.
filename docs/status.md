@@ -478,3 +478,8 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - Forskjeller PotFF vs. vårt: PotFF-arkivet har flagg 3 i wd-hodet (u32 @0x20; Graphics 4, Update11 4, Update12/13/20 3; våre Mods-arkiver 1), og gruppe 7–12 mot vår 30.
 - sl2 (diagnose): ZZ_EWStLucia_1.wd med flagg 3 og samme bynivå også som Levels\Map_13_A01.lnd; config får `Map = 0 13 2 2`. Begge virker = flagget. Bare 13 virker = gruppenummeret. Ingen virker = noe annet (f.eks. MipMaps).
 - Backup/angre: RCMusket_backup\sl2_inst\angre_sl2.bat. INSTALLERT 02.01 01:00.
+- sl2-test (01.07): hverken `jump 30_A01` eller `jump 13_A01` virker, og det er ingenting der når man går til plassen. Flagget og gruppenummeret er altså ikke årsaken.
+- Funnet: World Merge legger nye grupper (13–24) i et vanlig Mods-arkiv med flagg 1, og de virker der. Forskjellen mot oss er at WM har med kartbilder for hvert nivå (Levels\MipMaps\Map_<g>_<rute>@0..3.dds). exe: 0x578e25 teller slike filer for et nivå.
+- Havkanten ved PotFF (skjermbilde 01.05): PotFF-nivåenes vann ligger lavere enn hovedspillets hav (Map_sea.lnd), så det blir en vegg der de møtes. WM har ikke løftet PotFF-nivåene. Må måles og løftes før man kan seile mellom dem. Ikke påbegynt.
+- `hero.move.fastrunspeed` finnes i exe-en (innstilling, ikke kommando).
+- sl3 (diagnose, INSTALLERT): ZZ_EWDiag_1.wd = WMs Map_15_A01 som Map_13_A01 med sine kartbilder + de samme kartbildene som Map_30_A01@0..3. ZZ_EWStLucia_1.wd tilbake til sl1. Config som sl2. Begge virker = kartbildene manglet; bare 13 = sektorfila vår er feil; ingen = registreringen/configen. Angre: RCMusket_backup\sl3_inst\angre_sl3.bat.
