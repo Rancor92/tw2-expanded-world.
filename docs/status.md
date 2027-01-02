@@ -490,3 +490,5 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - Testøya på 7_D03 i nytt spill: filelog (00:38) viser at spillet leser par-filene fra de gamle testøy-arkivene (ZZ_RCSkonnertKanon/Skall/Enkel/Dekk/Dekk2/Vant/Var, ZZ_RCCrab) og Levels\MOD\Map_RC_37_B02.lnd (exe-en gud1 har fortsatt omdirigeringen 7_D03 -> den fila, 0xa166d1). De ligger bare i RCMusket_backup\opprydding_2026-12-24\WDFiles\Mods. ANTATT: spillet laster en mappe med samme oppbygning som WDFiles\Mods. Den store tomme ruta på kartet er trolig Saint Lucia-terrenget (eget vann i RC-høyde).
 - park1: parker_gamle_mods.bat (i spillmappa) gir mappa navnet WDFiles_parkert. Angre: angre_parker_gamle_mods.bat. Sletter ingenting.
 - Lærdom: backup-mapper må aldri hete WDFiles\Mods.
+- Rettelse (Rancor 01.58): PotFF ligger i riktig høyde. Det som ligger i feil høyde, er den store ruta (Saint Lucia eller en rest av testøy-terrenget). Testøya med alle RC-objektene lå i riktig høyde (make_island).
+- Neste: park1 + nytt spill. Er ruta fortsatt feil, er det Saint Lucia -> sammenlign make_sector (maler tw_Map_6_A03_1/3_A03 m.fl.) med make_island og rett vann/terrenghøyde der.
