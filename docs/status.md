@@ -486,3 +486,7 @@ Merk: installeren skriver pakker med samme navn som de håndinstallerte (overskr
 - sl3-test (01.16): ingen jump virker. Rancor fant testøya igjen (kartet viser en tom rute øst for PotFF-øya; øya er der i spillet og lager veggen i havet).
 - Sjekket: ingen aktive arkiver har testøya eller noen Levels-filer (alle ZZ_RCIsland_* ligger i RCMusket_backup; WDFiles\Mods har ingen nivåer utenom St Lucia/Diag). Ingen nivåcache i AppData\Local\Two Worlds II.
 - ANTATT: lagringen har med seg nivåene (slik de var da den ble lagret), så en gammel lagring gir gammel verden: testøya finnes, gruppe 13/30 finnes ikke. Test: nytt spill, så jump.
+- sl3 i NYTT spill (01.24): alle jump virker (30_A01 Saint Lucia med bare terreng, 13_A01, 7_D03). BEVIST: nye nivågrupper krever nytt spill; en eldre lagring har verdenen slik den var.
+- Testøya på 7_D03 i nytt spill: filelog (00:38) viser at spillet leser par-filene fra de gamle testøy-arkivene (ZZ_RCSkonnertKanon/Skall/Enkel/Dekk/Dekk2/Vant/Var, ZZ_RCCrab) og Levels\MOD\Map_RC_37_B02.lnd (exe-en gud1 har fortsatt omdirigeringen 7_D03 -> den fila, 0xa166d1). De ligger bare i RCMusket_backup\opprydding_2026-12-24\WDFiles\Mods. ANTATT: spillet laster en mappe med samme oppbygning som WDFiles\Mods. Den store tomme ruta på kartet er trolig Saint Lucia-terrenget (eget vann i RC-høyde).
+- park1: parker_gamle_mods.bat (i spillmappa) gir mappa navnet WDFiles_parkert. Angre: angre_parker_gamle_mods.bat. Sletter ingenting.
+- Lærdom: backup-mapper må aldri hete WDFiles\Mods.
